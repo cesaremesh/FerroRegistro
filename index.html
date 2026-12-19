@@ -759,6 +759,8 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #bGpsS{margin-top:8px;width:100%}
 #bGpsS.on{color:var(--acc);border-color:var(--acc)}
 #bGpsS[hidden],#gpsN[hidden]{display:none}
+#mpMini{float:right;width:120px;height:120px;margin:4px 0 8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);cursor:pointer}
+#mpMini[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="font/font.css">
 <meta name="apple-mobile-web-app-title" content="FerroRegistro"><meta name="application-name" content="FerroRegistro">
@@ -778,7 +780,7 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <dialog class="imp" id="dEsp" aria-labelledby="dEspT"><div class="iTop"><h2 id="dEspT">Esporta</h2><button type="button" class="sm" id="bEspX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="espN"></p><div class="espL"><button type="button" data-f="pdf">PDF del turno<small>Da leggere, stampare o mandare: attività, orari, limiti e riepilogo</small></button><button type="button" data-f="xlsx">Excel del turno<small>Le stesse righe in un foglio, con gli orari pronti per i calcoli</small></button><button type="button" data-f="json">JSON del turno<small>Il turno di questo giorno com'è salvato nell'app (si reimporta con Importa file)</small></button><h3>Tutti i giorni</h3><button type="button" data-f="tutto">Tutti i dati (JSON)<small>Copia di sicurezza di tutti i giorni e delle impostazioni, da conservare o da portare su un altro telefono</small></button></div></div></dialog>
 <div class="head"><button type="button" class="torna" id="bTorna" hidden aria-label="Torna al turno"><i class="fi sx" aria-hidden="true"></i></button><h1 id="h1" class="etic">Turno</h1><div id="hIco" class="hico" aria-hidden="true"></div><button type="button" class="hMk" id="bMk" hidden aria-label="FerroMercato: scambio turni" title="FerroMercato"><i class="fi mk" aria-hidden="true"></i><span class="dot" id="bMkD" hidden></span></button><div id="hDd"><label for="dd">Turno del</label><input id="dd" type="date"><div class="nTur" id="nTur" hidden><button type="button" class="sm" data-n="1">1° turno</button><button type="button" class="sm" data-n="2">2° turno</button></div></div></div>
 <div class="stripw" id="stripw"><div class="strip" id="strip" aria-hidden="true"></div><span id="stripMk" class="mk" aria-hidden="true" hidden></span></div>
-<div class="lim" id="lim"></div>
+<canvas id="mpMini" hidden role="button" tabindex="0" aria-label="Apri la mappa dei giri di questo turno"></canvas><div class="lim" id="lim"></div>
 <p class="msg" id="msg"></p>
 <div class="guida" id="guida" hidden aria-live="polite">
   <details class="fuori" id="fuori"><summary>Fuori<br>programma <i class="fi su" aria-hidden="true"></i></summary>
@@ -1868,7 +1870,7 @@ $("bUn").addEventListener("click", ()=>{ if (!annulla) return; S.seq = JSON.pars
 
 let vistaPrima = null;
 function renderTutto(){
-  document.querySelectorAll(".bmVelo").forEach(x=>x.remove());
+  document.querySelectorAll(".bmVelo").forEach(x=>x.remove()); { const mm = $("mpMini"); if (mm) mm.hidden = true; }
   const vista = location.hash === "#attivita" ? "A" : location.hash === "#indennita" ? "I" : location.hash === "#mese" ? "M" : location.hash === "#settimana" ? "W" : location.hash === "#anno" ? "Y" : location.hash === "#mercato" ? "K" : location.hash === "#mappa" ? "R" : "T";
   if (vista === "W" && !LARGO.matches) { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); return; } // (19/12) la Settimana c'è solo in orizzontale
   document.body.classList.toggle("largo", vista === "M" || vista === "W");
@@ -1889,6 +1891,7 @@ function renderTutto(){
   if (vista==="I") { $("h1").textContent = "Indennità turno"; $("hIco").innerHTML = ""; renderTesta(); $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); renderInd(); return; }
   $("h1").textContent = vista==="T" ? "Turno" : "Attività"; if (vista==="T" || !S.seq.length) $("hIco").innerHTML = vista==="T" ? LOCO : "";
   renderTesta(); renderGuida(); if (vista==="T") renderTurno(); else renderAtt();
+  try { if (vista==="T") mpMini(); else $("mpMini").hidden = true; } catch(e) {} // (19/12) mappa piccola dei giri del turno
   if (vista==="T") { // (19/12) FerroMercato: si può mettere un turno non ancora iniziato; nota dello scambio applicato
     const C = !modifica && S && dataDi(S.data) >= oggi() && S.seq.length && S.seq.every(a=>a.stato==="prog") && nTurno(S.data) === 1 ? mkTurno(S.data) : null; $("bMkT").hidden = !C || !!C.ass;
     const sc = S && S.scambio, n = $("fmTN"); n.hidden = !sc; if (sc) n.textContent = "Turno avuto con uno scambio FerroMercato" + (sc.con ? " con " + sc.con : "") + ", applicato il " + dataIt(dataDi(sc.il)) + ". Il turno di prima si rimette dalla pagina FerroMercato (icona nella testata del Mese)."; }
@@ -4112,6 +4115,33 @@ function mpGpsTasto(a){ let b = $("bGpsS"), n = $("gpsN");
   b.textContent = on ? "Posizione accesa: tocca per spegnere" : "Stima con la posizione";
   n.textContent = MPG.err || (on ? (MPG.fix ? "Arrivo stimato con la posizione (usata solo mentre l'app è aperta, non viene salvata)." : "Cerco la posizione…") : "");
 }
+// (19/12, Cesare) MAPPA PICCOLA NEL TURNO: in alto a destra nella scheda Turno, tutti i giri del turno con i colori dei treni.
+// Toccandola si apre la Mappa su quel giorno. Si vede solo se il turno ha tratte riconosciute sulla mappa.
+let mpMiniChiave = "";
+function mpMini(){ const cv = $("mpMini"); if (!cv) return;
+  if (!S || !S.data || !S.seq) { cv.hidden = true; return; }
+  if (!MP.rete) { cv.hidden = true; if (S.seq.some(a=>a.da && a.a && a.da !== a.a)) mpCarica().then(()=>{ mpMiniChiave = ""; mpMini(); }).catch(()=>{}); return; }
+  const T = mpTratte(S.data).filter(t=>t.pts); if (!T.length) { cv.hidden = true; return; }
+  mpColori(T); mpVicine(T);
+  const ch = S.data + "|" + T.map(t=>t.idx + ":" + t.km).join(","); cv.hidden = false; if (ch === mpMiniChiave && cv.width) return; mpMiniChiave = ch;
+  const R = MP.rete, dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 120, H = cv.clientHeight || 120; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  const b = mpBoxTratte(T), V = mpAdatta(b, W, H, 12); V.s = Math.min(V.s, 0.05);
+  const x = cv.getContext("2d"), X = px => (px - V.cx)*V.s + W/2, Y = py => H/2 - (py - V.cy)*V.s, wx0 = V.cx - W/2/V.s, wx1 = V.cx + W/2/V.s, wy0 = V.cy - H/2/V.s, wy1 = V.cy + H/2/V.s;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = mpVar("--bg"); x.fillRect(0, 0, W, H);
+  if (MP.cont) { x.beginPath(); for (const a of MP.cont.terra) { for (let i = 0; i < a.length; i += 2) { if (i) x.lineTo(X(a[i]), Y(a[i+1])); else x.moveTo(X(a[i]), Y(a[i+1])); } x.closePath(); } x.fillStyle = mpVar("--s1"); x.fill("evenodd");
+    x.beginPath(); for (const a of MP.cont.laghi) { for (let i = 0; i < a.length; i += 2) { if (i) x.lineTo(X(a[i]), Y(a[i+1])); else x.moveTo(X(a[i]), Y(a[i+1])); } x.closePath(); } x.fillStyle = mpVar("--bg"); x.fill(); }
+  x.beginPath(); for (const e of R.E) { if ((e.cls & 192) || e.x1 < wx0 || e.x0 > wx1 || e.y1 < wy0 || e.y0 > wy1) continue; let lx = X(R.P[2*e.o]), ly = Y(R.P[2*e.o+1]); x.moveTo(lx, ly);
+    for (let h = 1; h < e.n; h++) { const a = e.o + h, px = X(R.P[2*a]), py = Y(R.P[2*a+1]); if (h < e.n - 1 && Math.abs(px - lx) + Math.abs(py - ly) < 2) continue; x.lineTo(px, py); lx = px; ly = py; } }
+  x.strokeStyle = mpVar("--line"); x.lineWidth = 1; x.stroke();
+  const LW = 3; x.lineCap = "round";
+  for (const t of T) { x.strokeStyle = mpVar(t.col || MP_GR[t.g]); x.lineWidth = LW; x.setLineDash(t.retta ? [4, 3] : []);
+    for (let i = 2; i < t.pts.length; i += 2) { const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t];
+      const sp = (L.indexOf(t) - (L.length - 1)/2) * (LW + 1), vv = bx - ax < 0 || (bx === ax && by < ay) ? -1 : 1, dx = (bx - ax)*vv, dy = (by - ay)*vv, l = Math.hypot(dx, dy) || 1;
+      x.beginPath(); x.moveTo(ax - dy/l*sp, ay + dx/l*sp); x.lineTo(bx - dy/l*sp, by + dx/l*sp); x.stroke(); } }
+  x.setLineDash([]); const fermi = new Set(); for (const t of T) { fermi.add(t.A.s); fermi.add(t.B.s); }
+  for (const s of fermi) { x.beginPath(); x.arc(X(s.x), Y(s.y), 3.5, 0, 7); x.fillStyle = mpVar("--ink"); x.fill(); x.lineWidth = 1.5; x.strokeStyle = mpVar("--bg"); x.stroke(); }
+}
+{ const cv = $("mpMini"); if (cv) cv.addEventListener("click", ()=>{ MP.giorno = S && S.data ? dataDi(S.data) : null; MP.vista = null; location.hash = "mappa"; }); }
 }
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
