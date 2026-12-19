@@ -3856,9 +3856,13 @@ function mpDisegna(){
     x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(s.nome, px, py); x.fillStyle = col; x.fillText(s.nome, px, py); return true; };
   // percorso del giorno
   const T = MP.tratte || [], fermi = new Set();
-  for (const t of (MP.dis ? [] : T)) { if (!t.pts) continue; x.beginPath(); for (let i = 0; i < t.pts.length; i += 2) { const px = X(t.pts[i]), py = Y(t.pts[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); }
-    x.strokeStyle = mpVar(MP_GR[t.g]); x.lineWidth = t.g === "treno" ? 5 : 4; x.setLineDash(t.retta ? [6, 5] : []); x.stroke(); x.setLineDash([]);
-    fermi.add(t.A.s); fermi.add(t.B.s); for (const v of t.V || []) if (v) fermi.add(v.s); }
+  // (19/12, Cesare) un colore per treno; dove più tratte passano sullo stesso binario le linee si affiancano
+  const LW = 4, visibili = (MP.dis ? [] : T).filter(t=>t.pts);
+  visibili.forEach(t=>{ x.strokeStyle = mpVar(t.col || MP_GR[t.g]); x.lineWidth = LW; x.lineCap = "round"; x.setLineDash(t.retta ? [6, 5] : []);
+    for (let i = 2; i < t.pts.length; i += 2) { const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t];
+      const sp = (L.indexOf(t) - (L.length - 1)/2) * (LW + 1), vv = bx - ax < 0 || (bx === ax && by < ay) ? -1 : 1, dx = (bx - ax)*vv, dy = (by - ay)*vv, l = Math.hypot(dx, dy) || 1, ox = -dy/l*sp, oy = dx/l*sp; // stesso lato qualunque sia il verso di marcia
+      x.beginPath(); x.moveTo(ax + ox, ay + oy); x.lineTo(bx + ox, by + oy); x.stroke(); }
+    x.setLineDash([]); fermi.add(t.A.s); fermi.add(t.B.s); for (const v of t.V || []) if (v) fermi.add(v.s); });
   if (MP.dis) { const D = MP.dis, pp = D.perc; // itinerario che si sta disegnando: giallo, punti numerati
     if (pp && pp.pts.length) { x.beginPath(); for (let i = 0; i < pp.pts.length; i += 2) { const px = X(pp.pts[i]), py = Y(pp.pts[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.strokeStyle = C.acc; x.lineWidth = 5; x.setLineDash(D.retta ? [6, 5] : []); x.stroke(); x.setLineDash([]); }
     D.punti.forEach((s, i)=>{ x.beginPath(); x.arc(X(s.x), Y(s.y), 9, 0, 7); x.fillStyle = C.acc; x.fill(); x.fillStyle = C.bg; x.font = "700 13px " + mpVar("--f-tit"); x.textAlign = "center"; x.fillText(String(i + 1), X(s.x), Y(s.y) + 4.5); x.textAlign = "start"; });
@@ -3940,14 +3944,14 @@ function renderMappa(){
   const g = MP.giorno || (MP.giorno = S && S.data || oggi()); $("mpGg").textContent = dataIt(g);
   if (!MP.rete) { $("mpSt").hidden = false; $("mpSt").textContent = MP.err || "Carico la mappa…"; mpCarica().then(()=>{ MP.vista = null; renderMappa(); }).catch(()=>{ $("mpSt").textContent = MP.err; }); return; }
   $("mpSt").hidden = true;
-  MP.tratte = mpTratte(g); const T = MP.tratte;
+  MP.tratte = mpTratte(g); const T = MP.tratte; mpColori(T); mpVicine(T);
   if (!MP.vista) { requestAnimationFrame(()=>{ const b = mpBoxTratte(T); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } }); }
   // percorso del giorno
   const L = $("mpTr"); L.textContent = "";
   if (!T.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = giornoInfo(g) ? "In questo turno non ci sono tratte da una località a un'altra (treno, scorta, vettura, auto)." : "Nessun turno in questo giorno."; L.append(p); }
   let tot = {treno:0, scorta:0, vettura:0, auto:0};
   for (const t of T) { const r = document.createElement("div"); r.className = "mpR";
-    const i = document.createElement("i"); i.style.background = "var(" + MP_GR[t.g] + ")"; if (t.retta) i.className = "tr";
+    const i = document.createElement("i"); i.style.background = "var(" + (t.col || MP_GR[t.g]) + ")"; if (t.retta) i.className = "tr";
     const tx = document.createElement("div"); const n = document.createElement("b"); n.textContent = t.a.tipo + (t.a.treno ? " " + t.a.treno : "");
     const sm = document.createElement("small");
     if (t.vuota) sm.append("Località non scritte"); else { sm.append(mpLuogo(t.da, t.A)); for (let j = 0; j < (t.a.via || []).length; j++) sm.append(" → ", mpLuogo(t.a.via[j], t.V[j])); sm.append(" → ", mpLuogo(t.al, t.B)); }
@@ -4049,6 +4053,22 @@ function mpVelStorico(a){
     if (ult.length) { const min = ult.reduce((s, x)=>s + x[1], 0) / ult.length; ris = {v: p.km / min * 60, n: ult.length, km: p.km, min}; } }
   mpVelCache.set(ch, ris); return ris;
 }
+
+// (19/12, Cesare) colori dei treni del turno: ogni numero di treno il suo colore (solo colori dei dati dello stile), scorta e vettura restano col loro
+const MP_COL_TRENI = ["--c-treno", "--warn", "--c-acc", "--c-pa"];
+function mpColori(T){ const nr = []; for (const t of T) if (t.g === "treno") { const k = t.a.treno || "#" + t.idx; if (!nr.includes(k)) nr.push(k); t.col = MP_COL_TRENI[nr.indexOf(k) % MP_COL_TRENI.length]; } }
+// (19/12, Cesare) tratte che passano sullo stesso tratto (anche su binari paralleli): per ogni segmento, l'elenco delle tratte vicine (entro ~60 m)
+// e la stessa direzione; nel disegno si affiancano in quest'ordine
+function mpVicine(T){ const V = T.filter(t=>t.pts), C = 400, gr = new Map();
+  V.forEach(t=>{ for (let i = 2; i < t.pts.length; i += 2) { const x0 = Math.min(t.pts[i-2], t.pts[i]), x1 = Math.max(t.pts[i-2], t.pts[i]), y0 = Math.min(t.pts[i-1], t.pts[i+1]), y1 = Math.max(t.pts[i-1], t.pts[i+1]);
+    for (let cx = Math.floor(x0/C); cx <= Math.floor(x1/C); cx++) for (let cy = Math.floor(y0/C); cy <= Math.floor(y1/C); cy++) { const k = cx + "," + cy; (gr.get(k) || gr.set(k, []).get(k)).push([t, i]); } } });
+  for (const t of V) { t.vic = []; const sc = 1/Math.cos(mpLat(t.pts[1])*Math.PI/180), lim = 60*sc;
+    for (let i = 2; i < t.pts.length; i += 2) { const mx = (t.pts[i-2] + t.pts[i])/2, my = (t.pts[i-1] + t.pts[i+1])/2, ang = Math.atan2(t.pts[i+1] - t.pts[i-1], t.pts[i] - t.pts[i-2]), L = [t];
+      for (const [u, h] of gr.get(Math.floor(mx/C) + "," + Math.floor(my/C)) || []) { if (u === t || L.includes(u)) continue;
+        const ax = u.pts[h-2], ay = u.pts[h-1], dx = u.pts[h] - ax, dy = u.pts[h+1] - ay, l2 = dx*dx + dy*dy, q = l2 ? Math.max(0, Math.min(1, ((mx - ax)*dx + (my - ay)*dy)/l2)) : 0;
+        if (Math.hypot(mx - ax - q*dx, my - ay - q*dy) > lim) continue;
+        const da = Math.abs(Math.sin(Math.atan2(dy, dx) - ang)); if (da > 0.5) continue; L.push(u); }
+      L.sort((a, b)=>T.indexOf(a) - T.indexOf(b)); t.vic.push(L); } } }
 }
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
