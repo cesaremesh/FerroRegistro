@@ -2,13 +2,14 @@
 """Costruisce mappa/rete.json: rete ferroviaria stilizzata di Italia e Svizzera (dati OpenStreetMap, licenza ODbL).
 Uso: python3 costruisci_rete.py filtrato.osm.pbf ../mappa/rete.json
 L'ingresso è un estratto OSM già filtrato con osmium (vedi .github/workflows/mappa.yml).
-Tiene: binari di linea (railway=rail/narrow_gauge senza service=yard/siding/crossover), stazioni, fermate, scali.
+Tiene: binari di linea (railway=rail/narrow_gauge senza service=yard; sidings e crossover solo per i percorsi), stazioni, fermate, scali.
 Uscita: grafo leggero (nodi = incroci/estremi, archi = tratte semplificate) per disegno, percorsi e km."""
 import json, math, sys, datetime, osmium
 
 Q = 2e-5                 # passo delle coordinate salvate (gradi): ~2 m
 TOLL = 12.0              # semplificazione delle linee (metri)
-SCARTA_SERVICE = {"yard", "siding", "crossover"}
+SCARTA_SERVICE = {"yard"}
+SOLO_GRAFO = {"siding", "crossover"}   # binari di raccordo tra i binari di linea: servono ai percorsi, non si disegnano (classe +64)
 NO_STAZ = {"subway", "light_rail", "monorail", "funicular", "tram"}
 
 vie, staz = [], []
@@ -25,6 +26,7 @@ class H(osmium.SimpleHandler):
             if t.get("electrified", "no") not in ("no", "rail"): cls |= 8   # rail = terza rotaia (metro): raro
             if t.get("highspeed") == "yes": cls |= 16
             if t.get("service") == "spur": cls |= 32
+            if t.get("service") in SOLO_GRAFO: cls |= 64
             vie.append((pts, cls))
         elif r in ("station", "halt", "yard", "service_station") and t.get("station") not in NO_STAZ:
             try:
