@@ -756,6 +756,9 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mpDbB{display:flex;gap:8px;margin-top:8px}
 .mpDbB button{flex:1}
 #fLocH[hidden]{display:none}
+#bGpsS{margin-top:8px;width:100%}
+#bGpsS.on{color:var(--acc);border-color:var(--acc)}
+#bGpsS[hidden],#gpsN[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="font/font.css">
 <meta name="apple-mobile-web-app-title" content="FerroRegistro"><meta name="application-name" content="FerroRegistro">
@@ -1022,8 +1025,9 @@ function stima(c, now){
   let rem = dur ? Math.max(0, dur - (el - ferm)) : null;
   const last = (c.eventi||[]).filter(e=>e.tipo==="pos").slice(-1)[0];
   if (last) rem = Math.max(0, last.rem - ((now - D(last.ora))/60000 - (ferm - (last.fermo||0))));
+  let gps = null; try { gps = mpGpsResto(c, now, vel, dur, el, ferm); if (gps && gps.rem != null) rem = gps.rem; } catch(e) { gps = null; } // (19/12) posizione GPS
   const pct = dur ? Math.min(99, Math.max(0, Math.round(100*(1 - rem/dur)))) : 0;
-  return {pct, rem, el, eta: rem!=null ? new Date(now.getTime()+rem*60000) : null, vel};
+  return {pct, rem, el, eta: rem!=null ? new Date(now.getTime()+rem*60000) : null, vel, gps};
 }
 const inCorso = () => S.seq.findIndex(a=>a.stato==="corso");
 // regola: una sola attività in corso. Se i dati ne hanno di più, resta in corso l'ultima avviata; le altre finiscono quando inizia la successiva
@@ -1524,6 +1528,7 @@ function renderAtt(){
   $("bE").hidden = !(a.da || a.a); $("eA").textContent = a.da||""; $("eB").textContent = a.a||"";
   $("pos1").textContent = (sel+1) + " di " + S.seq.length;
   $("bPrev").disabled = sel===0; $("bNext").disabled = sel===S.seq.length-1;
+  try { mpGpsTasto(a); } catch(e) {} // (19/12) tasto della stima con la posizione
   const st = $("st"); st.className = "st"; $("track").classList.remove("regola"); $("knob").hidden = true;
   if (!s) { $("fill").style.width="0"; $("nP").textContent="0%"; $("nR").textContent = a.dur ? mins(a.dur) : "--"; $("nRl").textContent="previsti"; $("nE").textContent = a.p_fine ? hm(D(a.p_fine)) : "--:--"; st.textContent = "Tocca Inizia quando cominci."; }
   else {
@@ -1535,7 +1540,7 @@ function renderAtt(){
     else if (fineProg(a) && s.eta && Math.abs(s.eta - fineProg(a)) < 12*3600000) { // scostamento: -N anticipo, 0 in orario, +N in rosso ritardo (formato scelto da Cesare)
       const late = Math.round((s.eta - fineProg(a))/60000), b = document.createElement("b");
       b.className = "dev" + (late>0 ? " rit" : late<0 ? " ant" : ""); b.textContent = late>0 ? `+${late}'` : late<0 ? `-${-late}'` : "0";
-      st.textContent = (a.fine ? "Fine " : "Fine stimata ") + hm(s.eta) + ` · prog. ${hm(fineProg(a))} · `; st.append(b); if (s.vel && !a.fine) st.append(` · media reale ${Math.round(s.vel.v)} km/h su ${s.vel.n} ${s.vel.n === 1 ? "viaggio" : "viaggi"}`);
+      st.textContent = (a.fine ? "Fine " : "Fine stimata ") + hm(s.eta) + ` · prog. ${hm(fineProg(a))} · `; st.append(b); if (s.vel && !a.fine) st.append(` · media reale ${Math.round(s.vel.v)} km/h su ${s.vel.n} ${s.vel.n === 1 ? "viaggio" : "viaggi"}`); if (s.gps && !a.fine) st.append(s.gps.fuori ? " · posizione lontana dal percorso" : ` · GPS: mancano ${String(Math.round(s.gps.resto*10)/10).replace(".", ",")} km`);
       if (false) { // tasto "In orario" (richiesta Cesare): porta la barra al punto che dà fine = fine programmata
         const bo = document.createElement("button"); bo.className = "sm inorario"; bo.type = "button"; bo.textContent = "In orario"; bo.title = "Regola la barra per finire alle " + hm(fineProg(a));
         bo.addEventListener("click", ()=>{ const now = new Date(), rem = Math.max(0, (fineProg(a) - now)/60000), pct = Math.min(100, Math.max(0, Math.round(100*(1 - rem/a.dur))));
@@ -4069,6 +4074,44 @@ function mpVicine(T){ const V = T.filter(t=>t.pts), C = 400, gr = new Map();
         if (Math.hypot(mx - ax - q*dx, my - ay - q*dy) > lim) continue;
         const da = Math.abs(Math.sin(Math.atan2(dy, dx) - ang)); if (da > 0.5) continue; L.push(u); }
       L.sort((a, b)=>T.indexOf(a) - T.indexOf(b)); t.vic.push(L); } } }
+// (19/12, Cesare) STIMA D'ARRIVO CON IL GPS: nell'Attività in corso (treno, scorta, vettura) il tasto "Stima con la posizione" accende il GPS
+// finché l'app è aperta: la posizione si proietta sul percorso della tratta, i km che mancano / velocità (media reale, o quella
+// tenuta finora, o quella del programmato) danno l'arrivo. Si spegne da solo a schermo spento, a fine attività o col tasto. Niente viene salvato.
+const MPG = {id:null, u:null, fix:null, err:"", perc:new Map()};
+function mpGpsStimaAvvia(a){
+  if (!navigator.geolocation) { MPG.err = "Questo telefono non dà la posizione all'app."; return; }
+  if (MPG.id != null) mpGpsStimaFerma(); MPG.u = a.u; MPG.err = ""; if (!MP.rete) mpCarica().catch(()=>{});
+  MPG.id = navigator.geolocation.watchPosition(p=>{ const c = p.coords; MPG.fix = {x:mpX(c.longitude), y:mpY(c.latitude), lat:c.latitude, acc:c.accuracy || 0, t:Date.now()}; try { renderTutto(); } catch(e) {} },
+    e=>{ MPG.err = e.code === 1 ? "Posizione non permessa: consentila a FerroRegistro nelle impostazioni del telefono." : "Posizione non disponibile ora (segnale GPS assente?)."; mpGpsStimaFerma(); try { renderTutto(); } catch(x) {} },
+    {enableHighAccuracy:true, maximumAge:15000, timeout:60000});
+}
+function mpGpsStimaFerma(){ if (MPG.id != null) { try { navigator.geolocation.clearWatch(MPG.id); } catch(e) {} } MPG.id = null; MPG.fix = null; MPG.u = null; }
+document.addEventListener("visibilitychange", ()=>{ if (document.hidden && MPG.id != null) { mpGpsStimaFerma(); MPG.err = "Posizione spenta a schermo spento: riaccendila quando riapri."; } });
+function mpGpsResto(c, now, vel, dur, el, ferm){
+  if (MPG.id == null || MPG.u !== c.u || !MPG.fix || Date.now() - MPG.fix.t > 180000 || !MP || !MP.rete) return null;
+  const ch = mpChiaveTratta(c); let P = MPG.perc.get(ch);
+  if (P === undefined) { const A = mpTrova(c.da), B = mpTrova(c.a), V = (c.via || []).map(mpTrova); P = A && B && !V.some(v=>!v) ? mpTrattaPunti([A.s, ...V.map(v=>v.s), B.s]) : null; MPG.perc.set(ch, P); }
+  if (!P || P.pts.length < 4) return null;
+  const f = MPG.fix, cl = Math.cos(f.lat*Math.PI/180); let best = null, cum = 0, tot = 0;
+  for (let i = 2; i < P.pts.length; i += 2) { const ax = P.pts[i-2], ay = P.pts[i-1], dx = P.pts[i] - ax, dy = P.pts[i+1] - ay, l2 = dx*dx + dy*dy, l = Math.sqrt(l2) * cl;
+    const t = l2 ? Math.max(0, Math.min(1, ((f.x - ax)*dx + (f.y - ay)*dy)/l2)) : 0, d = Math.hypot(f.x - ax - t*dx, f.y - ay - t*dy) * cl;
+    if (!best || d < best.d) best = {d, fatto: cum + t*l}; cum += l; }
+  tot = cum; if (!best || best.d > 2000) return {fuori:true};
+  const resto = Math.max(0, tot - best.fatto) / 1000, fatto = best.fatto / 1000, att = el - ferm;
+  const v = vel ? vel.v : fatto > 3 && att > 5 ? fatto / att * 60 : dur ? (tot/1000) / dur * 60 : null;
+  if (!v || v < 5) return {resto};
+  return {resto, v, rem: Math.max(0, resto / v * 60 - (Date.now() - f.t)/60000)};
+}
+function mpGpsTasto(a){ let b = $("bGpsS"), n = $("gpsN");
+  if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "sm"; b.id = "bGpsS"; n = document.createElement("p"); n.className = "hint"; n.id = "gpsN"; $("st").after(b, n);
+    b.addEventListener("click", ()=>{ const x = S && S.seq && S.seq[sel]; if (!x) return; if (MPG.id != null && MPG.u === x.u) mpGpsStimaFerma(); else mpGpsStimaAvvia(x); renderTutto(); }); }
+  if (MPG.u && (!a || a.u === MPG.u) && a && a.stato !== "corso") mpGpsStimaFerma();
+  const ok = a && a.stato === "corso" && ["treno","scorta","vettura"].includes(gruppo(a.tipo)) && a.da && a.a;
+  b.hidden = !ok; n.hidden = !ok || !(MPG.err || (MPG.id != null && MPG.u === a.u));
+  if (!ok) return; const on = MPG.id != null && MPG.u === a.u; b.classList.toggle("on", on);
+  b.textContent = on ? "Posizione accesa: tocca per spegnere" : "Stima con la posizione";
+  n.textContent = MPG.err || (on ? (MPG.fix ? "Arrivo stimato con la posizione (usata solo mentre l'app è aperta, non viene salvata)." : "Cerco la posizione…") : "");
+}
 }
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
