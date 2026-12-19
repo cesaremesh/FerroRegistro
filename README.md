@@ -6,5 +6,5 @@ I file di questo repository sono generati: non modificarli a mano.
 ## Mappa ferroviaria
 La scheda Mappa usa una rete stilizzata di Italia e Svizzera in `mappa/` (binari di linea, stazioni, fermate, scali; confini e laghi).
 Dati © OpenStreetMap contributors, licenza [ODbL](https://www.openstreetmap.org/copyright).
-- `mappa/rete.json` si rifà con il workflow *Mappa ferroviaria* (Actions › Run workflow): scarica gli estratti Geofabrik, filtra con osmium e lancia `dati-mappa/costruisci_rete.py`.
+- `mappa/indice.json` e i riquadri `mappa/r/` si rifanno con il workflow *Mappa ferroviaria* (Actions › Run workflow): scarica gli estratti Geofabrik, filtra con osmium, lancia `dati-mappa/costruisci_rete.py` e divide la rete in riquadri da 1 grado con `dati-mappa/riquadri.py` (l'app carica solo quelli intorno alla base operativa).
 - `mappa/contorni.json` (terra e laghi, da Overture Maps, anch'essi ODbL) si rifà di rado con `dati-mappa/costruisci_contorni.py`.
