@@ -727,8 +727,17 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;top:50%;width:min(62v
 .mpSel[hidden]{display:none}
 .mpSel b{font:600 20px/1.1 var(--f-tit);letter-spacing:.02em;color:var(--acc)}
 .mpSel small{font-size:13px;color:var(--mut)}
-#mpPos{margin-top:8px}
-#mpPos[hidden]{display:none}
+.mpPer{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.mpPer button.on{color:var(--acc);border-color:var(--acc)}
+.mpPos{position:absolute;left:8px;right:60px;bottom:40px;background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:var(--r-s);padding:4px 8px;font-size:13px;color:var(--ink)}
+.mpPos.poco{border-left-color:var(--warn)}
+.mpPos[hidden]{display:none}
+#vR .mpCtl{display:block;width:100%;margin-top:8px;text-align:left;text-transform:none;letter-spacing:0;font:600 14px var(--f-txt);color:var(--ink);background:rgba(240,144,30,.14);border:0;border-left:4px solid var(--warn);border-radius:var(--r-s);padding:8px 12px;min-height:44px}
+.mpCtl[hidden],.mpCtlL[hidden]{display:none}
+.mpCtlL{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:4px 12px;margin-top:4px}
+.mpCtlR{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.mpCtlR:first-child{border-top:0}
+.mpCtlR small{display:block;font-size:13px;color:var(--mut)}
 .mpR{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin-top:8px}
 .mpR i{align-self:stretch;border-radius:2px}
 .mpR i.tr{background:repeating-linear-gradient(180deg,var(--c-sp) 0 6px,transparent 6px 10px)!important}
@@ -931,23 +940,23 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <p class="hint">1. Tieni premuto un giorno nel Mese (o apri il turno) e scegli Metti su FerroMercato: scegli la fascia da liberare e condividi nel gruppo. 2. I colleghi aprono il link: l'app dice se il loro turno lascia libera la fascia e se va bene col CCNL, e possono offrirlo. 3. Apri i link delle offerte: le confronti qui sotto la tua richiesta, con la differenza di indennità. 4. Scegli tu: il collega scelto riceve la conferma. 5. Dopo l'approvazione della Sala Operativa, tutti e due toccate Applica: il turno di prima resta conservato e si può rimettere.</p>
 </section>
 <section id="vR" hidden>
-  <div class="mpD"><button type="button" class="sm" id="mpSx" aria-label="Giorno prima"><i class="fi sx" aria-hidden="true"></i></button><span id="mpGg"></span><button type="button" class="sm" id="mpDx" aria-label="Giorno dopo"><i class="fi dx" aria-hidden="true"></i></button></div>
+  <div class="mpPer" id="mpPer" role="group" aria-label="Periodo"><button type="button" class="sm" data-p="g">Giorno</button><button type="button" class="sm" data-p="s">Settimana</button><button type="button" class="sm" data-p="m">Mese</button></div>
+  <div class="mpD"><button type="button" class="sm" id="mpSx" aria-label="Periodo prima"><i class="fi sx" aria-hidden="true"></i></button><span id="mpGg"></span><button type="button" class="sm" id="mpDx" aria-label="Periodo dopo"><i class="fi dx" aria-hidden="true"></i></button></div>
   <div class="mpDb" id="mpDb" hidden><div id="mpDbT" role="status"></div><div class="mpDbB"><button type="button" class="sm" id="mpDbU">Togli ultimo</button><button type="button" class="sm" id="mpDbX">Annulla</button><button type="button" class="sm go" id="mpDbF">Fatto</button></div></div>
   <div class="mpW" id="mpW">
     <canvas id="mpCv" aria-label="Mappa ferroviaria di Italia e Svizzera"></canvas>
     <div class="mpSt" id="mpSt" hidden></div>
     <div class="mpQ"><input id="mpQ" type="search" placeholder="Cerca stazione, fermata o scalo" aria-label="Cerca stazione" autocomplete="off"><div class="mpQL" id="mpQL" hidden></div></div>
     <div class="mpZ"><button type="button" id="mpPiu" aria-label="Avvicina"><i class="fi piu" aria-hidden="true"></i></button><button type="button" id="mpMeno" aria-label="Allontana"><i class="fi meno" aria-hidden="true"></i></button><button type="button" id="mpTut" aria-label="Tutto il percorso"><i class="fi tutto" aria-hidden="true"></i></button><button type="button" id="mpGps" aria-label="La mia posizione"><i class="fi gps" aria-hidden="true"></i></button></div>
+    <div class="mpPos" id="mpPos" role="status" hidden></div>
   </div>
   <div class="mpSel" id="mpSel" hidden></div>
-  <div class="gCo" id="mpPos" role="status" hidden></div>
-  <h3 class="yH">Percorso del giorno</h3>
-  <div id="mpTr"></div>
-  <p class="hint" id="mpTot"></p>
-  <h3 class="yH" id="mpMeseT">Km del mese</h3>
+  <button type="button" class="mpCtl" id="mpCtl" aria-expanded="false" hidden></button>
+  <div class="mpCtlL" id="mpCtlL" hidden></div>
+  <h3 class="yH" id="mpRiT">Km del giorno</h3>
   <div class="mpK" id="mpMese"></div>
-  <div class="gCo poco" id="mpMan" hidden></div>
-  <p class="hint">Km lungo i binari tra le località delle attività (treno, scorta, vettura); l'auto in linea d'aria. Le località si riconoscono dal nome: se una è sbagliata, toccala e scegli la stazione giusta (vale per tutti i turni). La posizione si usa solo mentre questa pagina è aperta e non esce dal telefono.</p>
+  <div id="mpTopB" hidden><h3 class="yH">Tratte più frequenti</h3><div id="mpTop"></div></div>
+  <div id="mpTrB"><h3 class="yH">Tratte del giorno</h3><div id="mpTr"></div></div>
   <p class="hint" id="mpFonte"></p>
 </section>
 <p class="hint" id="save">Salvataggio: in attesa.</p>
@@ -3898,7 +3907,13 @@ function mpDisegna(){
   // percorso del giorno
   const T = MP.tratte || [], fermi = new Set();
   // (19/12, Cesare) un colore per treno; dove più tratte passano sullo stesso binario le linee si affiancano
-  const LW = 4, visibili = (MP.dis ? [] : T).filter(t=>t.pts);
+  const LW = 4, visibili = (MP.dis || MP.per !== "g" ? [] : T).filter(t=>t.pts);
+  if (MP.per !== "g" && MP.P) { const P = MP.P, gr = new Map(); // più passaggi = linea più spessa (da 2 a 9 px)
+    for (const sg of P.seg.values()) { const w = Math.round(2 + 7*Math.sqrt((sg.n - 1)/Math.max(1, P.segMax - 1))), ch = sg.g + "|" + w + "|" + (sg.retta ? 1 : 0); (gr.get(ch) || gr.set(ch, []).get(ch)).push(sg); }
+    for (const [ch, L] of [...gr.entries()].sort((a, b)=>+a[0].split("|")[1] - +b[0].split("|")[1])) { const [gg, w, rt] = ch.split("|"); x.beginPath();
+      for (const sg of L) { x.moveTo(X(sg.p[0]), Y(sg.p[1])); x.lineTo(X(sg.q[0]), Y(sg.q[1])); }
+      x.strokeStyle = mpVar(MP_GR[gg]); x.lineWidth = +w; x.lineCap = "round"; x.lineJoin = "round"; x.setLineDash(rt === "1" ? [6, 5] : []); x.stroke(); }
+    x.setLineDash([]); for (const t of T) if (t.pts) { fermi.add(t.A.s); fermi.add(t.B.s); } }
   visibili.forEach(t=>{ x.strokeStyle = mpVar(t.col || MP_GR[t.g]); x.lineWidth = LW; x.lineCap = "round"; x.setLineDash(t.retta ? [6, 5] : []);
     for (let i = 2; i < t.pts.length; i += 2) { const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t];
       const sp = (L.indexOf(t) - (L.length - 1)/2) * (LW + 1), vv = bx - ax < 0 || (bx === ax && by < ay) ? -1 : 1, dx = (bx - ax)*vv, dy = (by - ay)*vv, l = Math.hypot(dx, dy) || 1, ox = -dy/l*sp, oy = dx/l*sp; // stesso lato qualunque sia il verso di marcia
@@ -3987,8 +4002,8 @@ function mpGpsAvvia(){
 }
 function mpGpsFerma(){ if (MP.gpsId != null) { try { navigator.geolocation.clearWatch(MP.gpsId); } catch(e) {} } MP.gpsId = null; const b = $("mpGps"); if (b) b.classList.remove("on"); }
 function mpGpsTesto(){ const el = $("mpPos"); if (!el) return; const g = MP.gps;
-  if (MP.gpsErr) { el.className = "gCo poco"; el.textContent = MP.gpsErr; el.hidden = false; return; }
-  if (!g || MP.gpsId == null) { el.hidden = true; return; } el.hidden = false; el.className = "gCo";
+  if (MP.gpsErr) { el.className = "mpPos poco"; el.textContent = MP.gpsErr; el.hidden = false; return; }
+  if (!g || MP.gpsId == null) { el.hidden = true; return; } el.hidden = false; el.className = "mpPos";
   const R = MP.rete; let vic = null, dv = Infinity; for (const s of R.S) { const d = Math.hypot(s.x - g.x, s.y - g.y); if (d < dv) { dv = d; vic = s; } }
   const m = dv * Math.cos(g.lat*Math.PI/180), dist = m < 1000 ? Math.round(m/10)*10 + " m" : mpKm(m/1000);
   el.textContent = (g.ag ? "Sulla linea, " : "Lontano dai binari, ") + dist + " da " + vic.nome + (g.acc > 100 ? " (precisione " + Math.round(g.acc) + " m)" : ""); }
@@ -3996,37 +4011,76 @@ document.addEventListener("visibilitychange", ()=>{ if (document.hidden) mpGpsFe
 window.addEventListener("hashchange", ()=>{ if (location.hash !== "#mappa") mpGpsFerma(); });
 
 // --- pagina ---
+// (19/12, Cesare) SCHEDA MAPPA = VISTA D'INSIEME: periodo Giorno / Settimana / Mese. Settimana e mese mostrano tutte le linee fatte,
+// più spesse dove si passa più spesso; sotto i km del periodo e le 3 tratte più frequenti con la media reale; l'elenco delle tratte
+// (con Disegna) solo nel Giorno; le località incerte o non trovate raccolte in un'unica riga "N località da controllare".
+MP.per = "g";
+function mpGiorniPer(g){ const d0 = new Date(dataDi(g) + "T12:00");
+  if (MP.per === "g") return [g];
+  if (MP.per === "m") return mpGiorniMese(dataDi(g).slice(0, 7));
+  const lun = new Date(d0); lun.setDate(d0.getDate() - (d0.getDay() + 6) % 7); const ks = [];
+  for (let i = 0; i < 7; i++) { const d = new Date(lun); d.setDate(lun.getDate() + i); const k = kDi(d); ks.push(k); if (giornoInfo(id2(k))) ks.push(id2(k)); } return ks; }
+function mpTitoloPer(g){ const d0 = new Date(dataDi(g) + "T12:00");
+  if (MP.per === "g") return dataIt(g);
+  if (MP.per === "m") return MESI[d0.getMonth()] + " " + d0.getFullYear();
+  const lun = new Date(d0); lun.setDate(d0.getDate() - (d0.getDay() + 6) % 7); const dom = new Date(lun); dom.setDate(lun.getDate() + 6);
+  return "Settimana " + lun.getDate() + (lun.getMonth() !== dom.getMonth() ? " " + MESI[lun.getMonth()].slice(0, 3) : "") + " - " + dom.getDate() + " " + MESI[dom.getMonth()].slice(0, 3); }
+function mpSposta(dir){ if (MP.dis) mpDisChiudi(); const d = new Date(dataDi(MP.giorno) + "T12:00");
+  if (MP.per === "g") d.setDate(d.getDate() + dir); else if (MP.per === "s") d.setDate(d.getDate() + 7*dir); else { d.setDate(1); d.setMonth(d.getMonth() + dir); }
+  MP.giorno = kDi(d); MP.vista = null; renderMappa(); }
+function mpRaccogli(ks){ // tratte del periodo, km per gruppo, località da controllare, tratte ripetute, segmenti con passaggi
+  const R = {T:[], tot:{treno:0, scorta:0, vettura:0, auto:0}, ctl:new Map(), rip:new Map(), seg:new Map(), segMax:1};
+  for (const k of ks) for (const t of (MP.per === "g" ? MP.tratte : mpTratte(k))) { if (t.vuota) continue; R.T.push(t); if (t.km != null) R.tot[t.g] += t.km;
+    [[t.da, t.A], ...(t.a.via || []).map((v, j)=>[v, t.V && t.V[j]]), [t.al, t.B]].forEach(([tx, m])=>{ if (tx && (!m || !m.certo)) R.ctl.set(mpNorm(tx), {tx, m}); });
+    if (!t.pts) continue;
+    const ch = t.g + "|" + [t.A.s.nome, ...(t.V || []).filter(Boolean).map(v=>v.s.nome), t.B.s.nome].join(">"), r = R.rip.get(ch) || {n:0, t}; r.n++; R.rip.set(ch, r);
+    for (let i = 2; i < t.pts.length; i += 2) { const a = [Math.round(t.pts[i-2]), Math.round(t.pts[i-1])], b = [Math.round(t.pts[i]), Math.round(t.pts[i+1])], [p, q] = a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]) ? [a, b] : [b, a];
+      const c = p.join(",") + ";" + q.join(","); let sg = R.seg.get(c); if (!sg) { sg = {p, q, n:0, g:t.g, retta:t.retta}; R.seg.set(c, sg); } sg.n++; if (t.g === "treno") { sg.g = "treno"; sg.retta = false; } if (sg.n > R.segMax) R.segMax = sg.n; } }
+  return R; }
 function renderMappa(){
-  const g = MP.giorno || (MP.giorno = S && S.data || oggi()); $("mpGg").textContent = dataIt(g);
+  const g = MP.giorno || (MP.giorno = S && S.data || oggi());
+  document.querySelectorAll("#mpPer button").forEach(b=>{ b.classList.toggle("on", b.dataset.p === MP.per); b.setAttribute("aria-pressed", b.dataset.p === MP.per); });
+  $("mpGg").textContent = mpTitoloPer(g);
   if (!MP.rete) { $("mpSt").hidden = false; $("mpSt").textContent = MP.err || "Carico la mappa…"; mpCarica().then(()=>{ MP.vista = null; renderMappa(); }).catch(()=>{ $("mpSt").textContent = MP.err; }); return; }
   $("mpSt").hidden = true;
-  MP.tratte = mpTratte(g); const T = MP.tratte; mpColori(T); mpVicine(T);
-  if (!MP.vista) { requestAnimationFrame(()=>{ const b = mpBoxTratte(T); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } }); }
-  // percorso del giorno
-  const L = $("mpTr"); L.textContent = "";
-  if (!T.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = giornoInfo(g) ? "In questo turno non ci sono tratte da una località a un'altra (treno, scorta, vettura, auto)." : "Nessun turno in questo giorno."; L.append(p); }
-  let tot = {treno:0, scorta:0, vettura:0, auto:0};
-  for (const t of T) { const r = document.createElement("div"); r.className = "mpR";
-    const i = document.createElement("i"); i.style.background = "var(" + (t.col || MP_GR[t.g]) + ")"; if (t.retta) i.className = "tr";
-    const tx = document.createElement("div"); const n = document.createElement("b"); n.textContent = t.a.tipo + (t.a.treno ? " " + t.a.treno : "");
-    const sm = document.createElement("small");
-    if (t.vuota) sm.append("Località non scritte"); else { sm.append(mpLuogo(t.da, t.A)); for (let j = 0; j < (t.a.via || []).length; j++) sm.append(" → ", mpLuogo(t.a.via[j], t.V[j])); sm.append(" → ", mpLuogo(t.al, t.B)); }
-    const dz = document.createElement("button"); dz.type = "button"; dz.className = "mpDz"; dz.textContent = t.vuota ? "Disegna sulla mappa" : "Ridisegna sulla mappa"; dz.addEventListener("click", ()=>mpDisInizia(t));
-    tx.append(n, sm, dz);
-    const km = document.createElement("span"); km.className = "mpKm"; km.textContent = t.km != null ? mpKm(t.km) : t.noRete ? "fuori rete" : "–";
-    r.append(i, tx, km); L.append(r); if (t.km != null) tot[t.g] += t.km; }
-  $("mpTot").textContent = T.length ? [["treno", "Condotta"], ["scorta", "Scorta"], ["vettura", "Vettura"], ["auto", "Auto (in linea d'aria)"]].filter(([k])=>tot[k] > 0).map(([k, n])=>n + " " + mpKm(tot[k])).join(" · ") : "";
-  // km del mese
-  const mese = g.slice(0,7), K = mpKmMese(mese), [yy, mm] = mese.split("-").map(Number);
-  $("mpMeseT").textContent = "Km di " + MESI[mm-1] + " " + yy;
+  MP.tratte = MP.per === "g" ? mpTratte(g) : []; const T = MP.tratte; mpColori(T); mpVicine(T);
+  const P = mpRaccogli(mpGiorniPer(g)); MP.P = P; if (MP.per !== "g") MP.tratte = P.T;
+  if (!MP.vista) { requestAnimationFrame(()=>{ const b = mpBoxTratte(MP.tratte); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } }); }
+  // km del periodo
+  const [yy, mm] = dataDi(g).split("-").map(Number);
+  $("mpRiT").textContent = MP.per === "g" ? "Km del giorno" : MP.per === "s" ? "Km della settimana" : "Km di " + MESI[mm-1] + " " + yy;
   const mk = $("mpMese"); mk.textContent = "";
-  for (const [k, n] of [["treno", "Condotta"], ["scorta", "Scorta"], ["vettura", "Vettura"], ["auto", "Auto"]].filter(([k])=>k === "treno" || K[k] > 0)) { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = mpKm(K[k]); const s = document.createElement("small"); s.textContent = n; d.append(b, s); mk.append(d); }
-  const man = $("mpMan"); man.textContent = ""; man.hidden = !K.mancano.size;
-  if (K.mancano.size) { man.append("Località non trovate sulla mappa (i loro km non sono contati): "); [...K.mancano].forEach((l, i)=>{ if (i) man.append(", "); const a = document.createElement("button"); a.type = "button"; a.className = "lk"; a.textContent = l; a.addEventListener("click", ()=>mpScegli(l)); man.append(a); }); man.append(". Toccane una per sceglierla."); if (MP.raggio) man.append(" Se è più lontana di " + MP.raggio + " km da " + MP.base.nome + ", allarga la rete caricata nelle impostazioni (Mappa)."); }
-  $("mpFonte").textContent = "Dati " + MP.rete.fonte + " · aggiornati al " + dataIt(MP.rete.data).replace(/^\S+ /, "") + (MP.raggio && MP.base ? " · rete caricata fino a " + MP.raggio + " km da " + MP.base.nome : "");
+  for (const [k, n] of [["treno", "Condotta"], ["scorta", "Scorta"], ["vettura", "Vettura"], ["auto", "Auto"]].filter(([k])=>k === "treno" || P.tot[k] > 0)) { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = mpKm(P.tot[k]); const s = document.createElement("small"); s.textContent = n + (k === "auto" ? " (in linea d'aria)" : ""); d.append(b, s); mk.append(d); }
+  // tratte più frequenti (settimana e mese)
+  const top = [...P.rip.values()].sort((a, b)=>b.n - a.n || b.t.km - a.t.km).slice(0, 3), tl = $("mpTop"); tl.textContent = ""; $("mpTopB").hidden = MP.per === "g" || !top.length;
+  for (const {n, t} of top) { const r = document.createElement("div"); r.className = "mpR"; const i = document.createElement("i"); i.style.background = "var(" + MP_GR[t.g] + ")"; if (t.retta) i.className = "tr";
+    const tx = document.createElement("div"), b = document.createElement("b"); b.textContent = [t.A.s.nome, ...(t.V || []).filter(Boolean).map(v=>v.s.nome), t.B.s.nome].join(" → ");
+    const sm = document.createElement("small"); let v = null; if (t.g !== "auto") try { v = mpVelStorico(t.a); } catch(e) {}
+    sm.textContent = n + (n === 1 ? " volta" : " volte") + " · " + (v ? "media reale " + Math.round(v.v) + " km/h su " + v.n + (v.n === 1 ? " viaggio" : " viaggi") : "media reale non ancora disponibile");
+    tx.append(b, sm); const km = document.createElement("span"); km.className = "mpKm"; km.textContent = mpKm(t.km); r.append(i, tx, km); tl.append(r); }
+  // elenco delle tratte: solo nel giorno
+  $("mpTrB").hidden = MP.per !== "g"; const L = $("mpTr"); L.textContent = "";
+  if (MP.per === "g") {
+    if (!T.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = giornoInfo(g) ? "In questo turno non ci sono tratte da una località a un'altra (treno, scorta, vettura, auto)." : "Nessun turno in questo giorno."; L.append(p); }
+    for (const t of T) { const r = document.createElement("div"); r.className = "mpR";
+      const i = document.createElement("i"); i.style.background = "var(" + (t.col || MP_GR[t.g]) + ")"; if (t.retta) i.className = "tr";
+      const tx = document.createElement("div"); const n = document.createElement("b"); n.textContent = t.a.tipo + (t.a.treno ? " " + t.a.treno : "");
+      const sm = document.createElement("small");
+      if (t.vuota) sm.append("Località non scritte"); else { sm.append(mpLuogo(t.da, t.A)); for (let j = 0; j < (t.a.via || []).length; j++) sm.append(" → ", mpLuogo(t.a.via[j], t.V[j])); sm.append(" → ", mpLuogo(t.al, t.B)); }
+      const dz = document.createElement("button"); dz.type = "button"; dz.className = "mpDz"; dz.textContent = t.vuota ? "Disegna sulla mappa" : "Ridisegna sulla mappa"; dz.addEventListener("click", ()=>mpDisInizia(t));
+      tx.append(n, sm, dz);
+      const km = document.createElement("span"); km.className = "mpKm"; km.textContent = t.km != null ? mpKm(t.km) : t.noRete ? "fuori rete" : "–";
+      r.append(i, tx, km); L.append(r); } }
+  // località da controllare, in un'unica riga
+  const ctl = [...P.ctl.values()], cb = $("mpCtl"), cl = $("mpCtlL"); cb.hidden = !ctl.length; cl.textContent = "";
+  if (!ctl.length) { cl.hidden = true; cb.setAttribute("aria-expanded", "false"); }
+  cb.textContent = ctl.length + (ctl.length === 1 ? " località da controllare" : " località da controllare");
+  for (const {tx, m} of ctl) { const r = document.createElement("div"); r.className = "mpCtlR"; const b = document.createElement("button"); b.type = "button"; b.className = "lk"; b.textContent = tx; b.addEventListener("click", ()=>mpScegli(tx));
+    const sm = document.createElement("small"); sm.textContent = m ? "presa come " + m.s.nome + ": tocca per confermare o correggere" : "non trovata sulla mappa" + (MP.raggio ? " (forse oltre i " + MP.raggio + " km dalla base)" : "") + ": tocca per sceglierla"; r.append(b, sm); cl.append(r); }
+  $("mpFonte").textContent = "Dati " + MP.rete.fonte + " · aggiornati al " + dataIt(MP.rete.data).replace(/^\S+ /, "") + (MP.raggio && MP.base ? " · rete caricata fino a " + MP.raggio + " km da " + MP.base.nome : "") + " · la posizione si usa solo con la pagina aperta e non esce dal telefono.";
   mpGpsTesto(); mpInfo(); mpRidisegna();
 }
-function mpLuogo(testo, m){ const b = document.createElement("button"); b.type = "button"; b.className = "lk" + (m && m.certo ? "" : " dub"); b.textContent = m ? m.s.nome : testo + " ?";
+function mpLuogo(testo, m){ const b = document.createElement("button"); b.type = "button"; b.className = "lk"; b.textContent = m ? m.s.nome : testo + " ?";
   b.title = m ? (m.certo ? "" : "Scelta automatica: tocca per correggere") : "Non trovata: tocca per sceglierla"; b.addEventListener("click", ()=>mpScegli(testo)); return b; }
 // (19/12, Cesare) ITINERARIO DISEGNATO: tocchi partenza, passaggi e arrivo; tra un tocco e l'altro si seguono i binari.
 // Fatto → Da, A e i passaggi (a.via, nomi esatti della mappa) vanno nell'attività, sul turno salvato o sul programmato.
@@ -4067,8 +4121,10 @@ function mpCerca(){ const q = $("mpQ").value, L = $("mpQL"); L.textContent = "";
   $("mpMeno").addEventListener("click", ()=>{ MP.vista.s = Math.max(2e-5, MP.vista.s/2); mpRidisegna(); });
   $("mpTut").addEventListener("click", ()=>{ const b = mpBoxTratte(MP.tratte || []); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } });
   $("mpGps").addEventListener("click", ()=>{ if (MP.gpsId != null) { mpGpsFerma(); MP.gps = null; mpGpsTesto(); mpRidisegna(); } else mpGpsAvvia(); });
-  $("mpSx").addEventListener("click", ()=>{ if (MP.dis) mpDisChiudi(); const d = new Date(dataDi(MP.giorno) + "T12:00"); d.setDate(d.getDate() - 1); MP.giorno = kDi(d); MP.vista = null; renderMappa(); });
-  $("mpDx").addEventListener("click", ()=>{ if (MP.dis) mpDisChiudi(); const d = new Date(dataDi(MP.giorno) + "T12:00"); d.setDate(d.getDate() + 1); MP.giorno = kDi(d); MP.vista = null; renderMappa(); });
+  $("mpSx").addEventListener("click", ()=>mpSposta(-1));
+  $("mpDx").addEventListener("click", ()=>mpSposta(1));
+  document.querySelectorAll("#mpPer button").forEach(b=>b.addEventListener("click", ()=>{ if (MP.per === b.dataset.p) return; if (MP.dis) mpDisChiudi(); MP.per = b.dataset.p; MP.sel = null; MP.vista = null; renderMappa(); }));
+  $("mpCtl").addEventListener("click", ()=>{ const l = $("mpCtlL"); l.hidden = !l.hidden; $("mpCtl").setAttribute("aria-expanded", String(!l.hidden)); });
   $("mpQ").addEventListener("input", mpCerca);
   $("mpDbU").addEventListener("click", ()=>{ if (MP.dis) { MP.dis.punti.pop(); mpDisCalcola(); } });
   $("mpDbX").addEventListener("click", mpDisChiudi);
