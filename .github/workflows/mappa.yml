@@ -1,4 +1,4 @@
-# Ricostruisce i dati della mappa ferroviaria (mappa/rete.json) dagli estratti OpenStreetMap di Italia e Svizzera.
+# Ricostruisce i dati della mappa ferroviaria (mappa/indice.json e i riquadri mappa/r/) dagli estratti OpenStreetMap di Italia e Svizzera.
 # Si avvia a mano (Actions › Mappa ferroviaria › Run workflow) o quando cambia dati-mappa/. Il risultato viene salvato nel ramo.
 name: Mappa ferroviaria
 
@@ -39,12 +39,13 @@ jobs:
       - name: Rete stilizzata
         run: |
           mkdir -p mappa
-          python3 dati-mappa/costruisci_rete.py /tmp/osm/fer.osm.pbf mappa/rete.json
+          python3 dati-mappa/costruisci_rete.py /tmp/osm/fer.osm.pbf /tmp/rete.json
+          python3 dati-mappa/riquadri.py /tmp/rete.json mappa
       - name: Salva nel ramo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
-          git add mappa/rete.json
+          git add -A mappa/indice.json mappa/r
           git diff --cached --quiet && exit 0
           git commit -m "Mappa ferroviaria: dati OpenStreetMap aggiornati"
           git push
