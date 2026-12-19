@@ -1016,13 +1016,14 @@ const fineProg = a => D(a.p_fine) || (D(a.p_ini) && a.dur ? new Date(D(a.p_ini).
 function stima(c, now){
   if (!c || !c.inizio) return null;
   if (c.fine) return {pct:100, rem:0, el:(D(c.fine)-D(c.inizio))/60000, eta:D(c.fine)};
-  const dur = +c.dur || 0, ferm = (c.fermo||0) + (c.fermoDa ? (now - D(c.fermoDa))/60000 : 0);
+  let dur = +c.dur || 0, vel = null; const ferm = (c.fermo||0) + (c.fermoDa ? (now - D(c.fermoDa))/60000 : 0);
+  try { if (["treno","scorta","vettura"].includes(gruppo(c.tipo)) && c.da && c.a) { vel = mpVelStorico(c); if (vel) dur = Math.max(1, Math.round(vel.min)); } } catch(e) { vel = null; } // (19/12) media reale
   const el = (now - D(c.inizio))/60000;
   let rem = dur ? Math.max(0, dur - (el - ferm)) : null;
   const last = (c.eventi||[]).filter(e=>e.tipo==="pos").slice(-1)[0];
   if (last) rem = Math.max(0, last.rem - ((now - D(last.ora))/60000 - (ferm - (last.fermo||0))));
   const pct = dur ? Math.min(99, Math.max(0, Math.round(100*(1 - rem/dur)))) : 0;
-  return {pct, rem, el, eta: rem!=null ? new Date(now.getTime()+rem*60000) : null};
+  return {pct, rem, el, eta: rem!=null ? new Date(now.getTime()+rem*60000) : null, vel};
 }
 const inCorso = () => S.seq.findIndex(a=>a.stato==="corso");
 // regola: una sola attività in corso. Se i dati ne hanno di più, resta in corso l'ultima avviata; le altre finiscono quando inizia la successiva
@@ -1534,7 +1535,7 @@ function renderAtt(){
     else if (fineProg(a) && s.eta && Math.abs(s.eta - fineProg(a)) < 12*3600000) { // scostamento: -N anticipo, 0 in orario, +N in rosso ritardo (formato scelto da Cesare)
       const late = Math.round((s.eta - fineProg(a))/60000), b = document.createElement("b");
       b.className = "dev" + (late>0 ? " rit" : late<0 ? " ant" : ""); b.textContent = late>0 ? `+${late}'` : late<0 ? `-${-late}'` : "0";
-      st.textContent = (a.fine ? "Fine " : "Fine stimata ") + hm(s.eta) + ` · prog. ${hm(fineProg(a))} · `; st.append(b);
+      st.textContent = (a.fine ? "Fine " : "Fine stimata ") + hm(s.eta) + ` · prog. ${hm(fineProg(a))} · `; st.append(b); if (s.vel && !a.fine) st.append(` · media reale ${Math.round(s.vel.v)} km/h su ${s.vel.n} ${s.vel.n === 1 ? "viaggio" : "viaggi"}`);
       if (false) { // tasto "In orario" (richiesta Cesare): porta la barra al punto che dà fine = fine programmata
         const bo = document.createElement("button"); bo.className = "sm inorario"; bo.type = "button"; bo.textContent = "In orario"; bo.title = "Regola la barra per finire alle " + hm(fineProg(a));
         bo.addEventListener("click", ()=>{ const now = new Date(), rem = Math.max(0, (fineProg(a) - now)/60000), pct = Math.min(100, Math.max(0, Math.round(100*(1 - rem/a.dur))));
@@ -4029,6 +4030,25 @@ function mpLocSpia(){ const h = $("fLocH"); if (!h) return; if (!MP.rete) { h.hi
   const no = ["fDa", "fA"].map(id=>$(id).value.trim()).filter(v=>v && !MP.rete.S.some(st=>st.nome === v || st.k === mpNorm(v) || st.ka.includes(mpNorm(v))));
   h.hidden = !no.length; h.textContent = no.length ? no.map(v=>"“" + v + "”").join(" e ") + (no.length > 1 ? " non sono stazioni" : " non è una stazione") + " della mappa: va bene se è un posto fuori dai binari, altrimenti scegli un nome dai suggerimenti." : ""; }
 ["fDa", "fA"].forEach(id=>{ $(id).addEventListener("input", e=>mpLocSugg(e.target)); $(id).addEventListener("focus", e=>mpLocSugg(e.target)); $(id).addEventListener("change", mpLocSpia); });
+// (19/12, Cesare) ARRIVO STIMATO CON LA VELOCITÀ MEDIA REALE: per treno, scorta e vettura in corso, se la stessa tratta
+// (stesse località e passaggi) è già stata fatta, la durata attesa = km della mappa / velocità media degli ultimi viaggi (al netto dei fermi).
+// La stima passa a fine prevista, fine max e deadline come prima. Senza storico o senza mappa resta la durata programmata.
+let mpVelCache = new Map(), mpVelT = 0;
+const mpChiaveTratta = a => [a.da, ...(a.via || []), a.a].map(mpNorm).join(">");
+function mpVelStorico(a){
+  if (!MP.rete) { mpCarica().catch(()=>{}); return null; }
+  if (Date.now() - mpVelT > 600000) { mpVelCache.clear(); mpVelT = Date.now(); }
+  const g = gruppo(a.tipo), ch = g + "|" + mpChiaveTratta(a); if (mpVelCache.has(ch)) return mpVelCache.get(ch);
+  let ris = null; const A = mpTrova(a.da), B = mpTrova(a.a), V = (a.via || []).map(mpTrova);
+  const p = A && B && !V.some(v=>!v) ? mpTrattaPunti([A.s, ...V.map(v=>v.s), B.s]) : null;
+  if (p && p.km > 1) { const viaggi = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/^turno\.v2\./.test(k)) continue; let t = null; try { t = JSON.parse(localStorage.getItem(k)); } catch(e) {}
+      for (const x of (t && t.seq) || []) { if (x.u === a.u || x.stato !== "fatta" || !x.inizio || !x.fine || gruppo(x.tipo) !== g || mpChiaveTratta(x) !== mpChiaveTratta(a)) continue;
+        const m = (D(x.fine) - D(x.inizio))/60000 - (x.fermo || 0), v = m > 0 ? p.km / m * 60 : 0; if (v >= 5 && v <= 160) viaggi.push([D(x.inizio), m]); } }
+    const ult = viaggi.sort((x, y)=>y[0] - x[0]).slice(0, 10);
+    if (ult.length) { const min = ult.reduce((s, x)=>s + x[1], 0) / ult.length; ris = {v: p.km / min * 60, n: ult.length, km: p.km, min}; } }
+  mpVelCache.set(ch, ris); return ris;
+}
 }
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
