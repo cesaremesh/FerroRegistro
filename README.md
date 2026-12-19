@@ -2,3 +2,9 @@
 
 App web (PWA) per seguire il turno: attività, limiti, indennità. Funziona offline e salva i dati solo sul telefono.
 I file di questo repository sono generati: non modificarli a mano.
+
+## Mappa ferroviaria
+La scheda Mappa usa una rete stilizzata di Italia e Svizzera in `mappa/` (binari di linea, stazioni, fermate, scali; confini e laghi).
+Dati © OpenStreetMap contributors, licenza [ODbL](https://www.openstreetmap.org/copyright).
+- `mappa/rete.json` si rifà con il workflow *Mappa ferroviaria* (Actions › Run workflow): scarica gli estratti Geofabrik, filtra con osmium e lancia `dati-mappa/costruisci_rete.py`.
+- `mappa/contorni.json` (terra e laghi, da Overture Maps, anch'essi ODbL) si rifà di rado con `dati-mappa/costruisci_contorni.py`.

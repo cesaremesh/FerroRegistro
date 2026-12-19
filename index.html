@@ -701,6 +701,52 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;top:50%;width:min(62v
 #dMk .fmD .fmPi{grid-column:1/-1}
 #dMk img{display:block;width:100%;height:auto;margin-top:12px;border-radius:var(--r-s);border:1px solid var(--line)}
 .iFoot button[hidden]{display:none}
+/* ===== MAPPA FERROVIARIA (19/12, Cesare): rete stilizzata Italia + Svizzera, offline. Solo variabili del sistema grafico unico ===== */
+:root{--i-piu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");--i-meno:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");--i-gps:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23000'/%3E%3Cpath d='M12 2v4M12 18v4M2 12h4M18 12h4'/%3E%3C/svg%3E");--i-tutto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
+.fi.piu{--i:var(--i-piu)}
+.fi.meno{--i:var(--i-meno)}
+.fi.gps{--i:var(--i-gps)}
+.fi.tutto{--i:var(--i-tutto)}
+.mpD{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.mpD span{font:600 16px var(--f-tit);letter-spacing:.03em;text-transform:uppercase;color:var(--ink);text-align:center;flex:1}
+.mpD button{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.mpW{position:relative;height:min(62vh,560px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--bg)}
+#mpCv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.mpSt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--mut);padding:16px;text-align:center}
+.mpSt[hidden]{display:none}
+.mpZ{position:absolute;right:8px;top:8px;display:grid;gap:8px}
+.mpZ button{width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+.mpZ button.on{color:var(--acc);border-color:var(--acc)}
+.mpQ{position:absolute;left:8px;top:8px;right:60px}
+.mpQ input{width:100%;min-height:44px}
+.mpQL{display:grid;gap:4px;margin-top:4px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:4px}
+.mpQL[hidden]{display:none}
+.mpQL button,#mpDL button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-transform:none;letter-spacing:0;font:600 16px var(--f-tit)}
+.mpQL button small,#mpDL button small{font:400 13px var(--f-txt);color:var(--mut)}
+.mpSel{margin-top:8px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;display:flex;flex-direction:column}
+.mpSel[hidden]{display:none}
+.mpSel b{font:600 20px/1.1 var(--f-tit);letter-spacing:.02em;color:var(--acc)}
+.mpSel small{font-size:13px;color:var(--mut)}
+#mpPos{margin-top:8px}
+#mpPos[hidden]{display:none}
+.mpR{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin-top:8px}
+.mpR i{align-self:stretch;border-radius:2px}
+.mpR i.tr{background:repeating-linear-gradient(180deg,var(--c-sp) 0 6px,transparent 6px 10px)!important}
+.mpR b{display:block;font:600 16px/1.2 var(--f-tit);letter-spacing:.03em;text-transform:uppercase}
+.mpR small{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.mpKm{font:600 16px var(--f-txt);white-space:nowrap}
+button.lk{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+button.lk.dub{color:var(--warn)}
+button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mpK{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+.mpK div{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:12px 8px;text-align:center}
+.mpK b{display:block;font:600 20px var(--f-txt);white-space:nowrap}
+.mpK small{display:block;font:600 13px var(--f-tit);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+#mpMan{margin-top:8px}
+#mpMan[hidden]{display:none}
+#mpMan button.lk{color:var(--warn)}
+#dMp .iCorpo input{width:100%;min-height:44px;margin-bottom:8px}
+#mpDL{display:grid;gap:8px}
 </style>
 <link rel="stylesheet" href="font/font.css">
 <meta name="apple-mobile-web-app-title" content="FerroRegistro"><meta name="application-name" content="FerroRegistro">
@@ -711,10 +757,11 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;top:50%;width:min(62v
 </head>
 <body>
 <div class="wrap">
-<nav class="tabs"><a href="#anno" id="tY">Anno</a><a href="#mese" id="tM">Mese</a><a href="#turno" id="tT"><span class="tl">Vista </span>turno</a><button type="button" class="set" id="bSet" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
+<nav class="tabs"><a href="#anno" id="tY">Anno</a><a href="#mese" id="tM">Mese</a><a href="#turno" id="tT"><span class="tl">Vista </span>turno</a><a href="#mappa" id="tR">Mappa</a><button type="button" class="set" id="bSet" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
 <dialog class="imp" id="dSet" aria-labelledby="dSetT"><div class="iTop"><button type="button" class="sm sBk" id="bSetB" hidden aria-label="Indietro"><i class="fi sx" aria-hidden="true"></i></button><h2 id="dSetT">Impostazioni</h2><button type="button" class="sm" id="bSetX">Chiudi</button></div><div class="iCorpo" id="dSetC"></div><div class="iFoot" id="dSetF"></div></dialog>
 <dialog class="imp ben" id="dBen" aria-labelledby="dBenT"><div class="iTop"><button type="button" class="sm sBk" id="bBenB" hidden aria-label="Indietro"><i class="fi sx" aria-hidden="true"></i></button><h2 id="dBenT">Benvenuto</h2><span class="bPas" id="bBenP"></span></div><div class="iCorpo" id="dBenC"></div><div class="iFoot" id="dBenF"></div></dialog>
 <dialog class="imp" id="dGio" aria-labelledby="dGioT"><div class="iTop"><h2 id="dGioT"></h2><button type="button" class="sm" id="bGioX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="dGioN"></p><div class="espL" id="dGioL"></div></div></dialog>
+<dialog class="imp" id="dMp" aria-labelledby="mpDT"><div class="iTop"><h2 id="mpDT">Località</h2></div><div class="iCorpo"><input id="mpDQ" type="search" aria-label="Nome della stazione" autocomplete="off"><div id="mpDL"></div></div><div class="iFoot"><button type="button" id="mpDX">Torna alla scelta automatica</button><button type="button" id="mpDC">Chiudi</button></div></dialog>
 <dialog class="imp" id="dMk" aria-labelledby="dMkT"><div class="iTop"><h2 id="dMkT">Metti su FerroMercato</h2></div><div class="iCorpo" id="dMkC"></div><div class="iFoot"><button type="button" id="bMkX">Annulla</button><button type="button" class="go" id="bMkOk">Condividi nel gruppo</button></div></dialog>
 <dialog class="imp" id="dEsp" aria-labelledby="dEspT"><div class="iTop"><h2 id="dEspT">Esporta</h2><button type="button" class="sm" id="bEspX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="espN"></p><div class="espL"><button type="button" data-f="pdf">PDF del turno<small>Da leggere, stampare o mandare: attività, orari, limiti e riepilogo</small></button><button type="button" data-f="xlsx">Excel del turno<small>Le stesse righe in un foglio, con gli orari pronti per i calcoli</small></button><button type="button" data-f="json">JSON del turno<small>Il turno di questo giorno com'è salvato nell'app (si reimporta con Importa file)</small></button><h3>Tutti i giorni</h3><button type="button" data-f="tutto">Tutti i dati (JSON)<small>Copia di sicurezza di tutti i giorni e delle impostazioni, da conservare o da portare su un altro telefono</small></button></div></div></dialog>
 <div class="head"><button type="button" class="torna" id="bTorna" hidden aria-label="Torna al turno"><i class="fi sx" aria-hidden="true"></i></button><h1 id="h1" class="etic">Turno</h1><div id="hIco" class="hico" aria-hidden="true"></div><button type="button" class="hMk" id="bMk" hidden aria-label="FerroMercato: scambio turni" title="FerroMercato"><i class="fi mk" aria-hidden="true"></i><span class="dot" id="bMkD" hidden></span></button><div id="hDd"><label for="dd">Turno del</label><input id="dd" type="date"><div class="nTur" id="nTur" hidden><button type="button" class="sm" data-n="1">1° turno</button><button type="button" class="sm" data-n="2">2° turno</button></div></div></div>
@@ -862,6 +909,25 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;top:50%;width:min(62v
   <p class="hint">Se lo scrivi, va nei link che mandi, così i colleghi sanno chi offre o chiede. Nei link vanno solo i turni dei giorni dello scambio, nient'altro.</p>
   <h3 class="yH">Come funziona</h3>
   <p class="hint">1. Tieni premuto un giorno nel Mese (o apri il turno) e scegli Metti su FerroMercato: scegli la fascia da liberare e condividi nel gruppo. 2. I colleghi aprono il link: l'app dice se il loro turno lascia libera la fascia e se va bene col CCNL, e possono offrirlo. 3. Apri i link delle offerte: le confronti qui sotto la tua richiesta, con la differenza di indennità. 4. Scegli tu: il collega scelto riceve la conferma. 5. Dopo l'approvazione della Sala Operativa, tutti e due toccate Applica: il turno di prima resta conservato e si può rimettere.</p>
+</section>
+<section id="vR" hidden>
+  <div class="mpD"><button type="button" class="sm" id="mpSx" aria-label="Giorno prima"><i class="fi sx" aria-hidden="true"></i></button><span id="mpGg"></span><button type="button" class="sm" id="mpDx" aria-label="Giorno dopo"><i class="fi dx" aria-hidden="true"></i></button></div>
+  <div class="mpW">
+    <canvas id="mpCv" aria-label="Mappa ferroviaria di Italia e Svizzera"></canvas>
+    <div class="mpSt" id="mpSt" hidden></div>
+    <div class="mpQ"><input id="mpQ" type="search" placeholder="Cerca stazione, fermata o scalo" aria-label="Cerca stazione" autocomplete="off"><div class="mpQL" id="mpQL" hidden></div></div>
+    <div class="mpZ"><button type="button" id="mpPiu" aria-label="Avvicina"><i class="fi piu" aria-hidden="true"></i></button><button type="button" id="mpMeno" aria-label="Allontana"><i class="fi meno" aria-hidden="true"></i></button><button type="button" id="mpTut" aria-label="Tutto il percorso"><i class="fi tutto" aria-hidden="true"></i></button><button type="button" id="mpGps" aria-label="La mia posizione"><i class="fi gps" aria-hidden="true"></i></button></div>
+  </div>
+  <div class="mpSel" id="mpSel" hidden></div>
+  <div class="gCo" id="mpPos" role="status" hidden></div>
+  <h3 class="yH">Percorso del giorno</h3>
+  <div id="mpTr"></div>
+  <p class="hint" id="mpTot"></p>
+  <h3 class="yH" id="mpMeseT">Km del mese</h3>
+  <div class="mpK" id="mpMese"></div>
+  <div class="gCo poco" id="mpMan" hidden></div>
+  <p class="hint">Km lungo i binari tra le località delle attività (treno, scorta, vettura); l'auto in linea d'aria. Le località si riconoscono dal nome: se una è sbagliata, toccala e scegli la stazione giusta (vale per tutti i turni). La posizione si usa solo mentre questa pagina è aperta e non esce dal telefono.</p>
+  <p class="hint" id="mpFonte"></p>
 </section>
 <p class="hint" id="save">Salvataggio: in attesa.</p>
 <div class="btns" id="dati" hidden><button class="sm" id="bImp">Importa file</button><button class="sm" id="bEsp">Esporta</button><input type="file" id="fImp" accept=".json,application/json" hidden></div>
@@ -1787,19 +1853,20 @@ $("bUn").addEventListener("click", ()=>{ if (!annulla) return; S.seq = JSON.pars
 let vistaPrima = null;
 function renderTutto(){
   document.querySelectorAll(".bmVelo").forEach(x=>x.remove());
-  const vista = location.hash === "#attivita" ? "A" : location.hash === "#indennita" ? "I" : location.hash === "#mese" ? "M" : location.hash === "#settimana" ? "W" : location.hash === "#anno" ? "Y" : location.hash === "#mercato" ? "K" : "T";
+  const vista = location.hash === "#attivita" ? "A" : location.hash === "#indennita" ? "I" : location.hash === "#mese" ? "M" : location.hash === "#settimana" ? "W" : location.hash === "#anno" ? "Y" : location.hash === "#mercato" ? "K" : location.hash === "#mappa" ? "R" : "T";
   if (vista === "W" && !LARGO.matches) { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); return; } // (19/12) la Settimana c'è solo in orizzontale
   document.body.classList.toggle("largo", vista === "M" || vista === "W");
-  { const ord = {Y:0, M:1, W:1.5, K:1.2, T:2, A:2, I:2}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
+  { const ord = {Y:0, M:1, W:1.5, K:1.2, T:2, A:2, I:2, R:3}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
   setTimeout(()=>{ try { suggerisci(vista); } catch(e) {} }, 0); // (17/12) suggerimenti del primo avvio
-  $("vT").hidden = vista!=="T"; $("vA").hidden = vista!=="A"; $("vI").hidden = vista!=="I"; $("vM").hidden = vista!=="M"; $("vW").hidden = vista!=="W"; $("vY").hidden = vista!=="Y"; $("vK").hidden = vista!=="K";
+  $("vT").hidden = vista!=="T"; $("vA").hidden = vista!=="A"; $("vI").hidden = vista!=="I"; $("vM").hidden = vista!=="M"; $("vW").hidden = vista!=="W"; $("vY").hidden = vista!=="Y"; $("vK").hidden = vista!=="K"; $("vR").hidden = vista!=="R";
   $("bMk").hidden = vista!=="M"; try { mkPallino(); } catch(e) {} // (19/12) FerroMercato: icona nella testata del Mese, col pallino se c'è una novità
   // (14/12, Cesare) barra in basso: Anno / Mese / Turno. "Indennità turno" (pressione lunga su Turno) e Attività tengono acceso il tasto Turno.
   $("tT").className = vista==="T" || vista==="A" || vista==="I" ? "on" : "";
-  $("tM").className = vista==="M" || vista==="W" || vista==="K" ? "on" : ""; $("tY").className = vista==="Y" ? "on" : ""; $("stripw").hidden = $("lim").hidden = $("hDd").hidden = vista==="M" || vista==="W" || vista==="Y" || vista==="K";
+  $("tM").className = vista==="M" || vista==="W" || vista==="K" ? "on" : ""; $("tY").className = vista==="Y" ? "on" : ""; $("tR").className = vista==="R" ? "on" : ""; $("stripw").hidden = $("lim").hidden = $("hDd").hidden = vista==="M" || vista==="W" || vista==="Y" || vista==="K" || vista==="R";
   if (vista!=="M" && rfrSel) rfrSel = null;
   $("h1").classList.toggle("lungo", vista==="I");
   if (S && S.data) { const due = nTurno(S.data) === 2 || !!giornoInfo(id2(S.data)); $("nTur").hidden = !due; $("nTur").querySelectorAll("button").forEach(b=>b.classList.toggle("on", +b.dataset.n === nTurno(S.data))); }
+  if (vista==="R") { $("h1").textContent = "Mappa"; $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); setTimeout(renderMappa, 0); return; } // (19/12) mappa ferroviaria (il suo codice sta in fondo allo script)
   if (vista==="K") { $("h1").textContent = "FerroMercato"; $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); renderMercato(); return; }
   if (vista==="M" || vista==="W" || vista==="Y") { $("h1").textContent = vista==="M" ? (meseInd ? "Indennità mensili" : "Mese") : vista==="W" ? "Settimana" : (annoInd ? "Indennità anno" : "Anno"); $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); if (vista==="M") renderMese(); else if (vista==="W") renderSett(); else renderAnno(); return; }
   $("bTorna").hidden = vista!=="A";
@@ -2282,7 +2349,7 @@ function esempioCrea(){
   const iso = d => kDi(d) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
   // settimana tipo: 2 mattine, 2 pomeriggi, 1 notte, smonto, riposo; nella 2ª settimana un cambio turno troppo stretto (per vedere il bordo rosso)
   const SCH = [[6,0,450],[6,0,450],[13,30,450],[14,0,450],[22,0,420],null,null];
-  const LUO = [["Scalo Nord","Porto"],["Interporto","Scalo Nord"],["Porto","Interporto"]];
+  const LUO = [["Verona Porta Nuova","Brennero"],["Milano Smistamento","Chiasso"],["Genova Sampierdarena","Alessandria"]];
   for (let g = 1; g <= n; g++) { const w = (g - 1) % 7; let x = SCH[w]; if (!x) continue; if (g === 11) x = [6,0,450];
     const k = y + "-" + pad(m) + "-" + pad(g), i0 = new Date(y, m-1, g, x[0], x[1]), f0 = new Date(i0.getTime() + x[2]*M), [da, a] = LUO[g % 3];
     let t = new Date(i0); const att = [];
@@ -2832,6 +2899,7 @@ premiLungo($("tM"), ()=>{ meseInd = !(location.hash === "#mese" && meseInd); mes
 window.indietroApp = () => { if (location.hash === "#mese" && rfrSel) { rfrSel = rfrCand = null; renderTutto(); return true; }
   if (location.hash === "#mese" && meseInd) { meseInd = false; renderTutto(); return true; }
   if (location.hash === "#anno" && annoInd) { annoInd = false; renderTutto(); return true; }
+  if (location.hash === "#mappa") { location.replace(location.pathname + location.search + "#turno"); return true; } // (19/12) dalla Mappa si torna al Turno
   if (location.hash === "#anno") { location.replace(location.pathname + location.search + "#mese"); return true; } // (14/12) dall'Anno si torna al Mese
   if (location.hash === "#settimana") { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); return true; } // (19/12) dalla Settimana si torna al Mese
   return false; };
@@ -3590,6 +3658,308 @@ $("bEsp").addEventListener("click", ()=>{ $("espN").textContent = "Turno del " +
 $("bEspX").addEventListener("click", ()=>{ $("dEsp").close ? $("dEsp").close() : $("dEsp").removeAttribute("open"); });
 $("dEsp").querySelectorAll("button[data-f]").forEach(b=>b.addEventListener("click", ()=>esporta(b.dataset.f)));
 if (IN_ART) claude.use("db").then(d=>{ clearTimeout(to); db = d; if (db) { $("save").textContent = "Archivio collegato."; carica($("dd").value); } }).catch(()=>{});
+// ===== (19/12, Cesare) MAPPA FERROVIARIA: rete stilizzata di Italia e Svizzera (dati OpenStreetMap, ODbL), tutta offline. =====
+// Dati in mappa/rete.json (grafo: nodi, archi semplificati, stazioni/fermate/scali) e mappa/contorni.json (terra, laghi).
+// Usi: percorso del turno del giorno (località delle attività unite sulla rete), posizione GPS ad app aperta agganciata alla linea, km del mese.
+var MP = {rete:null, cont:null, carico:null, err:"", giorno:null, vista:null, gps:null, gpsId:null, gpsErr:"", sel:null, perc:new Map(), cerca:""};
+const MP_LUOGHI = "turno.mappa.luoghi"; // località scritte nei turni → stazione scelta a mano
+let mpLuoghi = (()=>{ try { return JSON.parse(localStorage.getItem(MP_LUOGHI)||"{}") || {}; } catch(e) { return {}; } })();
+const mpSalvaLuoghi = () => { try { localStorage.setItem(MP_LUOGHI, JSON.stringify(mpLuoghi)); } catch(e) {} };
+const MP_R = 6378137, mpY = lat => Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360)) * MP_R, mpX = lon => lon * Math.PI/180 * MP_R;
+const mpLat = y => (2*Math.atan(Math.exp(y/MP_R)) - Math.PI/2) * 180/Math.PI;
+
+function mpCarica(){
+  if (MP.carico) return MP.carico;
+  const j = u => fetch(u).then(r=>{ if (!r.ok) throw new Error(u); return r.json(); });
+  MP.carico = Promise.all([j("mappa/rete.json"), j("mappa/contorni.json").catch(()=>null)]).then(([R, C])=>{ mpPrepara(R, C); }).catch(e=>{ MP.err = "Dati della mappa non trovati."; MP.carico = null; throw e; });
+  return MP.carico;
+}
+function mpPrepara(R, C){
+  const q = R.q, nN = R.nodi.length/2, NX = new Float64Array(nN), NY = new Float64Array(nN), QX = new Int32Array(nN), QY = new Int32Array(nN); let x = 0, y = 0;
+  for (let i = 0; i < nN; i++) { x += R.nodi[2*i]; y += R.nodi[2*i+1]; QX[i] = x; QY[i] = y; NX[i] = mpX(x*q); NY[i] = mpY(y*q); }
+  // archi: punti proiettati in un unico Float64Array, con inizio/fine e scatola
+  let tot = 0; for (const a of R.archi) tot += (a.length - 4)/2 + 2;
+  const P = new Float64Array(tot*2), E = []; let k = 0;
+  const adj = Array.from({length:nN}, ()=>[]);
+  for (const a of R.archi) {
+    const [n1, n2, cls, len] = a, o = k;
+    P[2*k] = NX[n1]; P[2*k+1] = NY[n1]; k++;
+    let ux = QX[n1], uy = QY[n1]; // gli spostamenti interni partono dal nodo iniziale, in unità q
+    for (let i = 4; i < a.length; i += 2) { ux += a[i]; uy += a[i+1]; P[2*k] = mpX(ux*q); P[2*k+1] = mpY(uy*q); k++; }
+    P[2*k] = NX[n2]; P[2*k+1] = NY[n2]; k++;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = o; i < k; i++) { const px = P[2*i], py = P[2*i+1]; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+    const e = {n1, n2, cls, len, o, n:k-o, x0, y0, x1, y1, i:E.length}; E.push(e);
+    const peso = len * ((cls & 3) === 2 ? 1.3 : 1) * (cls & 4 ? 3 : 1); e.w = peso;
+    adj[n1].push(e.i); adj[n2].push(e.i);
+  }
+  // griglia per trovare in fretta archi e stazioni vicini (celle da ~8 km)
+  const G = 8000, gr = new Map(), cella = (cx, cy) => cx + "," + cy;
+  for (const e of E) for (let cx = Math.floor(e.x0/G); cx <= Math.floor(e.x1/G); cx++) for (let cy = Math.floor(e.y0/G); cy <= Math.floor(e.y1/G); cy++) { const c = cella(cx, cy); (gr.get(c) || gr.set(c, []).get(c)).push(e.i); }
+  const S = R.stazioni.map((s, i)=>({i, nome:s[0], x:mpX(s[1]*q), y:mpY(s[2]*q), t:s[3], alias:s[4] ? s[4].split("|") : [], k:mpNorm(s[0])}));
+  for (const s of S) s.ka = s.alias.map(mpNorm);
+  const Cn = C ? {terra:mpAnelli(C.terra, C.q), laghi:mpAnelli(C.laghi, C.q)} : null;
+  let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity; for (const s of S) { bx0 = Math.min(bx0, s.x); bx1 = Math.max(bx1, s.x); by0 = Math.min(by0, s.y); by1 = Math.max(by1, s.y); }
+  MP.rete = {NX, NY, P, E, adj, gr, G, S, fonte:R.fonte, data:R.data, box:[bx0, by0, bx1, by1]}; MP.cont = Cn;
+}
+function mpAnelli(L, q){ return L.map(fl=>{ const a = new Float64Array(fl.length); let x = 0, y = 0; for (let i = 0; i < fl.length; i += 2) { x += fl[i]; y += fl[i+1]; a[i] = mpX(x*q); a[i+1] = mpY(y*q); } return a; }); }
+
+// --- nomi: le località scritte nei turni diventano stazioni della rete ---
+const MP_ABBR = [[/\bc\.?le\b/g, "centrale"], [/\bp\.?ta\b/g, "porta"], [/\bp\.?zza\b/g, "piazza"], [/\bsmist\.?\b/g, "smistamento"], [/\bsc\.?\b/g, "scalo"], [/\bs\.\s*/g, "san "], [/\bst\.\s*/g, "sankt "], [/\bstaz\.?\b/g, ""], [/\bstazione\b/g, ""], [/\bf\.?s\.?\b/g, ""], [/\brfi\b/g, ""]];
+function mpNorm(t){ let s = String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  for (const [r, v] of MP_ABBR) s = s.replace(r, v);
+  return s.replace(/[^a-z0-9]+/g, " ").trim(); }
+const MP_PRI = [0, 3, 2, 3, 1]; // stazione, fermata, scalo, posto di servizio, stazione merci: a parità, prima le stazioni
+function mpTrova(testo){ // {s, certo} oppure null
+  const t = String(testo||"").trim(); if (!t || !MP.rete) return null; const k = mpNorm(t); if (!k) return null;
+  if (mpLuoghi[k] != null) { const s = MP.rete.S.find(x=>x.nome === mpLuoghi[k]); if (s) return {s, certo:true, scelta:true}; }
+  const S = MP.rete.S, ug = S.filter(s=>s.k === k || s.ka.includes(k));
+  if (ug.length) return {s:ug.sort((a, b)=>MP_PRI[a.t] - MP_PRI[b.t])[0], certo:ug.length === 1};
+  const c = mpCandidati(t, 6); return c.length ? {s:c[0], certo:false} : null;
+}
+function mpCandidati(testo, n){
+  const k = mpNorm(testo); if (!k || !MP.rete) return []; const tq = k.split(" ");
+  const pt = s => { let best = -1; for (const kk of [s.k, ...s.ka]) { const tn = kk.split(" ");
+      if (!tq.every(w=>tn.some(x=>x.startsWith(w)))) continue;
+      let p = 100 - Math.abs(tn.length - tq.length) * 8 - MP_PRI[s.t] * 3 - (kk.length - k.length) * .3; if (kk.startsWith(k)) p += 20; if (tn[0].startsWith(tq[0])) p += 10; best = Math.max(best, p); }
+    return best; };
+  const r = []; for (const s of MP.rete.S) { const p = pt(s); if (p >= 0) r.push([p, s]); }
+  return r.sort((a, b)=>b[0] - a[0]).slice(0, n).map(x=>x[1]);
+}
+
+// --- geometria: punto della rete più vicino ---
+function mpVicino(x, y, max){
+  const R = MP.rete, G = R.G, cx = Math.floor(x/G), cy = Math.floor(y/G), raggio = Math.ceil((max || 3000)/G); let best = null;
+  for (let i = cx - raggio; i <= cx + raggio; i++) for (let j = cy - raggio; j <= cy + raggio; j++) for (const ei of (R.gr.get(i + "," + j) || [])) {
+    const e = R.E[ei]; let pr = 0;
+    for (let h = 0; h < e.n - 1; h++) { const a = e.o + h, ax = R.P[2*a], ay = R.P[2*a+1], bx = R.P[2*a+2], by = R.P[2*a+3], dx = bx - ax, dy = by - ay, l2 = dx*dx + dy*dy;
+      const t = l2 ? Math.max(0, Math.min(1, ((x - ax)*dx + (y - ay)*dy)/l2)) : 0, px = ax + t*dx, py = ay + t*dy, d = Math.hypot(x - px, y - py), sl = Math.sqrt(l2);
+      if (!best || d < best.d) best = {e:ei, d, x:px, y:py, lungo:pr + t*sl, seg:h};
+      pr += sl; } }
+  if (!best) return null; const e = R.E[best.e]; let tl = 0; for (let h = 0; h < e.n - 1; h++) { const a = e.o + h; tl += Math.hypot(R.P[2*a+2] - R.P[2*a], R.P[2*a+3] - R.P[2*a+1]); }
+  best.f = tl ? best.lungo/tl : 0; best.dm = best.d * Math.cos(mpLat(y)*Math.PI/180); // metri veri (Mercatore → terreno)
+  return best.dm <= (max || 3000) ? best : null;
+}
+function mpAggancio(s){ if (s.ag === undefined) s.ag = mpVicino(s.x, s.y, 3000); return s.ag; }
+
+// --- percorso più breve sulla rete (A*), con i pezzi di arco all'inizio e alla fine ---
+function mpPercorso(sa, sb){
+  const ch = sa.i + ">" + sb.i; if (MP.perc.has(ch)) return MP.perc.get(ch);
+  const R = MP.rete, A = mpAggancio(sa), B = mpAggancio(sb); let ris = null;
+  if (sa === sb) ris = {km:0, pts:[]};
+  else if (A && B) {
+    const eA = R.E[A.e], eB = R.E[B.e];
+    if (A.e === B.e) ris = {km: Math.abs(A.f - B.f) * eA.len / 1000, pts: mpPezzo(eA, A.f, B.f)};
+    else {
+      const h = n => Math.hypot(R.NX[n] - R.NX[eB.n1], R.NY[n] - R.NY[eB.n1]) * Math.cos(mpLat(R.NY[n])*Math.PI/180) * .9;
+      const dist = new Map(), prev = new Map(), heap = [];
+      const push = (n, d, p) => { if (dist.has(n) && dist.get(n) <= d) return; dist.set(n, d); prev.set(n, p); mpHPush(heap, [d + h(n), d, n]); };
+      push(eA.n1, A.f * eA.w, null); push(eA.n2, (1 - A.f) * eA.w, null);
+      const fine = {[eB.n1]: B.f * eB.w, [eB.n2]: (1 - B.f) * eB.w}; let meglio = Infinity, arrivo = null, giri = 0;
+      while (heap.length && giri++ < 400000) { const [f, d, n] = mpHPop(heap); if (d > dist.get(n)) continue; if (f >= meglio) break;
+        if (fine[n] != null && d + fine[n] < meglio) { meglio = d + fine[n]; arrivo = n; }
+        for (const ei of R.adj[n]) { const e = R.E[ei]; const m = e.n1 === n ? e.n2 : e.n1; push(m, d + e.w, ei); } }
+      if (arrivo != null) { const archi = []; let n = arrivo; while (prev.get(n) != null) { const e = R.E[prev.get(n)]; archi.push([e, e.n2 === n]); n = e.n2 === n ? e.n1 : e.n2; }
+        archi.reverse(); const pts = [], km = [];
+        let lun = (n === eA.n1 ? A.f : 1 - A.f) * eA.len; pts.push(...mpPezzo(eA, A.f, n === eA.n1 ? 0 : 1));
+        for (const [e, avanti] of archi) { lun += e.len; pts.push(...mpPezzo(e, avanti ? 0 : 1, avanti ? 1 : 0)); }
+        lun += (arrivo === eB.n1 ? B.f : 1 - B.f) * eB.len; pts.push(...mpPezzo(eB, arrivo === eB.n1 ? 0 : 1, B.f));
+        ris = {km: lun/1000, pts}; }
+    }
+  }
+  MP.perc.set(ch, ris); return ris;
+}
+function mpPezzo(e, f0, f1){ // punti dell'arco tra due frazioni della sua lunghezza (anche al contrario)
+  const R = MP.rete, L = [0]; for (let h = 0; h < e.n - 1; h++) { const a = e.o + h; L.push(L[h] + Math.hypot(R.P[2*a+2] - R.P[2*a], R.P[2*a+3] - R.P[2*a+1])); }
+  const T = L[L.length-1] || 1, at = f => { const d = f*T; let h = 0; while (h < e.n - 2 && L[h+1] < d) h++; const a = e.o + h, s = (L[h+1] - L[h]) || 1, t = (d - L[h])/s; return [R.P[2*a] + t*(R.P[2*a+2] - R.P[2*a]), R.P[2*a+1] + t*(R.P[2*a+3] - R.P[2*a+1]), h]; };
+  const [xa, ya, ha] = at(f0), [xb, yb, hb] = at(f1), out = [xa, ya];
+  if (f0 <= f1) for (let h = ha + 1; h <= hb; h++) out.push(R.P[2*(e.o+h)], R.P[2*(e.o+h)+1]);
+  else for (let h = ha; h > hb; h--) out.push(R.P[2*(e.o+h)], R.P[2*(e.o+h)+1]);
+  out.push(xb, yb); return out;
+}
+function mpHPush(h, v){ h.push(v); let i = h.length - 1; while (i) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } }
+function mpHPop(h){ const t = h[0], l = h.pop(); if (h.length) { h[0] = l; let i = 0; for (;;) { const a = 2*i + 1, b = a + 1; let m = i; if (a < h.length && h[a][0] < h[m][0]) m = a; if (b < h.length && h[b][0] < h[m][0]) m = b; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } } return t; }
+
+// --- le tratte di un giorno: treno, scorta, vettura sulla rete; auto in linea retta ---
+const MP_GR = {treno:"--c-treno", scorta:"--c-sc", vettura:"--c-sp", auto:"--c-sp"};
+function mpSeqDi(k){ const {s, p} = giornoDati(k); return s && s.seq && s.seq.length ? s.seq : (p && p.attivita || []).map(daProg); }
+function mpTratte(k){
+  const out = [];
+  for (const a of mpSeqDi(k)) { const g = gruppo(a.tipo); if (!MP_GR[g] || !a.da || !a.a) continue;
+    if (mpNorm(a.da) === mpNorm(a.a)) continue;
+    const A = mpTrova(a.da), B = mpTrova(a.a), t = {a, g, da:a.da, al:a.a, A, B, km:null, pts:null, retta:g === "auto"};
+    if (A && B) { if (t.retta) { t.pts = [A.s.x, A.s.y, B.s.x, B.s.y]; t.km = Math.hypot(B.s.x - A.s.x, B.s.y - A.s.y) * Math.cos(mpLat((A.s.y + B.s.y)/2)*Math.PI/180) / 1000; }
+      else { const p = mpPercorso(A.s, B.s); if (p) { t.km = p.km; t.pts = p.pts; } else t.noRete = true; } }
+    out.push(t); }
+  return out;
+}
+function mpGiorniMese(mese){ const [y, m] = mese.split("-").map(Number), n = new Date(y, m, 0).getDate(), ks = [];
+  for (let d = 1; d <= n; d++) { const k = mese + "-" + pad(d); ks.push(k); if (giornoInfo(id2(k))) ks.push(id2(k)); } return ks; }
+function mpKmMese(mese){ const r = {treno:0, scorta:0, vettura:0, auto:0, giorni:0, mancano:new Set()};
+  for (const k of mpGiorniMese(mese)) { const T = mpTratte(k); if (T.length) r.giorni++;
+    for (const t of T) { if (t.km != null) r[t.g] += t.km; else { if (!t.A) r.mancano.add(t.da); if (!t.B) r.mancano.add(t.al); } } }
+  return r; }
+const mpKm = v => (Math.round(v*10)/10).toLocaleString("it-IT", {minimumFractionDigits: v < 100 ? 1 : 0, maximumFractionDigits: v < 100 ? 1 : 0}) + " km";
+
+// --- disegno ---
+function mpVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function mpAdatta(box, W, H, marg){ const [x0, y0, x1, y1] = box, s = Math.min((W - 2*marg)/Math.max(1, x1 - x0), (H - 2*marg)/Math.max(1, y1 - y0)); return {cx:(x0 + x1)/2, cy:(y0 + y1)/2, s}; }
+function mpDisegna(){
+  const cv = $("mpCv"); if (!cv || !MP.rete || $("vR").hidden) return; const R = MP.rete, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)) { cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  if (!MP.vista) MP.vista = mpAdatta(R.box, W, H, 8);
+  const V = MP.vista, x = cv.getContext("2d"), X = px => (px - V.cx)*V.s + W/2, Y = py => H/2 - (py - V.cy)*V.s;
+  const wx0 = V.cx - W/2/V.s, wx1 = V.cx + W/2/V.s, wy0 = V.cy - H/2/V.s, wy1 = V.cy + H/2/V.s;
+  const C = {bg:mpVar("--bg"), s1:mpVar("--s1"), s2:mpVar("--s2"), line:mpVar("--line"), ink:mpVar("--ink"), mut:mpVar("--mut"), acc:mpVar("--acc")};
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  const anelli = (L, fill, stroke) => { x.beginPath(); for (const a of L) { for (let i = 0; i < a.length; i += 2) { const px = X(a[i]), py = Y(a[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath(); }
+    if (fill) { x.fillStyle = fill; x.fill("evenodd"); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1; x.stroke(); } };
+  if (MP.cont) { anelli(MP.cont.terra, C.s1, C.line); anelli(MP.cont.laghi, C.bg, C.line); }
+  // linee: per classe (principali, secondarie, altre, scartamento ridotto), salta i punti più vicini di 1,5 px
+  const zoom = V.s * 1000; // pixel per km
+  const tipi = [[e=>(e.cls & 3) === 0 && !(e.cls & 4), C.ink, zoom > 2 ? 2 : 1.4, null], [e=>(e.cls & 3) === 1 && !(e.cls & 4), C.mut, zoom > 2 ? 1.6 : 1, null],
+                [e=>(e.cls & 3) === 2 && !(e.cls & 4), C.mut, 1, zoom > 8 ? null : "skip"], [e=>e.cls & 4, C.mut, 1.2, [4, 3]]];
+  for (const [f, col, lw, dash] of tipi) { if (dash === "skip" && zoom < 1.2) continue;
+    x.beginPath();
+    for (const e of R.E) { if (e.x1 < wx0 || e.x0 > wx1 || e.y1 < wy0 || e.y0 > wy1 || !f(e)) continue;
+      let lx = X(R.P[2*e.o]), ly = Y(R.P[2*e.o+1]); x.moveTo(lx, ly);
+      for (let h = 1; h < e.n; h++) { const a = e.o + h, px = X(R.P[2*a]), py = Y(R.P[2*a+1]); if (h < e.n - 1 && Math.abs(px - lx) + Math.abs(py - ly) < 1.5) continue; x.lineTo(px, py); lx = px; ly = py; } }
+    x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(Array.isArray(dash) ? dash : []); x.lineCap = "round"; x.lineJoin = "round"; x.stroke(); }
+  x.setLineDash([]);
+  // stazioni: punti da vicino, nomi quando c'è posto
+  const etich = [], libero = (bx, by, bw, bh) => { for (const r of etich) if (bx < r[0] + r[2] && bx + bw > r[0] && by < r[1] + r[3] && by + bh > r[1]) return false; return true; };
+  const fT = "600 13px " + mpVar("--f-tit");
+  const scrivi = (s, col, forza, fnt) => { x.font = fnt || fT; const tw = x.measureText(s.nome).width, px = X(s.x) + 6, py = Y(s.y) - 7;
+    if (!forza && !libero(px - 2, py - 12, tw + 4, 16)) return false; etich.push([px - 2, py - 12, tw + 4, 16]);
+    x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(s.nome, px, py); x.fillStyle = col; x.fillText(s.nome, px, py); return true; };
+  // percorso del giorno
+  const T = MP.tratte || [], fermi = new Set();
+  for (const t of T) { if (!t.pts) continue; x.beginPath(); for (let i = 0; i < t.pts.length; i += 2) { const px = X(t.pts[i]), py = Y(t.pts[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); }
+    x.strokeStyle = mpVar(MP_GR[t.g]); x.lineWidth = t.g === "treno" ? 5 : 4; x.setLineDash(t.retta ? [6, 5] : []); x.stroke(); x.setLineDash([]);
+    fermi.add(t.A.s); fermi.add(t.B.s); }
+  for (const s of fermi) { x.beginPath(); x.arc(X(s.x), Y(s.y), 5, 0, 7); x.fillStyle = C.ink; x.fill(); x.lineWidth = 2; x.strokeStyle = C.bg; x.stroke(); }
+  for (const s of fermi) scrivi(s, C.ink, false, "600 16px " + mpVar("--f-tit")); // nomi delle località del turno per primi (senza sovrapporsi)
+  if (MP.sel && !fermi.has(MP.sel)) { const s = MP.sel; x.beginPath(); x.arc(X(s.x), Y(s.y), 6, 0, 7); x.fillStyle = C.acc; x.fill(); scrivi(s, C.acc, true, "600 16px " + mpVar("--f-tit")); }
+  // GPS: punto giallo sulla linea più vicina, cerchio della precisione
+  if (MP.gps) { const g = MP.gps, gx = X(g.ag ? g.ag.x : g.x), gy = Y(g.ag ? g.ag.y : g.y), rr = g.acc / Math.cos(g.lat*Math.PI/180) * V.s;
+    if (rr > 8) { x.beginPath(); x.arc(X(g.x), Y(g.y), rr, 0, 7); x.fillStyle = "rgba(255,196,0,.12)"; x.fill(); }
+    x.beginPath(); x.arc(gx, gy, 7, 0, 7); x.fillStyle = C.acc; x.fill(); x.lineWidth = 3; x.strokeStyle = C.bg; x.stroke(); }
+  const vis = R.S.filter(s=>s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
+  if (zoom > 6) { for (const s of vis) { const r = s.t === 0 ? 2.6 : 1.8; x.beginPath(); x.arc(X(s.x), Y(s.y), r, 0, 7); x.fillStyle = s.t === 0 ? C.ink : C.mut; x.fill(); } }
+  else if (zoom > 1.5) { x.fillStyle = C.ink; for (const s of vis) if (s.t === 0) { x.beginPath(); x.arc(X(s.x), Y(s.y), 1.8, 0, 7); x.fill(); } }
+  if (zoom > 1.2) { const ord = vis.slice().sort((a, b)=>MP_PRI[a.t] - MP_PRI[b.t] || a.nome.length - b.nome.length); let n = 0;
+    for (const s of ord) { if (fermi.has(s) || s === MP.sel) continue; if (s.t !== 0 && zoom < 12) continue; if (scrivi(s, s.t === 0 ? C.ink : C.mut) && ++n > 160) break; } }
+  // scala
+  const km = [1, 2, 5, 10, 20, 50, 100, 200].find(k=>k*zoom/Math.cos(mpLat(V.cy)*Math.PI/180) > 60) || 200, lp = km*zoom/Math.cos(mpLat(V.cy)*Math.PI/180);
+  x.strokeStyle = C.mut; x.lineWidth = 2; x.beginPath(); x.moveTo(12, H - 28); x.lineTo(12, H - 22); x.lineTo(12 + lp, H - 22); x.lineTo(12 + lp, H - 28); x.stroke();
+  x.font = "400 13px " + mpVar("--f-txt"); x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(km + " km", 18 + lp, H - 20); x.fillStyle = C.mut; x.fillText(km + " km", 18 + lp, H - 20);
+}
+let mpRaf = 0; const mpRidisegna = () => { if (!mpRaf) mpRaf = requestAnimationFrame(()=>{ mpRaf = 0; mpDisegna(); }); };
+
+// --- gesti: trascina, pizzica, rotellina, doppio tocco; un tocco su una stazione la mostra ---
+function mpGesti(cv){
+  const P = new Map(); let ini = null, mosso = false, ultimo = 0;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const zoomA = (f, sx, sy) => { const V = MP.vista, W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s;
+    V.s = Math.max(2e-5, Math.min(0.5, V.s * f)); V.cx = wx - (sx - W/2)/V.s; V.cy = wy + (sy - H/2)/V.s; mpRidisegna(); };
+  cv.addEventListener("pointerdown", e=>{ cv.setPointerCapture(e.pointerId); P.set(e.pointerId, pt(e)); mosso = false;
+    ini = P.size === 2 ? (()=>{ const [a, b] = [...P.values()]; return {d:Math.hypot(a[0]-b[0], a[1]-b[1]), m:[(a[0]+b[0])/2, (a[1]+b[1])/2]}; })() : null; });
+  cv.addEventListener("pointermove", e=>{ if (!P.has(e.pointerId)) return; const prima = P.get(e.pointerId), ora = pt(e); P.set(e.pointerId, ora);
+    if (P.size === 1) { const dx = ora[0] - prima[0], dy = ora[1] - prima[1]; if (Math.abs(dx) + Math.abs(dy) > 0) { if (Math.abs(dx) + Math.abs(dy) > 2) mosso = true; MP.vista.cx -= dx/MP.vista.s; MP.vista.cy += dy/MP.vista.s; mpRidisegna(); } }
+    else if (P.size === 2 && ini) { const [a, b] = [...P.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]), m = [(a[0]+b[0])/2, (a[1]+b[1])/2]; mosso = true;
+      MP.vista.cx -= (m[0] - ini.m[0])/MP.vista.s; MP.vista.cy += (m[1] - ini.m[1])/MP.vista.s; zoomA(d/ini.d, m[0], m[1]); ini = {d, m}; } });
+  const su = e => { if (!P.has(e.pointerId)) return; const p = P.get(e.pointerId); P.delete(e.pointerId); if (P.size < 2) ini = null;
+    if (!mosso && P.size === 0) { const ora = Date.now(); if (ora - ultimo < 300) { zoomA(2, p[0], p[1]); ultimo = 0; return; } ultimo = ora; mpTocco(p[0], p[1]); } };
+  cv.addEventListener("pointerup", su); cv.addEventListener("pointercancel", e=>{ P.delete(e.pointerId); ini = null; });
+  cv.addEventListener("wheel", e=>{ e.preventDefault(); const p = pt(e); zoomA(Math.exp(-e.deltaY/300), p[0], p[1]); }, {passive:false});
+}
+function mpTocco(sx, sy){ const cv = $("mpCv"), V = MP.vista, W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s;
+  let best = null, bd = 22/V.s; for (const s of MP.rete.S) { const d = Math.hypot(s.x - wx, s.y - wy); if (d < bd) { bd = d; best = s; } }
+  MP.sel = best; mpInfo(); mpRidisegna(); }
+const MP_TIPO = ["Stazione", "Fermata", "Scalo", "Posto di servizio", "Stazione merci"];
+function mpInfo(){ const el = $("mpSel"); if (!el) return; const s = MP.sel; el.hidden = !s; if (!s) return;
+  el.textContent = ""; const b = document.createElement("b"); b.textContent = s.nome; const t = document.createElement("small"); t.textContent = MP_TIPO[s.t] + (s.alias.length ? " · " + s.alias.join(", ") : ""); el.append(b, t); }
+function mpCentra(box, zmax){ const cv = $("mpCv"); if (!cv) return; const W = cv.clientWidth, H = cv.clientHeight, v = mpAdatta(box, W, H, 40); if (zmax) v.s = Math.min(v.s, zmax); MP.vista = v; mpRidisegna(); }
+function mpBoxTratte(T){ let b = [Infinity, Infinity, -Infinity, -Infinity]; for (const t of T) for (const s of [t.A && t.A.s, t.B && t.B.s]) if (s) { b = [Math.min(b[0], s.x), Math.min(b[1], s.y), Math.max(b[2], s.x), Math.max(b[3], s.y)]; }
+  for (const t of T) if (t.pts) for (let i = 0; i < t.pts.length; i += 2) { b[0] = Math.min(b[0], t.pts[i]); b[2] = Math.max(b[2], t.pts[i]); b[1] = Math.min(b[1], t.pts[i+1]); b[3] = Math.max(b[3], t.pts[i+1]); }
+  return isFinite(b[0]) ? b : null; }
+
+// --- GPS solo ad app aperta su questa pagina ---
+function mpGpsAvvia(){
+  if (!navigator.geolocation) { MP.gpsErr = "Questo telefono non dà la posizione all'app."; renderMappa(); return; }
+  if (MP.gpsId != null) return; MP.gpsErr = ""; MP.gpsPrimo = true; $("mpGps").classList.add("on");
+  MP.gpsId = navigator.geolocation.watchPosition(p=>{ const c = p.coords, gx = mpX(c.longitude), gy = mpY(c.latitude);
+      MP.gps = {x:gx, y:gy, lat:c.latitude, acc:c.accuracy || 0, ag: MP.rete ? mpVicino(gx, gy, 1500) : null, t:p.timestamp};
+      if (MP.gpsPrimo) { MP.gpsPrimo = false; const V = MP.vista; if (V) { V.cx = gx; V.cy = gy; V.s = Math.max(V.s, 0.02); } }
+      mpGpsTesto(); mpRidisegna(); },
+    e=>{ MP.gpsErr = e.code === 1 ? "Posizione non permessa: consentila a FerroRegistro nelle impostazioni del telefono." : "Posizione non disponibile ora (segnale GPS assente?)."; mpGpsFerma(); mpGpsTesto(); },
+    {enableHighAccuracy:true, maximumAge:10000, timeout:30000});
+}
+function mpGpsFerma(){ if (MP.gpsId != null) { try { navigator.geolocation.clearWatch(MP.gpsId); } catch(e) {} } MP.gpsId = null; const b = $("mpGps"); if (b) b.classList.remove("on"); }
+function mpGpsTesto(){ const el = $("mpPos"); if (!el) return; const g = MP.gps;
+  if (MP.gpsErr) { el.className = "gCo poco"; el.textContent = MP.gpsErr; el.hidden = false; return; }
+  if (!g || MP.gpsId == null) { el.hidden = true; return; } el.hidden = false; el.className = "gCo";
+  const R = MP.rete; let vic = null, dv = Infinity; for (const s of R.S) { const d = Math.hypot(s.x - g.x, s.y - g.y); if (d < dv) { dv = d; vic = s; } }
+  const m = dv * Math.cos(g.lat*Math.PI/180), dist = m < 1000 ? Math.round(m/10)*10 + " m" : mpKm(m/1000);
+  el.textContent = (g.ag ? "Sulla linea, " : "Lontano dai binari, ") + dist + " da " + vic.nome + (g.acc > 100 ? " (precisione " + Math.round(g.acc) + " m)" : ""); }
+document.addEventListener("visibilitychange", ()=>{ if (document.hidden) mpGpsFerma(); });
+window.addEventListener("hashchange", ()=>{ if (location.hash !== "#mappa") mpGpsFerma(); });
+
+// --- pagina ---
+function renderMappa(){
+  const g = MP.giorno || (MP.giorno = S && S.data || oggi()); $("mpGg").textContent = dataIt(g);
+  if (!MP.rete) { $("mpSt").hidden = false; $("mpSt").textContent = MP.err || "Carico la mappa…"; mpCarica().then(()=>{ MP.vista = null; renderMappa(); }).catch(()=>{ $("mpSt").textContent = MP.err; }); return; }
+  $("mpSt").hidden = true;
+  MP.tratte = mpTratte(g); const T = MP.tratte;
+  if (!MP.vista) { requestAnimationFrame(()=>{ const b = mpBoxTratte(T); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } }); }
+  // percorso del giorno
+  const L = $("mpTr"); L.textContent = "";
+  if (!T.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = giornoInfo(g) ? "In questo turno non ci sono tratte da una località a un'altra (treno, scorta, vettura, auto)." : "Nessun turno in questo giorno."; L.append(p); }
+  let tot = {treno:0, scorta:0, vettura:0, auto:0};
+  for (const t of T) { const r = document.createElement("div"); r.className = "mpR";
+    const i = document.createElement("i"); i.style.background = "var(" + MP_GR[t.g] + ")"; if (t.retta) i.className = "tr";
+    const tx = document.createElement("div"); const n = document.createElement("b"); n.textContent = t.a.tipo + (t.a.treno ? " " + t.a.treno : "");
+    const sm = document.createElement("small"); sm.append(mpLuogo(t.da, t.A), " → ", mpLuogo(t.al, t.B)); tx.append(n, sm);
+    const km = document.createElement("span"); km.className = "mpKm"; km.textContent = t.km != null ? mpKm(t.km) : t.noRete ? "fuori rete" : "–";
+    r.append(i, tx, km); L.append(r); if (t.km != null) tot[t.g] += t.km; }
+  $("mpTot").textContent = T.length ? [["treno", "Condotta"], ["scorta", "Scorta"], ["vettura", "Vettura"], ["auto", "Auto (in linea d'aria)"]].filter(([k])=>tot[k] > 0).map(([k, n])=>n + " " + mpKm(tot[k])).join(" · ") : "";
+  // km del mese
+  const mese = g.slice(0,7), K = mpKmMese(mese), [yy, mm] = mese.split("-").map(Number);
+  $("mpMeseT").textContent = "Km di " + MESI[mm-1] + " " + yy;
+  const mk = $("mpMese"); mk.textContent = "";
+  for (const [k, n] of [["treno", "Condotta"], ["scorta", "Scorta"], ["vettura", "Vettura"], ["auto", "Auto"]].filter(([k])=>k === "treno" || K[k] > 0)) { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = mpKm(K[k]); const s = document.createElement("small"); s.textContent = n; d.append(b, s); mk.append(d); }
+  const man = $("mpMan"); man.textContent = ""; man.hidden = !K.mancano.size;
+  if (K.mancano.size) { man.append("Località non trovate sulla mappa (i loro km non sono contati): "); [...K.mancano].forEach((l, i)=>{ if (i) man.append(", "); const a = document.createElement("button"); a.type = "button"; a.className = "lk"; a.textContent = l; a.addEventListener("click", ()=>mpScegli(l)); man.append(a); }); man.append(". Toccane una per sceglierla."); }
+  $("mpFonte").textContent = "Dati " + MP.rete.fonte + " · aggiornati al " + dataIt(MP.rete.data).replace(/^\S+ /, "");
+  mpGpsTesto(); mpInfo(); mpRidisegna();
+}
+function mpLuogo(testo, m){ const b = document.createElement("button"); b.type = "button"; b.className = "lk" + (m && m.certo ? "" : " dub"); b.textContent = m ? m.s.nome : testo + " ?";
+  b.title = m ? (m.certo ? "" : "Scelta automatica: tocca per correggere") : "Non trovata: tocca per sceglierla"; b.addEventListener("click", ()=>mpScegli(testo)); return b; }
+// scegliere a mano la stazione di una località scritta nei turni (vale per tutti i giorni)
+let mpLuogoSel = null;
+function mpScegli(testo){ mpLuogoSel = testo; $("mpDT").textContent = "“" + testo + "” sulla mappa"; $("mpDQ").value = testo; mpLista(); $("dMp").showModal(); }
+function mpLista(){ const L = $("mpDL"); L.textContent = ""; const c = mpCandidati($("mpDQ").value, 12);
+  if (!c.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Nessuna stazione con questo nome: prova a scriverlo diverso."; L.append(p); }
+  for (const s of c) { const b = document.createElement("button"); b.type = "button"; const sm = document.createElement("small"); sm.textContent = MP_TIPO[s.t]; b.append(s.nome, sm);
+    b.addEventListener("click", ()=>{ mpLuoghi[mpNorm(mpLuogoSel)] = s.nome; mpSalvaLuoghi(); MP.perc.clear(); $("dMp").close(); renderMappa(); MP.vista = null; requestAnimationFrame(()=>{ const bx = mpBoxTratte(MP.tratte); if (bx) mpCentra(bx, 0.05); }); }); L.append(b); }
+  const k = mpNorm(mpLuogoSel); $("mpDX").hidden = mpLuoghi[k] == null; }
+function mpCerca(){ const q = $("mpQ").value, L = $("mpQL"); L.textContent = ""; if (!q.trim() || !MP.rete) { L.hidden = true; return; } L.hidden = false;
+  for (const s of mpCandidati(q, 6)) { const b = document.createElement("button"); b.type = "button"; const sm = document.createElement("small"); sm.textContent = MP_TIPO[s.t]; b.append(s.nome, sm);
+    b.addEventListener("click", ()=>{ MP.sel = s; $("mpQ").value = ""; L.hidden = true; const V = MP.vista; V.cx = s.x; V.cy = s.y; V.s = Math.max(V.s, 0.02); mpInfo(); mpRidisegna(); }); L.append(b); } }
+{
+  const cv = $("mpCv"); mpGesti(cv);
+  $("mpPiu").addEventListener("click", ()=>{ MP.vista.s = Math.min(0.5, MP.vista.s*2); mpRidisegna(); });
+  $("mpMeno").addEventListener("click", ()=>{ MP.vista.s = Math.max(2e-5, MP.vista.s/2); mpRidisegna(); });
+  $("mpTut").addEventListener("click", ()=>{ const b = mpBoxTratte(MP.tratte || []); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } });
+  $("mpGps").addEventListener("click", ()=>{ if (MP.gpsId != null) { mpGpsFerma(); MP.gps = null; mpGpsTesto(); mpRidisegna(); } else mpGpsAvvia(); });
+  $("mpSx").addEventListener("click", ()=>{ const d = new Date(dataDi(MP.giorno) + "T12:00"); d.setDate(d.getDate() - 1); MP.giorno = kDi(d); MP.vista = null; renderMappa(); });
+  $("mpDx").addEventListener("click", ()=>{ const d = new Date(dataDi(MP.giorno) + "T12:00"); d.setDate(d.getDate() + 1); MP.giorno = kDi(d); MP.vista = null; renderMappa(); });
+  $("mpQ").addEventListener("input", mpCerca);
+  $("mpDQ").addEventListener("input", mpLista);
+  $("mpDX").addEventListener("click", ()=>{ delete mpLuoghi[mpNorm(mpLuogoSel)]; mpSalvaLuoghi(); MP.perc.clear(); $("dMp").close(); renderMappa(); });
+  $("mpDC").addEventListener("click", ()=>$("dMp").close());
+  addEventListener("resize", ()=>{ if (location.hash === "#mappa") mpRidisegna(); });
+}
 }
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
