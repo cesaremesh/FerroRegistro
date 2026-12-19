@@ -23,8 +23,11 @@
   }
   const base64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(r.error); r.readAsDataURL(f); });
   if (FS && Share) {
-    navigator.canShare = o => !!(o && o.files && o.files.length);
+    // (19/12) FerroMercato: si condivide anche solo testo (link), o testo con un'immagine (WhatsApp lo mette come didascalia)
+    navigator.canShare = o => !!(o && ((o.files && o.files.length) || o.text || o.url));
     navigator.share = async o => {
+      if (!o.files || !o.files.length) { await Share.share({ title: o.title || "FerroRegistro", text: o.text || "", url: o.url, dialogTitle: "Condividi" }); return; }
+      if (o.text) { const f = o.files[0], uri = await salvaFile(f.name, await base64(f), "CACHE", true); await Share.share({ title: o.title || "FerroMercato", text: o.text, files: [uri], dialogTitle: "Condividi nel gruppo" }); return; }
       const f = o.files[0], bin = !/json|text/.test(f.type || "") && !/\.json$/i.test(f.name), testo = bin ? await base64(f) : await f.text();
       const uri = await salvaFile(f.name, testo, "CACHE", bin);
       try { await salvaFile("FerroRegistro/" + f.name, testo, "DOCUMENTS", bin); } catch (e) {}
@@ -56,7 +59,7 @@
   }
 
   // 4) avvisi a schermo spento: fine servizio massima, deadline dei treni, 6 h di lavoro continuativo
-  const CANALE = "turno";
+  const CANALE = "turno", PROMEMORIA = "promemoria";
   let pronte = false;
   async function preparaNotifiche() {
     if (!LN) return false;
@@ -65,6 +68,10 @@
       if (p.display !== "granted") p = await LN.requestPermissions();
       if (p.display !== "granted") { avviso("Senza il permesso per le notifiche l'app non può avvisarti a schermo spento."); return false; }
       await LN.createChannel({ id: CANALE, name: "Avvisi del turno", description: "Fine servizio massima, deadline e 6 ore", importance: 5, visibility: 1, vibration: true });
+      await LN.createChannel({ id: PROMEMORIA, name: "Promemoria", description: "Inizio turno, turno rimasto aperto, copia di sicurezza", importance: 4, visibility: 1, vibration: true });
+      // tocco sulla notifica: apre il turno di quel giorno, o l'esportazione di tutti i dati
+      LN.addListener("localNotificationActionPerformed", e => { const x = (e && e.notification && e.notification.extra) || {};
+        setTimeout(() => { if (x.azione === "copia" && window.frEsportaTutto) window.frEsportaTutto(); else if (x.k && window.frApri) window.frApri(x.k); }, 400); });
       // (17/12) versione Play Store: l'ora esatta (anche a schermo spento) va permessa in "Sveglie e promemoria"; lo chiedo una volta sola
       if (window.FR_STORE && LN.checkExactNotificationSetting) { try { const x = await LN.checkExactNotificationSetting();
         if (x.exact_alarm !== "granted" && !localStorage.getItem("turno.chiestoEsatto")) { localStorage.setItem("turno.chiestoEsatto", "1");
@@ -104,16 +111,19 @@
     } catch (e) {}
     return out;
   }
-  let ultimiAvvisi = "";
+  // (19/12, Cesare) notifiche nuove calcolate dalla pagina: promemoria inizio turno, turno rimasto aperto, copia di sicurezza mensile
+  function avvisiExtra() { try { return (typeof window.frAvvisiExtra === "function" ? window.frAvvisiExtra() : []).filter(a => a.quando instanceof Date && a.quando > new Date()); } catch (e) { return []; } }
+  let ultimiAvvisi = "", ultimiTurno = [];
   async function aggiornaAvvisi() {
     if (!pronte) return;
-    const lista = avvisiDelTurno(); if (lista === null) return;
+    let t = avvisiDelTurno(); if (t === null) t = ultimiTurno.filter(a => a.quando > new Date()); else ultimiTurno = t; // sto guardando un altro giorno: gli avvisi del turno restano com'erano
+    const lista = t.concat(avvisiExtra());
     const firma = JSON.stringify(lista.map(a => [+a.quando, a.titolo])); if (firma === ultimiAvvisi) return;
     try {
       const pend = await LN.getPending();
       if (pend.notifications && pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
       if (lista.length) await LN.schedule({ notifications: lista.map(a => ({
-        id: idDi(a.titolo + "|" + +a.quando), title: a.titolo, body: a.testo, channelId: CANALE, smallIcon: "ic_stat_ferroregistro", iconColor: "#b5e61d",
+        id: idDi(a.titolo + "|" + +a.quando), title: a.titolo, body: a.testo, channelId: a.azione || a.k ? PROMEMORIA : CANALE, smallIcon: "ic_stat_ferroregistro", iconColor: "#b5e61d", extra: { k: a.k || null, azione: a.azione || null },
         schedule: { at: a.quando, allowWhileIdle: true } })) });
       ultimiAvvisi = firma;
     } catch (e) { console.warn("avvisi non programmati", e); }
@@ -123,7 +133,7 @@
   let t1 = null;
   const dopoSalvataggio = () => { clearTimeout(t1); t1 = setTimeout(() => { aggiornaAvvisi(); copiaSicurezza(); }, 1500); };
   const orig = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (this === localStorage && /^turno\.(v2|prog)\./.test(k)) dopoSalvataggio(); };
+  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (this === localStorage && (/^turno\.(v2|prog)\./.test(k) || k === "turno.notifiche" || k === "turno.ultimaCopia")) dopoSalvataggio(); };
   document.addEventListener("change", e => { if (e.target && e.target.id === "dd") dopoSalvataggio(); });
   if (App) App.addListener("appStateChange", s => { if (s.isActive) { ultimiAvvisi = ""; dopoSalvataggio(); } else { aggiornaAvvisi(); copiaSicurezza(); } });
   setInterval(aggiornaAvvisi, 60000);
@@ -139,6 +149,10 @@
     if (location.hash === "#turno" || location.hash === "") { location.replace(location.pathname + location.search + "#mese"); return; } // (13/12 sera, Cesare) F: dal Turno si torna al Mese
     App.minimizeApp().catch(() => App.exitApp());
   });
+
+  // 4c) (19/12) FerroMercato: i link https://cesaremesh.github.io/FerroRegistro/m/#codice e ferroregistro://m?p=codice aprono la pagina FerroMercato
+  const apriLink = u => { if (!u) return; const vai = () => window.frApriLink ? window.frApriLink(u) : setTimeout(vai, 300); vai(); };
+  if (App) { App.addListener("appUrlOpen", e => apriLink(e && e.url)); if (App.getLaunchUrl) App.getLaunchUrl().then(r => apriLink(r && r.url)).catch(() => {}); }
 
   // 5) nuova versione dell'app su GitHub: un avviso in basso con il tasto per scaricarla
   async function controllaVersione() {

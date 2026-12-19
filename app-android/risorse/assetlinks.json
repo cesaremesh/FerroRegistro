@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "it.ferroregistro.app",
+    "sha256_cert_fingerprints": ["5E:E9:78:4B:69:F4:64:E5:52:44:5C:2C:BB:D7:C8:7C:7C:36:E0:4D:B9:13:30:E7:D5:F6:25:2B:C8:B4:56:C2"]
+  }
+}]
