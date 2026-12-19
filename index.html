@@ -553,12 +553,12 @@ body.largo .wrap{max-width:none}
 .wB.su{border-top-left-radius:0;border-top-right-radius:0}
 .wB.giu{border-bottom-left-radius:0;border-bottom-right-radius:0}
 .wB.sel{box-shadow:inset 0 0 0 2px #fff}
-.wB .wT{position:relative;z-index:1;padding:1px 4px 0 9px;font:700 13px/1.15 var(--f-tit);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wB .wT{position:relative;z-index:1;padding:1px 4px 0 9px;font:700 13px/1.15 var(--f-tit);font-variant-numeric:tabular-nums;overflow:hidden}
 .wB .wT b{color:var(--acc)}
 .wB.smo .wT b{color:#fff;letter-spacing:.05em}
-.wB .wT .cd{display:block;font-weight:600;font-size:11.5px;color:#dbe6f3;overflow:hidden;text-overflow:ellipsis}
+.wB .wT .cd{display:block;font-weight:600;font-size:11.5px;color:#dbe6f3;overflow:hidden}
 .wB .wA{position:absolute;left:0;width:5px;opacity:.95}
-.wB .wL{position:absolute;left:9px;right:3px;font:600 11px/12px var(--f-tit);color:#eef3f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wB .wL{position:absolute;left:9px;right:3px;font:600 11px/12px var(--f-tit);color:#eef3f8;overflow:hidden;overflow-wrap:anywhere}
 .wB .wL.nota{color:#ffe9a8}
 .wB.ass{left:0;right:0;top:0;bottom:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 14px var(--f-tit);letter-spacing:.06em;text-transform:uppercase;box-shadow:none}
 .wB.ass small{font-size:13px;letter-spacing:0;color:var(--ink);text-transform:none}
@@ -2298,8 +2298,10 @@ function bloccoDi(k){ // {k, ini, fin (per riposi e notti), pIni, pFin (programm
   if (info.assenza) { const a = d0Di(k), b = new Date(a); b.setDate(b.getDate()+1); return {k, ini:a, fin:b, pIni:a, pFin:b, ass:info.assenza}; }
   const {s} = giornoDati(k), conc = concT(s); let ini = info.ini, fin = info.fin;
   if (conc) { let i = null, f = null; for (const a of s.seq) { const x = D(a.inizio), y = D(a.fine); if (x && (!i || x < i)) i = x; if (y && (!f || y > f)) f = y; } if (i && f && f > i) { ini = i; fin = f; } }
+  // (19/12, Cesare) orari effettivi oltre 24 h = turno rimasto aperto: per Mese, Settimana, riposi e notti valgono i programmati
+  let dubbio = false; if (conc && info.ini && info.fin && fin - ini > 24*3600000) { ini = info.ini; fin = info.fin; dubbio = true; }
   if (!ini || !fin || fin <= ini) return null;
-  return {k, ini, fin, pIni: info.ini || ini, pFin: info.fin || fin, conc, codice: info.codice};
+  return {k, ini, fin, pIni: info.ini || ini, pFin: info.fin || fin, conc, codice: info.codice, dubbio};
 }
 function blocchi(k0, k1){ const out = []; for (let k = k0; k <= k1; k = kPiu(k, 1)) for (const id of [k, id2(k)]) { const b = bloccoDi(id); if (b) out.push(b); } return out.sort((a, b)=>a.ini - b.ini); }
 // RFR tra due turni (Cesare 14/12): collegamento fatto a mano (pressione lunga, "Collega con RFR"). Si salva a parte (turno.rfr) e va in Esporta.
@@ -2808,7 +2810,7 @@ function renderSett(){
       if (gLab(x) === g0.getTime() && (f - i)/3600000*ORA_PX >= 16) { r.innerHTML = `<b>${nomeRip(x)}</b><span>${oreIt(x.ore)}</span>`; r.title = nomeRip(x) + " " + hm(x.da) + " → " + hm(x.a); }
       c.append(r); if (gLab(x) === g0.getTime()) et += ", " + nomeRip(x) + " " + Math.round(x.ore) + " h"; });
     // turni: il pezzo del giorno (e lo smonto dopo la mezzanotte), con dentro le attività alla loro ora e le note
-    BL.filter(b=>!b.ass && b.ini < g1 && b.fin > g0).forEach(t=>{ const i = new Date(Math.max(t.ini, g0)), f = new Date(Math.min(t.fin, g1)), su = t.ini < g0, giu = t.fin > g1, hPx = (f - i)/3600000*ORA_PX;
+    BL.filter(b=>!b.ass && b.ini < g1 && b.fin > g0 && !(ass && b.ini < g0)).forEach(t=>{ /* (19/12) un giorno di assenza non mostra code di turni precedenti */ const i = new Date(Math.max(t.ini, g0)), f = new Date(Math.min(t.fin, g1)), su = t.ini < g0, giu = t.fin > g1, hPx = (f - i)/3600000*ORA_PX;
       const b = document.createElement("div"); b.className = "wB" + (notturno(t) ? " not" : "") + (su ? " su smo" : "") + (giu ? " giu" : "") + (selMese === t.k ? " sel" : ""); b.dataset.k = t.k;
       b.style.top = pc(i, g0) + "%"; b.style.height = Math.max(0.8, pc(f, i)) + "%"; if (t.codice) b.title = t.codice;
       // attività: tacca colorata a sinistra per tutta la loro durata, testo dove c'è posto
@@ -2816,10 +2818,11 @@ function renderSett(){
       if (su) { tes.innerHTML = ICO_SM + " fino " + hm(t.fin); tes.title = "Smonto notte"; giuT = 15; }
       else { tes.innerHTML = `<b>${hm(t.ini)}–${hm(t.fin)}</b>`; giuT = 15; if (t.codice && hPx >= 34) { const cd = document.createElement("span"); cd.className = "cd"; cd.textContent = t.codice.split(" - ")[0]; tes.append(cd); giuT = 28; } }
       if (hPx >= 13) b.append(tes);
-      attivitaDi(t.k).forEach(({a, i: ai, f: af})=>{ const x0 = Math.max(ai, i), x1 = Math.min(af, f); if (x1 <= x0) return; const g = gruppo(a.tipo);
+      const etW = []; attivitaDi(t.k).forEach(({a, i: ai, f: af})=>{ const x0 = Math.max(ai, i), x1 = Math.min(af, f); if (x1 <= x0) return; const g = gruppo(a.tipo);
         const y = (x0 - i)/3600000*ORA_PX, h = (x1 - x0)/3600000*ORA_PX, tc = document.createElement("i"); tc.className = "wA"; tc.style.top = y + "px"; tc.style.height = h + "px"; tc.style.background = `var(${(GR[g]||GR.attesa)[1]})`; b.append(tc);
         const txt = nomeDi(a) + (a.note ? " · " + a.note : ""); // (19/12, Cesare) nome intero dell'attività, non abbreviato
-        if (y >= giuT && y + 12 <= hPx && (h >= 10 || a.note)) { const l = document.createElement("span"); l.className = "wL" + (a.note ? " nota" : ""); l.style.top = y + "px"; l.textContent = txt; b.append(l); giuT = y + 12; } });
+        if (y >= giuT && y + 12 <= hPx && (h >= 10 || a.note)) { const l = document.createElement("span"); l.className = "wL" + (a.note ? " nota" : ""); l.style.top = y + "px"; l.textContent = txt; l.title = txt; b.append(l); etW.push([l, y]); giuT = y + 12; } });
+      etW.forEach(([l, y], n)=>{ l.style.maxHeight = Math.max(12, Math.floor(((etW[n+1] ? etW[n+1][1] : hPx) - y)/12)*12) + "px"; }); // (19/12, Cesare) nome intero: va a capo fin dove c'è posto
       c.append(b); et += su ? ", smonto notte fino alle " + hm(t.fin) : ", turno " + hm(t.ini) + "-" + hm(t.fin) + (giu ? " (finisce il giorno dopo)" : ""); });
     if (ora >= g0 && ora < g1) { const l = document.createElement("div"); l.className = "wOra"; l.style.top = pc(ora, g0) + "%"; c.append(l); }
     c.setAttribute("aria-label", et);
@@ -2828,7 +2831,7 @@ function renderSett(){
     gr.append(c); });
   // giorno scelto
   $("wSel").innerHTML = ""; if (selK) { const iS = giornoInfo(selK), sS = !iS ? smontoDi(dataDi(selK)) : null, b = document.createElement("b"); b.textContent = giornoIt(selK);
-    $("wSel").append(b, document.createTextNode(": " + (iS && iS.assenza ? nomeAss(iS.assenza) : iS ? "turno " + (iS.ini ? hm(iS.ini) + "-" + hm(iS.fin) : "") + (iS.codice ? " · " + iS.codice : "") + ". Due tocchi lo aprono." : sS ? "smonto notte fino alle " + hm(sS.fin) : "nessun turno"))); }
+    $("wSel").append(b, document.createTextNode(": " + (iS && iS.assenza ? nomeAss(iS.assenza) : iS ? "turno " + (iS.ini ? hm(iS.ini) + "-" + hm(iS.fin) : "") + (iS.codice ? " · " + iS.codice : "") + ". Due tocchi lo aprono." + ((bloccoDi(selK) || {}).dubbio ? " Orari effettivi oltre 24 h (attività rimasta aperta?): qui valgono i programmati, correggili nel turno." : "") : sS ? "smonto notte fino alle " + hm(sS.fin) : "nessun turno"))); }
   // statistiche della settimana (come il Mese)
   const tw = BL.filter(b=>!b.ass && b.pIni >= w0 && b.pIni < w1), minLav = tw.reduce((x, b)=>x + (b.fin - b.ini)/M, 0), minCond = tw.reduce((x, b)=>x + condottaDi(b.k), 0);
   const rs = IVt.filter(x=>x.rs && x.a > w0 && x.da < w1), oreRs = rs.reduce((x, r)=>x + (Math.min(r.a, w1) - Math.max(r.da, w0))/3600000, 0), nNot = tw.filter(notturno).length;
