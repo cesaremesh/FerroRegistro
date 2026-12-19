@@ -3700,7 +3700,7 @@ function mpPrepara(R, C){
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (let i = o; i < k; i++) { const px = P[2*i], py = P[2*i+1]; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
     const e = {n1, n2, cls, len, o, n:k-o, x0, y0, x1, y1, i:E.length}; E.push(e);
-    const peso = len * ((cls & 3) === 2 ? 1.3 : 1) * (cls & 4 ? 3 : 1); e.w = peso;
+    const peso = len * ((cls & 3) === 2 ? 1.3 : 1) * (cls & 4 ? 3 : 1) * (cls & 64 ? 1.5 : 1); e.w = peso; // +64: raccordo in stazione, solo per i percorsi
     adj[n1].push(e.i); adj[n2].push(e.i);
   }
   // griglia per trovare in fretta archi e stazioni vicini (celle da ~8 km)
@@ -3738,44 +3738,50 @@ function mpCandidati(testo, n){
 }
 
 // --- geometria: punto della rete più vicino ---
-function mpVicino(x, y, max){
-  const R = MP.rete, G = R.G, cx = Math.floor(x/G), cy = Math.floor(y/G), raggio = Math.ceil((max || 3000)/G); let best = null;
+function mpVicini(x, y, max){ // per ogni arco vicino, il suo punto più vicino (dal più vicino)
+  const R = MP.rete, G = R.G, cx = Math.floor(x/G), cy = Math.floor(y/G), raggio = Math.ceil((max || 3000)/G), per = new Map(), cl = Math.cos(mpLat(y)*Math.PI/180);
   for (let i = cx - raggio; i <= cx + raggio; i++) for (let j = cy - raggio; j <= cy + raggio; j++) for (const ei of (R.gr.get(i + "," + j) || [])) {
-    const e = R.E[ei]; let pr = 0;
+    if (per.has(ei)) continue; const e = R.E[ei]; let pr = 0, best = null;
     for (let h = 0; h < e.n - 1; h++) { const a = e.o + h, ax = R.P[2*a], ay = R.P[2*a+1], bx = R.P[2*a+2], by = R.P[2*a+3], dx = bx - ax, dy = by - ay, l2 = dx*dx + dy*dy;
       const t = l2 ? Math.max(0, Math.min(1, ((x - ax)*dx + (y - ay)*dy)/l2)) : 0, px = ax + t*dx, py = ay + t*dy, d = Math.hypot(x - px, y - py), sl = Math.sqrt(l2);
       if (!best || d < best.d) best = {e:ei, d, x:px, y:py, lungo:pr + t*sl, seg:h};
-      pr += sl; } }
-  if (!best) return null; const e = R.E[best.e]; let tl = 0; for (let h = 0; h < e.n - 1; h++) { const a = e.o + h; tl += Math.hypot(R.P[2*a+2] - R.P[2*a], R.P[2*a+3] - R.P[2*a+1]); }
-  best.f = tl ? best.lungo/tl : 0; best.dm = best.d * Math.cos(mpLat(y)*Math.PI/180); // metri veri (Mercatore → terreno)
-  return best.dm <= (max || 3000) ? best : null;
+      pr += sl; }
+    best.f = pr ? best.lungo/pr : 0; best.dm = best.d * cl; // metri veri (Mercatore → terreno)
+    if (best.dm <= (max || 3000)) per.set(ei, best); }
+  return [...per.values()].sort((a, b)=>a.dm - b.dm);
 }
+function mpVicino(x, y, max){ return mpVicini(x, y, max)[0] || null; }
 function mpAggancio(s){ if (s.ag === undefined) s.ag = mpVicino(s.x, s.y, 3000); return s.ag; }
+// (19/12) una stazione si aggancia a tutti i binari vicini (fino a 250 m oltre il più vicino): così un binario
+// che nei dati non si collega in stazione (es. Rho) non costringe a giri lunghi
+function mpAgganci(s){ if (s.ags === undefined) { const L = mpVicini(s.x, s.y, 3000); s.ags = L.length ? L.filter(a=>a.dm <= L[0].dm + 250).slice(0, 8) : []; } return s.ags; }
 
 // --- percorso più breve sulla rete (A*), con i pezzi di arco all'inizio e alla fine ---
 function mpPercorso(sa, sb){
   const ch = sa.i + ">" + sb.i; if (MP.perc.has(ch)) return MP.perc.get(ch);
-  const R = MP.rete, A = mpAggancio(sa), B = mpAggancio(sb); let ris = null;
+  const R = MP.rete, AA = mpAgganci(sa), BB = mpAgganci(sb); let ris = null;
   if (sa === sb) ris = {km:0, pts:[]};
-  else if (A && B) {
-    const eA = R.E[A.e], eB = R.E[B.e];
-    if (A.e === B.e) ris = {km: Math.abs(A.f - B.f) * eA.len / 1000, pts: mpPezzo(eA, A.f, B.f)};
-    else {
-      const h = n => Math.hypot(R.NX[n] - R.NX[eB.n1], R.NY[n] - R.NY[eB.n1]) * Math.cos(mpLat(R.NY[n])*Math.PI/180) * .9;
-      const dist = new Map(), prev = new Map(), heap = [];
-      const push = (n, d, p) => { if (dist.has(n) && dist.get(n) <= d) return; dist.set(n, d); prev.set(n, p); mpHPush(heap, [d + h(n), d, n]); };
-      push(eA.n1, A.f * eA.w, null); push(eA.n2, (1 - A.f) * eA.w, null);
-      const fine = {[eB.n1]: B.f * eB.w, [eB.n2]: (1 - B.f) * eB.w}; let meglio = Infinity, arrivo = null, giri = 0;
-      while (heap.length && giri++ < 400000) { const [f, d, n] = mpHPop(heap); if (d > dist.get(n)) continue; if (f >= meglio) break;
-        if (fine[n] != null && d + fine[n] < meglio) { meglio = d + fine[n]; arrivo = n; }
-        for (const ei of R.adj[n]) { const e = R.E[ei]; const m = e.n1 === n ? e.n2 : e.n1; push(m, d + e.w, ei); } }
-      if (arrivo != null) { const archi = []; let n = arrivo; while (prev.get(n) != null) { const e = R.E[prev.get(n)]; archi.push([e, e.n2 === n]); n = e.n2 === n ? e.n1 : e.n2; }
-        archi.reverse(); const pts = [], km = [];
-        let lun = (n === eA.n1 ? A.f : 1 - A.f) * eA.len; pts.push(...mpPezzo(eA, A.f, n === eA.n1 ? 0 : 1));
-        for (const [e, avanti] of archi) { lun += e.len; pts.push(...mpPezzo(e, avanti ? 0 : 1, avanti ? 1 : 0)); }
-        lun += (arrivo === eB.n1 ? B.f : 1 - B.f) * eB.len; pts.push(...mpPezzo(eB, arrivo === eB.n1 ? 0 : 1, B.f));
-        ris = {km: lun/1000, pts}; }
-    }
+  else if (AA.length && BB.length) {
+    let meglio = Infinity, fineDi = null;
+    for (const A of AA) for (const B of BB) if (A.e === B.e) { const e = R.E[A.e], c = Math.abs(A.f - B.f) * e.w + 2*(A.dm + B.dm);
+      if (c < meglio) { meglio = c; fineDi = {stesso:true, A, B}; } }
+    const cl = Math.cos(mpLat(sb.y)*Math.PI/180), h = n => Math.max(0, Math.hypot(R.NX[n] - sb.x, R.NY[n] - sb.y) * cl * .9 - 500);
+    const dist = new Map(), prev = new Map(), heap = [];
+    const push = (n, d, p) => { if (dist.has(n) && dist.get(n) <= d) return; dist.set(n, d); prev.set(n, p); mpHPush(heap, [d + h(n), d, n]); };
+    for (const A of AA) { const e = R.E[A.e], pen = 2*A.dm; push(e.n1, A.f * e.w + pen, {A}); push(e.n2, (1 - A.f) * e.w + pen, {A}); }
+    const fine = new Map(); for (const B of BB) { const e = R.E[B.e], pen = 2*B.dm;
+      for (const [n, c] of [[e.n1, B.f * e.w + pen], [e.n2, (1 - B.f) * e.w + pen]]) if (!fine.has(n) || fine.get(n).c > c) fine.set(n, {c, B}); }
+    let giri = 0;
+    while (heap.length && giri++ < 400000) { const [f, d, n] = mpHPop(heap); if (d > dist.get(n)) continue; if (f >= meglio) break;
+      const fn = fine.get(n); if (fn && d + fn.c < meglio) { meglio = d + fn.c; fineDi = {n, B:fn.B}; }
+      for (const ei of R.adj[n]) { const e = R.E[ei]; const m = e.n1 === n ? e.n2 : e.n1; push(m, d + e.w, ei); } }
+    if (fineDi && fineDi.stesso) { const e = R.E[fineDi.A.e]; ris = {km: Math.abs(fineDi.A.f - fineDi.B.f) * e.len / 1000, pts: mpPezzo(e, fineDi.A.f, fineDi.B.f)}; }
+    else if (fineDi) { const archi = []; let n = fineDi.n; while (typeof prev.get(n) === "number") { const e = R.E[prev.get(n)]; archi.push([e, e.n2 === n]); n = e.n2 === n ? e.n1 : e.n2; }
+      archi.reverse(); const A = prev.get(n).A, eA = R.E[A.e], B = fineDi.B, eB = R.E[B.e], pts = [];
+      let lun = (n === eA.n1 ? A.f : 1 - A.f) * eA.len; pts.push(...mpPezzo(eA, A.f, n === eA.n1 ? 0 : 1));
+      for (const [e, avanti] of archi) { lun += e.len; pts.push(...mpPezzo(e, avanti ? 0 : 1, avanti ? 1 : 0)); }
+      lun += (fineDi.n === eB.n1 ? B.f : 1 - B.f) * eB.len; pts.push(...mpPezzo(eB, fineDi.n === eB.n1 ? 0 : 1, B.f));
+      ris = {km: lun/1000, pts}; }
   }
   MP.perc.set(ch, ris); return ris;
 }
@@ -3835,7 +3841,7 @@ function mpDisegna(){
                 [e=>(e.cls & 3) === 2 && !(e.cls & 4), C.mut, 1, zoom > 8 ? null : "skip"], [e=>e.cls & 4, C.mut, 1.2, [4, 3]]];
   for (const [f, col, lw, dash] of tipi) { if (dash === "skip" && zoom < 1.2) continue;
     x.beginPath();
-    for (const e of R.E) { if (e.x1 < wx0 || e.x0 > wx1 || e.y1 < wy0 || e.y0 > wy1 || !f(e)) continue;
+    for (const e of R.E) { if (e.x1 < wx0 || e.x0 > wx1 || e.y1 < wy0 || e.y0 > wy1 || (e.cls & 64) || !f(e)) continue;
       let lx = X(R.P[2*e.o]), ly = Y(R.P[2*e.o+1]); x.moveTo(lx, ly);
       for (let h = 1; h < e.n; h++) { const a = e.o + h, px = X(R.P[2*a]), py = Y(R.P[2*a+1]); if (h < e.n - 1 && Math.abs(px - lx) + Math.abs(py - ly) < 1.5) continue; x.lineTo(px, py); lx = px; ly = py; } }
     x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(Array.isArray(dash) ? dash : []); x.lineCap = "round"; x.lineJoin = "round"; x.stroke(); }
