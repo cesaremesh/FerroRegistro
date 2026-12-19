@@ -3869,10 +3869,13 @@ function mpDisegna(){
     if (rr > 8) { x.beginPath(); x.arc(X(g.x), Y(g.y), rr, 0, 7); x.fillStyle = "rgba(255,196,0,.12)"; x.fill(); }
     x.beginPath(); x.arc(gx, gy, 7, 0, 7); x.fillStyle = C.acc; x.fill(); x.lineWidth = 3; x.strokeStyle = C.bg; x.stroke(); }
   const vis = R.S.filter(s=>s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
-  if (zoom > 6) { for (const s of vis) { const r = s.t === 0 ? 2.6 : 1.8; x.beginPath(); x.arc(X(s.x), Y(s.y), r, 0, 7); x.fillStyle = s.t === 0 ? C.ink : C.mut; x.fill(); } }
-  else if (zoom > 1.5) { x.fillStyle = C.ink; for (const s of vis) if (s.t === 0) { x.beginPath(); x.arc(X(s.x), Y(s.y), 1.8, 0, 7); x.fill(); } }
-  if (zoom > 1.2) { const ord = vis.slice().sort((a, b)=>MP_PRI[a.t] - MP_PRI[b.t] || a.nome.length - b.nome.length); let n = 0;
-    for (const s of ord) { if (fermi.has(s) || s === MP.sel) continue; if (s.t !== 0 && zoom < 12) continue; if (scrivi(s, s.t === 0 ? C.ink : C.mut) && ++n > 160) break; } }
+  // (19/12, Cesare) gli scali contano come le stazioni: quadratino invece del tondo, nome alle stesse distanze
+  const scalo = s => s.t === 2 || s.t === 4, primo = s => s.t === 0 || scalo(s);
+  const punto = (s, r, col) => { x.fillStyle = col; x.beginPath(); if (scalo(s)) x.rect(X(s.x) - r, Y(s.y) - r, 2*r, 2*r); else x.arc(X(s.x), Y(s.y), r, 0, 7); x.fill(); };
+  if (zoom > 6) { for (const s of vis) punto(s, primo(s) ? 2.6 : 1.8, primo(s) ? C.ink : C.mut); }
+  else if (zoom > 1.5) { for (const s of vis) if (primo(s)) punto(s, 1.8, C.ink); }
+  if (zoom > 1.2) { const rango = s => scalo(s) ? 0 : s.t === 0 ? 1 : 2, ord = vis.slice().sort((a, b)=>rango(a) - rango(b) || a.nome.length - b.nome.length); let n = 0; // scali per primi: sono i posti dei turni merci
+    for (const s of ord) { if (fermi.has(s) || s === MP.sel) continue; if (!primo(s) && zoom < 12) continue; if (scrivi(s, primo(s) ? C.ink : C.mut) && ++n > 160) break; } }
   // scala
   const km = [1, 2, 5, 10, 20, 50, 100, 200].find(k=>k*zoom/Math.cos(mpLat(V.cy)*Math.PI/180) > 60) || 200, lp = km*zoom/Math.cos(mpLat(V.cy)*Math.PI/180);
   x.strokeStyle = C.mut; x.lineWidth = 2; x.beginPath(); x.moveTo(12, H - 28); x.lineTo(12, H - 22); x.lineTo(12 + lp, H - 22); x.lineTo(12 + lp, H - 28); x.stroke();
