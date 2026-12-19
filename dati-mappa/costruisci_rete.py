@@ -7,7 +7,7 @@ Uscita: grafo leggero (nodi = incroci/estremi, archi = tratte semplificate) per 
 import json, math, sys, datetime, osmium
 
 Q = 2e-5                 # passo delle coordinate salvate (gradi): ~2 m
-TOLL = 25.0              # semplificazione delle linee (metri)
+TOLL = 12.0              # semplificazione delle linee (metri)
 SCARTA_SERVICE = {"yard", "siding", "crossover"}
 NO_STAZ = {"subway", "light_rail", "monorail", "funicular", "tram"}
 
