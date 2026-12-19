@@ -1,0 +1,51 @@
+# Ricostruisce i dati della mappa ferroviaria (mappa/indice.json e i riquadri mappa/r/) dagli estratti OpenStreetMap di Italia e Svizzera.
+# Si avvia a mano (Actions › Mappa ferroviaria › Run workflow) o quando cambia dati-mappa/. Il risultato viene salvato nel ramo.
+name: Mappa ferroviaria
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["dati-mappa/**", ".github/workflows/mappa.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mappa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rete:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          pip install -q osmium
+      - name: Estratti OpenStreetMap (Geofabrik)
+        run: |
+          mkdir -p /tmp/osm && cd /tmp/osm
+          for p in italy switzerland; do curl -sSfL -o $p.osm.pbf https://download.geofabrik.de/europe/$p-latest.osm.pbf; done
+          ls -la
+      - name: Filtro ferrovie
+        run: |
+          cd /tmp/osm
+          for p in italy switzerland; do
+            osmium tags-filter $p.osm.pbf w/railway=rail,narrow_gauge nwr/railway=station,halt,yard,service_station -o $p-fer.osm.pbf --overwrite
+          done
+          osmium merge italy-fer.osm.pbf switzerland-fer.osm.pbf -o fer.osm.pbf --overwrite
+          ls -la
+      - name: Rete stilizzata
+        run: |
+          mkdir -p mappa
+          python3 dati-mappa/costruisci_rete.py /tmp/osm/fer.osm.pbf /tmp/rete.json
+          python3 dati-mappa/riquadri.py /tmp/rete.json mappa
+      - name: Salva nel ramo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add -A mappa/indice.json mappa/r
+          git diff --cached --quiet && exit 0
+          git commit -m "Mappa ferroviaria: dati OpenStreetMap aggiornati"
+          git push

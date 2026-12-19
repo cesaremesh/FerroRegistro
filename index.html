@@ -701,6 +701,81 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;top:50%;width:min(62v
 #dMk .fmD .fmPi{grid-column:1/-1}
 #dMk img{display:block;width:100%;height:auto;margin-top:12px;border-radius:var(--r-s);border:1px solid var(--line)}
 .iFoot button[hidden]{display:none}
+/* ===== MAPPA FERROVIARIA (19/12, Cesare): rete stilizzata Italia + Svizzera, offline. Solo variabili del sistema grafico unico ===== */
+:root{--i-piu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");--i-meno:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");--i-gps:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23000'/%3E%3Cpath d='M12 2v4M12 18v4M2 12h4M18 12h4'/%3E%3C/svg%3E");--i-tutto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
+.fi.piu{--i:var(--i-piu)}
+.fi.meno{--i:var(--i-meno)}
+.fi.gps{--i:var(--i-gps)}
+.fi.tutto{--i:var(--i-tutto)}
+.mpD{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.mpD span{font:600 16px var(--f-tit);letter-spacing:.03em;text-transform:uppercase;color:var(--ink);text-align:center;flex:1}
+.mpD button{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.mpW{position:relative;height:min(62vh,560px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--bg)}
+#mpCv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.mpSt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--mut);padding:16px;text-align:center}
+.mpSt[hidden]{display:none}
+.mpZ{position:absolute;right:8px;top:8px;display:grid;gap:8px}
+.mpZ button{width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+.mpZ button.on{color:var(--acc);border-color:var(--acc)}
+.mpQ{position:absolute;left:8px;top:8px;right:60px}
+.mpQ input{width:100%;min-height:44px}
+.mpQL{display:grid;gap:4px;margin-top:4px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:4px}
+.mpQL[hidden]{display:none}
+.mpQL button,#mpDL button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-transform:none;letter-spacing:0;font:600 16px var(--f-tit)}
+.mpQL button small,#mpDL button small{font:400 13px var(--f-txt);color:var(--mut)}
+.mpSel{margin-top:8px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;display:flex;flex-direction:column}
+.mpSel[hidden]{display:none}
+.mpSel b{font:600 20px/1.1 var(--f-tit);letter-spacing:.02em;color:var(--acc)}
+.mpSel small{font-size:13px;color:var(--mut)}
+.mpPer{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.mpPer button.on{color:var(--acc);border-color:var(--acc)}
+.mpPos{position:absolute;left:8px;right:60px;bottom:40px;background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:var(--r-s);padding:4px 8px;font-size:13px;color:var(--ink)}
+.mpPos.poco{border-left-color:var(--warn)}
+.mpPos[hidden]{display:none}
+#vR .mpCtl{display:block;width:100%;margin-top:8px;text-align:left;text-transform:none;letter-spacing:0;font:600 14px var(--f-txt);color:var(--ink);background:rgba(240,144,30,.14);border:0;border-left:4px solid var(--warn);border-radius:var(--r-s);padding:8px 12px;min-height:44px}
+.mpCtl[hidden],.mpCtlL[hidden]{display:none}
+.mpCtlL{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:4px 12px;margin-top:4px}
+.mpCtlR{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.mpCtlR:first-child{border-top:0}
+.mpCtlR small{display:block;font-size:13px;color:var(--mut)}
+.mpR{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin-top:8px}
+.mpR i{align-self:stretch;border-radius:2px}
+.mpR i.tr{background:repeating-linear-gradient(180deg,var(--c-sp) 0 6px,transparent 6px 10px)!important}
+.mpR b{display:block;font:600 16px/1.2 var(--f-tit);letter-spacing:.03em;text-transform:uppercase}
+.mpR small{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.mpKm{font:600 16px var(--f-txt);white-space:nowrap}
+button.lk{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+button.lk.dub{color:var(--warn)}
+button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mpK{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+.mpK div{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:12px 8px;text-align:center}
+.mpK b{display:block;font:600 20px var(--f-txt);white-space:nowrap}
+.mpK small{display:block;font:600 13px var(--f-tit);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+#mpMan{margin-top:8px}
+#mpMan[hidden]{display:none}
+#mpMan button.lk{color:var(--warn)}
+#dMp .iCorpo input{width:100%;min-height:44px;margin-bottom:8px}
+#mpDL{display:grid;gap:8px}
+.mpDz{all:unset;cursor:pointer;display:inline-block;margin-top:4px;font:600 14px var(--f-tit);letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+.mpDz:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mpDb{background:var(--s1);border:1px solid var(--acc);border-radius:var(--r);padding:12px;margin-bottom:8px}
+.mpDb[hidden]{display:none}
+.mpDb b{display:block;font:600 16px var(--f-tit);letter-spacing:.03em;text-transform:uppercase;color:var(--acc)}
+.mpDb small{display:block;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.mpDbB{display:flex;gap:8px;margin-top:8px}
+.mpDbB button{flex:1}
+#fLocH[hidden]{display:none}
+#bGpsS{margin-top:8px;width:100%}
+#bGpsS.on{color:var(--acc);border-color:var(--acc)}
+#bGpsS[hidden],#gpsN[hidden]{display:none}
+#mpMini{float:right;width:120px;height:120px;margin:4px 0 8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);cursor:pointer}
+#mpMini[hidden]{display:none}
+.mpSelB{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.mpPref{padding:0 12px}
+.mpPrefR{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:14px}
+.mpPrefR:first-child{border-top:0}
+.mpPrefA{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.mpPrefA input{flex:1;min-width:0;min-height:36px;font-size:14px}
 </style>
 <link rel="stylesheet" href="font/font.css">
 <meta name="apple-mobile-web-app-title" content="FerroRegistro"><meta name="application-name" content="FerroRegistro">
@@ -711,15 +786,16 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;top:50%;width:min(62v
 </head>
 <body>
 <div class="wrap">
-<nav class="tabs"><a href="#anno" id="tY">Anno</a><a href="#mese" id="tM">Mese</a><a href="#turno" id="tT"><span class="tl">Vista </span>turno</a><button type="button" class="set" id="bSet" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
+<nav class="tabs"><a href="#anno" id="tY">Anno</a><a href="#mese" id="tM">Mese</a><a href="#turno" id="tT"><span class="tl">Vista </span>turno</a><a href="#mappa" id="tR">Mappa</a><button type="button" class="set" id="bSet" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
 <dialog class="imp" id="dSet" aria-labelledby="dSetT"><div class="iTop"><button type="button" class="sm sBk" id="bSetB" hidden aria-label="Indietro"><i class="fi sx" aria-hidden="true"></i></button><h2 id="dSetT">Impostazioni</h2><button type="button" class="sm" id="bSetX">Chiudi</button></div><div class="iCorpo" id="dSetC"></div><div class="iFoot" id="dSetF"></div></dialog>
 <dialog class="imp ben" id="dBen" aria-labelledby="dBenT"><div class="iTop"><button type="button" class="sm sBk" id="bBenB" hidden aria-label="Indietro"><i class="fi sx" aria-hidden="true"></i></button><h2 id="dBenT">Benvenuto</h2><span class="bPas" id="bBenP"></span></div><div class="iCorpo" id="dBenC"></div><div class="iFoot" id="dBenF"></div></dialog>
 <dialog class="imp" id="dGio" aria-labelledby="dGioT"><div class="iTop"><h2 id="dGioT"></h2><button type="button" class="sm" id="bGioX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="dGioN"></p><div class="espL" id="dGioL"></div></div></dialog>
+<dialog class="imp" id="dMp" aria-labelledby="mpDT"><div class="iTop"><h2 id="mpDT">Località</h2></div><div class="iCorpo"><input id="mpDQ" type="search" aria-label="Nome della stazione" autocomplete="off"><div id="mpDL"></div></div><div class="iFoot"><button type="button" id="mpDX">Torna alla scelta automatica</button><button type="button" id="mpDC">Chiudi</button></div></dialog>
 <dialog class="imp" id="dMk" aria-labelledby="dMkT"><div class="iTop"><h2 id="dMkT">Metti su FerroMercato</h2></div><div class="iCorpo" id="dMkC"></div><div class="iFoot"><button type="button" id="bMkX">Annulla</button><button type="button" class="go" id="bMkOk">Condividi nel gruppo</button></div></dialog>
 <dialog class="imp" id="dEsp" aria-labelledby="dEspT"><div class="iTop"><h2 id="dEspT">Esporta</h2><button type="button" class="sm" id="bEspX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="espN"></p><div class="espL"><button type="button" data-f="pdf">PDF del turno<small>Da leggere, stampare o mandare: attività, orari, limiti e riepilogo</small></button><button type="button" data-f="xlsx">Excel del turno<small>Le stesse righe in un foglio, con gli orari pronti per i calcoli</small></button><button type="button" data-f="json">JSON del turno<small>Il turno di questo giorno com'è salvato nell'app (si reimporta con Importa file)</small></button><h3>Tutti i giorni</h3><button type="button" data-f="tutto">Tutti i dati (JSON)<small>Copia di sicurezza di tutti i giorni e delle impostazioni, da conservare o da portare su un altro telefono</small></button></div></div></dialog>
 <div class="head"><button type="button" class="torna" id="bTorna" hidden aria-label="Torna al turno"><i class="fi sx" aria-hidden="true"></i></button><h1 id="h1" class="etic">Turno</h1><div id="hIco" class="hico" aria-hidden="true"></div><button type="button" class="hMk" id="bMk" hidden aria-label="FerroMercato: scambio turni" title="FerroMercato"><i class="fi mk" aria-hidden="true"></i><span class="dot" id="bMkD" hidden></span></button><div id="hDd"><label for="dd">Turno del</label><input id="dd" type="date"><div class="nTur" id="nTur" hidden><button type="button" class="sm" data-n="1">1° turno</button><button type="button" class="sm" data-n="2">2° turno</button></div></div></div>
 <div class="stripw" id="stripw"><div class="strip" id="strip" aria-hidden="true"></div><span id="stripMk" class="mk" aria-hidden="true" hidden></span></div>
-<div class="lim" id="lim"></div>
+<canvas id="mpMini" hidden role="button" tabindex="0" aria-label="Apri la mappa dei giri di questo turno"></canvas><div class="lim" id="lim"></div>
 <p class="msg" id="msg"></p>
 <div class="guida" id="guida" hidden aria-live="polite">
   <details class="fuori" id="fuori"><summary>Fuori<br>programma <i class="fi su" aria-hidden="true"></i></summary>
@@ -833,7 +909,7 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;top:50%;width:min(62v
     <div id="rPresa" hidden><label for="fPr">Presa in carico del treno (per la deadline)</label><select id="fPr"><option value="">Nessuna deadline</option><option value="arrivo">Treno in arrivo (cambio volante): deadline sull'arrivo</option><option value="origine">Treno con origine: deadline sulla partenza</option></select></div>
     <div class="row" id="rTr"><div><label for="fN">Treno</label><input id="fN" inputmode="numeric"></div><div><label for="fL">Locomotiva</label><input id="fL" placeholder="474 016"></div></div>
     <div class="row"><div><label for="fDa">Da</label><input id="fDa" list="loc"></div><div><label for="fA">A</label><input id="fA" list="loc"></div></div>
-    <datalist id="loc"></datalist>
+    <datalist id="loc"></datalist><p class="hint" id="fLocH" hidden></p>
     <div class="row"><div><label for="fPi" id="lPi">Inizio programmato</label><input id="fPi" type="time"></div><div id="wDur"><label for="fD">Durata prevista (min)</label><input id="fD" type="number" inputmode="numeric" min="0" max="900"></div><div id="wArr" hidden><label for="fAr">Arrivo programmato</label><input id="fAr" type="time"></div></div>
     <div class="row"><div><label for="fI">Inizio effettivo</label><input id="fI" type="time"></div><div><label for="fF">Fine effettiva</label><input id="fF" type="time"></div></div>
     <label for="fNo">Note</label><input id="fNo">
@@ -862,6 +938,26 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;top:50%;width:min(62v
   <p class="hint">Se lo scrivi, va nei link che mandi, così i colleghi sanno chi offre o chiede. Nei link vanno solo i turni dei giorni dello scambio, nient'altro.</p>
   <h3 class="yH">Come funziona</h3>
   <p class="hint">1. Tieni premuto un giorno nel Mese (o apri il turno) e scegli Metti su FerroMercato: scegli la fascia da liberare e condividi nel gruppo. 2. I colleghi aprono il link: l'app dice se il loro turno lascia libera la fascia e se va bene col CCNL, e possono offrirlo. 3. Apri i link delle offerte: le confronti qui sotto la tua richiesta, con la differenza di indennità. 4. Scegli tu: il collega scelto riceve la conferma. 5. Dopo l'approvazione della Sala Operativa, tutti e due toccate Applica: il turno di prima resta conservato e si può rimettere.</p>
+</section>
+<section id="vR" hidden>
+  <div class="mpPer" id="mpPer" role="group" aria-label="Periodo"><button type="button" class="sm" data-p="g">Giorno</button><button type="button" class="sm" data-p="s">Settimana</button><button type="button" class="sm" data-p="m">Mese</button></div>
+  <div class="mpD"><button type="button" class="sm" id="mpSx" aria-label="Periodo prima"><i class="fi sx" aria-hidden="true"></i></button><span id="mpGg"></span><button type="button" class="sm" id="mpDx" aria-label="Periodo dopo"><i class="fi dx" aria-hidden="true"></i></button></div>
+  <div class="mpDb" id="mpDb" hidden><div id="mpDbT" role="status"></div><div class="mpDbB"><button type="button" class="sm" id="mpDbU">Togli ultimo</button><button type="button" class="sm" id="mpDbX">Annulla</button><button type="button" class="sm go" id="mpDbF">Fatto</button></div></div>
+  <div class="mpW" id="mpW">
+    <canvas id="mpCv" aria-label="Mappa ferroviaria di Italia e Svizzera"></canvas>
+    <div class="mpSt" id="mpSt" hidden></div>
+    <div class="mpQ"><input id="mpQ" type="search" placeholder="Cerca stazione, fermata o scalo" aria-label="Cerca stazione" autocomplete="off"><div class="mpQL" id="mpQL" hidden></div></div>
+    <div class="mpZ"><button type="button" id="mpPiu" aria-label="Avvicina"><i class="fi piu" aria-hidden="true"></i></button><button type="button" id="mpMeno" aria-label="Allontana"><i class="fi meno" aria-hidden="true"></i></button><button type="button" id="mpTut" aria-label="Tutto il percorso"><i class="fi tutto" aria-hidden="true"></i></button><button type="button" id="mpGps" aria-label="La mia posizione"><i class="fi gps" aria-hidden="true"></i></button></div>
+    <div class="mpPos" id="mpPos" role="status" hidden></div>
+  </div>
+  <div class="mpSel" id="mpSel" hidden></div>
+  <button type="button" class="mpCtl" id="mpCtl" aria-expanded="false" hidden></button>
+  <div class="mpCtlL" id="mpCtlL" hidden></div>
+  <h3 class="yH" id="mpRiT">Km del giorno</h3>
+  <div class="mpK" id="mpMese"></div>
+  <div id="mpTopB" hidden><h3 class="yH">Tratte più frequenti</h3><div id="mpTop"></div></div>
+  <div id="mpTrB"><h3 class="yH">Tratte del giorno</h3><div id="mpTr"></div></div>
+  <p class="hint" id="mpFonte"></p>
 </section>
 <p class="hint" id="save">Salvataggio: in attesa.</p>
 <div class="btns" id="dati" hidden><button class="sm" id="bImp">Importa file</button><button class="sm" id="bEsp">Esporta</button><input type="file" id="fImp" accept=".json,application/json" hidden></div>
@@ -933,20 +1029,22 @@ const LOCALE = { locale:true, collection: c => ({ doc: d => { const k = (c==="se
   set: v => { localStorage.setItem(k, JSON.stringify(v)); return Promise.resolve(); } }; } }) };
 const IN_ART = !!(window.claude && claude.use); // anteprima web con archivio esterno
 // una attività: {u, tipo, treno, loco, da, a, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog|corso|fatta}
-const daProg = (q) => ({u:uid(), tipo:tipoN(q.tipo), treno:q.treno||"", loco:"", da:q.da||"", a:q.a||"", p_ini:q.inizio||null, p_fine:q.fine||null, dur:q.durata||durDef(q.tipo), inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:q.nome && q.nome!==q.tipo ? q.nome : "", stato:"prog"});
+const daProg = (q) => ({u:uid(), tipo:tipoN(q.tipo), treno:q.treno||"", loco:"", da:q.da||"", a:q.a||"", ...(Array.isArray(q.via) && q.via.length ? {via:q.via.slice()} : {}), p_ini:q.inizio||null, p_fine:q.fine||null, dur:q.durata||durDef(q.tipo), inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:q.nome && q.nome!==q.tipo ? q.nome : "", stato:"prog"});
 const vuoto = d => ({id:d, data:d, seq:[], chiuso:false});
 
 const fineProg = a => D(a.p_fine) || (D(a.p_ini) && a.dur ? new Date(D(a.p_ini).getTime() + a.dur*60000) : null);
 function stima(c, now){
   if (!c || !c.inizio) return null;
   if (c.fine) return {pct:100, rem:0, el:(D(c.fine)-D(c.inizio))/60000, eta:D(c.fine)};
-  const dur = +c.dur || 0, ferm = (c.fermo||0) + (c.fermoDa ? (now - D(c.fermoDa))/60000 : 0);
+  let dur = +c.dur || 0, vel = null; const ferm = (c.fermo||0) + (c.fermoDa ? (now - D(c.fermoDa))/60000 : 0);
+  try { if (["treno","scorta","vettura"].includes(gruppo(c.tipo)) && c.da && c.a) { vel = mpVelStorico(c); if (vel) dur = Math.max(1, Math.round(vel.min)); } } catch(e) { vel = null; } // (19/12) media reale
   const el = (now - D(c.inizio))/60000;
   let rem = dur ? Math.max(0, dur - (el - ferm)) : null;
   const last = (c.eventi||[]).filter(e=>e.tipo==="pos").slice(-1)[0];
   if (last) rem = Math.max(0, last.rem - ((now - D(last.ora))/60000 - (ferm - (last.fermo||0))));
+  let gps = null; try { gps = mpGpsResto(c, now, vel, dur, el, ferm); if (gps && gps.rem != null) rem = gps.rem; } catch(e) { gps = null; } // (19/12) posizione GPS
   const pct = dur ? Math.min(99, Math.max(0, Math.round(100*(1 - rem/dur)))) : 0;
-  return {pct, rem, el, eta: rem!=null ? new Date(now.getTime()+rem*60000) : null};
+  return {pct, rem, el, eta: rem!=null ? new Date(now.getTime()+rem*60000) : null, vel, gps};
 }
 const inCorso = () => S.seq.findIndex(a=>a.stato==="corso");
 // regola: una sola attività in corso. Se i dati ne hanno di più, resta in corso l'ultima avviata; le altre finiscono quando inizia la successiva
@@ -1447,6 +1545,7 @@ function renderAtt(){
   $("bE").hidden = !(a.da || a.a); $("eA").textContent = a.da||""; $("eB").textContent = a.a||"";
   $("pos1").textContent = (sel+1) + " di " + S.seq.length;
   $("bPrev").disabled = sel===0; $("bNext").disabled = sel===S.seq.length-1;
+  try { mpGpsTasto(a); } catch(e) {} // (19/12) tasto della stima con la posizione
   const st = $("st"); st.className = "st"; $("track").classList.remove("regola"); $("knob").hidden = true;
   if (!s) { $("fill").style.width="0"; $("nP").textContent="0%"; $("nR").textContent = a.dur ? mins(a.dur) : "--"; $("nRl").textContent="previsti"; $("nE").textContent = a.p_fine ? hm(D(a.p_fine)) : "--:--"; st.textContent = "Tocca Inizia quando cominci."; }
   else {
@@ -1458,7 +1557,7 @@ function renderAtt(){
     else if (fineProg(a) && s.eta && Math.abs(s.eta - fineProg(a)) < 12*3600000) { // scostamento: -N anticipo, 0 in orario, +N in rosso ritardo (formato scelto da Cesare)
       const late = Math.round((s.eta - fineProg(a))/60000), b = document.createElement("b");
       b.className = "dev" + (late>0 ? " rit" : late<0 ? " ant" : ""); b.textContent = late>0 ? `+${late}'` : late<0 ? `-${-late}'` : "0";
-      st.textContent = (a.fine ? "Fine " : "Fine stimata ") + hm(s.eta) + ` · prog. ${hm(fineProg(a))} · `; st.append(b);
+      st.textContent = (a.fine ? "Fine " : "Fine stimata ") + hm(s.eta) + ` · prog. ${hm(fineProg(a))} · `; st.append(b); if (s.vel && !a.fine) st.append(` · media reale ${Math.round(s.vel.v)} km/h su ${s.vel.n} ${s.vel.n === 1 ? "viaggio" : "viaggi"}`); if (s.gps && !a.fine) st.append(s.gps.fuori ? " · posizione lontana dal percorso" : ` · GPS: mancano ${String(Math.round(s.gps.resto*10)/10).replace(".", ",")} km`);
       if (false) { // tasto "In orario" (richiesta Cesare): porta la barra al punto che dà fine = fine programmata
         const bo = document.createElement("button"); bo.className = "sm inorario"; bo.type = "button"; bo.textContent = "In orario"; bo.title = "Regola la barra per finire alle " + hm(fineProg(a));
         bo.addEventListener("click", ()=>{ const now = new Date(), rem = Math.max(0, (fineProg(a) - now)/60000), pct = Math.min(100, Math.max(0, Math.round(100*(1 - rem/a.dur))));
@@ -1472,7 +1571,7 @@ function renderAtt(){
   $("bStop").hidden = !(a.stato==="corso" && (g==="auto"||g==="treno"||g==="vettura"||g==="scorta")); $("bStop").textContent = a.fermoDa ? "Ripartito" : "Fermo";
   // campi
   if (!$("vA").contains(document.activeElement) || document.activeElement.tagName==="BUTTON") {
-    $("fT").value = a.tipo; $("fN").value = a.treno||""; $("fL").value = a.loco||""; $("fDa").value = a.da||""; $("fA").value = a.a||"";
+    $("fT").value = a.tipo; $("fN").value = a.treno||""; $("fL").value = a.loco||""; $("fDa").value = a.da||""; $("fA").value = a.a||""; try { mpLocSpia(); } catch(e) {}
     $("fPi").value = a.p_ini ? hm(D(a.p_ini)) : ""; $("fD").value = a.dur||""; $("fI").value = a.inizio ? hm(D(a.inizio)) : ""; $("fF").value = a.fine ? hm(D(a.fine)) : ""; $("fNo").value = a.note||"";
     campiTreno(g==="treno"||g==="vettura"||g==="scorta"); const pi = D(a.p_ini); $("fAr").value = pi && a.dur ? hm(new Date(pi.getTime()+a.dur*60000)) : (a.p_fine ? hm(D(a.p_fine)) : "");
   }
@@ -1786,26 +1885,28 @@ $("bUn").addEventListener("click", ()=>{ if (!annulla) return; S.seq = JSON.pars
 
 let vistaPrima = null;
 function renderTutto(){
-  document.querySelectorAll(".bmVelo").forEach(x=>x.remove());
-  const vista = location.hash === "#attivita" ? "A" : location.hash === "#indennita" ? "I" : location.hash === "#mese" ? "M" : location.hash === "#settimana" ? "W" : location.hash === "#anno" ? "Y" : location.hash === "#mercato" ? "K" : "T";
+  document.querySelectorAll(".bmVelo").forEach(x=>x.remove()); { const mm = $("mpMini"); if (mm) mm.hidden = true; }
+  const vista = location.hash === "#attivita" ? "A" : location.hash === "#indennita" ? "I" : location.hash === "#mese" ? "M" : location.hash === "#settimana" ? "W" : location.hash === "#anno" ? "Y" : location.hash === "#mercato" ? "K" : location.hash === "#mappa" ? "R" : "T";
   if (vista === "W" && !LARGO.matches) { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); return; } // (19/12) la Settimana c'è solo in orizzontale
   document.body.classList.toggle("largo", vista === "M" || vista === "W");
-  { const ord = {Y:0, M:1, W:1.5, K:1.2, T:2, A:2, I:2}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
+  { const ord = {Y:0, M:1, W:1.5, K:1.2, T:2, A:2, I:2, R:3}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
   setTimeout(()=>{ try { suggerisci(vista); } catch(e) {} }, 0); // (17/12) suggerimenti del primo avvio
-  $("vT").hidden = vista!=="T"; $("vA").hidden = vista!=="A"; $("vI").hidden = vista!=="I"; $("vM").hidden = vista!=="M"; $("vW").hidden = vista!=="W"; $("vY").hidden = vista!=="Y"; $("vK").hidden = vista!=="K";
+  $("vT").hidden = vista!=="T"; $("vA").hidden = vista!=="A"; $("vI").hidden = vista!=="I"; $("vM").hidden = vista!=="M"; $("vW").hidden = vista!=="W"; $("vY").hidden = vista!=="Y"; $("vK").hidden = vista!=="K"; $("vR").hidden = vista!=="R";
   $("bMk").hidden = vista!=="M"; try { mkPallino(); } catch(e) {} // (19/12) FerroMercato: icona nella testata del Mese, col pallino se c'è una novità
   // (14/12, Cesare) barra in basso: Anno / Mese / Turno. "Indennità turno" (pressione lunga su Turno) e Attività tengono acceso il tasto Turno.
   $("tT").className = vista==="T" || vista==="A" || vista==="I" ? "on" : "";
-  $("tM").className = vista==="M" || vista==="W" || vista==="K" ? "on" : ""; $("tY").className = vista==="Y" ? "on" : ""; $("stripw").hidden = $("lim").hidden = $("hDd").hidden = vista==="M" || vista==="W" || vista==="Y" || vista==="K";
+  $("tM").className = vista==="M" || vista==="W" || vista==="K" ? "on" : ""; $("tY").className = vista==="Y" ? "on" : ""; $("tR").className = vista==="R" ? "on" : ""; $("stripw").hidden = $("lim").hidden = $("hDd").hidden = vista==="M" || vista==="W" || vista==="Y" || vista==="K" || vista==="R";
   if (vista!=="M" && rfrSel) rfrSel = null;
   $("h1").classList.toggle("lungo", vista==="I");
   if (S && S.data) { const due = nTurno(S.data) === 2 || !!giornoInfo(id2(S.data)); $("nTur").hidden = !due; $("nTur").querySelectorAll("button").forEach(b=>b.classList.toggle("on", +b.dataset.n === nTurno(S.data))); }
+  if (vista==="R") { $("h1").textContent = "Mappa"; $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); setTimeout(renderMappa, 0); return; } // (19/12) mappa ferroviaria (il suo codice sta in fondo allo script)
   if (vista==="K") { $("h1").textContent = "FerroMercato"; $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); renderMercato(); return; }
   if (vista==="M" || vista==="W" || vista==="Y") { $("h1").textContent = vista==="M" ? (meseInd ? "Indennità mensili" : "Mese") : vista==="W" ? "Settimana" : (annoInd ? "Indennità anno" : "Anno"); $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); if (vista==="M") renderMese(); else if (vista==="W") renderSett(); else renderAnno(); return; }
   $("bTorna").hidden = vista!=="A";
   if (vista==="I") { $("h1").textContent = "Indennità turno"; $("hIco").innerHTML = ""; renderTesta(); $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); renderInd(); return; }
   $("h1").textContent = vista==="T" ? "Turno" : "Attività"; if (vista==="T" || !S.seq.length) $("hIco").innerHTML = vista==="T" ? LOCO : "";
   renderTesta(); renderGuida(); if (vista==="T") renderTurno(); else renderAtt();
+  try { if (vista==="T") mpMini(); else $("mpMini").hidden = true; } catch(e) {} // (19/12) mappa piccola dei giri del turno
   if (vista==="T") { // (19/12) FerroMercato: si può mettere un turno non ancora iniziato; nota dello scambio applicato
     const C = !modifica && S && dataDi(S.data) >= oggi() && S.seq.length && S.seq.every(a=>a.stato==="prog") && nTurno(S.data) === 1 ? mkTurno(S.data) : null; $("bMkT").hidden = !C || !!C.ass;
     const sc = S && S.scambio, n = $("fmTN"); n.hidden = !sc; if (sc) n.textContent = "Turno avuto con uno scambio FerroMercato" + (sc.con ? " con " + sc.con : "") + ", applicato il " + dataIt(dataDi(sc.il)) + ". Il turno di prima si rimette dalla pagina FerroMercato (icona nella testata del Mese)."; }
@@ -1879,7 +1980,7 @@ $("bSave").addEventListener("click", ()=>{
     if (f0 >= i0 && !breveOk(Object.assign({}, a, {tipo:$("fT").value, inizio:i0.toISOString()}), f0, "salva")) return; } }
   const a = S.seq[sel], g0 = gruppo(a.tipo), fo = (voci().find(x=>x.a===a)||{}).fin; // fine prima della modifica, per l'effetto domino
   if ($("fPr").value) a.presa = $("fPr").value; else delete a.presa;
-  a.tipo = $("fT").value; a.treno = $("fN").value.trim(); a.loco = $("fL").value.trim(); a.da = $("fDa").value.trim(); a.a = $("fA").value.trim(); a.note = $("fNo").value.trim();
+  a.tipo = $("fT").value; a.treno = $("fN").value.trim(); a.loco = $("fL").value.trim(); { const d0 = a.da, a0 = a.a; a.da = $("fDa").value.trim(); a.a = $("fA").value.trim(); if ((a.da !== d0 || a.a !== a0) && a.via) delete a.via; } a.note = $("fNo").value.trim();
   a.dur = +$("fD").value || 0;
   const base = D(a.inizio) || D(a.p_ini) || (PRG && D(PRG.inizio)) || new Date();
   a.p_ini = $("fPi").value ? oraSu(base, $("fPi").value).toISOString() : null;
@@ -1968,14 +2069,14 @@ const SET_NUM = {
             ["permAnno", "Permessi ex festività per anno", "gg", "Art. 29 p. 4: 4 giorni"]]};
 const apriDlg = d => { if (d.open) return; if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
 function apriSet(pag){
-  bozzaImp = JSON.parse(JSON.stringify(IMP)); bozzaInd = JSON.parse(JSON.stringify(INDS)); bozzaNot = notImp(); setErr = ""; setInfo = ""; setPag = typeof pag === "string" ? pag : "root";
+  bozzaImp = JSON.parse(JSON.stringify(IMP)); bozzaInd = JSON.parse(JSON.stringify(INDS)); bozzaNot = notImp(); bozzaMap = mpImp(); setErr = ""; setInfo = ""; setPag = typeof pag === "string" ? pag : "root";
   const F = $("dSetF"); F.innerHTML = ""; F.hidden = false;
   const bA = document.createElement("button"); bA.textContent = "Annulla"; bA.addEventListener("click", ()=>$("dSet").close());
   const bS = document.createElement("button"); bS.className = "go"; bS.textContent = "Salva"; bS.addEventListener("click", salvaSet);
   F.append(bA, bS); disegnaSet(); apriDlg($("dSet"));
 }
 let bozzaNot = null; // (19/12) notifiche nuove
-const setSu = p => p === "root" ? null : p === "norm" || p === "retr" || p === "notif" ? "root" : p.startsWith("n:") ? "norm" : "retr";
+const setSu = p => p === "root" ? null : p === "norm" || p === "retr" || p === "notif" || p === "mappa" ? "root" : p.startsWith("n:") ? "norm" : "retr";
 function vaiSet(p){ setPag = p; setErr = ""; setInfo = ""; disegnaSet(); $("dSet").scrollTop = 0; }
 $("bSetB").addEventListener("click", ()=>{ const u = setSu(setPag); if (u) vaiSet(u); });
 function setMenu(C, voci){ const m = document.createElement("div"); m.className = "sMenu";
@@ -1985,7 +2086,7 @@ function setMenu(C, voci){ const m = document.createElement("div"); m.className 
 function disegnaSet(){
   const C = $("dSetC"), p = setPag; C.innerHTML = ""; $("bSetB").hidden = p === "root";
   let tit = "Impostazioni", path = "";
-  if (p === "norm") tit = "Normativa"; else if (p === "retr") tit = "Retributiva"; else if (p === "notif") tit = "Notifiche";
+  if (p === "norm") tit = "Normativa"; else if (p === "retr") tit = "Retributiva"; else if (p === "notif") tit = "Notifiche"; else if (p === "mappa") tit = "Mappa";
   else if (p.startsWith("n:")) { tit = (SET_NORM.find(x=>x[0]===p.slice(2))||[0,""])[1]; path = "Normativa"; }
   else if (p.startsWith("r:")) { tit = (SET_IND[+p.slice(2)]||[""])[0]; path = "Retributiva"; }
   $("dSetT").textContent = tit;
@@ -1999,6 +2100,7 @@ function disegnaSet(){
     rp.addEventListener("click", ()=>{ if (!doppio(rp, "Tocca ancora: rimetto gli importi del CCNL")) return; bozzaInd = conAccordo(bozzaInd, "CCNL", {}); disegnaSet(); });
     az.append(rp); C.append(az); }
   else if (p === "notif") setNotif(C);
+  else if (p === "mappa") setMappa(C);
   else if (p === "n:profilo") setProfilo(C);
   else if (p === "n:moduli") setModuli(C);
   else if (p === "n:giorni") setGiorni(C);
@@ -2027,7 +2129,7 @@ function setRoot(C){
   const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa accordo"; bi.addEventListener("click", ()=>$("fImp").click());
   ea.append(be, bi); box.append(ea); C.append(box);
   // (14/12 sera, Cesare) Normativa e Retributiva sotto la scelta degli accordi
-  setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"]]);
+  setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["mappa", "Mappa", "Base operativa, rete caricata intorno, località preferite"]]);
   // (17/12) primo avvio guidato: si riapre da qui, con i suggerimenti da capo
   const bv = document.createElement("div"); bv.className = "btns"; const bb = document.createElement("button"); bb.type = "button"; bb.className = "sm"; bb.textContent = "Rivedi il benvenuto e i suggerimenti";
   bb.addEventListener("click", ()=>{ try { localStorage.removeItem("turno.suggerimenti"); } catch(e) {} $("dSet").close(); apriBenv(); }); bv.append(bb); C.append(bv);
@@ -2106,6 +2208,7 @@ function salvaSet(){
   const n = impNorm(b); if (!n) return err("Valori non validi.", "n:moduli");
   const ri = leggiInd(); if (ri.err) return err(ri.err, ri.pag);
   if (bozzaNot && bozzaNot._anticipo != null) { const v = Number(String(bozzaNot._anticipo).trim()); if (!isFinite(v) || v < 5 || v > 240) return err("Anticipo del promemoria: da 5 a 240 minuti.", "notif"); bozzaNot.anticipo = Math.round(v); delete bozzaNot._anticipo; }
+  { const e = mpSalvaImp(); if (e) return err(e, "mappa"); }
   if (bozzaNot) try { localStorage.setItem(NOT_KEY, JSON.stringify(bozzaNot)); } catch(e) {}
   impSalva(n); indsSalva(ri.o); benvenuto = false; $("dSet").close(); msg("Impostazioni salvate sul telefono."); if (S && S.data && !modifica) salva(); renderTutto(); // in Modifica turno il giorno resta bozza: si salva col suo Salva
 }
@@ -2282,7 +2385,7 @@ function esempioCrea(){
   const iso = d => kDi(d) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
   // settimana tipo: 2 mattine, 2 pomeriggi, 1 notte, smonto, riposo; nella 2ª settimana un cambio turno troppo stretto (per vedere il bordo rosso)
   const SCH = [[6,0,450],[6,0,450],[13,30,450],[14,0,450],[22,0,420],null,null];
-  const LUO = [["Scalo Nord","Porto"],["Interporto","Scalo Nord"],["Porto","Interporto"]];
+  const LUO = [["Verona Porta Nuova","Brennero"],["Milano Smistamento","Chiasso"],["Genova Sampierdarena","Alessandria"]];
   for (let g = 1; g <= n; g++) { const w = (g - 1) % 7; let x = SCH[w]; if (!x) continue; if (g === 11) x = [6,0,450];
     const k = y + "-" + pad(m) + "-" + pad(g), i0 = new Date(y, m-1, g, x[0], x[1]), f0 = new Date(i0.getTime() + x[2]*M), [da, a] = LUO[g % 3];
     let t = new Date(i0); const att = [];
@@ -2832,6 +2935,7 @@ premiLungo($("tM"), ()=>{ meseInd = !(location.hash === "#mese" && meseInd); mes
 window.indietroApp = () => { if (location.hash === "#mese" && rfrSel) { rfrSel = rfrCand = null; renderTutto(); return true; }
   if (location.hash === "#mese" && meseInd) { meseInd = false; renderTutto(); return true; }
   if (location.hash === "#anno" && annoInd) { annoInd = false; renderTutto(); return true; }
+  if (location.hash === "#mappa") { location.replace(location.pathname + location.search + "#turno"); return true; } // (19/12) dalla Mappa si torna al Turno
   if (location.hash === "#anno") { location.replace(location.pathname + location.search + "#mese"); return true; } // (14/12) dall'Anno si torna al Mese
   if (location.hash === "#settimana") { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); return true; } // (19/12) dalla Settimana si torna al Mese
   return false; };
@@ -3590,6 +3694,600 @@ $("bEsp").addEventListener("click", ()=>{ $("espN").textContent = "Turno del " +
 $("bEspX").addEventListener("click", ()=>{ $("dEsp").close ? $("dEsp").close() : $("dEsp").removeAttribute("open"); });
 $("dEsp").querySelectorAll("button[data-f]").forEach(b=>b.addEventListener("click", ()=>esporta(b.dataset.f)));
 if (IN_ART) claude.use("db").then(d=>{ clearTimeout(to); db = d; if (db) { $("save").textContent = "Archivio collegato."; carica($("dd").value); } }).catch(()=>{});
+// ===== (19/12, Cesare) MAPPA FERROVIARIA: rete stilizzata di Italia e Svizzera (dati OpenStreetMap, ODbL), tutta offline. =====
+// Dati in mappa/rete.json (grafo: nodi, archi semplificati, stazioni/fermate/scali) e mappa/contorni.json (terra, laghi).
+// Usi: percorso del turno del giorno (località delle attività unite sulla rete), posizione GPS ad app aperta agganciata alla linea, km del mese.
+var MP = {rete:null, cont:null, carico:null, err:"", giorno:null, vista:null, gps:null, gpsId:null, gpsErr:"", sel:null, perc:new Map(), cerca:""};
+const MP_LUOGHI = "turno.mappa.luoghi"; // località scritte nei turni → stazione scelta a mano
+let mpLuoghi = (()=>{ try { return JSON.parse(localStorage.getItem(MP_LUOGHI)||"{}") || {}; } catch(e) { return {}; } })();
+const mpSalvaLuoghi = () => { try { localStorage.setItem(MP_LUOGHI, JSON.stringify(mpLuoghi)); } catch(e) {} };
+const MP_R = 6378137, mpY = lat => Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360)) * MP_R, mpX = lon => lon * Math.PI/180 * MP_R;
+const mpLat = y => (2*Math.atan(Math.exp(y/MP_R)) - Math.PI/2) * 180/Math.PI;
+
+// (19/12, Cesare) BASE OPERATIVA: nelle impostazioni si sceglie la base e quanti km di rete caricare intorno (non tutta la mappa ogni volta).
+// La rete è divisa in riquadri da 1 grado (mappa/r/x_y.json); mappa/indice.json ha l'elenco e tutte le stazioni (per cercarle per nome).
+// Località preferite: prime negli elenchi, pallino blu sulla mappa; la base è una casetta.
+const MP_IMPK = "turno.mappa.imp", MP_IMP0 = () => ({base:"", raggio:150, pref:[]});
+const mpImp = () => { try { const o = Object.assign(MP_IMP0(), JSON.parse(localStorage.getItem(MP_IMPK)||"null")||{}); if (!Array.isArray(o.pref)) o.pref = []; return o; } catch(e) { return MP_IMP0(); } };
+const mpSalvaImpL = o => { try { localStorage.setItem(MP_IMPK, JSON.stringify({base:o.base||"", raggio:+o.raggio||0, pref:o.pref||[]})); } catch(e) {} };
+MP.pref = new Set(mpImp().pref);
+const mpJ = u => fetch(u).then(r=>{ if (!r.ok) throw new Error(u); return r.json(); });
+function mpIndice(){ if (!MP.indice) MP.indice = mpJ("mappa/indice.json").then(I=>{ MP.tutte = I.stazioni.map(s=>({nome:s[0], t:s[3], alias:s[4] ? s[4].split("|") : [], k:mpNorm(s[0]), ka:(s[4] ? s[4].split("|") : []).map(mpNorm), q:[s[1], s[2]]})); return I; }).catch(e=>{ MP.indice = null; throw e; }); return MP.indice; }
+function mpCarica(){
+  if (MP.carico) return MP.carico;
+  MP.carico = Promise.all([mpIndice(), mpJ("mappa/contorni.json").catch(()=>null)]).then(([I, C])=>{
+    const imp = mpImp(), q = I.q, cella = Math.round(I.passo/q), b = imp.base ? I.stazioni.find(s=>s[0] === imp.base) : null, rag = b && imp.raggio > 0 ? imp.raggio*1000 : 0;
+    const kx = 111320*q*Math.cos((b ? b[2] : 45)*q*Math.PI/180), ky = 110950*q, dist = (x, y) => Math.hypot((x - b[1])*kx, (y - b[2])*ky);
+    const nomi = Object.keys(I.riquadri).filter(n=>{ if (!rag) return true; const [cx, cy] = n.split("_").map(Number);
+      return dist(Math.max(cx*cella, Math.min(b[1], (cx + 1)*cella)), Math.max(cy*cella, Math.min(b[2], (cy + 1)*cella))) <= rag; });
+    return Promise.all(nomi.map(n=>mpJ("mappa/r/" + n + ".json"))).then(TT=>{
+      const id = new Map(), nodi = [], archi = []; let px = 0, py = 0;
+      const glob = (x, y) => { const k = x + "," + y; let i = id.get(k); if (i === undefined) { i = nodi.length/2; id.set(k, i); nodi.push(x - px, y - py); px = x; py = y; } return i; };
+      for (const T of TT) { const L = []; let x = 0, y = 0; for (let i = 0; i < T.nodi.length; i += 2) { x += T.nodi[i]; y += T.nodi[i+1]; L.push([x, y]); }
+        for (const a of T.archi) { const A = L[a[0]], B = L[a[1]]; if (rag && dist(A[0], A[1]) > rag && dist(B[0], B[1]) > rag) continue;
+          archi.push([glob(A[0], A[1]), glob(B[0], B[1])].concat(a.slice(2))); } }
+      const stazioni = rag ? I.stazioni.filter(s=>dist(s[1], s[2]) <= rag) : I.stazioni;
+      mpPrepara({q, nodi, archi, stazioni, fonte:I.fonte, data:I.data}, C);
+      MP.base = b ? MP.rete.S.find(s=>s.nome === b[0]) || null : null; MP.raggio = rag/1000; MP.pref = new Set(imp.pref);
+    });
+  }).catch(e=>{ MP.err = "Dati della mappa non trovati."; MP.carico = null; throw e; });
+  return MP.carico;
+}
+function mpRicarica(){ MP.rete = null; MP.carico = null; MP.perc.clear(); MP.vista = null; MP.sel = null; MP.base = null; try { mpMiniChiave = ""; mpVelCache.clear(); } catch(e) {} }
+function mpPrepara(R, C){
+  const q = R.q, nN = R.nodi.length/2, NX = new Float64Array(nN), NY = new Float64Array(nN), QX = new Int32Array(nN), QY = new Int32Array(nN); let x = 0, y = 0;
+  for (let i = 0; i < nN; i++) { x += R.nodi[2*i]; y += R.nodi[2*i+1]; QX[i] = x; QY[i] = y; NX[i] = mpX(x*q); NY[i] = mpY(y*q); }
+  // archi: punti proiettati in un unico Float64Array, con inizio/fine e scatola
+  let tot = 0; for (const a of R.archi) tot += (a.length - 4)/2 + 2;
+  const P = new Float64Array(tot*2), E = []; let k = 0;
+  const adj = Array.from({length:nN}, ()=>[]);
+  for (const a of R.archi) {
+    const [n1, n2, cls, len] = a, o = k;
+    P[2*k] = NX[n1]; P[2*k+1] = NY[n1]; k++;
+    let ux = QX[n1], uy = QY[n1]; // gli spostamenti interni partono dal nodo iniziale, in unità q
+    for (let i = 4; i < a.length; i += 2) { ux += a[i]; uy += a[i+1]; P[2*k] = mpX(ux*q); P[2*k+1] = mpY(uy*q); k++; }
+    P[2*k] = NX[n2]; P[2*k+1] = NY[n2]; k++;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = o; i < k; i++) { const px = P[2*i], py = P[2*i+1]; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+    const e = {n1, n2, cls, len, o, n:k-o, x0, y0, x1, y1, i:E.length}; E.push(e);
+    const peso = len * ((cls & 3) === 2 ? 1.3 : 1) * (cls & 4 ? 3 : 1) * (cls & 64 ? 1.5 : 1) * (cls & 128 ? 2 : 1); e.w = peso; // +64: raccordo in stazione, solo per i percorsi
+    adj[n1].push(e.i); adj[n2].push(e.i);
+  }
+  // griglia per trovare in fretta archi e stazioni vicini (celle da ~8 km)
+  const G = 8000, gr = new Map(), cella = (cx, cy) => cx + "," + cy;
+  for (const e of E) for (let cx = Math.floor(e.x0/G); cx <= Math.floor(e.x1/G); cx++) for (let cy = Math.floor(e.y0/G); cy <= Math.floor(e.y1/G); cy++) { const c = cella(cx, cy); (gr.get(c) || gr.set(c, []).get(c)).push(e.i); }
+  const S = R.stazioni.map((s, i)=>({i, nome:s[0], x:mpX(s[1]*q), y:mpY(s[2]*q), t:s[3], alias:s[4] ? s[4].split("|") : [], k:mpNorm(s[0])}));
+  for (const s of S) s.ka = s.alias.map(mpNorm);
+  const Cn = C ? {terra:mpAnelli(C.terra, C.q), laghi:mpAnelli(C.laghi, C.q)} : null;
+  let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity; for (const s of S) { bx0 = Math.min(bx0, s.x); bx1 = Math.max(bx1, s.x); by0 = Math.min(by0, s.y); by1 = Math.max(by1, s.y); }
+  MP.rete = {NX, NY, P, E, adj, gr, G, S, fonte:R.fonte, data:R.data, box:[bx0, by0, bx1, by1]}; MP.cont = Cn;
+}
+function mpAnelli(L, q){ return L.map(fl=>{ const a = new Float64Array(fl.length); let x = 0, y = 0; for (let i = 0; i < fl.length; i += 2) { x += fl[i]; y += fl[i+1]; a[i] = mpX(x*q); a[i+1] = mpY(y*q); } return a; }); }
+
+// --- nomi: le località scritte nei turni diventano stazioni della rete ---
+const MP_ABBR = [[/\bc\.?le\b/g, "centrale"], [/\bp\.?ta\b/g, "porta"], [/\bp\.?zza\b/g, "piazza"], [/\bsmist\.?\b/g, "smistamento"], [/\bsc\.?\b/g, "scalo"], [/\bs\.\s*/g, "san "], [/\bst\.\s*/g, "sankt "], [/\bstaz\.?\b/g, ""], [/\bstazione\b/g, ""], [/\bf\.?s\.?\b/g, ""], [/\brfi\b/g, ""]];
+function mpNorm(t){ let s = String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  for (const [r, v] of MP_ABBR) s = s.replace(r, v);
+  return s.replace(/[^a-z0-9]+/g, " ").trim(); }
+const mpPreferita = nome => !!(MP.pref && MP.pref.has(nome)) || !!(MP.base && MP.base.nome === nome);
+const MP_PRI = [0, 3, 2, 3, 1]; // stazione, fermata, scalo, posto di servizio, stazione merci: a parità, prima le stazioni
+function mpTrova(testo){ // {s, certo} oppure null
+  const t = String(testo||"").trim(); if (!t || !MP.rete) return null; const k = mpNorm(t); if (!k) return null;
+  if (mpLuoghi[k] != null) { const s = MP.rete.S.find(x=>x.nome === mpLuoghi[k]); if (s) return {s, certo:true, scelta:true}; }
+  const S = MP.rete.S, ug = S.filter(s=>s.k === k || s.ka.includes(k));
+  if (ug.length) return {s:ug.sort((a, b)=>MP_PRI[a.t] - MP_PRI[b.t])[0], certo:ug.length === 1};
+  const c = mpCandidati(t, 6); return c.length ? {s:c[0], certo:false} : null;
+}
+function mpCandidati(testo, n, lista){
+  const k = mpNorm(testo), SS = lista || (MP.rete && MP.rete.S); if (!k || !SS) return []; const tq = k.split(" ");
+  const pt = s => { let best = -1; for (const kk of [s.k, ...s.ka]) { const tn = kk.split(" ");
+      if (!tq.every(w=>tn.some(x=>x.startsWith(w)))) continue;
+      let p = 100 - Math.abs(tn.length - tq.length) * 8 - MP_PRI[s.t] * 3 - (kk.length - k.length) * .3; if (kk.startsWith(k)) p += 20; if (tn[0].startsWith(tq[0])) p += 10; best = Math.max(best, p); }
+    return best >= 0 && mpPreferita(s.nome) ? best + 60 : best; };
+  const r = []; for (const s of SS) { const p = pt(s); if (p >= 0) r.push([p, s]); }
+  return r.sort((a, b)=>b[0] - a[0]).slice(0, n).map(x=>x[1]);
+}
+
+// --- geometria: punto della rete più vicino ---
+function mpVicini(x, y, max){ // per ogni arco vicino, il suo punto più vicino (dal più vicino)
+  const R = MP.rete, G = R.G, cx = Math.floor(x/G), cy = Math.floor(y/G), raggio = Math.ceil((max || 3000)/G), per = new Map(), cl = Math.cos(mpLat(y)*Math.PI/180);
+  for (let i = cx - raggio; i <= cx + raggio; i++) for (let j = cy - raggio; j <= cy + raggio; j++) for (const ei of (R.gr.get(i + "," + j) || [])) {
+    if (per.has(ei)) continue; const e = R.E[ei]; let pr = 0, best = null;
+    for (let h = 0; h < e.n - 1; h++) { const a = e.o + h, ax = R.P[2*a], ay = R.P[2*a+1], bx = R.P[2*a+2], by = R.P[2*a+3], dx = bx - ax, dy = by - ay, l2 = dx*dx + dy*dy;
+      const t = l2 ? Math.max(0, Math.min(1, ((x - ax)*dx + (y - ay)*dy)/l2)) : 0, px = ax + t*dx, py = ay + t*dy, d = Math.hypot(x - px, y - py), sl = Math.sqrt(l2);
+      if (!best || d < best.d) best = {e:ei, d, x:px, y:py, lungo:pr + t*sl, seg:h};
+      pr += sl; }
+    best.f = pr ? best.lungo/pr : 0; best.dm = best.d * cl; // metri veri (Mercatore → terreno)
+    if (best.dm <= (max || 3000)) per.set(ei, best); }
+  return [...per.values()].sort((a, b)=>a.dm - b.dm);
+}
+function mpVicino(x, y, max){ return mpVicini(x, y, max)[0] || null; }
+function mpAggancio(s){ if (s.ag === undefined) s.ag = mpVicino(s.x, s.y, 3000); return s.ag; }
+// (19/12) una stazione si aggancia a tutti i binari vicini (fino a 250 m oltre il più vicino): così un binario
+// che nei dati non si collega in stazione (es. Rho) non costringe a giri lunghi
+function mpAgganci(s){ if (s.ags === undefined) { const L = mpVicini(s.x, s.y, 3000); s.ags = L.length ? L.filter(a=>a.dm <= L[0].dm + 250).slice(0, 8) : []; } return s.ags; }
+
+// --- percorso più breve sulla rete (A*), con i pezzi di arco all'inizio e alla fine ---
+function mpPercorso(sa, sb){
+  const ch = sa.i + ">" + sb.i; if (MP.perc.has(ch)) return MP.perc.get(ch);
+  const R = MP.rete, AA = mpAgganci(sa), BB = mpAgganci(sb); let ris = null;
+  if (sa === sb) ris = {km:0, pts:[]};
+  else if (AA.length && BB.length) {
+    let meglio = Infinity, fineDi = null;
+    for (const A of AA) for (const B of BB) if (A.e === B.e) { const e = R.E[A.e], c = Math.abs(A.f - B.f) * e.w + 2*(A.dm + B.dm);
+      if (c < meglio) { meglio = c; fineDi = {stesso:true, A, B}; } }
+    const cl = Math.cos(mpLat(sb.y)*Math.PI/180), h = n => Math.max(0, Math.hypot(R.NX[n] - sb.x, R.NY[n] - sb.y) * cl * .9 - 500);
+    const dist = new Map(), prev = new Map(), heap = [];
+    const push = (n, d, p) => { if (dist.has(n) && dist.get(n) <= d) return; dist.set(n, d); prev.set(n, p); mpHPush(heap, [d + h(n), d, n]); };
+    for (const A of AA) { const e = R.E[A.e], pen = 2*A.dm; push(e.n1, A.f * e.w + pen, {A}); push(e.n2, (1 - A.f) * e.w + pen, {A}); }
+    const fine = new Map(); for (const B of BB) { const e = R.E[B.e], pen = 2*B.dm;
+      for (const [n, c] of [[e.n1, B.f * e.w + pen], [e.n2, (1 - B.f) * e.w + pen]]) if (!fine.has(n) || fine.get(n).c > c) fine.set(n, {c, B}); }
+    let giri = 0;
+    while (heap.length && giri++ < 400000) { const [f, d, n] = mpHPop(heap); if (d > dist.get(n)) continue; if (f >= meglio) break;
+      const fn = fine.get(n); if (fn && d + fn.c < meglio) { meglio = d + fn.c; fineDi = {n, B:fn.B}; }
+      for (const ei of R.adj[n]) { const e = R.E[ei]; const m = e.n1 === n ? e.n2 : e.n1; push(m, d + e.w, ei); } }
+    if (fineDi && fineDi.stesso) { const e = R.E[fineDi.A.e]; ris = {km: Math.abs(fineDi.A.f - fineDi.B.f) * e.len / 1000, pts: mpPezzo(e, fineDi.A.f, fineDi.B.f)}; }
+    else if (fineDi) { const archi = []; let n = fineDi.n; while (typeof prev.get(n) === "number") { const e = R.E[prev.get(n)]; archi.push([e, e.n2 === n]); n = e.n2 === n ? e.n1 : e.n2; }
+      archi.reverse(); const A = prev.get(n).A, eA = R.E[A.e], B = fineDi.B, eB = R.E[B.e], pts = [];
+      let lun = (n === eA.n1 ? A.f : 1 - A.f) * eA.len; pts.push(...mpPezzo(eA, A.f, n === eA.n1 ? 0 : 1));
+      for (const [e, avanti] of archi) { lun += e.len; pts.push(...mpPezzo(e, avanti ? 0 : 1, avanti ? 1 : 0)); }
+      lun += (fineDi.n === eB.n1 ? B.f : 1 - B.f) * eB.len; pts.push(...mpPezzo(eB, fineDi.n === eB.n1 ? 0 : 1, B.f));
+      ris = {km: lun/1000, pts}; }
+  }
+  MP.perc.set(ch, ris); return ris;
+}
+function mpPezzo(e, f0, f1){ // punti dell'arco tra due frazioni della sua lunghezza (anche al contrario)
+  const R = MP.rete, L = [0]; for (let h = 0; h < e.n - 1; h++) { const a = e.o + h; L.push(L[h] + Math.hypot(R.P[2*a+2] - R.P[2*a], R.P[2*a+3] - R.P[2*a+1])); }
+  const T = L[L.length-1] || 1, at = f => { const d = f*T; let h = 0; while (h < e.n - 2 && L[h+1] < d) h++; const a = e.o + h, s = (L[h+1] - L[h]) || 1, t = (d - L[h])/s; return [R.P[2*a] + t*(R.P[2*a+2] - R.P[2*a]), R.P[2*a+1] + t*(R.P[2*a+3] - R.P[2*a+1]), h]; };
+  const [xa, ya, ha] = at(f0), [xb, yb, hb] = at(f1), out = [xa, ya];
+  if (f0 <= f1) for (let h = ha + 1; h <= hb; h++) out.push(R.P[2*(e.o+h)], R.P[2*(e.o+h)+1]);
+  else for (let h = ha; h > hb; h--) out.push(R.P[2*(e.o+h)], R.P[2*(e.o+h)+1]);
+  out.push(xb, yb); return out;
+}
+function mpHPush(h, v){ h.push(v); let i = h.length - 1; while (i) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } }
+function mpHPop(h){ const t = h[0], l = h.pop(); if (h.length) { h[0] = l; let i = 0; for (;;) { const a = 2*i + 1, b = a + 1; let m = i; if (a < h.length && h[a][0] < h[m][0]) m = a; if (b < h.length && h[b][0] < h[m][0]) m = b; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } } return t; }
+
+// --- le tratte di un giorno: treno, scorta, vettura sulla rete; auto in linea retta ---
+const MP_GR = {treno:"--c-treno", scorta:"--c-sc", vettura:"--c-sp", auto:"--c-sp"};
+function mpFonte(k){ const {s, p} = giornoDati(k); return s && s.seq && s.seq.length ? {f:"s", d:s, seq:s.seq} : {f:"p", d:p, seq:(p && p.attivita || []).map(daProg)}; }
+function mpSeqDi(k){ return mpFonte(k).seq; }
+function mpTrattaPunti(st){ // percorso lungo i binari che tocca le stazioni nell'ordine (partenza, passaggi, arrivo)
+  let km = 0, pts = []; for (let i = 1; i < st.length; i++) { const p = mpPercorso(st[i-1], st[i]); if (!p) return null; km += p.km; pts = pts.concat(p.pts); } return {km, pts}; }
+function mpTratte(k){
+  const out = [];
+  mpSeqDi(k).forEach((a, idx)=>{ const g = gruppo(a.tipo); if (!MP_GR[g]) return;
+    if (!a.da || !a.a) { if (k) out.push({a, idx, g, da:a.da||"", al:a.a||"", A:null, B:null, km:null, pts:null, retta:g === "auto", vuota:true}); return; } // da disegnare sulla mappa
+    if (mpNorm(a.da) === mpNorm(a.a) && !(a.via && a.via.length)) return;
+    const A = mpTrova(a.da), B = mpTrova(a.a), V = (a.via || []).map(mpTrova), t = {a, idx, g, da:a.da, al:a.a, A, B, V, km:null, pts:null, retta:g === "auto"};
+    if (A && B) { if (t.retta) { t.pts = [A.s.x, A.s.y, B.s.x, B.s.y]; t.km = Math.hypot(B.s.x - A.s.x, B.s.y - A.s.y) * Math.cos(mpLat((A.s.y + B.s.y)/2)*Math.PI/180) / 1000; }
+      else { const p = mpTrattaPunti([A.s, ...V.filter(Boolean).map(v=>v.s), B.s]); if (p) { t.km = p.km; t.pts = p.pts; } else t.noRete = true; } }
+    out.push(t); });
+  return out;
+}
+function mpGiorniMese(mese){ const [y, m] = mese.split("-").map(Number), n = new Date(y, m, 0).getDate(), ks = [];
+  for (let d = 1; d <= n; d++) { const k = mese + "-" + pad(d); ks.push(k); if (giornoInfo(id2(k))) ks.push(id2(k)); } return ks; }
+function mpKmMese(mese){ const r = {treno:0, scorta:0, vettura:0, auto:0, giorni:0, mancano:new Set()};
+  for (const k of mpGiorniMese(mese)) { const T = mpTratte(k); if (T.length) r.giorni++;
+    for (const t of T) { if (t.vuota) continue; if (t.km != null) r[t.g] += t.km; else { if (!t.A) r.mancano.add(t.da); if (!t.B) r.mancano.add(t.al); } } }
+  return r; }
+const mpKm = v => (Math.round(v*10)/10).toLocaleString("it-IT", {minimumFractionDigits: v < 100 ? 1 : 0, maximumFractionDigits: v < 100 ? 1 : 0}) + " km";
+
+// --- disegno ---
+function mpVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function mpAdatta(box, W, H, marg){ const [x0, y0, x1, y1] = box, s = Math.min((W - 2*marg)/Math.max(1, x1 - x0), (H - 2*marg)/Math.max(1, y1 - y0)); return {cx:(x0 + x1)/2, cy:(y0 + y1)/2, s}; }
+function mpDisegna(){
+  const cv = $("mpCv"); if (!cv || !MP.rete || $("vR").hidden) return; const R = MP.rete, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)) { cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  if (!MP.vista) MP.vista = mpAdatta(R.box, W, H, 8);
+  const V = MP.vista, x = cv.getContext("2d"), X = px => (px - V.cx)*V.s + W/2, Y = py => H/2 - (py - V.cy)*V.s;
+  const wx0 = V.cx - W/2/V.s, wx1 = V.cx + W/2/V.s, wy0 = V.cy - H/2/V.s, wy1 = V.cy + H/2/V.s;
+  const C = {bg:mpVar("--bg"), s1:mpVar("--s1"), s2:mpVar("--s2"), line:mpVar("--line"), ink:mpVar("--ink"), mut:mpVar("--mut"), acc:mpVar("--acc")};
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  const anelli = (L, fill, stroke) => { x.beginPath(); for (const a of L) { for (let i = 0; i < a.length; i += 2) { const px = X(a[i]), py = Y(a[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath(); }
+    if (fill) { x.fillStyle = fill; x.fill("evenodd"); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1; x.stroke(); } };
+  if (MP.cont) { anelli(MP.cont.terra, C.s1, C.line); anelli(MP.cont.laghi, C.bg, C.line); }
+  // linee: per classe (principali, secondarie, altre, scartamento ridotto), salta i punti più vicini di 1,5 px
+  const zoom = V.s * 1000; // pixel per km
+  // (19/12, Cesare) binari degli scali (+128): sottili, solo da vicino (da ~4 px per km)
+  const tipi = [[e=>e.cls & 128, C.mut, 1, zoom > 4 ? null : "no"], [e=>(e.cls & 3) === 0 && !(e.cls & 132), C.ink, zoom > 2 ? 2 : 1.4, null], [e=>(e.cls & 3) === 1 && !(e.cls & 132), C.mut, zoom > 2 ? 1.6 : 1, null],
+                [e=>(e.cls & 3) === 2 && !(e.cls & 132), C.mut, 1, zoom > 8 ? null : "skip"], [e=>(e.cls & 4) && !(e.cls & 128), C.mut, 1.2, [4, 3]]];
+  for (const [f, col, lw, dash] of tipi) { if (dash === "skip" && zoom < 1.2 || dash === "no") continue;
+    x.beginPath();
+    for (const e of R.E) { if (e.x1 < wx0 || e.x0 > wx1 || e.y1 < wy0 || e.y0 > wy1 || (e.cls & 64) || !f(e)) continue;
+      let lx = X(R.P[2*e.o]), ly = Y(R.P[2*e.o+1]); x.moveTo(lx, ly);
+      for (let h = 1; h < e.n; h++) { const a = e.o + h, px = X(R.P[2*a]), py = Y(R.P[2*a+1]); if (h < e.n - 1 && Math.abs(px - lx) + Math.abs(py - ly) < 1.5) continue; x.lineTo(px, py); lx = px; ly = py; } }
+    x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(Array.isArray(dash) ? dash : []); x.lineCap = "round"; x.lineJoin = "round"; x.stroke(); }
+  x.setLineDash([]);
+  // stazioni: punti da vicino, nomi quando c'è posto
+  const etich = [], libero = (bx, by, bw, bh) => { for (const r of etich) if (bx < r[0] + r[2] && bx + bw > r[0] && by < r[1] + r[3] && by + bh > r[1]) return false; return true; };
+  const fT = "600 13px " + mpVar("--f-tit");
+  const scrivi = (s, col, forza, fnt) => { x.font = fnt || fT; const tw = x.measureText(s.nome).width, px = X(s.x) + 6, py = Y(s.y) - 7;
+    if (!forza && !libero(px - 2, py - 12, tw + 4, 16)) return false; etich.push([px - 2, py - 12, tw + 4, 16]);
+    x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(s.nome, px, py); x.fillStyle = col; x.fillText(s.nome, px, py); return true; };
+  // percorso del giorno
+  const T = MP.tratte || [], fermi = new Set();
+  // (19/12, Cesare) un colore per treno; dove più tratte passano sullo stesso binario le linee si affiancano
+  const LW = 4, visibili = (MP.dis || MP.per !== "g" ? [] : T).filter(t=>t.pts);
+  if (MP.per !== "g" && MP.P) { const P = MP.P, gr = new Map(); // più passaggi = linea più spessa (da 2 a 9 px)
+    for (const sg of P.seg.values()) { const w = Math.round(2 + 7*Math.sqrt((sg.n - 1)/Math.max(1, P.segMax - 1))), ch = sg.g + "|" + w + "|" + (sg.retta ? 1 : 0); (gr.get(ch) || gr.set(ch, []).get(ch)).push(sg); }
+    for (const [ch, L] of [...gr.entries()].sort((a, b)=>+a[0].split("|")[1] - +b[0].split("|")[1])) { const [gg, w, rt] = ch.split("|"); x.beginPath();
+      for (const sg of L) { x.moveTo(X(sg.p[0]), Y(sg.p[1])); x.lineTo(X(sg.q[0]), Y(sg.q[1])); }
+      x.strokeStyle = mpVar(MP_GR[gg]); x.lineWidth = +w; x.lineCap = "round"; x.lineJoin = "round"; x.setLineDash(rt === "1" ? [6, 5] : []); x.stroke(); }
+    x.setLineDash([]); for (const t of T) if (t.pts) { fermi.add(t.A.s); fermi.add(t.B.s); } }
+  visibili.forEach(t=>{ x.strokeStyle = mpVar(t.col || MP_GR[t.g]); x.lineWidth = LW; x.lineCap = "round"; x.setLineDash(t.retta ? [6, 5] : []);
+    for (let i = 2; i < t.pts.length; i += 2) { const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t];
+      const sp = (L.indexOf(t) - (L.length - 1)/2) * (LW + 1), vv = bx - ax < 0 || (bx === ax && by < ay) ? -1 : 1, dx = (bx - ax)*vv, dy = (by - ay)*vv, l = Math.hypot(dx, dy) || 1, ox = -dy/l*sp, oy = dx/l*sp; // stesso lato qualunque sia il verso di marcia
+      x.beginPath(); x.moveTo(ax + ox, ay + oy); x.lineTo(bx + ox, by + oy); x.stroke(); }
+    x.setLineDash([]); fermi.add(t.A.s); fermi.add(t.B.s); for (const v of t.V || []) if (v) fermi.add(v.s); });
+  if (MP.dis) { const D = MP.dis, pp = D.perc; // itinerario che si sta disegnando: giallo, punti numerati
+    if (pp && pp.pts.length) { x.beginPath(); for (let i = 0; i < pp.pts.length; i += 2) { const px = X(pp.pts[i]), py = Y(pp.pts[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.strokeStyle = C.acc; x.lineWidth = 5; x.setLineDash(D.retta ? [6, 5] : []); x.stroke(); x.setLineDash([]); }
+    D.punti.forEach((s, i)=>{ x.beginPath(); x.arc(X(s.x), Y(s.y), 9, 0, 7); x.fillStyle = C.acc; x.fill(); x.fillStyle = C.bg; x.font = "700 13px " + mpVar("--f-tit"); x.textAlign = "center"; x.fillText(String(i + 1), X(s.x), Y(s.y) + 4.5); x.textAlign = "start"; });
+    D.punti.forEach(s=>scrivi(s, C.acc, false, "600 16px " + mpVar("--f-tit"))); }
+  for (const s of fermi) { x.beginPath(); x.arc(X(s.x), Y(s.y), 5, 0, 7); x.fillStyle = C.ink; x.fill(); x.lineWidth = 2; x.strokeStyle = C.bg; x.stroke(); }
+  for (const s of fermi) scrivi(s, C.ink, false, "600 16px " + mpVar("--f-tit")); // nomi delle località del turno per primi (senza sovrapporsi)
+  // (19/12, Cesare) località preferite: pallino blu; base operativa: casetta gialla. I loro nomi vengono subito dopo quelli del turno.
+  const blu = mpVar("--c-treno"), pref = R.S.filter(s=>MP.pref.has(s.nome) && s !== MP.base && s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
+  for (const s of pref) { x.beginPath(); x.arc(X(s.x), Y(s.y), 6, 0, 7); x.fillStyle = blu; x.fill(); x.lineWidth = 2; x.strokeStyle = C.ink; x.stroke(); }
+  if (MP.base) { const s = MP.base, hx = X(s.x), hy = Y(s.y); x.beginPath(); x.moveTo(hx, hy - 10); x.lineTo(hx + 9, hy - 2); x.lineTo(hx + 6, hy - 2); x.lineTo(hx + 6, hy + 7); x.lineTo(hx - 6, hy + 7); x.lineTo(hx - 6, hy - 2); x.lineTo(hx - 9, hy - 2); x.closePath();
+    x.fillStyle = C.acc; x.fill(); x.lineWidth = 2; x.strokeStyle = C.bg; x.stroke(); x.fillStyle = C.bg; x.fillRect(hx - 2, hy + 1, 4, 6);
+    if (!fermi.has(s)) { x.font = "600 16px " + mpVar("--f-tit"); const tw = x.measureText(s.nome).width, px = hx + 11, py = hy - 3; if (libero(px - 2, py - 12, tw + 4, 16)) { etich.push([px - 2, py - 12, tw + 4, 16]); x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(s.nome, px, py); x.fillStyle = C.acc; x.fillText(s.nome, px, py); } } }
+  for (const s of pref) if (!fermi.has(s)) scrivi(s, C.ink, false, "600 16px " + mpVar("--f-tit"));
+  if (MP.sel && !fermi.has(MP.sel)) { const s = MP.sel; x.beginPath(); x.arc(X(s.x), Y(s.y), 6, 0, 7); x.fillStyle = C.acc; x.fill(); scrivi(s, C.acc, true, "600 16px " + mpVar("--f-tit")); }
+  // GPS: punto giallo sulla linea più vicina, cerchio della precisione
+  if (MP.gps) { const g = MP.gps, gx = X(g.ag ? g.ag.x : g.x), gy = Y(g.ag ? g.ag.y : g.y), rr = g.acc / Math.cos(g.lat*Math.PI/180) * V.s;
+    if (rr > 8) { x.beginPath(); x.arc(X(g.x), Y(g.y), rr, 0, 7); x.fillStyle = "rgba(255,196,0,.12)"; x.fill(); }
+    x.beginPath(); x.arc(gx, gy, 7, 0, 7); x.fillStyle = C.acc; x.fill(); x.lineWidth = 3; x.strokeStyle = C.bg; x.stroke(); }
+  const vis = R.S.filter(s=>s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
+  // (19/12, Cesare) gli scali contano come le stazioni: quadratino invece del tondo, nome alle stesse distanze
+  const scalo = s => s.t === 2 || s.t === 4, primo = s => s.t === 0 || scalo(s);
+  const punto = (s, r, col) => { x.fillStyle = col; x.beginPath(); if (scalo(s)) x.rect(X(s.x) - r, Y(s.y) - r, 2*r, 2*r); else x.arc(X(s.x), Y(s.y), r, 0, 7); x.fill(); };
+  if (zoom > 6) { for (const s of vis) punto(s, primo(s) ? 2.6 : 1.8, primo(s) ? C.ink : C.mut); }
+  else if (zoom > 1.5) { for (const s of vis) if (primo(s)) punto(s, 1.8, C.ink); }
+  if (zoom > 1.2) { const rango = s => scalo(s) ? 0 : s.t === 0 ? 1 : 2, ord = vis.slice().sort((a, b)=>rango(a) - rango(b) || a.nome.length - b.nome.length); let n = 0; // scali per primi: sono i posti dei turni merci
+    for (const s of ord) { if (fermi.has(s) || s === MP.sel) continue; if (!primo(s) && zoom < 12) continue; if (scrivi(s, primo(s) ? C.ink : C.mut) && ++n > 160) break; } }
+  // scala
+  const km = [1, 2, 5, 10, 20, 50, 100, 200].find(k=>k*zoom/Math.cos(mpLat(V.cy)*Math.PI/180) > 60) || 200, lp = km*zoom/Math.cos(mpLat(V.cy)*Math.PI/180);
+  x.strokeStyle = C.mut; x.lineWidth = 2; x.beginPath(); x.moveTo(12, H - 28); x.lineTo(12, H - 22); x.lineTo(12 + lp, H - 22); x.lineTo(12 + lp, H - 28); x.stroke();
+  x.font = "400 13px " + mpVar("--f-txt"); x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(km + " km", 18 + lp, H - 20); x.fillStyle = C.mut; x.fillText(km + " km", 18 + lp, H - 20);
+}
+let mpRaf = 0; const mpRidisegna = () => { if (!mpRaf) mpRaf = requestAnimationFrame(()=>{ mpRaf = 0; mpDisegna(); }); };
+
+// --- gesti: trascina, pizzica, rotellina, doppio tocco; un tocco su una stazione la mostra ---
+function mpGesti(cv){
+  const P = new Map(); let ini = null, mosso = false, ultimo = 0;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const zoomA = (f, sx, sy) => { const V = MP.vista, W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s;
+    V.s = Math.max(2e-5, Math.min(0.5, V.s * f)); V.cx = wx - (sx - W/2)/V.s; V.cy = wy + (sy - H/2)/V.s; mpRidisegna(); };
+  cv.addEventListener("pointerdown", e=>{ cv.setPointerCapture(e.pointerId); P.set(e.pointerId, pt(e)); mosso = false;
+    ini = P.size === 2 ? (()=>{ const [a, b] = [...P.values()]; return {d:Math.hypot(a[0]-b[0], a[1]-b[1]), m:[(a[0]+b[0])/2, (a[1]+b[1])/2]}; })() : null; });
+  cv.addEventListener("pointermove", e=>{ if (!P.has(e.pointerId)) return; const prima = P.get(e.pointerId), ora = pt(e); P.set(e.pointerId, ora);
+    if (P.size === 1) { const dx = ora[0] - prima[0], dy = ora[1] - prima[1]; if (Math.abs(dx) + Math.abs(dy) > 0) { if (Math.abs(dx) + Math.abs(dy) > 2) mosso = true; MP.vista.cx -= dx/MP.vista.s; MP.vista.cy += dy/MP.vista.s; mpRidisegna(); } }
+    else if (P.size === 2 && ini) { const [a, b] = [...P.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]), m = [(a[0]+b[0])/2, (a[1]+b[1])/2]; mosso = true;
+      MP.vista.cx -= (m[0] - ini.m[0])/MP.vista.s; MP.vista.cy += (m[1] - ini.m[1])/MP.vista.s; zoomA(d/ini.d, m[0], m[1]); ini = {d, m}; } });
+  const su = e => { if (!P.has(e.pointerId)) return; const p = P.get(e.pointerId); P.delete(e.pointerId); if (P.size < 2) ini = null;
+    if (!mosso && P.size === 0) { const ora = Date.now(); if (ora - ultimo < 300) { zoomA(2, p[0], p[1]); ultimo = 0; return; } ultimo = ora; mpTocco(p[0], p[1]); } };
+  cv.addEventListener("pointerup", su); cv.addEventListener("pointercancel", e=>{ P.delete(e.pointerId); ini = null; });
+  cv.addEventListener("wheel", e=>{ e.preventDefault(); const p = pt(e); zoomA(Math.exp(-e.deltaY/300), p[0], p[1]); }, {passive:false});
+}
+function mpTocco(sx, sy){ const cv = $("mpCv"), V = MP.vista, W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s;
+  let best = null, bd = 22/V.s; for (const s of MP.rete.S) { const d = Math.hypot(s.x - wx, s.y - wy); if (d < bd) { bd = d; best = s; } }
+  if (MP.dis) { if (best && MP.dis.punti[MP.dis.punti.length - 1] !== best) { MP.dis.punti.push(best); mpDisCalcola(); } return; }
+  MP.sel = best; mpInfo(); mpRidisegna(); }
+const MP_TIPO = ["Stazione", "Fermata", "Scalo", "Posto di servizio", "Stazione merci"];
+function mpInfo(){ const el = $("mpSel"); if (!el) return; const s = MP.sel; el.hidden = !s; if (!s) return;
+  el.textContent = ""; const b = document.createElement("b"); b.textContent = s.nome; const t = document.createElement("small"); t.textContent = MP_TIPO[s.t] + (s.alias.length ? " · " + s.alias.join(", ") : ""); el.append(b, t);
+  const az = document.createElement("div"), pr = MP.pref.has(s.nome); az.className = "mpSelB";
+  const bp = document.createElement("button"); bp.type = "button"; bp.className = "sm"; bp.textContent = pr ? "Togli dalle preferite" : "Aggiungi alle preferite";
+  bp.addEventListener("click", ()=>{ const o = mpImp(); o.pref = pr ? o.pref.filter(n=>n !== s.nome) : o.pref.concat(s.nome); mpSalvaImpL(o); MP.pref = new Set(o.pref); mpInfo(); mpRidisegna(); });
+  az.append(bp);
+  if (!MP.base || MP.base !== s) { const bb = document.createElement("button"); bb.type = "button"; bb.className = "sm"; bb.textContent = "Usa come base operativa";
+    bb.addEventListener("click", ()=>{ if (!doppio(bb, "Tocca ancora: ricarico la rete intorno a " + s.nome)) return; const o = mpImp(); o.base = s.nome; mpSalvaImpL(o); mpRicarica(); renderMappa(); }); az.append(bb); }
+  else { const sp = document.createElement("small"); sp.textContent = "Base operativa" + (MP.raggio ? " · rete caricata fino a " + MP.raggio + " km" : ""); az.append(sp); }
+  el.append(az); }
+function mpCentra(box, zmax){ const cv = $("mpCv"); if (!cv) return; const W = cv.clientWidth, H = cv.clientHeight, v = mpAdatta(box, W, H, 40); if (zmax) v.s = Math.min(v.s, zmax); MP.vista = v; mpRidisegna(); }
+function mpBoxTratte(T){ let b = [Infinity, Infinity, -Infinity, -Infinity]; for (const t of T) for (const s of [t.A && t.A.s, t.B && t.B.s]) if (s) { b = [Math.min(b[0], s.x), Math.min(b[1], s.y), Math.max(b[2], s.x), Math.max(b[3], s.y)]; }
+  for (const t of T) if (t.pts) for (let i = 0; i < t.pts.length; i += 2) { b[0] = Math.min(b[0], t.pts[i]); b[2] = Math.max(b[2], t.pts[i]); b[1] = Math.min(b[1], t.pts[i+1]); b[3] = Math.max(b[3], t.pts[i+1]); }
+  return isFinite(b[0]) ? b : null; }
+
+// --- GPS solo ad app aperta su questa pagina ---
+function mpGpsAvvia(){
+  if (!navigator.geolocation) { MP.gpsErr = "Questo telefono non dà la posizione all'app."; renderMappa(); return; }
+  if (MP.gpsId != null) return; MP.gpsErr = ""; MP.gpsPrimo = true; $("mpGps").classList.add("on");
+  MP.gpsId = navigator.geolocation.watchPosition(p=>{ const c = p.coords, gx = mpX(c.longitude), gy = mpY(c.latitude);
+      MP.gps = {x:gx, y:gy, lat:c.latitude, acc:c.accuracy || 0, ag: MP.rete ? mpVicino(gx, gy, 1500) : null, t:p.timestamp};
+      if (MP.gpsPrimo) { MP.gpsPrimo = false; const V = MP.vista; if (V) { V.cx = gx; V.cy = gy; V.s = Math.max(V.s, 0.02); } }
+      mpGpsTesto(); mpRidisegna(); },
+    e=>{ MP.gpsErr = e.code === 1 ? "Posizione non permessa: consentila a FerroRegistro nelle impostazioni del telefono." : "Posizione non disponibile ora (segnale GPS assente?)."; mpGpsFerma(); mpGpsTesto(); },
+    {enableHighAccuracy:true, maximumAge:10000, timeout:30000});
+}
+function mpGpsFerma(){ if (MP.gpsId != null) { try { navigator.geolocation.clearWatch(MP.gpsId); } catch(e) {} } MP.gpsId = null; const b = $("mpGps"); if (b) b.classList.remove("on"); }
+function mpGpsTesto(){ const el = $("mpPos"); if (!el) return; const g = MP.gps;
+  if (MP.gpsErr) { el.className = "mpPos poco"; el.textContent = MP.gpsErr; el.hidden = false; return; }
+  if (!g || MP.gpsId == null) { el.hidden = true; return; } el.hidden = false; el.className = "mpPos";
+  const R = MP.rete; let vic = null, dv = Infinity; for (const s of R.S) { const d = Math.hypot(s.x - g.x, s.y - g.y); if (d < dv) { dv = d; vic = s; } }
+  const m = dv * Math.cos(g.lat*Math.PI/180), dist = m < 1000 ? Math.round(m/10)*10 + " m" : mpKm(m/1000);
+  el.textContent = (g.ag ? "Sulla linea, " : "Lontano dai binari, ") + dist + " da " + vic.nome + (g.acc > 100 ? " (precisione " + Math.round(g.acc) + " m)" : ""); }
+document.addEventListener("visibilitychange", ()=>{ if (document.hidden) mpGpsFerma(); });
+window.addEventListener("hashchange", ()=>{ if (location.hash !== "#mappa") mpGpsFerma(); });
+
+// --- pagina ---
+// (19/12, Cesare) SCHEDA MAPPA = VISTA D'INSIEME: periodo Giorno / Settimana / Mese. Settimana e mese mostrano tutte le linee fatte,
+// più spesse dove si passa più spesso; sotto i km del periodo e le 3 tratte più frequenti con la media reale; l'elenco delle tratte
+// (con Disegna) solo nel Giorno; le località incerte o non trovate raccolte in un'unica riga "N località da controllare".
+MP.per = "g";
+function mpGiorniPer(g){ const d0 = new Date(dataDi(g) + "T12:00");
+  if (MP.per === "g") return [g];
+  if (MP.per === "m") return mpGiorniMese(dataDi(g).slice(0, 7));
+  const lun = new Date(d0); lun.setDate(d0.getDate() - (d0.getDay() + 6) % 7); const ks = [];
+  for (let i = 0; i < 7; i++) { const d = new Date(lun); d.setDate(lun.getDate() + i); const k = kDi(d); ks.push(k); if (giornoInfo(id2(k))) ks.push(id2(k)); } return ks; }
+function mpTitoloPer(g){ const d0 = new Date(dataDi(g) + "T12:00");
+  if (MP.per === "g") return dataIt(g);
+  if (MP.per === "m") return MESI[d0.getMonth()] + " " + d0.getFullYear();
+  const lun = new Date(d0); lun.setDate(d0.getDate() - (d0.getDay() + 6) % 7); const dom = new Date(lun); dom.setDate(lun.getDate() + 6);
+  return "Settimana " + lun.getDate() + (lun.getMonth() !== dom.getMonth() ? " " + MESI[lun.getMonth()].slice(0, 3) : "") + " - " + dom.getDate() + " " + MESI[dom.getMonth()].slice(0, 3); }
+function mpSposta(dir){ if (MP.dis) mpDisChiudi(); const d = new Date(dataDi(MP.giorno) + "T12:00");
+  if (MP.per === "g") d.setDate(d.getDate() + dir); else if (MP.per === "s") d.setDate(d.getDate() + 7*dir); else { d.setDate(1); d.setMonth(d.getMonth() + dir); }
+  MP.giorno = kDi(d); MP.vista = null; renderMappa(); }
+function mpRaccogli(ks){ // tratte del periodo, km per gruppo, località da controllare, tratte ripetute, segmenti con passaggi
+  const R = {T:[], tot:{treno:0, scorta:0, vettura:0, auto:0}, ctl:new Map(), rip:new Map(), seg:new Map(), segMax:1};
+  for (const k of ks) for (const t of (MP.per === "g" ? MP.tratte : mpTratte(k))) { if (t.vuota) continue; R.T.push(t); if (t.km != null) R.tot[t.g] += t.km;
+    [[t.da, t.A], ...(t.a.via || []).map((v, j)=>[v, t.V && t.V[j]]), [t.al, t.B]].forEach(([tx, m])=>{ if (tx && (!m || !m.certo)) R.ctl.set(mpNorm(tx), {tx, m}); });
+    if (!t.pts) continue;
+    const ch = t.g + "|" + [t.A.s.nome, ...(t.V || []).filter(Boolean).map(v=>v.s.nome), t.B.s.nome].join(">"), r = R.rip.get(ch) || {n:0, t}; r.n++; R.rip.set(ch, r);
+    for (let i = 2; i < t.pts.length; i += 2) { const a = [Math.round(t.pts[i-2]), Math.round(t.pts[i-1])], b = [Math.round(t.pts[i]), Math.round(t.pts[i+1])], [p, q] = a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]) ? [a, b] : [b, a];
+      const c = p.join(",") + ";" + q.join(","); let sg = R.seg.get(c); if (!sg) { sg = {p, q, n:0, g:t.g, retta:t.retta}; R.seg.set(c, sg); } sg.n++; if (t.g === "treno") { sg.g = "treno"; sg.retta = false; } if (sg.n > R.segMax) R.segMax = sg.n; } }
+  return R; }
+function renderMappa(){
+  const g = MP.giorno || (MP.giorno = S && S.data || oggi());
+  document.querySelectorAll("#mpPer button").forEach(b=>{ b.classList.toggle("on", b.dataset.p === MP.per); b.setAttribute("aria-pressed", b.dataset.p === MP.per); });
+  $("mpGg").textContent = mpTitoloPer(g);
+  if (!MP.rete) { $("mpSt").hidden = false; $("mpSt").textContent = MP.err || "Carico la mappa…"; mpCarica().then(()=>{ MP.vista = null; renderMappa(); }).catch(()=>{ $("mpSt").textContent = MP.err; }); return; }
+  $("mpSt").hidden = true;
+  MP.tratte = MP.per === "g" ? mpTratte(g) : []; const T = MP.tratte; mpColori(T); mpVicine(T);
+  const P = mpRaccogli(mpGiorniPer(g)); MP.P = P; if (MP.per !== "g") MP.tratte = P.T;
+  if (!MP.vista) { requestAnimationFrame(()=>{ const b = mpBoxTratte(MP.tratte); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } }); }
+  // km del periodo
+  const [yy, mm] = dataDi(g).split("-").map(Number);
+  $("mpRiT").textContent = MP.per === "g" ? "Km del giorno" : MP.per === "s" ? "Km della settimana" : "Km di " + MESI[mm-1] + " " + yy;
+  const mk = $("mpMese"); mk.textContent = "";
+  for (const [k, n] of [["treno", "Condotta"], ["scorta", "Scorta"], ["vettura", "Vettura"], ["auto", "Auto"]].filter(([k])=>k === "treno" || P.tot[k] > 0)) { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = mpKm(P.tot[k]); const s = document.createElement("small"); s.textContent = n + (k === "auto" ? " (in linea d'aria)" : ""); d.append(b, s); mk.append(d); }
+  // tratte più frequenti (settimana e mese)
+  const top = [...P.rip.values()].sort((a, b)=>b.n - a.n || b.t.km - a.t.km).slice(0, 3), tl = $("mpTop"); tl.textContent = ""; $("mpTopB").hidden = MP.per === "g" || !top.length;
+  for (const {n, t} of top) { const r = document.createElement("div"); r.className = "mpR"; const i = document.createElement("i"); i.style.background = "var(" + MP_GR[t.g] + ")"; if (t.retta) i.className = "tr";
+    const tx = document.createElement("div"), b = document.createElement("b"); b.textContent = [t.A.s.nome, ...(t.V || []).filter(Boolean).map(v=>v.s.nome), t.B.s.nome].join(" → ");
+    const sm = document.createElement("small"); let v = null; if (t.g !== "auto") try { v = mpVelStorico(t.a); } catch(e) {}
+    sm.textContent = n + (n === 1 ? " volta" : " volte") + " · " + (v ? "media reale " + Math.round(v.v) + " km/h su " + v.n + (v.n === 1 ? " viaggio" : " viaggi") : "media reale non ancora disponibile");
+    tx.append(b, sm); const km = document.createElement("span"); km.className = "mpKm"; km.textContent = mpKm(t.km); r.append(i, tx, km); tl.append(r); }
+  // elenco delle tratte: solo nel giorno
+  $("mpTrB").hidden = MP.per !== "g"; const L = $("mpTr"); L.textContent = "";
+  if (MP.per === "g") {
+    if (!T.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = giornoInfo(g) ? "In questo turno non ci sono tratte da una località a un'altra (treno, scorta, vettura, auto)." : "Nessun turno in questo giorno."; L.append(p); }
+    for (const t of T) { const r = document.createElement("div"); r.className = "mpR";
+      const i = document.createElement("i"); i.style.background = "var(" + (t.col || MP_GR[t.g]) + ")"; if (t.retta) i.className = "tr";
+      const tx = document.createElement("div"); const n = document.createElement("b"); n.textContent = t.a.tipo + (t.a.treno ? " " + t.a.treno : "");
+      const sm = document.createElement("small");
+      if (t.vuota) sm.append("Località non scritte"); else { sm.append(mpLuogo(t.da, t.A)); for (let j = 0; j < (t.a.via || []).length; j++) sm.append(" → ", mpLuogo(t.a.via[j], t.V[j])); sm.append(" → ", mpLuogo(t.al, t.B)); }
+      const dz = document.createElement("button"); dz.type = "button"; dz.className = "mpDz"; dz.textContent = t.vuota ? "Disegna sulla mappa" : "Ridisegna sulla mappa"; dz.addEventListener("click", ()=>mpDisInizia(t));
+      tx.append(n, sm, dz);
+      const km = document.createElement("span"); km.className = "mpKm"; km.textContent = t.km != null ? mpKm(t.km) : t.noRete ? "fuori rete" : "–";
+      r.append(i, tx, km); L.append(r); } }
+  // località da controllare, in un'unica riga
+  const ctl = [...P.ctl.values()], cb = $("mpCtl"), cl = $("mpCtlL"); cb.hidden = !ctl.length; cl.textContent = "";
+  if (!ctl.length) { cl.hidden = true; cb.setAttribute("aria-expanded", "false"); }
+  cb.textContent = ctl.length + (ctl.length === 1 ? " località da controllare" : " località da controllare");
+  for (const {tx, m} of ctl) { const r = document.createElement("div"); r.className = "mpCtlR"; const b = document.createElement("button"); b.type = "button"; b.className = "lk"; b.textContent = tx; b.addEventListener("click", ()=>mpScegli(tx));
+    const sm = document.createElement("small"); sm.textContent = m ? "presa come " + m.s.nome + ": tocca per confermare o correggere" : "non trovata sulla mappa" + (MP.raggio ? " (forse oltre i " + MP.raggio + " km dalla base)" : "") + ": tocca per sceglierla"; r.append(b, sm); cl.append(r); }
+  $("mpFonte").textContent = "Dati " + MP.rete.fonte + " · aggiornati al " + dataIt(MP.rete.data).replace(/^\S+ /, "") + (MP.raggio && MP.base ? " · rete caricata fino a " + MP.raggio + " km da " + MP.base.nome : "") + " · la posizione si usa solo con la pagina aperta e non esce dal telefono.";
+  mpGpsTesto(); mpInfo(); mpRidisegna();
+}
+function mpLuogo(testo, m){ const b = document.createElement("button"); b.type = "button"; b.className = "lk"; b.textContent = m ? m.s.nome : testo + " ?";
+  b.title = m ? (m.certo ? "" : "Scelta automatica: tocca per correggere") : "Non trovata: tocca per sceglierla"; b.addEventListener("click", ()=>mpScegli(testo)); return b; }
+// (19/12, Cesare) ITINERARIO DISEGNATO: tocchi partenza, passaggi e arrivo; tra un tocco e l'altro si seguono i binari.
+// Fatto → Da, A e i passaggi (a.via, nomi esatti della mappa) vanno nell'attività, sul turno salvato o sul programmato.
+function mpDisInizia(t){ MP.dis = {k:MP.giorno, idx:t.idx, g:t.g, retta:t.retta, nome:t.a.tipo + (t.a.treno ? " " + t.a.treno : ""), punti:[], perc:null}; MP.sel = null; mpInfo();
+  $("mpDb").hidden = false; mpDisTesto(); $("mpW").scrollIntoView({behavior:"smooth", block:"center"}); mpRidisegna(); }
+function mpDisCalcola(){ const D = MP.dis, P = D.punti;
+  if (P.length < 2) D.perc = null;
+  else if (D.retta) { let km = 0, pts = []; for (let i = 1; i < P.length; i++) { km += Math.hypot(P[i].x - P[i-1].x, P[i].y - P[i-1].y) * Math.cos(mpLat((P[i].y + P[i-1].y)/2)*Math.PI/180) / 1000; pts.push(P[i-1].x, P[i-1].y, P[i].x, P[i].y); } D.perc = {km, pts}; }
+  else D.perc = mpTrattaPunti(P);
+  mpDisTesto(); mpRidisegna(); }
+function mpDisTesto(){ const D = MP.dis, P = D.punti, el = $("mpDbT"); el.textContent = "";
+  const b = document.createElement("b"); b.textContent = D.nome; el.append(b);
+  const sm = document.createElement("small");
+  sm.textContent = !P.length ? "Tocca sulla mappa la stazione di partenza." : P.length === 1 ? "Ora tocca le stazioni da cui passi, poi l'arrivo." : P.map(s=>s.nome).join(" → ") + (D.perc ? " · " + mpKm(D.perc.km) : " · tra queste stazioni non ci sono binari");
+  el.append(sm); $("mpDbU").disabled = !P.length; $("mpDbF").disabled = P.length < 2 || !D.perc; }
+function mpDisChiudi(){ MP.dis = null; $("mpDb").hidden = true; mpRidisegna(); }
+function mpDisSalva(){ const D = MP.dis, P = D.punti; if (P.length < 2 || !D.perc) return;
+  const F = mpFonte(D.k), da = P[0].nome, al = P[P.length-1].nome, via = P.slice(1, -1).map(s=>s.nome);
+  const metti = o => { o.da = da; o.a = al; if (via.length) o.via = via; else delete o.via; };
+  if (F.f === "s") { metti(F.seq[D.idx]); if (S && F.d === S) salva(); else try { localStorage.setItem(KEY(D.k), JSON.stringify(F.d)); } catch(e) {} }
+  else if (F.d && F.d.attivita && F.d.attivita[D.idx]) { metti(F.d.attivita[D.idx]); try { localStorage.setItem(KEYP(D.k), JSON.stringify(F.d)); } catch(e) {} if (S && S.data === D.k && S.seq && S.seq[D.idx]) { metti(S.seq[D.idx]); salva(); } }
+  for (const s of P) mpLuoghi[mpNorm(s.nome)] = s.nome; mpSalvaLuoghi(); MP.perc.clear();
+  msg("Itinerario salvato: " + P.map(s=>s.nome).join(" → ") + "."); mpDisChiudi(); renderMappa(); }
+// scegliere a mano la stazione di una località scritta nei turni (vale per tutti i giorni)
+let mpLuogoSel = null;
+function mpScegli(testo){ mpLuogoSel = testo; $("mpDT").textContent = "“" + testo + "” sulla mappa"; $("mpDQ").value = testo; mpLista(); $("dMp").showModal(); }
+function mpLista(){ const L = $("mpDL"); L.textContent = ""; const c = mpCandidati($("mpDQ").value, 12);
+  if (!c.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Nessuna stazione con questo nome: prova a scriverlo diverso."; L.append(p); }
+  for (const s of c) { const b = document.createElement("button"); b.type = "button"; const sm = document.createElement("small"); sm.textContent = MP_TIPO[s.t]; b.append(s.nome, sm);
+    b.addEventListener("click", ()=>{ mpLuoghi[mpNorm(mpLuogoSel)] = s.nome; mpSalvaLuoghi(); MP.perc.clear(); $("dMp").close(); renderMappa(); MP.vista = null; requestAnimationFrame(()=>{ const bx = mpBoxTratte(MP.tratte); if (bx) mpCentra(bx, 0.05); }); }); L.append(b); }
+  const k = mpNorm(mpLuogoSel); $("mpDX").hidden = mpLuoghi[k] == null; }
+function mpCerca(){ const q = $("mpQ").value, L = $("mpQL"); L.textContent = ""; if (!q.trim() || !MP.rete) { L.hidden = true; return; } L.hidden = false;
+  for (const s of mpCandidati(q, 6)) { const b = document.createElement("button"); b.type = "button"; const sm = document.createElement("small"); sm.textContent = MP_TIPO[s.t]; b.append(s.nome, sm);
+    b.addEventListener("click", ()=>{ MP.sel = s; $("mpQ").value = ""; L.hidden = true; const V = MP.vista; V.cx = s.x; V.cy = s.y; V.s = Math.max(V.s, 0.02); mpInfo(); mpRidisegna(); }); L.append(b); } }
+{
+  const cv = $("mpCv"); mpGesti(cv);
+  $("mpPiu").addEventListener("click", ()=>{ MP.vista.s = Math.min(0.5, MP.vista.s*2); mpRidisegna(); });
+  $("mpMeno").addEventListener("click", ()=>{ MP.vista.s = Math.max(2e-5, MP.vista.s/2); mpRidisegna(); });
+  $("mpTut").addEventListener("click", ()=>{ const b = mpBoxTratte(MP.tratte || []); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } });
+  $("mpGps").addEventListener("click", ()=>{ if (MP.gpsId != null) { mpGpsFerma(); MP.gps = null; mpGpsTesto(); mpRidisegna(); } else mpGpsAvvia(); });
+  $("mpSx").addEventListener("click", ()=>mpSposta(-1));
+  $("mpDx").addEventListener("click", ()=>mpSposta(1));
+  document.querySelectorAll("#mpPer button").forEach(b=>b.addEventListener("click", ()=>{ if (MP.per === b.dataset.p) return; if (MP.dis) mpDisChiudi(); MP.per = b.dataset.p; MP.sel = null; MP.vista = null; renderMappa(); }));
+  $("mpCtl").addEventListener("click", ()=>{ const l = $("mpCtlL"); l.hidden = !l.hidden; $("mpCtl").setAttribute("aria-expanded", String(!l.hidden)); });
+  $("mpQ").addEventListener("input", mpCerca);
+  $("mpDbU").addEventListener("click", ()=>{ if (MP.dis) { MP.dis.punti.pop(); mpDisCalcola(); } });
+  $("mpDbX").addEventListener("click", mpDisChiudi);
+  $("mpDbF").addEventListener("click", mpDisSalva);
+  window.addEventListener("hashchange", ()=>{ if (location.hash !== "#mappa" && MP.dis) mpDisChiudi(); });
+  $("mpDQ").addEventListener("input", mpLista);
+  $("mpDX").addEventListener("click", ()=>{ delete mpLuoghi[mpNorm(mpLuogoSel)]; mpSalvaLuoghi(); MP.perc.clear(); $("dMp").close(); renderMappa(); });
+  $("mpDC").addEventListener("click", ()=>$("dMp").close());
+  addEventListener("resize", ()=>{ if (location.hash === "#mappa") mpRidisegna(); });
+}
+
+// (19/12, Cesare) Da/A delle attività: tra i suggerimenti anche le stazioni, fermate e scali della mappa (col tipo); scritto a mano resta valido.
+function mpLocSugg(el){ if (!MP.rete) { mpCarica().then(()=>mpLocSugg(el)).catch(()=>{}); return; }
+  const q = el.value.trim(), dl = $("loc"); dl.querySelectorAll("option.mp").forEach(o=>o.remove());
+  const usate = new Set([...dl.options].map(o=>o.value));
+  if (q.length >= 2) for (const st of mpCandidati(q, 25)) { if (usate.has(st.nome)) continue; const o = document.createElement("option"); o.className = "mp"; o.value = st.nome; o.label = MP_TIPO[st.t]; dl.append(o); }
+  // (19/12, Cesare) preferite e base operativa sempre per prime
+  const pri = [...MP.pref].reverse(); if (MP.base && !MP.pref.has(MP.base.nome)) pri.push(MP.base.nome);
+  for (const n of pri) { let o = [...dl.options].find(x=>x.value === n); if (!o) { o = document.createElement("option"); o.className = "mp"; o.value = n; } o.label = MP.base && MP.base.nome === n ? "Base operativa" : "Preferita"; dl.prepend(o); }
+  mpLocSpia(); }
+function mpLocSpia(){ const h = $("fLocH"); if (!h) return; if (!MP.rete) { h.hidden = true; return; }
+  const no = ["fDa", "fA"].map(id=>$(id).value.trim()).filter(v=>v && !MP.rete.S.some(st=>st.nome === v || st.k === mpNorm(v) || st.ka.includes(mpNorm(v))));
+  h.hidden = !no.length; h.textContent = no.length ? no.map(v=>"“" + v + "”").join(" e ") + (no.length > 1 ? " non sono stazioni" : " non è una stazione") + " della mappa: va bene se è un posto fuori dai binari, altrimenti scegli un nome dai suggerimenti." : ""; }
+["fDa", "fA"].forEach(id=>{ $(id).addEventListener("input", e=>mpLocSugg(e.target)); $(id).addEventListener("focus", e=>mpLocSugg(e.target)); $(id).addEventListener("change", mpLocSpia); });
+// (19/12, Cesare) ARRIVO STIMATO CON LA VELOCITÀ MEDIA REALE: per treno, scorta e vettura in corso, se la stessa tratta
+// (stesse località e passaggi) è già stata fatta, la durata attesa = km della mappa / velocità media degli ultimi viaggi (al netto dei fermi).
+// La stima passa a fine prevista, fine max e deadline come prima. Senza storico o senza mappa resta la durata programmata.
+let mpVelCache = new Map(), mpVelT = 0;
+const mpChiaveTratta = a => [a.da, ...(a.via || []), a.a].map(mpNorm).join(">");
+function mpVelStorico(a){
+  if (!MP.rete) { mpCarica().catch(()=>{}); return null; }
+  if (Date.now() - mpVelT > 600000) { mpVelCache.clear(); mpVelT = Date.now(); }
+  const g = gruppo(a.tipo), ch = g + "|" + mpChiaveTratta(a); if (mpVelCache.has(ch)) return mpVelCache.get(ch);
+  let ris = null; const A = mpTrova(a.da), B = mpTrova(a.a), V = (a.via || []).map(mpTrova);
+  const p = A && B && !V.some(v=>!v) ? mpTrattaPunti([A.s, ...V.map(v=>v.s), B.s]) : null;
+  if (p && p.km > 1) { const viaggi = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/^turno\.v2\./.test(k)) continue; let t = null; try { t = JSON.parse(localStorage.getItem(k)); } catch(e) {}
+      for (const x of (t && t.seq) || []) { if (x.u === a.u || x.stato !== "fatta" || !x.inizio || !x.fine || gruppo(x.tipo) !== g || mpChiaveTratta(x) !== mpChiaveTratta(a)) continue;
+        const m = (D(x.fine) - D(x.inizio))/60000 - (x.fermo || 0), v = m > 0 ? p.km / m * 60 : 0; if (v >= 5 && v <= 160) viaggi.push([D(x.inizio), m]); } }
+    const ult = viaggi.sort((x, y)=>y[0] - x[0]).slice(0, 10);
+    if (ult.length) { const min = ult.reduce((s, x)=>s + x[1], 0) / ult.length; ris = {v: p.km / min * 60, n: ult.length, km: p.km, min}; } }
+  mpVelCache.set(ch, ris); return ris;
+}
+
+// (19/12, Cesare) colori dei treni del turno: ogni numero di treno il suo colore (solo colori dei dati dello stile), scorta e vettura restano col loro
+const MP_COL_TRENI = ["--c-treno", "--warn", "--c-acc", "--c-pa"];
+function mpColori(T){ const nr = []; for (const t of T) if (t.g === "treno") { const k = t.a.treno || "#" + t.idx; if (!nr.includes(k)) nr.push(k); t.col = MP_COL_TRENI[nr.indexOf(k) % MP_COL_TRENI.length]; } }
+// (19/12, Cesare) tratte che passano sullo stesso tratto (anche su binari paralleli): per ogni segmento, l'elenco delle tratte vicine (entro ~60 m)
+// e la stessa direzione; nel disegno si affiancano in quest'ordine
+function mpVicine(T){ const V = T.filter(t=>t.pts), C = 400, gr = new Map();
+  V.forEach(t=>{ for (let i = 2; i < t.pts.length; i += 2) { const x0 = Math.min(t.pts[i-2], t.pts[i]), x1 = Math.max(t.pts[i-2], t.pts[i]), y0 = Math.min(t.pts[i-1], t.pts[i+1]), y1 = Math.max(t.pts[i-1], t.pts[i+1]);
+    for (let cx = Math.floor(x0/C); cx <= Math.floor(x1/C); cx++) for (let cy = Math.floor(y0/C); cy <= Math.floor(y1/C); cy++) { const k = cx + "," + cy; (gr.get(k) || gr.set(k, []).get(k)).push([t, i]); } } });
+  for (const t of V) { t.vic = []; const sc = 1/Math.cos(mpLat(t.pts[1])*Math.PI/180), lim = 60*sc;
+    for (let i = 2; i < t.pts.length; i += 2) { const mx = (t.pts[i-2] + t.pts[i])/2, my = (t.pts[i-1] + t.pts[i+1])/2, ang = Math.atan2(t.pts[i+1] - t.pts[i-1], t.pts[i] - t.pts[i-2]), L = [t];
+      for (const [u, h] of gr.get(Math.floor(mx/C) + "," + Math.floor(my/C)) || []) { if (u === t || L.includes(u)) continue;
+        const ax = u.pts[h-2], ay = u.pts[h-1], dx = u.pts[h] - ax, dy = u.pts[h+1] - ay, l2 = dx*dx + dy*dy, q = l2 ? Math.max(0, Math.min(1, ((mx - ax)*dx + (my - ay)*dy)/l2)) : 0;
+        if (Math.hypot(mx - ax - q*dx, my - ay - q*dy) > lim) continue;
+        const da = Math.abs(Math.sin(Math.atan2(dy, dx) - ang)); if (da > 0.5) continue; L.push(u); }
+      L.sort((a, b)=>T.indexOf(a) - T.indexOf(b)); t.vic.push(L); } } }
+// (19/12, Cesare) STIMA D'ARRIVO CON IL GPS: nell'Attività in corso (treno, scorta, vettura) il tasto "Stima con la posizione" accende il GPS
+// finché l'app è aperta: la posizione si proietta sul percorso della tratta, i km che mancano / velocità (media reale, o quella
+// tenuta finora, o quella del programmato) danno l'arrivo. Si spegne da solo a schermo spento, a fine attività o col tasto. Niente viene salvato.
+const MPG = {id:null, u:null, fix:null, err:"", perc:new Map()};
+function mpGpsStimaAvvia(a){
+  if (!navigator.geolocation) { MPG.err = "Questo telefono non dà la posizione all'app."; return; }
+  if (MPG.id != null) mpGpsStimaFerma(); MPG.u = a.u; MPG.err = ""; if (!MP.rete) mpCarica().catch(()=>{});
+  MPG.id = navigator.geolocation.watchPosition(p=>{ const c = p.coords; MPG.fix = {x:mpX(c.longitude), y:mpY(c.latitude), lat:c.latitude, acc:c.accuracy || 0, t:Date.now()}; try { renderTutto(); } catch(e) {} },
+    e=>{ MPG.err = e.code === 1 ? "Posizione non permessa: consentila a FerroRegistro nelle impostazioni del telefono." : "Posizione non disponibile ora (segnale GPS assente?)."; mpGpsStimaFerma(); try { renderTutto(); } catch(x) {} },
+    {enableHighAccuracy:true, maximumAge:15000, timeout:60000});
+}
+function mpGpsStimaFerma(){ if (MPG.id != null) { try { navigator.geolocation.clearWatch(MPG.id); } catch(e) {} } MPG.id = null; MPG.fix = null; MPG.u = null; }
+document.addEventListener("visibilitychange", ()=>{ if (document.hidden && MPG.id != null) { mpGpsStimaFerma(); MPG.err = "Posizione spenta a schermo spento: riaccendila quando riapri."; } });
+function mpGpsResto(c, now, vel, dur, el, ferm){
+  if (MPG.id == null || MPG.u !== c.u || !MPG.fix || Date.now() - MPG.fix.t > 180000 || !MP || !MP.rete) return null;
+  const ch = mpChiaveTratta(c); let P = MPG.perc.get(ch);
+  if (P === undefined) { const A = mpTrova(c.da), B = mpTrova(c.a), V = (c.via || []).map(mpTrova); P = A && B && !V.some(v=>!v) ? mpTrattaPunti([A.s, ...V.map(v=>v.s), B.s]) : null; MPG.perc.set(ch, P); }
+  if (!P || P.pts.length < 4) return null;
+  const f = MPG.fix, cl = Math.cos(f.lat*Math.PI/180); let best = null, cum = 0, tot = 0;
+  for (let i = 2; i < P.pts.length; i += 2) { const ax = P.pts[i-2], ay = P.pts[i-1], dx = P.pts[i] - ax, dy = P.pts[i+1] - ay, l2 = dx*dx + dy*dy, l = Math.sqrt(l2) * cl;
+    const t = l2 ? Math.max(0, Math.min(1, ((f.x - ax)*dx + (f.y - ay)*dy)/l2)) : 0, d = Math.hypot(f.x - ax - t*dx, f.y - ay - t*dy) * cl;
+    if (!best || d < best.d) best = {d, fatto: cum + t*l}; cum += l; }
+  tot = cum; if (!best || best.d > 2000) return {fuori:true};
+  const resto = Math.max(0, tot - best.fatto) / 1000, fatto = best.fatto / 1000, att = el - ferm;
+  const v = vel ? vel.v : fatto > 3 && att > 5 ? fatto / att * 60 : dur ? (tot/1000) / dur * 60 : null;
+  if (!v || v < 5) return {resto};
+  return {resto, v, rem: Math.max(0, resto / v * 60 - (Date.now() - f.t)/60000)};
+}
+function mpGpsTasto(a){ let b = $("bGpsS"), n = $("gpsN");
+  if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "sm"; b.id = "bGpsS"; n = document.createElement("p"); n.className = "hint"; n.id = "gpsN"; $("st").after(b, n);
+    b.addEventListener("click", ()=>{ const x = S && S.seq && S.seq[sel]; if (!x) return; if (MPG.id != null && MPG.u === x.u) mpGpsStimaFerma(); else mpGpsStimaAvvia(x); renderTutto(); }); }
+  if (MPG.u && (!a || a.u === MPG.u) && a && a.stato !== "corso") mpGpsStimaFerma();
+  const ok = a && a.stato === "corso" && ["treno","scorta","vettura"].includes(gruppo(a.tipo)) && a.da && a.a;
+  b.hidden = !ok; n.hidden = !ok || !(MPG.err || (MPG.id != null && MPG.u === a.u));
+  if (!ok) return; const on = MPG.id != null && MPG.u === a.u; b.classList.toggle("on", on);
+  b.textContent = on ? "Posizione accesa: tocca per spegnere" : "Stima con la posizione";
+  n.textContent = MPG.err || (on ? (MPG.fix ? "Arrivo stimato con la posizione (usata solo mentre l'app è aperta, non viene salvata)." : "Cerco la posizione…") : "");
+}
+// (19/12, Cesare) MAPPA PICCOLA NEL TURNO: in alto a destra nella scheda Turno, tutti i giri del turno con i colori dei treni.
+// Toccandola si apre la Mappa su quel giorno. Si vede solo se il turno ha tratte riconosciute sulla mappa.
+let mpMiniChiave = "";
+function mpMini(){ const cv = $("mpMini"); if (!cv) return;
+  if (!S || !S.data || !S.seq) { cv.hidden = true; return; }
+  if (!MP.rete) { cv.hidden = true; if (S.seq.some(a=>a.da && a.a && a.da !== a.a)) mpCarica().then(()=>{ mpMiniChiave = ""; mpMini(); }).catch(()=>{}); return; }
+  const T = mpTratte(S.data).filter(t=>t.pts); if (!T.length) { cv.hidden = true; return; }
+  mpColori(T); mpVicine(T);
+  const ch = S.data + "|" + T.map(t=>t.idx + ":" + t.km).join(","); cv.hidden = false; if (ch === mpMiniChiave && cv.width) return; mpMiniChiave = ch;
+  const R = MP.rete, dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 120, H = cv.clientHeight || 120; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  const b = mpBoxTratte(T), V = mpAdatta(b, W, H, 12); V.s = Math.min(V.s, 0.05);
+  const x = cv.getContext("2d"), X = px => (px - V.cx)*V.s + W/2, Y = py => H/2 - (py - V.cy)*V.s, wx0 = V.cx - W/2/V.s, wx1 = V.cx + W/2/V.s, wy0 = V.cy - H/2/V.s, wy1 = V.cy + H/2/V.s;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = mpVar("--bg"); x.fillRect(0, 0, W, H);
+  if (MP.cont) { x.beginPath(); for (const a of MP.cont.terra) { for (let i = 0; i < a.length; i += 2) { if (i) x.lineTo(X(a[i]), Y(a[i+1])); else x.moveTo(X(a[i]), Y(a[i+1])); } x.closePath(); } x.fillStyle = mpVar("--s1"); x.fill("evenodd");
+    x.beginPath(); for (const a of MP.cont.laghi) { for (let i = 0; i < a.length; i += 2) { if (i) x.lineTo(X(a[i]), Y(a[i+1])); else x.moveTo(X(a[i]), Y(a[i+1])); } x.closePath(); } x.fillStyle = mpVar("--bg"); x.fill(); }
+  x.beginPath(); for (const e of R.E) { if ((e.cls & 192) || e.x1 < wx0 || e.x0 > wx1 || e.y1 < wy0 || e.y0 > wy1) continue; let lx = X(R.P[2*e.o]), ly = Y(R.P[2*e.o+1]); x.moveTo(lx, ly);
+    for (let h = 1; h < e.n; h++) { const a = e.o + h, px = X(R.P[2*a]), py = Y(R.P[2*a+1]); if (h < e.n - 1 && Math.abs(px - lx) + Math.abs(py - ly) < 2) continue; x.lineTo(px, py); lx = px; ly = py; } }
+  x.strokeStyle = mpVar("--line"); x.lineWidth = 1; x.stroke();
+  const LW = 3; x.lineCap = "round";
+  for (const t of T) { x.strokeStyle = mpVar(t.col || MP_GR[t.g]); x.lineWidth = LW; x.setLineDash(t.retta ? [4, 3] : []);
+    for (let i = 2; i < t.pts.length; i += 2) { const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t];
+      const sp = (L.indexOf(t) - (L.length - 1)/2) * (LW + 1), vv = bx - ax < 0 || (bx === ax && by < ay) ? -1 : 1, dx = (bx - ax)*vv, dy = (by - ay)*vv, l = Math.hypot(dx, dy) || 1;
+      x.beginPath(); x.moveTo(ax - dy/l*sp, ay + dx/l*sp); x.lineTo(bx - dy/l*sp, by + dx/l*sp); x.stroke(); } }
+  x.setLineDash([]); const fermi = new Set(); for (const t of T) { fermi.add(t.A.s); fermi.add(t.B.s); }
+  for (const s of fermi) { x.beginPath(); x.arc(X(s.x), Y(s.y), 3.5, 0, 7); x.fillStyle = mpVar("--ink"); x.fill(); x.lineWidth = 1.5; x.strokeStyle = mpVar("--bg"); x.stroke(); }
+}
+{ const cv = $("mpMini"); if (cv) cv.addEventListener("click", ()=>{ MP.giorno = S && S.data ? dataDi(S.data) : null; MP.vista = null; location.hash = "mappa"; }); }
+
+// (19/12, Cesare) IMPOSTAZIONI › MAPPA: base operativa, km di rete caricati intorno, località preferite. Si salvano col Salva delle impostazioni.
+var bozzaMap = null;
+const MP_RAGGI = [[50, "50 km"], [100, "100 km"], [150, "150 km"], [200, "200 km"], [300, "300 km"], [500, "500 km"], [0, "Tutta Italia e Svizzera"]];
+function mpNomeEsatto(v){ v = String(v||"").trim(); if (!v || !MP.tutte) return null; const k = mpNorm(v); const s = MP.tutte.find(x=>x.nome === v) || MP.tutte.find(x=>x.k === k || x.ka.includes(k)); return s ? s.nome : null; }
+function mpSuggTutte(inp, dl){ const c = mpCandidati(inp.value, 20, MP.tutte); dl.textContent = ""; for (const s of c) { const o = document.createElement("option"); o.value = s.nome; o.label = MP_TIPO[s.t]; dl.append(o); } }
+function setMappa(C){
+  const B = bozzaMap || (bozzaMap = mpImp());
+  const n = document.createElement("p"); n.className = "iNota"; n.textContent = "La Mappa carica solo la rete intorno alla tua base operativa: si apre prima e occupa meno memoria. Senza base carica tutta la rete di Italia e Svizzera."; C.append(n);
+  if (!MP.tutte) { const w = document.createElement("p"); w.className = "hint"; w.textContent = "Carico l'elenco delle stazioni…"; C.append(w); mpIndice().then(()=>{ if (setPag === "mappa") disegnaSet(); }).catch(()=>{ w.textContent = "Elenco delle stazioni non trovato."; }); return; }
+  const box = document.createElement("div"); box.className = "sI";
+  const riga = (et, nota, el) => { const r = document.createElement("div"); r.className = "r tx"; const l = document.createElement("label"); l.htmlFor = el.id; l.textContent = et; const sm = document.createElement("small"); sm.textContent = nota; l.append(sm); r.append(l, el); box.append(r); return r; };
+  const dl = document.createElement("datalist"); dl.id = "sMpL"; C.append(dl);
+  const bi = document.createElement("input"); bi.id = "sMp_base"; bi.setAttribute("list", "sMpL"); bi.autocomplete = "off"; bi.placeholder = "Nessuna: tutta la rete"; bi.value = B._base != null ? B._base : B.base;
+  bi.addEventListener("input", ()=>{ B._base = bi.value; mpSuggTutte(bi, dl); }); bi.addEventListener("focus", ()=>mpSuggTutte(bi, dl));
+  riga("Base operativa", "Stazione o scalo dove inizi i turni: sulla mappa è la casetta", bi);
+  const se = document.createElement("select"); se.id = "sMp_r"; for (const [v, t] of MP_RAGGI) { const o = document.createElement("option"); o.value = v; o.textContent = t; se.append(o); }
+  se.value = String(MP_RAGGI.some(r=>r[0] === +B.raggio) ? +B.raggio : 150); se.addEventListener("change", ()=>{ B.raggio = +se.value; });
+  riga("Rete caricata intorno alla base", "Le località più lontane non si trovano sulla mappa", se);
+  C.append(box);
+  const h = document.createElement("h3"); h.className = "yH"; h.textContent = "Località preferite"; C.append(h);
+  const np = document.createElement("p"); np.className = "iNota"; np.textContent = "Compaiono per prime nei suggerimenti di Da/A e nelle ricerche, e sulla mappa hanno un pallino blu. Puoi aggiungerle anche toccando una stazione sulla mappa."; C.append(np);
+  const pb = document.createElement("div"); pb.className = "sI mpPref";
+  B.pref.forEach((nome, i)=>{ const r = document.createElement("div"); r.className = "mpPrefR"; const t = document.createElement("span"); t.textContent = nome;
+    const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.setAttribute("aria-label", "Togli " + nome); x.innerHTML = '<i class="fi x" aria-hidden="true"></i>';
+    x.addEventListener("click", ()=>{ B.pref.splice(i, 1); disegnaSet(); }); r.append(t, x); pb.append(r); });
+  if (!B.pref.length) { const v = document.createElement("p"); v.className = "hint"; v.textContent = "Nessuna località preferita."; pb.append(v); }
+  const ar = document.createElement("div"); ar.className = "mpPrefA"; const ai = document.createElement("input"); ai.id = "sMp_add"; ai.setAttribute("list", "sMpL"); ai.autocomplete = "off"; ai.placeholder = "Aggiungi una stazione"; ai.setAttribute("aria-label", "Aggiungi una località preferita");
+  ai.addEventListener("input", ()=>mpSuggTutte(ai, dl));
+  const ab = document.createElement("button"); ab.type = "button"; ab.className = "sm"; ab.textContent = "Aggiungi";
+  ab.addEventListener("click", ()=>{ const nm = mpNomeEsatto(ai.value); if (!nm) { setErr = "“" + ai.value.trim() + "” non è una stazione della mappa: scegli un nome dai suggerimenti."; disegnaSet(); return; } if (!B.pref.includes(nm)) B.pref.push(nm); setErr = ""; disegnaSet(); });
+  ar.append(ai, ab); pb.append(ar); C.append(pb);
+}
+function mpSalvaImp(){ // dal Salva delle impostazioni: testo d'errore oppure ""
+  const B = bozzaMap; if (!B) return ""; bozzaMap = null;
+  if (B._base != null) { const v = String(B._base).trim(); if (v) { const nm = mpNomeEsatto(v); if (!nm) { bozzaMap = B; return "“" + v + "” non è una stazione della mappa: scegli la base dai suggerimenti."; } B.base = nm; } else B.base = ""; delete B._base; }
+  const prima = mpImp(); mpSalvaImpL(B); MP.pref = new Set(B.pref);
+  if (prima.base !== B.base || (+prima.raggio||0) !== (+B.raggio||0)) mpRicarica();
+  return ""; }
 }
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>

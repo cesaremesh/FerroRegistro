@@ -6,7 +6,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 const QUI = dirname(fileURLToPath(import.meta.url)), RADICE = join(QUI, ".."), WWW = join(QUI, "www");
 rmSync(WWW, { recursive: true, force: true }); mkdirSync(WWW, { recursive: true });
-for (const f of ["index.html", "manifest.webmanifest", "privacy.html", "font", "icone"]) if (existsSync(join(RADICE, f))) cpSync(join(RADICE, f), join(WWW, f), { recursive: true });
+for (const f of ["index.html", "manifest.webmanifest", "privacy.html", "font", "icone", "mappa"]) if (existsSync(join(RADICE, f))) cpSync(join(RADICE, f), join(WWW, f), { recursive: true });
 cpSync(join(QUI, "nativo.js"), join(WWW, "nativo.js"));
 let html = readFileSync(join(WWW, "index.html"), "utf8");
 const prima = html.length;
