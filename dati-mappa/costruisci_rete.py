@@ -29,12 +29,12 @@ class H(osmium.SimpleHandler):
         elif r in ("station", "halt", "yard", "service_station") and t.get("station") not in NO_STAZ:
             try:
                 ll = [(n.lon, n.lat) for n in w.nodes]
-                staz.append((t, sum(p[0] for p in ll) / len(ll), sum(p[1] for p in ll) / len(ll)))
+                staz.append((dict(t), sum(p[0] for p in ll) / len(ll), sum(p[1] for p in ll) / len(ll)))
             except osmium.InvalidLocationError: pass
     def node(self, n):
         t = n.tags; r = t.get("railway")
         if r in ("station", "halt", "yard", "service_station") and t.get("station") not in NO_STAZ:
-            staz.append((t, n.location.lon, n.location.lat))
+            staz.append((dict(t), n.location.lon, n.location.lat))
 
 H().apply_file(sys.argv[1], locations=True)
 print("vie", len(vie), "stazioni grezze", len(staz))
