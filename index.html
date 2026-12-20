@@ -4476,7 +4476,7 @@ function mpSalvaImp(){ // dal Salva delle impostazioni: testo d'errore oppure ""
 // Più locomotive con la stessa prestazione nello stesso campo, separate da virgola. Il percorso si può disegnare (passaggi in l.via): nome "A - C (via B)".
 // La linea ha un senso (da → a): in salita la prestazione cambia; "Aggiungi il senso opposto" la copia al contrario. Salvate in turno.mappa.imp.linee.
 const mpLocoL = v => (Array.isArray(v) ? v : String(v || "").split(",")).map(x=>String(x).trim()).filter(Boolean);
-const mpNomeLinea = l => l.da + " - " + l.a + ((l.via || []).length ? " (via " + l.via.join(", ") + ")" : "");
+const mpNomeLinea = l => l.da + " - " + l.a + ((l.via || []).length ? " (via " + ((l.vn && l.via.includes(l.vn)) ? l.vn : l.via[0]) + ")" : ""); // (20/12, Cesare) tra parentesi il primo passaggio toccato (l.vn)
 const mpChiaveLinea = l => [l.da, ...(l.via || []), l.a].join(">");
 function mpPuntiLinea(l){ if (!MP.rete) return null; const S = MP.rete.S, tr = n => S.find(s=>s.nome === n), P = [l.da, ...(l.via || []), l.a].map(tr); return P.some(s=>!s) ? null : mpTrattaPunti(P); }
 function mpKmLinea(l){ const p = mpPuntiLinea(l); return p ? p.km : null; }
@@ -4513,7 +4513,7 @@ function mpSetLinee(C, B){
     const dz = document.createElement("button"); dz.type = "button"; dz.className = "sm"; dz.textContent = (l.via || []).length ? "Ridisegna il percorso" : "Disegna il percorso"; dz.addEventListener("click", ()=>mpLineaDisegna(li)); az.append(dz);
     const rov = {da:l.a, a:l.da, via:(l.via || []).slice().reverse()};
     if (!B.linee.some(o=>mpChiaveLinea(o) === mpChiaveLinea(rov))) { const op = document.createElement("button"); op.type = "button"; op.className = "sm"; op.textContent = "Aggiungi il senso opposto";
-      op.addEventListener("click", ()=>{ mpLinAperte.add(mpChiaveLinea(rov)); B.linee.splice(li + 1, 0, {...rov, ...(l.col ? {col:l.col} : {}), ...(l.naz ? {naz:l.naz} : {}), prest:(l.prest || []).map(p=>({loco:p._loco != null ? p._loco : mpLocoL(p.loco), t:p._t != null ? p._t : p.t}))}); disegnaSet(); }); az.append(op); }
+      op.addEventListener("click", ()=>{ mpLinAperte.add(mpChiaveLinea(rov)); B.linee.splice(li + 1, 0, {...rov, ...(l.vn ? {vn:l.vn} : {}), ...(l.col ? {col:l.col} : {}), ...(l.naz ? {naz:l.naz} : {}), prest:(l.prest || []).map(p=>({loco:p._loco != null ? p._loco : mpLocoL(p.loco), t:p._t != null ? p._t : p.t}))}); disegnaSet(); }); az.append(op); }
     const naz = document.createElement("div"); naz.className = "mpLinCol"; const ne = document.createElement("span"); ne.className = "u"; ne.textContent = "Nazione"; naz.append(ne);
     for (const [c, tt2] of [["it", "Italia"], ["ch", "Svizzera"]]) { const bn = document.createElement("button"); bn.type = "button"; bn.className = "sm mpNaz" + (l.naz === c ? " on" : ""); bn.setAttribute("aria-pressed", String(l.naz === c));
       const fl = document.createElement("i"); fl.className = "mpBand " + c; fl.setAttribute("aria-hidden", "true"); bn.append(fl, tt2);
@@ -4558,7 +4558,7 @@ function mpLineaDisegna(li){ const B = bozzaMap, l = B && B.linee[li]; if (!l) r
     $("mpDb").hidden = false; mpDisCalcola(); mpCentra([Math.min(s0.x, s1.x), Math.min(s0.y, s1.y), Math.max(s0.x, s1.x), Math.max(s0.y, s1.y)], 0.05); $("mpW").scrollIntoView({block:"center"}); }, 60)).catch(()=>{}); }
 function mpLineaSalva(D){ const P = D.punti, o = mpImp(), l = o.linee[D.linea.i];
   if (!l || l.da !== D.linea.da || l.a !== D.linea.a) { msg("Linea non trovata: riprova dalle impostazioni."); return; }
-  l.via = P.slice(1, -1).map(s=>s.nome); if (!l.via.length) delete l.via; mpSalvaImpL(o); MP.linP = null;
+  l.via = P.slice(1, -1).map(s=>s.nome); const pr = D.agg.find(s=>l.via.includes(s.nome)); if (pr) l.vn = pr.nome; else if (!l.vn || !l.via.includes(l.vn)) delete l.vn; if (!l.via.length) { delete l.via; delete l.vn; } mpSalvaImpL(o); MP.linP = null;
   msg("Percorso della linea salvato: " + mpNomeLinea(l) + "."); mpLineaTorna(D.linea.i); }
 function mpLineaTocca(s){ const D = MP.dis, P = D.punti; if (s === P[0] || s === P[P.length - 1]) return;
   const j = P.indexOf(s); if (j > 0) { P.splice(j, 1); D.agg = D.agg.filter(x=>x !== s); mpDisCalcola(); return; } // toccata di nuovo: si toglie
