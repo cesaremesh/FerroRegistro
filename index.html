@@ -789,6 +789,8 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mpNaz.on{border-color:var(--acc);color:var(--acc)}
 .mpPoiF{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
 .mpPoiF input,.mpPoiF select{min-height:36px;font-size:14px;min-width:0}
+.mpPoiB{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.mpPoiB input{width:20px;height:20px;accent-color:var(--acc)}
 .mpLinT{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mpLinT b{display:block;font:600 16px var(--f-tit);letter-spacing:.03em;text-transform:uppercase}
 .mpLinT small{display:block;font-size:13px;color:var(--mut)}
@@ -988,7 +990,7 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <canvas id="mpCv" aria-label="Mappa ferroviaria di Italia e Svizzera"></canvas>
     <div class="mpSt" id="mpSt" hidden></div>
     <div class="mpQ"><input id="mpQ" type="search" placeholder="Cerca stazione, fermata o scalo" aria-label="Cerca stazione" autocomplete="off"><div class="mpQL" id="mpQL" hidden></div></div>
-    <div class="mpZ"><button type="button" id="mpPiu" aria-label="Avvicina"><i class="fi piu" aria-hidden="true"></i></button><button type="button" id="mpMeno" aria-label="Allontana"><i class="fi meno" aria-hidden="true"></i></button><button type="button" id="mpTut" aria-label="Tutto il percorso"><i class="fi tutto" aria-hidden="true"></i></button><button type="button" id="mpGps" aria-label="La mia posizione"><i class="fi gps" aria-hidden="true"></i></button><button type="button" id="mpPoi" aria-label="Aggiungi un punto sulla mappa"><i class="fi pin" aria-hidden="true"></i></button></div>
+    <div class="mpZ"><button type="button" id="mpPiu" aria-label="Avvicina"><i class="fi piu" aria-hidden="true"></i></button><button type="button" id="mpMeno" aria-label="Allontana"><i class="fi meno" aria-hidden="true"></i></button><button type="button" id="mpTut" aria-label="Tutto il percorso"><i class="fi tutto" aria-hidden="true"></i></button><button type="button" id="mpGps" aria-label="La mia posizione"><i class="fi gps" aria-hidden="true"></i></button></div>
     <div class="mpPos" id="mpPos" role="status" hidden></div>
   </div>
   <div class="mpOpz" id="mpOpz" hidden><label><input type="checkbox" id="mpLinC"> Linee preferite</label><label><input type="checkbox" id="mpIsoC"> Raggio d'azione</label></div>
@@ -3766,7 +3768,7 @@ function mpIndice(){ if (!MP.indice) MP.indice = mpJ("mappa/indice.json").then(I
 function mpCarica(){
   if (MP.carico) return MP.carico;
   MP.carico = Promise.all([mpIndice(), mpJ("mappa/contorni.json").catch(()=>null)]).then(([I, C])=>{
-    const imp = mpImp(), q = I.q, cella = Math.round(I.passo/q), b = imp.base ? I.stazioni.find(s=>s[0] === imp.base) : null, rag = b && imp.raggio > 0 ? imp.raggio*1000 : 0;
+    const imp = mpImp(), q = I.q, cella = Math.round(I.passo/q), b = imp.base ? I.stazioni.find(s=>s[0] === imp.base) || mpPoiQ(imp.base, I.q) : null, rag = b && imp.raggio > 0 ? imp.raggio*1000 : 0;
     const kx = 111320*q*Math.cos((b ? b[2] : 45)*q*Math.PI/180), ky = 110950*q, dist = (x, y) => Math.hypot((x - b[1])*kx, (y - b[2])*ky);
     MP.iso = null; MP.isoDati = null; const nomi = Object.keys(I.riquadri).filter(n=>{ if (!rag) return true; const [cx, cy] = n.split("_").map(Number);
       return dist(Math.max(cx*cella, Math.min(b[1], (cx + 1)*cella)), Math.max(cy*cella, Math.min(b[2], (cy + 1)*cella))) <= rag; });
@@ -4063,55 +4065,61 @@ let mpRaf = 0; const mpRidisegna = () => { if (!mpRaf) mpRaf = requestAnimationF
 
 // --- gesti: trascina, pizzica, rotellina, doppio tocco; un tocco su una stazione la mostra ---
 function mpGesti(cv){
-  const P = new Map(); let ini = null, mosso = false, ultimo = 0;
+  const P = new Map(); let ini = null, mosso = false, ultimo = 0, lpT = 0, lungo = false;
   const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const zoomA = (f, sx, sy) => { const V = MP.vista, W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s;
     V.s = Math.max(2e-5, Math.min(0.5, V.s * f)); V.cx = wx - (sx - W/2)/V.s; V.cy = wy + (sy - H/2)/V.s; mpRidisegna(); };
-  cv.addEventListener("pointerdown", e=>{ cv.setPointerCapture(e.pointerId); P.set(e.pointerId, pt(e)); mosso = false;
+  cv.addEventListener("pointerdown", e=>{ cv.setPointerCapture(e.pointerId); P.set(e.pointerId, pt(e)); mosso = false; lungo = false; clearTimeout(lpT);
+    if (P.size === 1) { const p0 = pt(e); lpT = setTimeout(()=>{ if (!mosso && P.size === 1 && !MP.dis) { lungo = true; mpPoiInizia(p0[0], p0[1]); } }, 600); } // tenendo premuto: nuovo punto
     ini = P.size === 2 ? (()=>{ const [a, b] = [...P.values()]; return {d:Math.hypot(a[0]-b[0], a[1]-b[1]), m:[(a[0]+b[0])/2, (a[1]+b[1])/2]}; })() : null; });
   cv.addEventListener("pointermove", e=>{ if (!P.has(e.pointerId)) return; const prima = P.get(e.pointerId), ora = pt(e); P.set(e.pointerId, ora);
-    if (P.size === 1) { const dx = ora[0] - prima[0], dy = ora[1] - prima[1]; if (Math.abs(dx) + Math.abs(dy) > 0) { if (Math.abs(dx) + Math.abs(dy) > 2) mosso = true; MP.vista.cx -= dx/MP.vista.s; MP.vista.cy += dy/MP.vista.s; mpRidisegna(); } }
-    else if (P.size === 2 && ini) { const [a, b] = [...P.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]), m = [(a[0]+b[0])/2, (a[1]+b[1])/2]; mosso = true;
+    if (P.size === 1) { const dx = ora[0] - prima[0], dy = ora[1] - prima[1]; if (Math.abs(dx) + Math.abs(dy) > 0) { if (Math.abs(dx) + Math.abs(dy) > 2) { mosso = true; clearTimeout(lpT); } MP.vista.cx -= dx/MP.vista.s; MP.vista.cy += dy/MP.vista.s; mpRidisegna(); } }
+    else if (P.size === 2 && ini) { const [a, b] = [...P.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]), m = [(a[0]+b[0])/2, (a[1]+b[1])/2]; mosso = true; clearTimeout(lpT);
       MP.vista.cx -= (m[0] - ini.m[0])/MP.vista.s; MP.vista.cy += (m[1] - ini.m[1])/MP.vista.s; zoomA(d/ini.d, m[0], m[1]); ini = {d, m}; } });
-  const su = e => { if (!P.has(e.pointerId)) return; const p = P.get(e.pointerId); P.delete(e.pointerId); if (P.size < 2) ini = null;
+  const su = e => { if (!P.has(e.pointerId)) return; const p = P.get(e.pointerId); P.delete(e.pointerId); if (P.size < 2) ini = null; clearTimeout(lpT); if (lungo) { lungo = false; return; }
     if (!mosso && P.size === 0) { const ora = Date.now(); if (ora - ultimo < 300) { zoomA(2, p[0], p[1]); ultimo = 0; return; } ultimo = ora; mpTocco(p[0], p[1]); } };
   cv.addEventListener("pointerup", su); cv.addEventListener("pointercancel", e=>{ P.delete(e.pointerId); ini = null; });
   cv.addEventListener("wheel", e=>{ e.preventDefault(); const p = pt(e); zoomA(Math.exp(-e.deltaY/300), p[0], p[1]); }, {passive:false});
 }
 function mpTocco(sx, sy){ const cv = $("mpCv"), V = MP.vista, W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s;
-  if (MP.poiAdd) { MP.poiNuovo = {x:wx, y:wy}; MP.poiAdd = false; $("mpPoi").classList.remove("on"); mpInfo(); mpRidisegna(); return; }
   if (MP.poiNuovo) return;
   let best = null, bd = 22/V.s; for (const s of MP.rete.S) { const d = Math.hypot(s.x - wx, s.y - wy); if (d < bd) { bd = d; best = s; } }
   if (MP.dis) { if (best && MP.dis.punti[MP.dis.punti.length - 1] !== best) { MP.dis.punti.push(best); mpDisCalcola(); } return; }
   const lin = mpVis.lin && !(best && (MP.pref.has(best.nome) || best === MP.base) && bd*V.s <= 12) ? mpLineaVicina(wx, wy, 14/V.s) : null; // sulla linea vince la linea, tranne le località preferite
   if (lin) { MP.sel = null; MP.selL = {k:lin.k}; } else { MP.sel = best; MP.selL = null; } mpInfo(); mpRidisegna(); }
-const MP_TIPO = ["Stazione", "Fermata", "Scalo", "Posto di servizio", "Stazione merci", "Fascio", "Ufficio", "Deposito locomotive"], MP_POIT = [0, 1, 2, 5, 6, 7];
+const MP_TIPO = ["Stazione", "Fermata", "Scalo", "Posto di servizio", "Stazione merci", "Fascio", "Ufficio", "Deposito locomotive", "Località"], MP_POIT = [8, 0, 1, 2, 5, 6, 7];
 function mpPoiTutte(){ if (!MP.tutte) return; MP.tutte = MP.tutte.filter(s=>!s.poi).concat((mpImp().poi || []).map(p=>({nome:p.nome, t:p.t, alias:[], k:mpNorm(p.nome), ka:[], q:null, poi:true}))); }
-// (20/12, Cesare) punti aggiunti a mano sulla mappa (stazione, fermata, scalo, fascio, ufficio, deposito loc): tasto con lo spillo, poi un tocco dove metterlo
+// (20/12, Cesare) punti aggiunti a mano sulla mappa (località generica, stazione, fermata, scalo, fascio, ufficio, deposito loc): si tiene premuto sulla mappa dove metterlo.
+// Può diventare la base operativa: la vecchia base resta una località come le altre.
+function mpPoiInizia(sx, sy){ const cv = $("mpCv"), V = MP.vista, W = cv.clientWidth, H = cv.clientHeight; MP.poiNuovo = {x:V.cx + (sx - W/2)/V.s, y:V.cy - (sy - H/2)/V.s}; MP.sel = null; MP.selL = null;
+  try { navigator.vibrate && navigator.vibrate(30); } catch(e) {} mpInfo(); mpRidisegna(); setTimeout(()=>$("mpSel").scrollIntoView({block:"nearest", behavior:"smooth"}), 60); }
+function mpPoiQ(nome, q){ const p = (mpImp().poi || []).find(p=>p.nome === nome); return p ? [p.nome, p.x/MP_R*180/Math.PI/q, mpLat(p.y)/q] : null; }
 function mpInfoPoi(el){ el.hidden = false; el.textContent = ""; const b = document.createElement("b"); b.textContent = "Nuovo punto"; el.append(b);
   const az = document.createElement("div"), no = document.createElement("button"); az.className = "mpSelB"; no.type = "button"; no.className = "sm"; no.textContent = "Annulla";
-  no.addEventListener("click", ()=>{ MP.poiAdd = false; MP.poiNuovo = null; $("mpPoi").classList.remove("on"); mpInfo(); mpRidisegna(); });
-  if (!MP.poiNuovo) { const t = document.createElement("small"); t.textContent = "Tocca la mappa dove vuoi metterlo."; el.append(t); az.append(no); el.append(az); return; }
+  no.addEventListener("click", ()=>{ MP.poiNuovo = null; mpInfo(); mpRidisegna(); });
   const f = document.createElement("div"), nm = document.createElement("input"); f.className = "mpPoiF"; nm.id = "mpPoiN"; nm.maxLength = 60; nm.placeholder = "Nome del punto"; nm.setAttribute("aria-label", "Nome del punto"); nm.autocomplete = "off";
   const ti = document.createElement("select"); ti.id = "mpPoiT"; ti.setAttribute("aria-label", "Tipo di località"); for (const k of MP_POIT) { const o = document.createElement("option"); o.value = k; o.textContent = MP_TIPO[k]; ti.append(o); }
   f.append(nm, ti); el.append(f);
+  const bl = document.createElement("label"); bl.className = "mpPoiB"; const bc = document.createElement("input"); bc.type = "checkbox"; bc.id = "mpPoiB"; bl.append(bc, " È la base operativa" + (MP.base ? " (al posto di " + MP.base.nome + ")" : "")); el.append(bl);
   const ok = document.createElement("button"); ok.type = "button"; ok.className = "sm go"; ok.textContent = "Salva";
   ok.addEventListener("click", ()=>{ const n = nm.value.trim(); if (!n) { msg("Scrivi il nome del punto."); nm.focus(); return; }
     if (MP.rete.S.some(s=>s.k === mpNorm(n))) { msg("C'è già una località con questo nome."); nm.focus(); return; }
     const p = {nome:n, t:+ti.value, x:Math.round(MP.poiNuovo.x), y:Math.round(MP.poiNuovo.y)}, o = mpImp(); o.poi = (o.poi || []).concat(p); mpSalvaImpL(o);
     const s = {i:MP.rete.S.length, nome:n, x:p.x, y:p.y, t:p.t, alias:[], k:mpNorm(n), ka:[], poi:true}; MP.rete.S.push(s); mpPoiTutte(); MP.linP = null;
-    MP.poiNuovo = null; MP.sel = s; mpInfo(); mpRidisegna(); msg("Punto aggiunto: " + n + "."); });
+    MP.poiNuovo = null; MP.sel = s;
+    if (bc.checked) { const o2 = mpImp(); o2.base = n; o2.pref = [n, ...o2.pref.filter(x=>x !== n)]; mpSalvaImpL(o2); mpRicarica(); renderMappa(); msg(n + " è la nuova base operativa."); return; }
+    mpInfo(); mpRidisegna(); msg("Punto aggiunto: " + n + "."); });
   az.append(no, ok); el.append(az); setTimeout(()=>nm.focus(), 50); }
-function mpInfo(){ const el = $("mpSel"); if (!el) return; if (MP.poiAdd || MP.poiNuovo) { mpInfoPoi(el); return; } if (MP.selL && !MP.sel && !MP.dis) { mpInfoLinea(el); return; } const s = MP.sel; el.hidden = !s; if (!s) return;
+function mpInfo(){ const el = $("mpSel"); if (!el) return; if (MP.poiNuovo && !MP.dis) { mpInfoPoi(el); return; } if (MP.selL && !MP.sel && !MP.dis) { mpInfoLinea(el); return; } const s = MP.sel; el.hidden = !s; if (!s) return;
   el.textContent = ""; const b = document.createElement("b"); b.textContent = s.nome; const t = document.createElement("small"); t.textContent = MP_TIPO[s.t] + (s.alias.length ? " · " + s.alias.join(", ") : ""); el.append(b, t);
   const az = document.createElement("div"), pr = MP.pref.has(s.nome); az.className = "mpSelB";
   const bp = document.createElement("button"); bp.type = "button"; bp.className = "sm"; bp.textContent = pr ? "Togli dalle preferite" : "Aggiungi alle preferite";
   bp.addEventListener("click", ()=>{ const o = mpImp(); o.pref = pr ? o.pref.filter(n=>n !== s.nome) : o.pref.concat(s.nome); mpSalvaImpL(o); MP.pref = new Set(o.pref); mpInfo(); mpRidisegna(); });
   az.append(bp);
   if (s.poi) { const bx = document.createElement("button"); bx.type = "button"; bx.className = "sm"; bx.textContent = "Elimina il punto";
-    bx.addEventListener("click", ()=>{ if (!doppio(bx, "Tocca ancora per eliminarlo")) return; const o = mpImp(); o.poi = (o.poi || []).filter(p=>p.nome !== s.nome); o.pref = o.pref.filter(n=>n !== s.nome); mpSalvaImpL(o);
+    bx.addEventListener("click", ()=>{ if (!doppio(bx, "Tocca ancora per eliminarlo")) return; const o = mpImp(); o.poi = (o.poi || []).filter(p=>p.nome !== s.nome); o.pref = o.pref.filter(n=>n !== s.nome); const eraB = o.base === s.nome; if (eraB) o.base = ""; mpSalvaImpL(o); if (eraB) { mpRicarica(); renderMappa(); return; }
       MP.rete.S = MP.rete.S.filter(x=>x !== s); MP.pref = new Set(o.pref); mpPoiTutte(); MP.linP = null; MP.sel = null; mpInfo(); mpRidisegna(); }); az.append(bx); }
-  if (s.poi) {} else if (!MP.base || MP.base !== s) { const bb = document.createElement("button"); bb.type = "button"; bb.className = "sm"; bb.textContent = "Usa come base operativa";
+  if (!MP.base || MP.base !== s) { const bb = document.createElement("button"); bb.type = "button"; bb.className = "sm"; bb.textContent = "Usa come base operativa";
     bb.addEventListener("click", ()=>{ if (!doppio(bb, "Tocca ancora: ricarico la rete intorno a " + s.nome)) return; const o = mpImp(); o.base = s.nome; if (!o.pref.includes(s.nome)) o.pref.unshift(s.nome); mpSalvaImpL(o); mpRicarica(); renderMappa(); }); az.append(bb); }
   else { const sp = document.createElement("small"); sp.textContent = "Base operativa" + (MP.raggio ? " · rete caricata fino a " + MP.raggio + " km di binario" : ""); az.append(sp); }
   el.append(az); }
@@ -4249,7 +4257,6 @@ function mpCerca(){ const q = $("mpQ").value, L = $("mpQL"); L.textContent = "";
     b.addEventListener("click", ()=>{ MP.sel = s; $("mpQ").value = ""; L.hidden = true; const V = MP.vista; V.cx = s.x; V.cy = s.y; V.s = Math.max(V.s, 0.02); mpInfo(); mpRidisegna(); }); L.append(b); } }
 {
   const cv = $("mpCv"); mpGesti(cv);
-  $("mpPoi").addEventListener("click", ()=>{ if (MP.dis) return; MP.poiAdd = !MP.poiAdd && !MP.poiNuovo; MP.poiNuovo = null; $("mpPoi").classList.toggle("on", MP.poiAdd); MP.sel = null; MP.selL = null; mpInfo(); mpRidisegna(); });
   $("mpPiu").addEventListener("click", ()=>{ MP.vista.s = Math.min(0.5, MP.vista.s*2); mpRidisegna(); });
   $("mpMeno").addEventListener("click", ()=>{ MP.vista.s = Math.max(2e-5, MP.vista.s/2); mpRidisegna(); });
   $("mpTut").addEventListener("click", ()=>{ const b = mpBoxTratte(MP.tratte || []); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } });
