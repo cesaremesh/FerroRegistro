@@ -14,8 +14,8 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 ## Chiavi (localStorage, tutte con prefisso `turno.`)
 | Chiave | Contenuto |
 |---|---|
-| `turno.schema` | versione dei dati (testo, oggi `1`) |
-| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. Attività: `{u, tipo, treno, loco, da, a, via?, aria?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta}` |
+| `turno.schema` | versione dei dati (testo, oggi `2`) |
+| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. Attività: `{u, tipo, treno, loco, da, a, via?, aria?, daRif?, aRif?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta}` |
 | `turno.prog.<aaaa-mm-gg>[~2]` | turno programmato importato o inserito: `{data, codice, mec, fascia, inizio, fine, attivita:[{tipo, nome, inizio, fine, durata, da, a, treno?}], esempio?}` |
 | `turno.impostazioni` | normativa (sezione, ruolo, impresa, limiti, moduli di equipaggio, `giorni`, `aggiornato`) |
 | `turno.indennita` | retributiva e accordo (importi, `accordo`, `festivi`, `aggiornato`) |
@@ -27,18 +27,19 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.notifiche` | `{inizio, anticipo, aperto, copia}` |
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
-| `turno.mappa.vista` | caselle della Mappa |
+| `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`) |
 | `turno.benv`, `turno.guida`, `turno.suggerimenti`, `turno.tortaU`, `turno.copiaDa`, `turno.ultimaCopia`, `turno.chiestoEsatto` | stato dell'interfaccia (testo) |
 | `turno.prima.*`, `turno.danneggiato.*` | copie di sicurezza (migrazioni, dati illeggibili) |
 
 ## Mappa (`turno.mappa.imp`)
 - `base` nome della base operativa; `raggio` km di rete; `pref` nomi delle località preferite; `loco` tipi di locomotiva; `sigle` (nuovo) `{"<località>": "DO2"}`.
 - `poi` punti aggiunti a mano: `{id, nome, t, lat, lon, x, y, num?}`. `id` fisso (`p…`), `lat`/`lon` in gradi (6 decimali), `x`/`y` Mercatore in metri (come la mappa). Tipi `t`: 5 fascio, 6 ufficio, 7 deposito locomotive, 8 località, 9 segnale basso (`num` = numero del segnale).
-- `linee` linee preferite: `{id, da, a, via:[nomi], col, naz, ult, vn?, prest:[{loco:[…], t}], daRif?, aRif?}`.
+- `linee` linee preferite: `{id, da, a, via:[nomi], col, naz, ult, vn?, prest:[{loco:[…], t}], prestR?, tr?, tempi?, tempiR?, daRif?, aRif?, unita?}`. Una linea vale nei due sensi (schema 2): `prest` = prestazioni (in Svizzera peso norma) da → a, `prestR` = da a → da; se un senso non ha prestazioni vale `{loco:["Tutte"], t:2500}`. `tr` = tratto a cui vale la prestazione `{da, a, daRif?, aRif?}` (senza: tutta la linea). `tempi`/`tempiR` = ultimi 5 tempi di percorrenza della linea intera per senso `[{d:"aaaa-mm-gg", min, k}]` (`k` = giorno#attività, per non contare due volte un viaggio). `unita` = id della linea in cui è stata fusa (vecchio senso opposto, conservato ma non più mostrato).
 - `manovre` instradamenti di manovra: `{id, da, a, via:[nomi], col, aria?, daRif?, aRif?}`.
 - `camminamenti`: `{id, da, a, col, daRif?, aRif?}`.
 - `spostamenti` (auto, traghetto, autozug; per ora in linea d'aria): `{id, da, a, col, mezzo: auto/traghetto/autozug, min?, daRif?, aRif?}`. `min` = durata in minuti, niente km.
 - Attività `aria: true`: la tratta va in linea d'aria perché chiesto a mano (solo se sui binari non c'è un percorso).
+- Attività del turno con Da/A su un punto dell'utente: `daRif`/`aRif` `{id, lat, lon}` (stesse regole dei riferimenti qui sotto).
 - Un punto eliminato non viene sostituito da solo: se `daRif.id`/`aRif.id` non esiste più, il percorso resta "da sistemare" finché non si sceglie un altro punto.
 - Riferimenti a un punto (`daRif`, `aRif`, e in futuro i passaggi): `{id?, lat, lon}`. Si risolvono in quest'ordine: `id` del punto, nome, punto più vicino alle coordinate. Così rinominare un punto o un cambio di nome nei dati OpenStreetMap non rompe linee, manovre e camminamenti.
 
