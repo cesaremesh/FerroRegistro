@@ -2992,6 +2992,7 @@ premiLungo($("tM"), ()=>{ meseInd = !(location.hash === "#mese" && meseInd); mes
 window.indietroApp = () => { if (location.hash === "#mese" && rfrSel) { rfrSel = rfrCand = null; renderTutto(); return true; }
   if (location.hash === "#mese" && meseInd) { meseInd = false; renderTutto(); return true; }
   if (location.hash === "#anno" && annoInd) { annoInd = false; renderTutto(); return true; }
+  if (location.hash === "#mappa" && MP.dis && MP.dis.linea) { mpLineaTorna(MP.dis.linea.i); return true; }
   if (location.hash === "#mappa") { location.replace(location.pathname + location.search + "#turno"); return true; } // (19/12) dalla Mappa si torna al Turno
   if (location.hash === "#anno") { location.replace(location.pathname + location.search + "#mese"); return true; } // (14/12) dall'Anno si torna al Mese
   if (location.hash === "#settimana") { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); return true; } // (19/12) dalla Settimana si torna al Mese
@@ -4095,6 +4096,7 @@ function mpGesti(cv){
 function mpTocco(sx, sy){ const cv = $("mpCv"), V = MP.vista, W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s;
   if (MP.poiNuovo) return;
   let best = null, bd = 22/V.s; for (const s of MP.rete.S) { const d = Math.hypot(s.x - wx, s.y - wy); if (d < bd) { bd = d; best = s; } }
+  if (MP.dis && MP.dis.linea) { if (best) mpLineaTocca(best); return; }
   if (MP.dis) { if (best && MP.dis.punti[MP.dis.punti.length - 1] !== best) { MP.dis.punti.push(best); mpDisCalcola(); } return; }
   const lin = (mpVis.lin || mpVis.con) && !(best && (MP.pref.has(best.nome) || best === MP.base) && bd*V.s <= 12) ? mpLineaVicina(wx, wy, 14/V.s) : null; // sulla linea vince la linea, tranne le località preferite
   if (lin) { MP.sel = null; MP.selL = {k:lin.k}; } else { MP.sel = best; MP.selL = null; } mpInfo(); mpRidisegna(); }
@@ -4259,8 +4261,9 @@ function mpDisCalcola(){ const D = MP.dis, P = D.punti;
 function mpDisTesto(){ const D = MP.dis, P = D.punti, el = $("mpDbT"); el.textContent = "";
   const b = document.createElement("b"); b.textContent = D.nome; el.append(b);
   const sm = document.createElement("small");
-  sm.textContent = !P.length ? "Tocca sulla mappa la stazione di partenza." : P.length === 1 ? (D.linea ? "Tocca le stazioni da cui passa la linea, poi l'arrivo: " + D.linea.a + "." : "Ora tocca le stazioni da cui passi, poi l'arrivo.") : P.map(s=>s.nome).join(" → ") + (D.perc ? " · " + mpKm(D.perc.km) : " · tra queste stazioni non ci sono binari") + (D.linea && P[P.length-1].nome !== D.linea.a ? " · finisci su " + D.linea.a : "");
-  el.append(sm); $("mpDbU").disabled = !P.length; $("mpDbF").disabled = P.length < 2 || !D.perc || (!!D.linea && (P[0].nome !== D.linea.da || P[P.length-1].nome !== D.linea.a)); }
+  if (D.linea) sm.textContent = (D.perc ? P.map(s=>s.nome).join(" → ") + " · " + mpKm(D.perc.km) : "Tra queste stazioni non ci sono binari: togli l'ultima.") + ". Tocca una stazione per far passare la linea da lì, toccala di nuovo per toglierla.";
+  else sm.textContent = !P.length ? "Tocca sulla mappa la stazione di partenza." : P.length === 1 ? (D.linea ? "Tocca le stazioni da cui passa la linea, poi l'arrivo: " + D.linea.a + "." : "Ora tocca le stazioni da cui passi, poi l'arrivo.") : P.map(s=>s.nome).join(" → ") + (D.perc ? " · " + mpKm(D.perc.km) : " · tra queste stazioni non ci sono binari") + (D.linea && P[P.length-1].nome !== D.linea.a ? " · finisci su " + D.linea.a : "");
+  el.append(sm); $("mpDbU").disabled = D.linea ? P.length <= 2 : !P.length; $("mpDbF").disabled = P.length < 2 || !D.perc || (!!D.linea && (P[0].nome !== D.linea.da || P[P.length-1].nome !== D.linea.a)); }
 function mpDisChiudi(){ MP.dis = null; $("mpDb").hidden = true; mpRidisegna(); }
 function mpDisSalva(){ const D = MP.dis, P = D.punti; if (P.length < 2 || !D.perc) return;
   if (D.linea) return mpLineaSalva(D); // (20/12) percorso di una linea preferita
@@ -4291,8 +4294,9 @@ function mpCerca(){ const q = $("mpQ").value, L = $("mpQL"); L.textContent = "";
   $("mpDx").addEventListener("click", ()=>mpSposta(1));
   $("mpCtl").addEventListener("click", ()=>{ const l = $("mpCtlL"); l.hidden = !l.hidden; $("mpCtl").setAttribute("aria-expanded", String(!l.hidden)); });
   $("mpQ").addEventListener("input", mpCerca);
-  $("mpDbU").addEventListener("click", ()=>{ if (MP.dis) { MP.dis.punti.pop(); mpDisCalcola(); } });
-  $("mpDbX").addEventListener("click", mpDisChiudi);
+  $("mpDbU").addEventListener("click", ()=>{ const D = MP.dis; if (!D) return;
+    if (D.linea) { if (D.punti.length <= 2) return; const s = D.agg.pop() || D.punti[D.punti.length - 2]; D.punti.splice(D.punti.indexOf(s), 1); } else D.punti.pop(); mpDisCalcola(); });
+  $("mpDbX").addEventListener("click", ()=>{ if (MP.dis && MP.dis.linea) mpLineaTorna(MP.dis.linea.i); else mpDisChiudi(); });
   $("mpDbF").addEventListener("click", mpDisSalva);
   window.addEventListener("hashchange", ()=>{ if (location.hash !== "#mappa" && MP.dis) mpDisChiudi(); });
   $("mpDQ").addEventListener("input", mpLista);
@@ -4548,12 +4552,21 @@ function mpLineaDisegna(li){ const B = bozzaMap, l = B && B.linee[li]; if (!l) r
   MP.per = "g"; MP.vista = null; location.hash = "mappa";
   mpCarica().then(()=>setTimeout(()=>{ const s0 = MP.rete.S.find(s=>s.nome === da), s1 = MP.rete.S.find(s=>s.nome === a);
     if (!s0 || !s1) { msg("Le località della linea sono fuori dalla rete caricata: allarga i km di binario nelle impostazioni."); return; }
-    MP.dis = {linea:{i, da, a}, nome:"Linea " + da + " - " + a, punti:[s0], perc:null, retta:false}; MP.sel = null; mpInfo();
-    $("mpDb").hidden = false; mpDisTesto(); mpCentra([Math.min(s0.x, s1.x), Math.min(s0.y, s1.y), Math.max(s0.x, s1.x), Math.max(s0.y, s1.y)], 0.05); $("mpW").scrollIntoView({block:"center"}); }, 60)).catch(()=>{}); }
+    // (20/12, Cesare) partenza e arrivo sono già noti: il percorso più breve si traccia subito (con i passaggi già salvati) e cambia a ogni stazione toccata
+    const via = (o.linee[i].via || []).map(n=>MP.rete.S.find(s=>s.nome === n)).filter(Boolean);
+    MP.dis = {linea:{i, da, a}, nome:"Linea " + da + " - " + a, punti:[s0, ...via, s1], agg:[], perc:null, retta:false}; MP.sel = null; mpInfo();
+    $("mpDb").hidden = false; mpDisCalcola(); mpCentra([Math.min(s0.x, s1.x), Math.min(s0.y, s1.y), Math.max(s0.x, s1.x), Math.max(s0.y, s1.y)], 0.05); $("mpW").scrollIntoView({block:"center"}); }, 60)).catch(()=>{}); }
 function mpLineaSalva(D){ const P = D.punti, o = mpImp(), l = o.linee[D.linea.i];
   if (!l || l.da !== D.linea.da || l.a !== D.linea.a) { msg("Linea non trovata: riprova dalle impostazioni."); return; }
   l.via = P.slice(1, -1).map(s=>s.nome); if (!l.via.length) delete l.via; mpSalvaImpL(o); MP.linP = null;
-  msg("Percorso della linea salvato: " + mpNomeLinea(l) + "."); mpDisChiudi(); renderMappa(); }
+  msg("Percorso della linea salvato: " + mpNomeLinea(l) + "."); mpLineaTorna(D.linea.i); }
+function mpLineaTocca(s){ const D = MP.dis, P = D.punti; if (s === P[0] || s === P[P.length - 1]) return;
+  const j = P.indexOf(s); if (j > 0) { P.splice(j, 1); D.agg = D.agg.filter(x=>x !== s); mpDisCalcola(); return; } // toccata di nuovo: si toglie
+  const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y); let bi = 1, bc = Infinity; // va nel tratto dove allunga meno la strada
+  for (let i = 1; i < P.length; i++) { const c = d(P[i-1], s) + d(s, P[i]) - d(P[i-1], P[i]); if (c < bc) { bc = c; bi = i; } }
+  P.splice(bi, 0, s); D.agg.push(s); mpDisCalcola(); }
+function mpLineaTorna(i){ // (20/12, Cesare) uscendo dal disegno si torna alle impostazioni delle linee, con la linea aperta
+  const l = (mpImp().linee || [])[i]; mpDisChiudi(); renderMappa(); if (l) mpLinAperte.add(mpChiaveLinea(l)); apriSet("mappa"); }
 // (20/12, Cesare) sulla Mappa: casella "Linee preferite"; i dati di una linea si vedono toccandola
 // (20/12, Cesare) colori stile metropolitana, almeno 15 (il primo è quello di prima, per le linee già salvate)
 const MP_LCOL = ["#3F8F99", "#E2231A", "#009A49", "#0064B0", "#F28E1C", "#8E4F9E", "#9B6A3C", "#E879A8", "#00A3DA", "#8DC63F", "#00877A", "#1D3C8F", "#C2007A", "#8A8D1F", "#C9A227", "#8C8C8C", "#7FC8F8", "#FF7F6E"];
