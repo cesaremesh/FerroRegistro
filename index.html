@@ -774,6 +774,9 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mpLinT{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mpLinT b{display:block;font:600 16px var(--f-tit);letter-spacing:.03em;text-transform:uppercase}
 .mpLinT small{display:block;font-size:13px;color:var(--mut)}
+.mpLinA{flex:1;min-width:0;cursor:pointer}
+.mpLin.chiusa{padding-top:4px;padding-bottom:4px}
+.mpLin.chiusa+.mpLin{margin-top:4px}
 .mpLinR{display:grid;grid-template-columns:minmax(0,1fr) 5.5em auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);margin-top:8px}
 .mpLinR input{min-height:36px;font-size:14px;min-width:0}
 .mpLinR input[inputmode]{text-align:right}
@@ -4347,6 +4350,7 @@ const mpNomeLinea = l => l.da + " - " + l.a + ((l.via || []).length ? " (via " +
 const mpChiaveLinea = l => [l.da, ...(l.via || []), l.a].join(">");
 function mpPuntiLinea(l){ if (!MP.rete) return null; const S = MP.rete.S, tr = n => S.find(s=>s.nome === n), P = [l.da, ...(l.via || []), l.a].map(tr); return P.some(s=>!s) ? null : mpTrattaPunti(P); }
 function mpKmLinea(l){ const p = mpPuntiLinea(l); return p ? p.km : null; }
+const mpLinAperte = new Set(); // (20/12, Cesare) linee aperte nelle impostazioni: le altre restano chiuse, così si trova subito quella da cambiare
 function mpSetLinee(C, B){
   if (!Array.isArray(B.linee)) B.linee = [];
   const h = document.createElement("h3"); h.className = "yH"; h.textContent = "Linee preferite"; C.append(h);
@@ -4355,9 +4359,14 @@ function mpSetLinee(C, B){
   [...usate].sort().forEach(v=>{ const o = document.createElement("option"); o.value = v; dl.append(o); }); C.append(dl);
   B.linee.forEach((l, li)=>{ const box = document.createElement("div"); box.className = "sI mpLin";
     const t = document.createElement("div"); t.className = "mpLinT"; const b = document.createElement("b"); b.textContent = mpNomeLinea(l); const km = mpKmLinea(l);
-    const sm = document.createElement("small"); sm.textContent = (km != null ? mpKm(km) + " lungo i binari" : "") + (km != null ? " · " : "") + "da " + l.da + " verso " + l.a; const tx = document.createElement("div"); tx.append(b, sm);
+    const ap = mpLinAperte.has(mpChiaveLinea(l)), np = (l.prest || []).length, tt = (l.prest || []).map(p=>+(p._t != null ? String(p._t).replace(",", ".") : p.t) || 0), mx = tt.length ? Math.max(...tt) : 0;
+    const sm = document.createElement("small"); sm.textContent = (km != null ? mpKm(km) + " · " : "") + (ap ? "da " + l.da + " verso " + l.a : np ? np + (np === 1 ? " prestazione" : " prestazioni") + (mx ? " · fino a " + mx + " t" : "") : "nessuna prestazione");
+    const tx = document.createElement("div"); tx.className = "mpLinA"; tx.setAttribute("role", "button"); tx.tabIndex = 0; tx.setAttribute("aria-expanded", String(ap)); tx.append(b, sm);
+    const apri = () => { const k = mpChiaveLinea(l); if (mpLinAperte.has(k)) mpLinAperte.delete(k); else mpLinAperte.add(k); disegnaSet(); };
+    tx.addEventListener("click", apri); tx.addEventListener("keydown", e=>{ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(); } });
+    const cv = document.createElement("button"); cv.type = "button"; cv.className = "sm"; cv.setAttribute("aria-label", ap ? "Chiudi la linea" : "Apri la linea"); cv.innerHTML = '<i class="fi ' + (ap ? "su" : "giu") + '" aria-hidden="true"></i>'; cv.addEventListener("click", apri);
     const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.setAttribute("aria-label", "Togli la linea " + mpNomeLinea(l)); x.innerHTML = '<i class="fi x" aria-hidden="true"></i>';
-    x.addEventListener("click", ()=>{ if (!doppio(x, "Tocca ancora")) return; B.linee.splice(li, 1); disegnaSet(); }); t.append(tx, x); box.append(t);
+    x.addEventListener("click", ()=>{ if (!doppio(x, "Tocca ancora")) return; B.linee.splice(li, 1); disegnaSet(); }); t.append(tx, cv, x); box.append(t); if (!ap) { box.classList.add("chiusa"); C.append(box); return; }
     if (!(l.prest || []).length) { const v = document.createElement("p"); v.className = "hint"; v.textContent = "Nessuna locomotiva: aggiungine una."; box.append(v); }
     (l.prest || []).forEach((p, pi)=>{ const r = document.createElement("div"); r.className = "mpLinR";
       const lo = document.createElement("input"); lo.setAttribute("list", "sMpLoco"); lo.autocomplete = "off"; lo.placeholder = "Locomotive (es. E.483, E.494)"; lo.setAttribute("aria-label", "Tipi di locomotiva, separati da virgola"); lo.value = p._loco != null ? p._loco : mpLocoL(p.loco).join(", "); lo.addEventListener("input", ()=>{ p._loco = lo.value; });
@@ -4370,7 +4379,7 @@ function mpSetLinee(C, B){
     const dz = document.createElement("button"); dz.type = "button"; dz.className = "sm"; dz.textContent = (l.via || []).length ? "Ridisegna il percorso" : "Disegna il percorso"; dz.addEventListener("click", ()=>mpLineaDisegna(li)); az.append(dz);
     const rov = {da:l.a, a:l.da, via:(l.via || []).slice().reverse()};
     if (!B.linee.some(o=>mpChiaveLinea(o) === mpChiaveLinea(rov))) { const op = document.createElement("button"); op.type = "button"; op.className = "sm"; op.textContent = "Aggiungi il senso opposto";
-      op.addEventListener("click", ()=>{ B.linee.splice(li + 1, 0, {...rov, prest:(l.prest || []).map(p=>({loco:p._loco != null ? p._loco : mpLocoL(p.loco), t:p._t != null ? p._t : p.t}))}); disegnaSet(); }); az.append(op); }
+      op.addEventListener("click", ()=>{ mpLinAperte.add(mpChiaveLinea(rov)); B.linee.splice(li + 1, 0, {...rov, prest:(l.prest || []).map(p=>({loco:p._loco != null ? p._loco : mpLocoL(p.loco), t:p._t != null ? p._t : p.t}))}); disegnaSet(); }); az.append(op); }
     box.append(az); C.append(box); });
   // nuova linea: due preferite diverse
   const nb = document.createElement("div"); nb.className = "sI mpLinN";
@@ -4381,7 +4390,7 @@ function mpSetLinee(C, B){
   const bt = document.createElement("button"); bt.type = "button"; bt.className = "sm"; bt.textContent = "Aggiungi linea";
   bt.addEventListener("click", ()=>{ const da = sa.value, a = sb.value; if (da === a) { setErr = "Da e A devono essere due località diverse."; disegnaSet(); return; }
     if (B.linee.some(l=>l.da === da && l.a === a && !(l.via || []).length)) { setErr = "La linea " + da + " - " + a + " c'è già: per un'altra strada disegna il percorso."; disegnaSet(); return; }
-    setErr = ""; B.linee.push({da, a, prest:[{loco:[], t:""}]}); disegnaSet(); });
+    setErr = ""; B.linee.push({da, a, prest:[{loco:[], t:""}]}); mpLinAperte.add(mpChiaveLinea({da, a})); disegnaSet(); });
   const r = document.createElement("div"); r.className = "mpLinNr"; r.append(sa, fr, sb); nb.append(r, bt); C.append(nb); }
 function mpLineeOk(B){ // controlla e pulisce le linee prima di salvare: testo d'errore oppure ""
   const chiavi = new Set();
