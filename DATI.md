@@ -1,0 +1,43 @@
+# Formato dei dati di FerroRegistro
+
+Dal 20/12/2026 il formato dei dati salvati sul telefono è **stabile**: gli aggiornamenti dell'app non devono mai far perdere i dati di chi la usa.
+Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa allo script di `index.html` (`FD_SCHEMA`, `FD_MIGRA`).
+
+## Regole (valgono per ogni modifica futura)
+1. **Solo aggiunte.** Si possono aggiungere chiavi e campi facoltativi, con un valore di base quando mancano. Mai rinominare o togliere una chiave o un campo, mai cambiarne unità o significato.
+2. **Campi sconosciuti conservati.** Chi legge e riscrive un dato tiene anche i campi che non conosce (`fdConserva`).
+3. **Migrazioni.** Se un cambiamento serve davvero: nuova funzione in `FD_MIGRA` (da N a N+1), che deve poter girare più volte senza danni, e `FD_SCHEMA` sale di 1. Prima di cambiare una chiave la migrazione ne salva il valore vecchio in `turno.prima.<N+1>.<chiave>`. Aggiungere in `test/dati/` un file `vN.json` con dati di esempio della versione N.
+4. **Dati illeggibili.** Mai sovrascritti senza copia: all'avvio finiscono in `turno.danneggiato.<chiave>.<ora>`.
+5. **Indirizzo e id fissi.** I dati sono legati all'indirizzo del sito (`https://cesaremesh.github.io/FerroRegistro/`) e all'id dell'app Android (`it.ferroregistro.app`): non cambiarli mai.
+6. **Prova automatica.** Il workflow *Prova formato dati* (`test/dati/prova.mjs`) carica i dati di ogni versione vecchia nell'app nuova, prova Esporta tutto + Importa su un telefono vuoto e un dato illeggibile. Se qualcosa si perde la PR non va unita.
+
+## Chiavi (localStorage, tutte con prefisso `turno.`)
+| Chiave | Contenuto |
+|---|---|
+| `turno.schema` | versione dei dati (testo, oggi `1`) |
+| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. Attività: `{u, tipo, treno, loco, da, a, via?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta}` |
+| `turno.prog.<aaaa-mm-gg>[~2]` | turno programmato importato o inserito: `{data, codice, mec, fascia, inizio, fine, attivita:[{tipo, nome, inizio, fine, durata, da, a, treno?}], esempio?}` |
+| `turno.impostazioni` | normativa (sezione, ruolo, impresa, limiti, moduli di equipaggio, `giorni`, `aggiornato`) |
+| `turno.indennita` | retributiva e accordo (importi, `accordo`, `festivi`, `aggiornato`) |
+| `turno.rfr` | coppie di giorni con RFR `[[da, a]]` |
+| `turno.riposi`, `turno.escludiRiposi` | caselle dei riposi nel Mese (testo) |
+| `turno.appunti` | turno copiato (Copia/Incolla) |
+| `turno.esempio` | giorni del mese di esempio |
+| `turno.mercato` | FerroMercato `{nome, rich, off, nuove}` |
+| `turno.notifiche` | `{inizio, anticipo, aperto, copia}` |
+| `turno.mappa.imp` | impostazioni mappa, vedi sotto |
+| `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
+| `turno.mappa.vista` | caselle della Mappa |
+| `turno.benv`, `turno.guida`, `turno.suggerimenti`, `turno.tortaU`, `turno.copiaDa`, `turno.ultimaCopia`, `turno.chiestoEsatto` | stato dell'interfaccia (testo) |
+| `turno.prima.*`, `turno.danneggiato.*` | copie di sicurezza (migrazioni, dati illeggibili) |
+
+## Mappa (`turno.mappa.imp`)
+- `base` nome della base operativa; `raggio` km di rete; `pref` nomi delle località preferite; `loco` tipi di locomotiva; `sigle` (nuovo) `{"<località>": "DO2"}`.
+- `poi` punti aggiunti a mano: `{id, nome, t, lat, lon, x, y, num?}`. `id` fisso (`p…`), `lat`/`lon` in gradi (6 decimali), `x`/`y` Mercatore in metri (come la mappa). Tipi `t`: 5 fascio, 6 ufficio, 7 deposito locomotive, 8 località, 9 segnale basso (`num` = numero del segnale).
+- `linee` linee preferite: `{id, da, a, via:[nomi], col, naz, ult, vn?, prest:[{loco:[…], t}], daRif?, aRif?}`.
+- `manovre` instradamenti di manovra: `{id, da, a, via:[nomi], col, aria?, daRif?, aRif?}`.
+- `camminamenti`: `{id, da, a, col, daRif?, aRif?}`.
+- Riferimenti a un punto (`daRif`, `aRif`, e in futuro i passaggi): `{id?, lat, lon}`. Si risolvono in quest'ordine: `id` del punto, nome, punto più vicino alle coordinate. Così rinominare un punto o un cambio di nome nei dati OpenStreetMap non rompe linee, manovre e camminamenti.
+
+## File esportati
+- **Tutti i dati** (`ferroregistro_<data>.json`, e copia giornaliera Android in Documenti/FerroRegistro): `{app:"dashboard-attivita", formato:"ferroregistro", versione:1, schema, esportato, servizi, turni, impostazioni, indennita, rfr, altri}`. `altri` = tutte le altre chiavi `turno.*`, con il testo salvato così com'è. Importa accetta per sempre anche i file vecchi senza `altri`; le chiavi di `altri` si aggiungono solo se sul telefono mancano, mai sovrascritte.

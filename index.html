@@ -997,6 +997,56 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 <script>
 {
+// ===== (20/12, Cesare) FORMATO DATI STABILE: i dati salvati sul telefono non si perdono con gli aggiornamenti (beta tester) =====
+// Tutti i dati stanno in localStorage con chiavi "turno.*" (elenco e forma in DATI.md del repo). REGOLE, da non cambiare:
+// 1) negli aggiornamenti si possono solo AGGIUNGERE campi facoltativi (con un valore di base quando mancano): mai rinominare o togliere
+//    una chiave o un campo, mai cambiarne unità o significato. I campi che questa versione non conosce si conservano (fdConserva).
+// 2) se un cambiamento serve davvero: nuova funzione in FD_MIGRA (da N a N+1) che lavora solo aggiungendo, e FD_SCHEMA sale di 1.
+//    Prima di cambiare una chiave la migrazione ne salva il valore vecchio in turno.prima.<N+1>.<chiave> (fdScrivi lo fa da solo).
+// 3) un dato illeggibile non si sovrascrive mai: prima se ne fa una copia in turno.danneggiato.<chiave>.<ora>.
+// 4) l'indirizzo del sito e l'id dell'app Android (it.ferroregistro.app) non cambiano mai: i dati sono legati lì.
+// La prova automatica (test/dati/) carica dati vecchi di ogni versione nell'app nuova e fallisce se qualcosa si perde.
+const FD_SCHEMA = 1, FD_SK = "turno.schema";
+// chiavi con testo semplice (non JSON)
+const FD_TESTO = new Set(["turno.schema", "turno.benv", "turno.guida", "turno.suggerimenti", "turno.riposi", "turno.escludiRiposi", "turno.tortaU", "turno.copiaDa", "turno.ultimaCopia", "turno.chiestoEsatto"]);
+const fdNostra = k => /^turno\./.test(k||""), fdCopia = k => /^turno\.(prima|danneggiato)\./.test(k||"");
+const FD = {schema:0, nuovo:false, danneggiati:[], migrati:[]};
+const fdId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function fdMettiDaParte(k, raw){ if (raw == null) return; try { localStorage.setItem("turno.danneggiato." + k.slice(6) + "." + Date.now(), raw); FD.danneggiati.push(k); } catch(e) {} }
+function fdLeggi(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e) { return null; } }
+// scrive una chiave durante una migrazione: prima la copia del valore vecchio (se la copia non riesce, la chiave resta com'era)
+function fdScrivi(n, k, v){ const old = localStorage.getItem(k), c = "turno.prima." + n + "." + k.slice(6);
+  if (old != null && localStorage.getItem(c) == null) localStorage.setItem(c, old);
+  localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); FD.migrati.push(k); }
+// conserva in n i campi di j che questa versione non conosce (dati scritti da una versione più nuova o futura)
+function fdConserva(j, n){ if (!n || !j || typeof j !== "object" || Array.isArray(j)) return n; for (const k of Object.keys(j)) if (!(k in n)) n[k] = j[k]; return n; }
+// coordinate dei punti: in gradi (lat/lon, 6 decimali). x,y = Mercatore in metri (come la mappa), restano anche loro.
+const fdLon = x => +(x / 6378137 * 180 / Math.PI).toFixed(6), fdLat = y => +((2 * Math.atan(Math.exp(y / 6378137)) - Math.PI / 2) * 180 / Math.PI).toFixed(6);
+// MIGRAZIONI: FD_MIGRA[n] porta i dati dalla versione n alla n+1. Devono poter girare più volte senza danni (anche dopo un Importa).
+const FD_MIGRA = [
+  // 0 → 1: dati di prima del 20/12. Nessun campo cambia: si aggiungono solo i codici (id) a punti e linee della mappa
+  // e le coordinate in gradi dei punti, così linee, manovre e camminamenti si agganciano al codice e non solo al nome.
+  (scrivi)=>{ const m = fdLeggi("turno.mappa.imp"); if (!m || typeof m !== "object") return; let c = false;
+    (Array.isArray(m.poi) ? m.poi : []).forEach(p=>{ if (!p || typeof p !== "object") return; if (!p.id) { p.id = fdId("p"); c = true; }
+      if (p.lat == null && isFinite(p.x) && isFinite(p.y)) { p.lat = fdLat(+p.y); p.lon = fdLon(+p.x); c = true; } });
+    ["linee", "manovre", "camminamenti"].forEach(n=>(Array.isArray(m[n]) ? m[n] : []).forEach(l=>{ if (l && typeof l === "object" && !l.id) { l.id = fdId(n[0]); c = true; } }));
+    if (c) scrivi("turno.mappa.imp", m); }
+];
+function fdMigra(da){ for (let n = Math.max(0, da|0); n < FD_SCHEMA; n++) { FD_MIGRA[n]((k, v)=>fdScrivi(n + 1, k, v)); localStorage.setItem(FD_SK, String(n + 1)); FD.schema = n + 1; } }
+(function fdAvvio(){
+  try {
+    // 1) dati illeggibili: copia a parte prima che qualcuno li sovrascriva
+    const ks = []; for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i));
+    ks.forEach(k=>{ if (!fdNostra(k) || fdCopia(k) || FD_TESTO.has(k)) return; const raw = localStorage.getItem(k); try { JSON.parse(raw); } catch(e) { fdMettiDaParte(k, raw); } });
+    // 2) versione dei dati: se è più nuova di questa app (app tornata indietro) non si tocca niente
+    const s = parseInt(localStorage.getItem(FD_SK) || "0", 10) || 0; FD.schema = s;
+    if (s > FD_SCHEMA) { FD.nuovo = true; return; }
+    fdMigra(s);
+  } catch(e) { console.warn("formato dati", e); }
+})();
+// tutte le chiavi dell'app tranne giorni, programmati e impostazioni (che nel file hanno un posto loro): per Esporta tutto e Importa
+function fdAltri(){ const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+  if (fdNostra(k) && !/^turno\.(v2|prog)\./.test(k) && !["turno.impostazioni", "turno.indennita", "turno.rfr", FD_SK].includes(k)) o[k] = localStorage.getItem(k); } return o; }
 const TIPI = [["Briefing","brief",5],["Udt On","loco",20],["Prova freno","loco",30],["Accessorie","loco",15],["Manovra","loco",20],
   ["Treno","treno",60],["Scorta","scorta",60],
   ["Udt Off","loco",10],["Camminamento","attesa",5],["Attesa","attesa",15],["Sosta di servizio","attesa",30],["Riserva","attesa",60],
@@ -1219,7 +1269,7 @@ function impNorm(j){ // controlla un oggetto impostazioni (dal telefono o da un 
   return {versione:1, sezione, ruolo, impresa: String(j.impresa||"").trim().slice(0,40), rsOre: nv("rsOre", 1, 240), rsAnno: nv("rsAnno", 0, 8784), nottiAnno: nv("nottiAnno", 0, 366), ferieAnno: nv("ferieAnno", 0, 60), permAnno: nv("permAnno", 0, 20), giorni: giorniNorm(j.giorni, sezione, ruolo),
           predefinito:pd, equipaggi:eq, aggiornato: j.aggiornato || null};
 }
-let IMP = (()=>{ try { return impNorm(JSON.parse(localStorage.getItem(IMP_KEY)||"null")) || IMP_BASE(); } catch(e) { return IMP_BASE(); } })();
+let IMP = (()=>{ const r = localStorage.getItem(IMP_KEY); let n = null; try { const j = JSON.parse(r||"null"); n = fdConserva(j, impNorm(j)); } catch(e) {} if (r && !n) fdMettiDaParte(IMP_KEY, r); return n || IMP_BASE(); })(); // (20/12) formato dati stabile
 function impSalva(nuove){ IMP = nuove; IMP.aggiornato = new Date().toISOString(); try { localStorage.setItem(IMP_KEY, JSON.stringify(IMP)); } catch(e) {} try { riempiTipi(); } catch(e) {} }
 const equip = n => IMP.equipaggi.find(e=>e.nome===n) || IMP.equipaggi.find(e=>e.nome===IMP.predefinito) || IMP.equipaggi[0];
 const mecDi = () => equip(S.mec || (PRG && PRG.mec)).nome; // un modulo cancellato o sconosciuto ricade sul predefinito
@@ -1691,7 +1741,7 @@ function indsNorm(j){ if (!j || typeof j !== "object") return null; const o = IN
     if (k === "festivi") { if (Array.isArray(j.festivi)) o.festivi = j.festivi.map(String); }
     else if (typeof j[k] === "number" && isFinite(j[k]) && j[k] >= 0) o[k] = j[k]; }
   o.aggiornato = j.aggiornato || null; return o; }
-let INDS = (()=>{ try { return indsNorm(JSON.parse(localStorage.getItem(INDS_KEY)||"null")) || INDS_BASE(); } catch(e) { return INDS_BASE(); } })();
+let INDS = (()=>{ const r = localStorage.getItem(INDS_KEY); let n = null; try { const j = JSON.parse(r||"null"); n = fdConserva(j, indsNorm(j)); } catch(e) {} if (r && !n) fdMettiDaParte(INDS_KEY, r); return n || INDS_BASE(); })(); // (20/12) formato dati stabile
 function indsSalva(n){ INDS = n; INDS.aggiornato = new Date().toISOString(); try { localStorage.setItem(INDS_KEY, JSON.stringify(INDS)); } catch(e) {} }
 function pasquaDi(y){ const a = y%19, b = Math.floor(y/100), c = y%100, d = Math.floor(b/4), e = b%4, f = Math.floor((b+8)/25), g = Math.floor((b-f+1)/3), hh = (19*a+b-d-g+15)%30,
   i = Math.floor(c/4), k = c%4, l = (32+2*e+2*i-hh-k)%7, m = Math.floor((a+11*hh+22*l)/451), n = hh+l-7*m+114; return new Date(y, Math.floor(n/31)-1, n%31+1); }
@@ -3507,6 +3557,8 @@ carica($("dd").value);
 setInterval(()=>{ if (premuto || drag || regolando || calDrag || (mTr && mTr.armato)) return; if (!$("vA").contains(document.activeElement) || document.activeElement.tagName==="BUTTON") renderTutto(); }, 30000);
 const to = setTimeout(()=>{ if (!db) $("save").textContent = "Salvataggio: solo su questo telefono (archivio non raggiungibile)."; }, 10000);
 if (!IN_ART) { clearTimeout(to); db = LOCALE; $("save").textContent = "Archivio sul telefono."; carica($("dd").value); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {} }
+setTimeout(()=>{ if (FD.nuovo) msg("Attenzione: i dati sono di una versione più nuova di FerroRegistro. Aggiorna l'app: questa li legge ma potrebbe non mostrarli tutti.");
+  else if (FD.danneggiati.length) msg("Alcuni dati non erano leggibili: ne ho tenuto una copia (" + FD.danneggiati.join(", ") + "). Il resto è a posto."); }, 1500); // (20/12) formato dati stabile
 // (10/12) Importa: file dei turni ({"turni":[...]}, uno o più giorni) o un file esportato da qui (backup)
 $("bImp").addEventListener("click", ()=>$("fImp").click());
 $("fImp").addEventListener("change", ()=>{ const f = $("fImp").files[0]; $("fImp").value = ""; if (!f) return;
@@ -3531,13 +3583,16 @@ $("fImp").addEventListener("change", ()=>{ const f = $("fImp").files[0]; $("fImp
       if (att && att.aggiornato && v.aggiornato && att.aggiornato > v.aggiornato) { saltati++; return; } // non sovrascrivo un giorno più recente
       ns++; localStorage.setItem(KEY(d), JSON.stringify(v)); if (!dest.locale) ops.push(dest.collection("servizi").doc(d).set(v)); });
     let ni = 0; const imp = impNorm(j.impostazioni); // (12/12) impostazioni: si prende il file solo se è più recente di quelle del telefono
-    if (imp) { if (!IMP.aggiornato || (imp.aggiornato && imp.aggiornato > IMP.aggiornato)) { impSalva(imp); IMP.aggiornato = imp.aggiornato; try { localStorage.setItem(IMP_KEY, JSON.stringify(IMP)); } catch(e) {} ni = 1; } else saltati++; }
+    if (imp) { if (!IMP.aggiornato || (imp.aggiornato && imp.aggiornato > IMP.aggiornato)) { const ts = imp.aggiornato; impSalva(imp); IMP.aggiornato = ts; try { localStorage.setItem(IMP_KEY, JSON.stringify(IMP)); } catch(e) {} ni = 1; } else saltati++; }
     const ii = indsNorm(j.indennita); // (13/12 sera) impostazioni indennità: si prende il file solo se è più recente
     if (ii) { if (!INDS.aggiornato || (ii.aggiornato && ii.aggiornato > INDS.aggiornato)) { INDS = ii; try { localStorage.setItem(INDS_KEY, JSON.stringify(INDS)); } catch(e) {} ni = 1; } else saltati++; }
     if (Array.isArray(j.rfr)) j.rfr.forEach(x=>{ if (Array.isArray(x) && x.length === 2 && !RFR.some(z=>z[0]===x[0] && z[1]===x[1])) { RFR = RFR.filter(z=>z[0]!==x[0] && z[1]!==x[1]); RFR.push([String(x[0]), String(x[1])]); ni = 1; } });
     rfrSalva();
-    if (!nt && !ns && !ni && !saltati) throw new Error("vuoto");
-    return Promise.all(ops).then(()=>{ msg("Importati: " + nt + " turni programmati, " + ns + " giorni effettivi" + (ni ? ", impostazioni" : "") + (saltati ? " (" + saltati + " lasciati com'erano perché più recenti qui)" : "") + "."); meseCache.mese = null; carica($("dd").value); });
+    let na = 0; if (j.altri && typeof j.altri === "object") { Object.entries(j.altri).forEach(([k, v])=>{ // (20/12) mappa, FerroMercato, appunti...: solo se qui mancano
+      if (!fdNostra(k) || k === FD_SK || typeof v !== "string" || /^turno\.(v2|prog)\./.test(k) || [IMP_KEY, INDS_KEY, RFR_KEY].includes(k) || localStorage.getItem(k) != null) return;
+      try { localStorage.setItem(k, v); na++; } catch(e) {} }); if (na) try { fdMigra(0); } catch(e) {} }
+    if (!nt && !ns && !ni && !na && !saltati) throw new Error("vuoto");
+    return Promise.all(ops).then(()=>{ msg("Importati: " + nt + " turni programmati, " + ns + " giorni effettivi" + (ni ? ", impostazioni" : "") + (na ? ", " + na + " altri dati (mappa, appunti...): l'app si riavvia" : "") + (saltati ? " (" + saltati + " lasciati com'erano perché più recenti qui)" : "") + "."); meseCache.mese = null; carica($("dd").value); if (na) setTimeout(()=>location.reload(), 2500); });
   }).catch(()=>msg("File non valido: serve un file dei turni o un file esportato da qui."));
 });
 // (13/12, Cesare) ESPORTA: il tasto chiede cosa esportare. Del turno del giorno scelto: PDF, Excel o JSON; oppure tutti i dati (come prima).
@@ -3709,12 +3764,12 @@ function xlsxTurno(){
     ["xl/worksheets/sheet1.xml", foglio]]);
 }
 function esportaTutto(){
-  const out = {app:"dashboard-attivita", versione:1, esportato:new Date().toISOString(), servizi:{}, turni:{}, impostazioni:IMP, indennita:INDS, rfr:RFR};
+  const out = {app:"dashboard-attivita", formato:"ferroregistro", versione:1, schema:FD_SCHEMA, esportato:new Date().toISOString(), servizi:{}, turni:{}, impostazioni:IMP, indennita:INDS, rfr:RFR, altri:fdAltri()}; // (20/12) tutto, non solo turni e impostazioni
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); let v; try { v = JSON.parse(localStorage.getItem(k)); } catch(e) { continue; }
     if (k.startsWith("turno.v2.")) out.servizi[k.slice(9)] = v; else if (k.startsWith("turno.prog.")) out.turni[k.slice(11)] = v; }
-  const nome = "dashboard_" + oggi() + ".json"; try { localStorage.setItem("turno.ultimaCopia", new Date().toISOString()); } catch(e) {} // (19/12) promemoria mensile
+  const nome = "ferroregistro_" + oggi() + ".json"; try { localStorage.setItem("turno.ultimaCopia", new Date().toISOString()); } catch(e) {} // (19/12) promemoria mensile
   condividi(nome, new Blob([JSON.stringify(out)], {type:"application/json"}), "application/json");
-  msg("Esportati " + Object.keys(out.servizi).length + " giorni: " + nome + ".");
+  msg("Esportati " + Object.keys(out.servizi).length + " giorni, impostazioni, mappa e tutto il resto: " + nome + ".");
 }
 function esporta(f){
   $("dEsp").close && $("dEsp").close(); $("dEsp").removeAttribute("open");
