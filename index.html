@@ -3778,8 +3778,8 @@ function mpCarica(){
         const fino = (e, f) => Math.min(dn[e.n1] + f*e.len, dn[e.n2] + (1 - f)*e.len);
         const archi2 = archi.filter(a=>Math.min(dn[a[0]], dn[a[1]]) <= rag);
         const st2 = stazioni.filter((s, i)=>{ const S = Rt.S[i]; if (S === bs) return true; const ag = mpAggancio(S); return !!ag && fino(Rt.E[ag.e], ag.f) <= rag; });
-        // (20/12, Cesare) raggio d'azione: i punti estremi raggiunti entro 50, 100, 150... km di binario uniti da una linea (involucro), alone blu sfumato verso l'esterno
-        MP.iso = []; for (let d = 50000; d <= rag + 1; d += 50000) { const pp = []; for (let i = 0; i < dn.length; i++) if (dn[i] <= d) pp.push(Rt.NX[i], Rt.NY[i]); const hh = mpInvolucro(pp); if (hh) MP.iso.push({km:d/1000, h:hh}); }
+        // (20/12, Cesare) raggio d'azione come l'autonomia delle auto elettriche: si colora solo la fascia intorno ai binari che si raggiungono entro 50, 100, 150... km
+        MP.iso = []; for (let d = 50000; d <= rag + 1; d += 50000) MP.iso.push(mpIsoFascia(Rt, dn, d));
         mpPrepara({...R0, archi:archi2, stazioni:st2}, C); }
       MP.base = b ? MP.rete.S.find(s=>s.nome === b[0]) || null : null; MP.raggio = rag/1000; MP.pref = new Set(imp.pref);
     });
@@ -3815,12 +3815,18 @@ function mpPrepara(R, C){
   let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity; for (const s of S) { bx0 = Math.min(bx0, s.x); bx1 = Math.max(bx1, s.x); by0 = Math.min(by0, s.y); by1 = Math.max(by1, s.y); }
   MP.rete = {NX, NY, P, E, adj, gr, G, S, fonte:R.fonte, data:R.data, box:[bx0, by0, bx1, by1]}; MP.cont = Cn;
 }
-function mpInvolucro(p){ // involucro convesso (catena monotona) di punti [x,y,x,y...]
-  const n = p.length/2; if (n < 3) return null; const ix = Array.from({length:n}, (_, i)=>i).sort((a, b)=>p[2*a] - p[2*b] || p[2*a+1] - p[2*b+1]);
-  const cr = (o, a, b) => (p[2*a] - p[2*o])*(p[2*b+1] - p[2*o+1]) - (p[2*a+1] - p[2*o+1])*(p[2*b] - p[2*o]), lo = [], up = [];
-  for (const i of ix) { while (lo.length > 1 && cr(lo[lo.length-2], lo[lo.length-1], i) <= 0) lo.pop(); lo.push(i); }
-  for (let k = ix.length - 1; k >= 0; k--) { const i = ix[k]; while (up.length > 1 && cr(up[up.length-2], up[up.length-1], i) <= 0) up.pop(); up.push(i); }
-  const h = lo.slice(0, -1).concat(up.slice(0, -1)); if (h.length < 3) return null; const out = new Float64Array(h.length*2); h.forEach((i, k)=>{ out[2*k] = p[2*i]; out[2*k+1] = p[2*i+1]; }); return out; }
+function mpIsoFascia(Rt, dn, d){ // binari raggiunti entro d metri (anche a metà arco), come percorso in coordinate della mappa
+  const pa = new Path2D(), P = Rt.P; let top = null;
+  const pezzo = (e, da, f) => { const n = e.n, L = [0]; for (let i = 1; i < n; i++) L.push(L[i-1] + Math.hypot(P[2*(e.o+i)] - P[2*(e.o+i-1)], P[2*(e.o+i)+1] - P[2*(e.o+i-1)+1]));
+    const tot = L[n-1] || 1, lim = f*tot, pt = j => da ? j : n - 1 - j, lg = j => da ? L[j] : tot - L[j];
+    let j0 = pt(0); pa.moveTo(P[2*(e.o+j0)], P[2*(e.o+j0)+1]);
+    for (let j = 1; j < n; j++) { const a = pt(j - 1), b = pt(j), la = lg(a), lb = lg(b), ax = P[2*(e.o+a)], ay = P[2*(e.o+a)+1], bx = P[2*(e.o+b)], by = P[2*(e.o+b)+1];
+      if (lb <= lim) { pa.lineTo(bx, by); if (!top || by > top[1]) top = [bx, by]; continue; }
+      const u = (lim - la)/((lb - la) || 1); pa.lineTo(ax + u*(bx - ax), ay + u*(by - ay)); break; } };
+  for (const e of Rt.E) { const d1 = dn[e.n1], d2 = dn[e.n2]; if (d1 > d && d2 > d) continue;
+    if (d1 + e.len <= d || d2 + e.len <= d) { pezzo(e, true, 1); continue; }
+    if (d1 <= d) pezzo(e, true, (d - d1)/e.len); if (d2 <= d) pezzo(e, false, (d - d2)/e.len); }
+  return {km:d/1000, pa, top}; }
 function mpAnelli(L, q){ return L.map(fl=>{ const a = new Float64Array(fl.length); let x = 0, y = 0; for (let i = 0; i < fl.length; i += 2) { x += fl[i]; y += fl[i+1]; a[i] = mpX(x*q); a[i+1] = mpY(y*q); } return a; }); }
 
 // --- nomi: le località scritte nei turni diventano stazioni della rete ---
@@ -3946,11 +3952,19 @@ function mpDisegna(){
   const anelli = (L, fill, stroke) => { x.beginPath(); for (const a of L) { for (let i = 0; i < a.length; i += 2) { const px = X(a[i]), py = Y(a[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath(); }
     if (fill) { x.fillStyle = fill; x.fill("evenodd"); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1; x.stroke(); } };
   if (MP.cont) { anelli(MP.cont.terra, C.s1, C.line); anelli(MP.cont.laghi, C.bg, C.line); }
-  if (mpVis.iso && MP.iso && MP.iso.length && !MP.dis) { const blu = mpVar("--c-treno"), al = Math.min(.1, .32/MP.iso.length); // fasce dall'esterno: più strati al centro = blu più intenso
-    for (const f of [...MP.iso].reverse()) { x.beginPath(); for (let i = 0; i < f.h.length; i += 2) { const px = X(f.h[i]), py = Y(f.h[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath();
-      x.globalAlpha = al; x.fillStyle = blu; x.fill(); x.globalAlpha = .7; x.strokeStyle = blu; x.lineWidth = 1; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; }
+  if (mpVis.iso && MP.iso && MP.iso.length && !MP.dis) { // fasce dall'esterno: più strati vicino alla base = blu più intenso; bordo sottile ogni 50 km
+    const blu = mpVar("--c-treno"), al = Math.min(.12, .36/MP.iso.length), o = MP.isoCv || (MP.isoCv = document.createElement("canvas")), ox = o.getContext("2d"), dpr2 = dpr;
+    if (o.width !== cv.width || o.height !== cv.height) { o.width = cv.width; o.height = cv.height; }
+    const rg = Math.max(6000, 7/V.s), mondo = () => ox.setTransform(dpr2*V.s, 0, 0, -dpr2*V.s, dpr2*(W/2 - V.cx*V.s), dpr2*(H/2 + V.cy*V.s));
+    x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
+    for (const f of [...MP.iso].reverse()) {
+      ox.setTransform(1, 0, 0, 1, 0, 0); ox.clearRect(0, 0, o.width, o.height); mondo(); ox.lineCap = "round"; ox.lineJoin = "round"; ox.strokeStyle = blu;
+      ox.globalCompositeOperation = "source-over"; ox.lineWidth = 2*rg; ox.stroke(f.pa); x.globalAlpha = al; x.drawImage(o, 0, 0);
+      ox.lineWidth = 2*rg + 3/V.s; ox.stroke(f.pa); ox.globalCompositeOperation = "destination-out"; ox.lineWidth = 2*rg; ox.stroke(f.pa); ox.globalCompositeOperation = "source-over";
+      x.globalAlpha = .6; x.drawImage(o, 0, 0); }
+    x.restore(); x.globalAlpha = 1;
     x.font = "600 13px " + mpVar("--f-tit"); x.fillStyle = mpVar("--c-acc");
-    for (const f of MP.iso) { let k = 0; for (let i = 2; i < f.h.length; i += 2) if (f.h[i+1] > f.h[k+1]) k = i; const tx = f.km + " km", tw = x.measureText(tx).width, lx = X(f.h[k]) - tw/2, ly = Y(f.h[k+1]) - 4; x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(tx, lx, ly); x.fillText(tx, lx, ly); } }
+    for (const f of MP.iso) if (f.top) { const tx = f.km + " km", tw = x.measureText(tx).width, lx = X(f.top[0]) - tw/2, ly = Y(f.top[1]) - rg*V.s - 4; x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(tx, lx, ly); x.fillText(tx, lx, ly); } }
   // linee: per classe (principali, secondarie, altre, scartamento ridotto), salta i punti più vicini di 1,5 px
   const zoom = V.s * 1000; // pixel per km
   // (19/12, Cesare) binari degli scali (+128): sottili, solo da vicino (da ~4 px per km)
