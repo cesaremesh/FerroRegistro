@@ -770,6 +770,17 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #bGpsS[hidden],#gpsN[hidden]{display:none}
 #mpMini{float:right;width:120px;height:120px;margin:4px 0 8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);cursor:pointer}
 #mpMini[hidden]{display:none}
+.mpLin,.mpLinN{padding:8px 12px;margin-top:8px}
+.mpLinT{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mpLinT b{display:block;font:600 16px var(--f-tit);letter-spacing:.03em;text-transform:uppercase}
+.mpLinT small{display:block;font-size:13px;color:var(--mut)}
+.mpLinR{display:grid;grid-template-columns:minmax(0,1fr) 5.5em auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);margin-top:8px}
+.mpLinR input{min-height:36px;font-size:14px;min-width:0}
+.mpLinR input[inputmode]{text-align:right}
+.mpLinR .u,.mpLinNr .u{font-size:13px;color:var(--mut)}
+.mpLinB{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
+.mpLinNr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.mpLinNr select{min-height:36px;font-size:14px;min-width:0}
 .mpSelB{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .mpPref{padding:0 12px}
 .mpPrefR{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:14px}
@@ -3707,9 +3718,9 @@ const mpLat = y => (2*Math.atan(Math.exp(y/MP_R)) - Math.PI/2) * 180/Math.PI;
 // (19/12, Cesare) BASE OPERATIVA: nelle impostazioni si sceglie la base e quanti km di rete caricare intorno (non tutta la mappa ogni volta).
 // La rete è divisa in riquadri da 1 grado (mappa/r/x_y.json); mappa/indice.json ha l'elenco e tutte le stazioni (per cercarle per nome).
 // Località preferite: prime negli elenchi, pallino blu sulla mappa; la base è una casetta.
-const MP_IMPK = "turno.mappa.imp", MP_IMP0 = () => ({base:"", raggio:150, pref:[]});
-const mpImp = () => { try { const o = Object.assign(MP_IMP0(), JSON.parse(localStorage.getItem(MP_IMPK)||"null")||{}); if (!Array.isArray(o.pref)) o.pref = []; return o; } catch(e) { return MP_IMP0(); } };
-const mpSalvaImpL = o => { try { localStorage.setItem(MP_IMPK, JSON.stringify({base:o.base||"", raggio:+o.raggio||0, pref:o.pref||[]})); } catch(e) {} };
+const MP_IMPK = "turno.mappa.imp", MP_IMP0 = () => ({base:"", raggio:150, pref:[], linee:[]});
+const mpImp = () => { try { const o = Object.assign(MP_IMP0(), JSON.parse(localStorage.getItem(MP_IMPK)||"null")||{}); if (!Array.isArray(o.pref)) o.pref = []; if (!Array.isArray(o.linee)) o.linee = []; return o; } catch(e) { return MP_IMP0(); } };
+const mpSalvaImpL = o => { try { localStorage.setItem(MP_IMPK, JSON.stringify({base:o.base||"", raggio:+o.raggio||0, pref:o.pref||[], linee:o.linee||[]})); } catch(e) {} };
 MP.pref = new Set(mpImp().pref);
 const mpJ = u => fetch(u).then(r=>{ if (!r.ok) throw new Error(u); return r.json(); });
 function mpIndice(){ if (!MP.indice) MP.indice = mpJ("mappa/indice.json").then(I=>{ MP.tutte = I.stazioni.map(s=>({nome:s[0], t:s[3], alias:s[4] ? s[4].split("|") : [], k:mpNorm(s[0]), ka:(s[4] ? s[4].split("|") : []).map(mpNorm), q:[s[1], s[2]]})); return I; }).catch(e=>{ MP.indice = null; throw e; }); return MP.indice; }
@@ -4285,19 +4296,68 @@ function setMappa(C){
   const pb = document.createElement("div"); pb.className = "sI mpPref";
   B.pref.forEach((nome, i)=>{ const r = document.createElement("div"); r.className = "mpPrefR"; const t = document.createElement("span"); t.textContent = nome;
     const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.setAttribute("aria-label", "Togli " + nome); x.innerHTML = '<i class="fi x" aria-hidden="true"></i>';
-    x.addEventListener("click", ()=>{ B.pref.splice(i, 1); disegnaSet(); }); r.append(t, x); pb.append(r); });
+    x.addEventListener("click", ()=>{ const [tolta] = B.pref.splice(i, 1); B.linee = (B.linee || []).filter(l=>l.da !== tolta && l.a !== tolta); disegnaSet(); }); r.append(t, x); pb.append(r); });
   if (!B.pref.length) { const v = document.createElement("p"); v.className = "hint"; v.textContent = "Nessuna località preferita."; pb.append(v); }
   const ar = document.createElement("div"); ar.className = "mpPrefA"; const ai = document.createElement("input"); ai.id = "sMp_add"; ai.setAttribute("list", "sMpL"); ai.autocomplete = "off"; ai.placeholder = "Aggiungi una stazione"; ai.setAttribute("aria-label", "Aggiungi una località preferita");
   ai.addEventListener("input", ()=>mpSuggTutte(ai, dl));
   const ab = document.createElement("button"); ab.type = "button"; ab.className = "sm"; ab.textContent = "Aggiungi";
   ab.addEventListener("click", ()=>{ const nm = mpNomeEsatto(ai.value); if (!nm) { setErr = "“" + ai.value.trim() + "” non è una stazione della mappa: scegli un nome dai suggerimenti."; disegnaSet(); return; } if (!B.pref.includes(nm)) B.pref.push(nm); setErr = ""; disegnaSet(); });
   ar.append(ai, ab); pb.append(ar); C.append(pb);
+  mpSetLinee(C, B);
 }
 function mpSalvaImp(){ // dal Salva delle impostazioni: testo d'errore oppure ""
   const B = bozzaMap; if (!B) return ""; bozzaMap = null;
   if (B._base != null) { const v = String(B._base).trim(); if (v) { const nm = mpNomeEsatto(v); if (!nm) { bozzaMap = B; return "“" + v + "” non è una stazione della mappa: scegli la base dai suggerimenti."; } B.base = nm; } else B.base = ""; delete B._base; }
+  { const e = mpLineeOk(B); if (e) { bozzaMap = B; return e; } }
   const prima = mpImp(); mpSalvaImpL(B); MP.pref = new Set(B.pref);
   if (prima.base !== B.base || (+prima.raggio||0) !== (+B.raggio||0)) mpRicarica();
+  return ""; }
+
+// (20/12, Cesare) LINEE PREFERITE: solo tra due località preferite; per ogni linea, per ora, la prestazione massima (tonnellate) per tipo di locomotiva.
+// La linea ha un senso (da → a): in salita la prestazione cambia; "Aggiungi il senso opposto" la copia al contrario. Salvate in turno.mappa.imp.linee.
+function mpKmLinea(da, a){ if (!MP.rete) return null; const A = MP.rete.S.find(s=>s.nome === da), B = MP.rete.S.find(s=>s.nome === a); if (!A || !B) return null; const p = mpTrattaPunti([A, B]); return p ? p.km : null; }
+function mpSetLinee(C, B){
+  if (!Array.isArray(B.linee)) B.linee = [];
+  const h = document.createElement("h3"); h.className = "yH"; h.textContent = "Linee preferite"; C.append(h);
+  const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Una linea va da una località preferita a un'altra. Per ogni linea scrivi la prestazione massima per tipo di locomotiva. Il senso conta: al contrario la prestazione può cambiare."; C.append(n);
+  const dl = document.createElement("datalist"); dl.id = "sMpLoco"; const usate = new Set(); B.linee.forEach(l=>(l.prest || []).forEach(p=>{ if (String(p.loco||"").trim()) usate.add(String(p.loco).trim()); }));
+  [...usate].sort().forEach(v=>{ const o = document.createElement("option"); o.value = v; dl.append(o); }); C.append(dl);
+  B.linee.forEach((l, li)=>{ const box = document.createElement("div"); box.className = "sI mpLin";
+    const t = document.createElement("div"); t.className = "mpLinT"; const b = document.createElement("b"); b.textContent = l.da + " → " + l.a; const km = mpKmLinea(l.da, l.a);
+    const sm = document.createElement("small"); sm.textContent = km != null ? mpKm(km) + " lungo i binari" : ""; const tx = document.createElement("div"); tx.append(b, sm);
+    const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.setAttribute("aria-label", "Togli la linea " + l.da + " → " + l.a); x.innerHTML = '<i class="fi x" aria-hidden="true"></i>';
+    x.addEventListener("click", ()=>{ if (!doppio(x, "Tocca ancora")) return; B.linee.splice(li, 1); disegnaSet(); }); t.append(tx, x); box.append(t);
+    if (!(l.prest || []).length) { const v = document.createElement("p"); v.className = "hint"; v.textContent = "Nessuna locomotiva: aggiungine una."; box.append(v); }
+    (l.prest || []).forEach((p, pi)=>{ const r = document.createElement("div"); r.className = "mpLinR";
+      const lo = document.createElement("input"); lo.setAttribute("list", "sMpLoco"); lo.autocomplete = "off"; lo.placeholder = "Locomotiva (es. E.483)"; lo.setAttribute("aria-label", "Tipo di locomotiva"); lo.value = p.loco || ""; lo.addEventListener("input", ()=>{ p.loco = lo.value; });
+      const to = document.createElement("input"); to.inputMode = "numeric"; to.placeholder = "t"; to.setAttribute("aria-label", "Prestazione massima in tonnellate"); to.value = p._t != null ? p._t : (p.t || ""); to.addEventListener("input", ()=>{ p._t = to.value; });
+      const u = document.createElement("span"); u.className = "u"; u.textContent = "t";
+      const xx = document.createElement("button"); xx.type = "button"; xx.className = "sm"; xx.setAttribute("aria-label", "Togli questa locomotiva"); xx.innerHTML = '<i class="fi x" aria-hidden="true"></i>'; xx.addEventListener("click", ()=>{ l.prest.splice(pi, 1); disegnaSet(); });
+      r.append(lo, to, u, xx); box.append(r); });
+    const az = document.createElement("div"); az.className = "mpLinB";
+    const ag = document.createElement("button"); ag.type = "button"; ag.className = "sm"; ag.textContent = "Aggiungi locomotiva"; ag.addEventListener("click", ()=>{ (l.prest || (l.prest = [])).push({loco:"", t:""}); disegnaSet(); }); az.append(ag);
+    if (!B.linee.some(o=>o.da === l.a && o.a === l.da)) { const op = document.createElement("button"); op.type = "button"; op.className = "sm"; op.textContent = "Aggiungi il senso opposto";
+      op.addEventListener("click", ()=>{ B.linee.splice(li + 1, 0, {da:l.a, a:l.da, prest:(l.prest || []).map(p=>({loco:p.loco, t:p._t != null ? p._t : p.t}))}); disegnaSet(); }); az.append(op); }
+    box.append(az); C.append(box); });
+  // nuova linea: due preferite diverse
+  const nb = document.createElement("div"); nb.className = "sI mpLinN";
+  if (B.pref.length < 2) { const v = document.createElement("p"); v.className = "hint"; v.textContent = "Per creare una linea servono almeno due località preferite."; nb.append(v); C.append(nb); return; }
+  const sel = (id, et) => { const s = document.createElement("select"); s.id = id; s.setAttribute("aria-label", et); B.pref.forEach(p=>{ const o = document.createElement("option"); o.value = p; o.textContent = p; s.append(o); }); return s; };
+  const sa = sel("sMp_lda", "Da"), sb = sel("sMp_la", "A"); sb.selectedIndex = 1;
+  const fr = document.createElement("span"); fr.className = "u"; fr.textContent = "→";
+  const bt = document.createElement("button"); bt.type = "button"; bt.className = "sm"; bt.textContent = "Aggiungi linea";
+  bt.addEventListener("click", ()=>{ const da = sa.value, a = sb.value; if (da === a) { setErr = "Da e A devono essere due località diverse."; disegnaSet(); return; }
+    if (B.linee.some(l=>l.da === da && l.a === a)) { setErr = "La linea " + da + " → " + a + " c'è già."; disegnaSet(); return; }
+    setErr = ""; B.linee.push({da, a, prest:[{loco:"", t:""}]}); disegnaSet(); });
+  const r = document.createElement("div"); r.className = "mpLinNr"; r.append(sa, fr, sb); nb.append(r, bt); C.append(nb); }
+function mpLineeOk(B){ // controlla e pulisce le linee prima di salvare: testo d'errore oppure ""
+  for (const l of B.linee || []) { const viste = new Set(); const ok = [];
+    for (const p of l.prest || []) { const lo = String(p.loco || "").trim(), raw = String(p._t != null ? p._t : (p.t ?? "")).trim();
+      if (!lo && !raw) continue;
+      if (!lo) return "Linea " + l.da + " → " + l.a + ": manca il tipo di locomotiva.";
+      const v = Number(raw.replace(",", ".")); if (!raw || !isFinite(v) || v <= 0 || v > 10000) return "Linea " + l.da + " → " + l.a + ", " + lo + ": prestazione da 1 a 10000 t.";
+      if (viste.has(lo.toUpperCase())) return "Linea " + l.da + " → " + l.a + ": " + lo + " c'è due volte."; viste.add(lo.toUpperCase()); ok.push({loco:lo, t:Math.round(v)}); }
+    l.prest = ok; }
   return ""; }
 }
 </script>
