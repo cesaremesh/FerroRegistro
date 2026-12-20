@@ -3758,7 +3758,7 @@ function mpCarica(){
   MP.carico = Promise.all([mpIndice(), mpJ("mappa/contorni.json").catch(()=>null)]).then(([I, C])=>{
     const imp = mpImp(), q = I.q, cella = Math.round(I.passo/q), b = imp.base ? I.stazioni.find(s=>s[0] === imp.base) : null, rag = b && imp.raggio > 0 ? imp.raggio*1000 : 0;
     const kx = 111320*q*Math.cos((b ? b[2] : 45)*q*Math.PI/180), ky = 110950*q, dist = (x, y) => Math.hypot((x - b[1])*kx, (y - b[2])*ky);
-    MP.iso = null; const nomi = Object.keys(I.riquadri).filter(n=>{ if (!rag) return true; const [cx, cy] = n.split("_").map(Number);
+    MP.iso = null; MP.isoDati = null; const nomi = Object.keys(I.riquadri).filter(n=>{ if (!rag) return true; const [cx, cy] = n.split("_").map(Number);
       return dist(Math.max(cx*cella, Math.min(b[1], (cx + 1)*cella)), Math.max(cy*cella, Math.min(b[2], (cy + 1)*cella))) <= rag; });
     return Promise.all(nomi.map(n=>mpJ("mappa/r/" + n + ".json"))).then(TT=>{
       const id = new Map(), nodi = [], archi = []; let px = 0, py = 0;
@@ -3779,7 +3779,7 @@ function mpCarica(){
         const archi2 = archi.filter(a=>Math.min(dn[a[0]], dn[a[1]]) <= rag);
         const st2 = stazioni.filter((s, i)=>{ const S = Rt.S[i]; if (S === bs) return true; const ag = mpAggancio(S); return !!ag && fino(Rt.E[ag.e], ag.f) <= rag; });
         // (20/12, Cesare) raggio d'azione come l'autonomia delle auto elettriche: si colora solo la fascia intorno ai binari che si raggiungono entro 50, 100, 150... km
-        MP.iso = []; for (let d = 50000; d <= rag + 1; d += 50000) MP.iso.push(mpIsoFascia(Rt, dn, d));
+        MP.isoDati = {Rt, dn, rag}; // la griglia del raggio d'azione si calcola solo quando serve (casella attiva)
         mpPrepara({...R0, archi:archi2, stazioni:st2}, C); }
       MP.base = b ? MP.rete.S.find(s=>s.nome === b[0]) || null : null; MP.raggio = rag/1000; MP.pref = new Set(imp.pref);
     });
@@ -3815,18 +3815,30 @@ function mpPrepara(R, C){
   let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity; for (const s of S) { bx0 = Math.min(bx0, s.x); bx1 = Math.max(bx1, s.x); by0 = Math.min(by0, s.y); by1 = Math.max(by1, s.y); }
   MP.rete = {NX, NY, P, E, adj, gr, G, S, fonte:R.fonte, data:R.data, box:[bx0, by0, bx1, by1]}; MP.cont = Cn;
 }
-function mpIsoFascia(Rt, dn, d){ // binari raggiunti entro d metri (anche a metà arco), come percorso in coordinate della mappa
-  const pa = new Path2D(), P = Rt.P; let top = null;
-  const pezzo = (e, da, f) => { const n = e.n, L = [0]; for (let i = 1; i < n; i++) L.push(L[i-1] + Math.hypot(P[2*(e.o+i)] - P[2*(e.o+i-1)], P[2*(e.o+i)+1] - P[2*(e.o+i-1)+1]));
-    const tot = L[n-1] || 1, lim = f*tot, pt = j => da ? j : n - 1 - j, lg = j => da ? L[j] : tot - L[j];
-    let j0 = pt(0); pa.moveTo(P[2*(e.o+j0)], P[2*(e.o+j0)+1]);
-    for (let j = 1; j < n; j++) { const a = pt(j - 1), b = pt(j), la = lg(a), lb = lg(b), ax = P[2*(e.o+a)], ay = P[2*(e.o+a)+1], bx = P[2*(e.o+b)], by = P[2*(e.o+b)+1];
-      if (lb <= lim) { pa.lineTo(bx, by); if (!top || by > top[1]) top = [bx, by]; continue; }
-      const u = (lim - la)/((lb - la) || 1); pa.lineTo(ax + u*(bx - ax), ay + u*(by - ay)); break; } };
-  for (const e of Rt.E) { const d1 = dn[e.n1], d2 = dn[e.n2]; if (d1 > d && d2 > d) continue;
-    if (d1 + e.len <= d || d2 + e.len <= d) { pezzo(e, true, 1); continue; }
-    if (d1 <= d) pezzo(e, true, (d - d1)/e.len); if (d2 <= d) pezzo(e, false, (d - d2)/e.len); }
-  return {km:d/1000, pa, top}; }
+// (20/12, Cesare: con le fasce disegnate come tratti larghi l'app rallentava) il raggio d'azione è un'immagine a celle di 1 km, calcolata una sola volta al caricamento:
+// ogni cella prende la fascia (0 = entro 50 km, 1 = entro 100 km...) del binario raggiunto più vicino entro 9 km; il bordo è la cella che confina con una fascia più lontana o col vuoto
+function mpIsoGriglia(Rt, dn, rag){
+  const cel = 1000, R = 9, nb = Math.max(1, Math.ceil(rag/50000 - 1e-9)), P = Rt.P; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < dn.length; i++) if (dn[i] <= rag) { const x = Rt.NX[i], y = Rt.NY[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (!isFinite(x0)) return null; x0 -= (R + 2)*cel; y0 -= (R + 2)*cel; x1 += (R + 2)*cel; y1 += (R + 2)*cel;
+  const w = Math.ceil((x1 - x0)/cel), h = Math.ceil((y1 - y0)/cel), g = new Uint8Array(w*h).fill(255), off = [], top = new Array(nb).fill(null);
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (dx*dx + dy*dy <= R*R) off.push(dx, dy);
+  const timbra = (x, y, b) => { const cx = Math.floor((x - x0)/cel), cy = Math.floor((y1 - y)/cel); for (let k = 0; k < off.length; k += 2) { const i = (cy + off[k+1])*w + cx + off[k]; if (g[i] > b) g[i] = b; }
+    for (let j = b; j < nb; j++) if (!top[j] || y > top[j][1]) top[j] = [x, y]; };
+  for (const e of Rt.E) { const d1 = dn[e.n1], d2 = dn[e.n2]; if (d1 > rag && d2 > rag) continue;
+    let tot = 0; for (let i = 1; i < e.n; i++) tot += Math.hypot(P[2*(e.o+i)] - P[2*(e.o+i-1)], P[2*(e.o+i)+1] - P[2*(e.o+i-1)+1]); tot = tot || 1;
+    let cum = 0; for (let i = 1; i < e.n; i++) { const ax = P[2*(e.o+i-1)], ay = P[2*(e.o+i-1)+1], bx = P[2*(e.o+i)], by = P[2*(e.o+i)+1], sl = Math.hypot(bx - ax, by - ay), m = Math.max(1, Math.ceil(sl/cel));
+      for (let k = (i === 1 ? 0 : 1); k <= m; k++) { const t = k/m, u = (cum + t*sl)/tot, dd = Math.min(d1 + u*e.len, d2 + (1 - u)*e.len); if (dd > rag) continue;
+        timbra(ax + t*(bx - ax), ay + t*(by - ay), Math.min(nb - 1, Math.max(0, Math.ceil(dd/50000) - 1))); }
+      cum += sl; } }
+  const hex = h => [1, 3, 5].map(i=>parseInt(h.trim().slice(i, i + 2), 16)), b0 = hex(mpVar("--s1")), b1 = hex(mpVar("--c-treno")), bo = hex(mpVar("--c-acc"));
+  const col = Array.from({length:nb}, (_, b)=>{ const u = nb > 1 ? .7 - .58*b/(nb - 1) : .5; return b0.map((v, i)=>Math.round(v + (b1[i] - v)*u)); });
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const cx = cv.getContext("2d"), im = cx.createImageData(w, h), px = im.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y*w + x, b = g[i]; if (b === 255) continue;
+    const bordo = x === 0 || y === 0 || x === w - 1 || y === h - 1 || g[i-1] > b || g[i+1] > b || g[i-w] > b || g[i+w] > b, c = bordo ? bo : col[b];
+    px[4*i] = c[0]; px[4*i+1] = c[1]; px[4*i+2] = c[2]; px[4*i+3] = 255; }
+  cx.putImageData(im, 0, 0);
+  return {cv, x0, y1, cel, w, h, fasce:top.map((t, b)=>({km:(b + 1)*50 > rag/1000 ? Math.round(rag/1000) : (b + 1)*50, top:t}))}; }
 function mpAnelli(L, q){ return L.map(fl=>{ const a = new Float64Array(fl.length); let x = 0, y = 0; for (let i = 0; i < fl.length; i += 2) { x += fl[i]; y += fl[i+1]; a[i] = mpX(x*q); a[i+1] = mpY(y*q); } return a; }); }
 
 // --- nomi: le località scritte nei turni diventano stazioni della rete ---
@@ -3952,20 +3964,11 @@ function mpDisegna(){
   const anelli = (L, fill, stroke) => { x.beginPath(); for (const a of L) { for (let i = 0; i < a.length; i += 2) { const px = X(a[i]), py = Y(a[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath(); }
     if (fill) { x.fillStyle = fill; x.fill("evenodd"); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1; x.stroke(); } };
   if (MP.cont) { anelli(MP.cont.terra, C.s1, C.line); anelli(MP.cont.laghi, C.bg, C.line); }
-  if (mpVis.iso && MP.iso && MP.iso.length && !MP.dis) { // fasce dall'esterno: più strati vicino alla base = blu più intenso; bordo sottile ogni 50 km
-    const blu = mpVar("--c-treno"), n = MP.iso.length, cnv = k => MP[k] || (MP[k] = document.createElement("canvas")), o = cnv("isoCv"), t = cnv("isoCv2"), ox = o.getContext("2d"), tx2 = t.getContext("2d"), dpr2 = dpr;
-    for (const c of [o, t]) if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; }
-    const rg = Math.max(9000, 9/V.s), mondo = c => { c.setTransform(dpr2*V.s, 0, 0, -dpr2*V.s, dpr2*(W/2 - V.cx*V.s), dpr2*(H/2 + V.cy*V.s)); c.lineCap = "round"; c.lineJoin = "round"; },
-      hex = h => [1, 3, 5].map(i=>parseInt(h.trim().slice(i, i + 2), 16)), b0 = hex(C.s1), b1 = hex(blu), mix = u => "rgb(" + b0.map((v, i)=>Math.round(v + (b1[i] - v)*u)).join(",") + ")";
-    ox.setTransform(1, 0, 0, 1, 0, 0); ox.clearRect(0, 0, o.width, o.height); mondo(ox); // fasce piene, ognuna col suo tono: dalla più lontana (chiara) alla più vicina (intensa)
-    for (let i = n - 1; i >= 0; i--) { ox.strokeStyle = mix(n > 1 ? .7 - .58*i/(n - 1) : .5); ox.lineWidth = 2*rg; ox.stroke(MP.iso[i].pa); }
-    ox.setTransform(1, 0, 0, 1, 0, 0);
-    for (const f of MP.iso) { tx2.setTransform(1, 0, 0, 1, 0, 0); tx2.clearRect(0, 0, t.width, t.height); mondo(tx2); tx2.strokeStyle = mpVar("--c-acc"); // bordo netto di ogni fascia
-      tx2.globalCompositeOperation = "source-over"; tx2.lineWidth = 2*rg + 3/V.s; tx2.stroke(f.pa); tx2.globalCompositeOperation = "destination-out"; tx2.lineWidth = 2*rg; tx2.stroke(f.pa); tx2.globalCompositeOperation = "source-over";
-      ox.globalAlpha = .85; ox.drawImage(t, 0, 0); ox.globalAlpha = 1; }
-    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = .85; x.drawImage(o, 0, 0); x.restore(); x.globalAlpha = 1;
+  if (mpVis.iso && !MP.iso && MP.isoDati) { const D = MP.isoDati; MP.iso = mpIsoGriglia(D.Rt, D.dn, D.rag); MP.isoDati = null; }
+  if (mpVis.iso && MP.iso && !MP.dis) { const I = MP.iso; // raggio d'azione: una sola immagine già pronta, allargata alla vista
+    x.save(); x.globalAlpha = .85; x.imageSmoothingEnabled = true; x.drawImage(I.cv, X(I.x0), Y(I.y1), I.w*I.cel*V.s, I.h*I.cel*V.s); x.restore(); x.globalAlpha = 1;
     x.font = "600 13px " + mpVar("--f-tit"); x.fillStyle = mpVar("--c-acc");
-    for (const f of MP.iso) if (f.top) { const tx = f.km + " km", tw = x.measureText(tx).width, lx = X(f.top[0]) - tw/2, ly = Y(f.top[1]) - rg*V.s - 4; x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(tx, lx, ly); x.fillText(tx, lx, ly); } }
+    for (const f of I.fasce) if (f.top) { const tx = f.km + " km", tw = x.measureText(tx).width, lx = X(f.top[0]) - tw/2, ly = Y(f.top[1]) - 9000*V.s - 4; x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(tx, lx, ly); x.fillText(tx, lx, ly); } }
   // linee: per classe (principali, secondarie, altre, scartamento ridotto), salta i punti più vicini di 1,5 px
   const zoom = V.s * 1000; // pixel per km
   // (19/12, Cesare) binari degli scali (+128): sottili, solo da vicino (da ~4 px per km)
@@ -3986,9 +3989,12 @@ function mpDisegna(){
     x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(s.nome, px, py); x.fillStyle = col; x.fillText(s.nome, px, py); return true; };
   // (20/12, Cesare) linee preferite (casella sulla Mappa), ognuna col suo colore: sotto i percorsi del turno. Toccandone una si vedono i suoi dati.
   const LP = mpVis.lin && !MP.dis ? mpLineeMappa() : [];
-  for (const g of LP) { x.beginPath(); for (let i = 0; i < g.pts.length; i += 2) { const px = X(g.pts[i]), py = Y(g.pts[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); }
-    const su = MP.selL && MP.selL.k === g.k; x.lineCap = "round"; x.lineJoin = "round"; if (su) { x.strokeStyle = C.ink; x.lineWidth = 11; x.stroke(); }
-    x.strokeStyle = mpColLinea(g); x.lineWidth = su ? 7 : 6; x.stroke(); }
+  const LWL = 6, segL = (g, larg, col) => { x.strokeStyle = col; x.lineWidth = larg; x.lineCap = "round";
+    for (let i = 2; i < g.pts.length; i += 2) { const ax = X(g.pts[i-2]), ay = Y(g.pts[i-1]), bx = X(g.pts[i]), by = Y(g.pts[i+1]), L = (g.vic && g.vic[i/2 - 1]) || [g];
+      const sp = (L.indexOf(g) - (L.length - 1)/2) * LWL, vv = bx - ax < 0 || (bx === ax && by < ay) ? -1 : 1, dx = (bx - ax)*vv, dy = (by - ay)*vv, l = Math.hypot(dx, dy) || 1, ox = -dy/l*sp, oy = dx/l*sp;
+      x.beginPath(); x.moveTo(ax + ox, ay + oy); x.lineTo(bx + ox, by + oy); x.stroke(); } };
+  for (const g of LP) if (MP.selL && MP.selL.k === g.k) segL(g, LWL + 5, C.ink);
+  for (const g of LP) segL(g, LWL, mpColLinea(g));
   // percorso del giorno
   const T = MP.tratte || [], fermi = new Set();
   // (19/12, Cesare) un colore per treno; dove più tratte passano sullo stesso binario le linee si affiancano
@@ -4011,7 +4017,8 @@ function mpDisegna(){
   for (const s of fermi) { x.beginPath(); x.arc(X(s.x), Y(s.y), 5, 0, 7); x.fillStyle = C.ink; x.fill(); x.lineWidth = 2; x.strokeStyle = C.bg; x.stroke(); }
   for (const s of fermi) scrivi(s, C.ink, false, "600 16px " + mpVar("--f-tit")); // nomi delle località del turno per primi (senza sovrapporsi)
   // (19/12, Cesare) località preferite: pallino blu; base operativa: casetta gialla. I loro nomi vengono subito dopo quelli del turno.
-  const blu = mpVar("--c-treno"), pref = R.S.filter(s=>MP.pref.has(s.nome) && s !== MP.base && s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
+  const soloL = LP.length ? LP.staz : null; // (20/12, Cesare) con le linee preferite si vedono solo le località delle linee
+  const blu = mpVar("--c-treno"), pref = R.S.filter(s=>MP.pref.has(s.nome) && s !== MP.base && (!soloL || soloL.has(s)) && s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
   for (const s of pref) { x.beginPath(); x.arc(X(s.x), Y(s.y), 6, 0, 7); x.fillStyle = blu; x.fill(); x.lineWidth = 2; x.strokeStyle = C.ink; x.stroke(); }
   if (MP.base) { const s = MP.base, hx = X(s.x), hy = Y(s.y); x.beginPath(); x.moveTo(hx, hy - 10); x.lineTo(hx + 9, hy - 2); x.lineTo(hx + 6, hy - 2); x.lineTo(hx + 6, hy + 7); x.lineTo(hx - 6, hy + 7); x.lineTo(hx - 6, hy - 2); x.lineTo(hx - 9, hy - 2); x.closePath();
     x.fillStyle = C.acc; x.fill(); x.lineWidth = 2; x.strokeStyle = C.bg; x.stroke(); x.fillStyle = C.bg; x.fillRect(hx - 2, hy + 1, 4, 6);
@@ -4022,13 +4029,15 @@ function mpDisegna(){
   if (MP.gps) { const g = MP.gps, gx = X(g.ag ? g.ag.x : g.x), gy = Y(g.ag ? g.ag.y : g.y), rr = g.acc / Math.cos(g.lat*Math.PI/180) * V.s;
     if (rr > 8) { x.beginPath(); x.arc(X(g.x), Y(g.y), rr, 0, 7); x.fillStyle = "rgba(255,196,0,.12)"; x.fill(); }
     x.beginPath(); x.arc(gx, gy, 7, 0, 7); x.fillStyle = C.acc; x.fill(); x.lineWidth = 3; x.strokeStyle = C.bg; x.stroke(); }
-  const vis = R.S.filter(s=>s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
+  const vis = (soloL ? [...soloL] : R.S).filter(s=>s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
   // (19/12, Cesare) gli scali contano come le stazioni: quadratino invece del tondo, nome alle stesse distanze
   const scalo = s => s.t === 2 || s.t === 4, primo = s => s.t === 0 || scalo(s);
   const punto = (s, r, col) => { x.fillStyle = col; x.beginPath(); if (scalo(s)) x.rect(X(s.x) - r, Y(s.y) - r, 2*r, 2*r); else x.arc(X(s.x), Y(s.y), r, 0, 7); x.fill(); };
-  if (zoom > 6) { for (const s of vis) punto(s, primo(s) ? 2.6 : 1.8, primo(s) ? C.ink : C.mut); }
+  if (soloL) { for (const s of vis) punto(s, primo(s) ? 3 : 2.2, C.ink); const ord = vis.slice().sort((a, b)=>(primo(b) - primo(a)) || a.nome.length - b.nome.length);
+    for (const s of ord) if (!fermi.has(s) && s !== MP.sel) scrivi(s, primo(s) ? C.ink : C.mut); }
+  else if (zoom > 6) { for (const s of vis) punto(s, primo(s) ? 2.6 : 1.8, primo(s) ? C.ink : C.mut); }
   else if (zoom > 1.5) { for (const s of vis) if (primo(s)) punto(s, 1.8, C.ink); }
-  if (zoom > 1.2) { const rango = s => scalo(s) ? 0 : s.t === 0 ? 1 : 2, ord = vis.slice().sort((a, b)=>rango(a) - rango(b) || a.nome.length - b.nome.length); let n = 0; // scali per primi: sono i posti dei turni merci
+  if (zoom > 1.2 && !soloL) { const rango = s => scalo(s) ? 0 : s.t === 0 ? 1 : 2, ord = vis.slice().sort((a, b)=>rango(a) - rango(b) || a.nome.length - b.nome.length); let n = 0; // scali per primi: sono i posti dei turni merci
     for (const s of ord) { if (fermi.has(s) || s === MP.sel) continue; if (!primo(s) && zoom < 12) continue; if (scrivi(s, primo(s) ? C.ink : C.mut) && ++n > 160) break; } }
   // scala
   const km = [1, 2, 5, 10, 20, 50, 100, 200].find(k=>k*zoom/Math.cos(mpLat(V.cy)*Math.PI/180) > 60) || 200, lp = km*zoom/Math.cos(mpLat(V.cy)*Math.PI/180);
@@ -4471,7 +4480,9 @@ function mpLineaSalva(D){ const P = D.punti, o = mpImp(), l = o.linee[D.linea.i]
   l.via = P.slice(1, -1).map(s=>s.nome); if (!l.via.length) delete l.via; mpSalvaImpL(o); MP.linP = null;
   msg("Percorso della linea salvato: " + mpNomeLinea(l) + "."); mpDisChiudi(); renderMappa(); }
 // (20/12, Cesare) sulla Mappa: casella "Linee preferite"; i dati di una linea si vedono toccandola
-const MP_LCOL = ["#3F8F99", "#4FC3F7", "#81C784", "#FFB74D", "#E57373", "#BA68C8", "#F06292", "#A1887F"];
+// (20/12, Cesare) colori stile metropolitana, almeno 15 (il primo è quello di prima, per le linee già salvate)
+const MP_LCOL = ["#3F8F99", "#E2231A", "#009A49", "#0064B0", "#F28E1C", "#8E4F9E", "#9B6A3C", "#E879A8", "#00A3DA", "#8DC63F", "#00877A", "#1D3C8F", "#C2007A", "#8A8D1F", "#C9A227", "#8C8C8C", "#7FC8F8", "#FF7F6E"];
+{ const d = $("dSet"); if (d) d.addEventListener("close", ()=>mpLinAperte.clear()); } // (20/12, Cesare) uscendo dal menu Linee tutte le linee tornano chiuse
 const mpChiaveGruppo = l => [mpChiaveLinea(l), mpChiaveLinea({da:l.a, a:l.da, via:(l.via || []).slice().reverse()})].sort()[0];
 function mpColLinea(g){ const l = g.linee.find(l=>l.col); return l ? l.col : MP_LCOL[0]; }
 function mpLineaVicina(wx, wy, tol){ let best = null, bd = tol;
@@ -4493,8 +4504,15 @@ function mpLineeMappa(){ // percorsi delle linee preferite (una sola volta per s
   const L = mpImp().linee || [], ch = JSON.stringify(L) + "|" + (MP.rete ? MP.rete.S.length : 0); if (MP.linP && MP.linP.ch === ch) return MP.linP.v;
   const per = new Map(); for (const l of L) { const k = mpChiaveGruppo(l); let g = per.get(k);
     if (!g) { const p = mpPuntiLinea(l); if (!p) continue; g = {k, pts:p.pts, km:p.km, linee:[]}; per.set(k, g); } g.linee.push(l); }
-  const v = [...per.values()]; MP.linP = {ch, v}; return v; }
-function mpOpzioni(){ const el = $("mpOpz"); if (!el) return; const ci = (mpImp().linee || []).length, iso = !!(MP.iso && MP.iso.length); el.hidden = !ci && !iso;
+  const v = [...per.values()]; mpVicine(v); // (20/12, Cesare) dove due linee coincidono si affiancano, come nelle mappe della metro
+  // località comprese nelle linee (entro ~150 m dal percorso): con la casella attiva sono le sole mostrate
+  const st = new Set(), C2 = 2000, gs = new Map(); for (const s of MP.rete.S) { const k = Math.floor(s.x/C2) + "," + Math.floor(s.y/C2); (gs.get(k) || gs.set(k, []).get(k)).push(s); }
+  for (const g of v) { const lim = 150/Math.cos(mpLat(g.pts[1])*Math.PI/180);
+    for (let i = 2; i < g.pts.length; i += 2) { const ax = g.pts[i-2], ay = g.pts[i-1], dx = g.pts[i] - ax, dy = g.pts[i+1] - ay, l2 = dx*dx + dy*dy;
+      for (let cx = Math.floor((Math.min(ax, ax + dx) - lim)/C2); cx <= Math.floor((Math.max(ax, ax + dx) + lim)/C2); cx++) for (let cy = Math.floor((Math.min(ay, ay + dy) - lim)/C2); cy <= Math.floor((Math.max(ay, ay + dy) + lim)/C2); cy++)
+        for (const s of gs.get(cx + "," + cy) || []) { if (st.has(s)) continue; const u = l2 ? Math.max(0, Math.min(1, ((s.x - ax)*dx + (s.y - ay)*dy)/l2)) : 0; if (Math.hypot(ax + u*dx - s.x, ay + u*dy - s.y) <= lim) st.add(s); } } }
+  v.staz = st; MP.linP = {ch, v}; return v; }
+function mpOpzioni(){ const el = $("mpOpz"); if (!el) return; const ci = (mpImp().linee || []).length, iso = !!(MP.iso || MP.isoDati); el.hidden = !ci && !iso;
   $("mpLinC").checked = !!mpVis.lin; $("mpLinC").parentNode.hidden = !ci; $("mpIsoC").checked = !!mpVis.iso; $("mpIsoC").parentNode.hidden = !iso; }
 { const c3 = $("mpIsoC"); if (c3) c3.addEventListener("change", ()=>{ mpVis.iso = c3.checked; try { localStorage.setItem(MP_VISK, JSON.stringify(mpVis)); } catch(e) {} mpRidisegna(); }); }
 { const c1 = $("mpLinC");
