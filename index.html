@@ -791,6 +791,9 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mpPrefR:first-child{border-top:0}
 .mpPrefA{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .mpPrefA input{flex:1;min-width:0;min-height:36px;font-size:14px}
+.mpSg{margin-top:4px}
+#sMp_base,#sMp_add{scroll-margin-top:80px}
+.sI .r.tx .mpSg{grid-column:1/-1}
 </style>
 <link rel="stylesheet" href="font/font.css">
 <meta name="apple-mobile-web-app-title" content="FerroRegistro"><meta name="application-name" content="FerroRegistro">
@@ -4292,6 +4295,15 @@ var bozzaMap = null;
 const MP_RAGGI = [[50, "50 km di binario"], [100, "100 km di binario"], [150, "150 km di binario"], [200, "200 km di binario"], [300, "300 km di binario"], [500, "500 km di binario"], [0, "Tutta Italia e Svizzera"]];
 function mpNomeEsatto(v){ v = String(v||"").trim(); if (!v || !MP.tutte) return null; const k = mpNorm(v); const s = MP.tutte.find(x=>x.nome === v) || MP.tutte.find(x=>x.k === k || x.ka.includes(k)); return s ? s.nome : null; }
 function mpSuggTutte(inp, dl){ const c = mpCandidati(inp.value, 20, MP.tutte); dl.textContent = ""; for (const s of c) { const o = document.createElement("option"); o.value = s.nome; o.label = MP_TIPO[s.t]; dl.append(o); } }
+// (20/12, Cesare) suggerimenti delle stazioni SOTTO il campo: l'elenco del telefono (datalist) si apriva sopra e copriva il campo
+function mpSuggSotto(inp, cont, scelta){ const L = document.createElement("div"); L.className = "mpQL mpSg"; L.hidden = true; cont.append(L);
+  const agg = () => { L.textContent = ""; const c = inp.value.trim().length >= 2 && MP.tutte ? mpCandidati(inp.value, 6, MP.tutte) : []; L.hidden = !c.length;
+    for (const s of c) { const b = document.createElement("button"); b.type = "button"; const sm = document.createElement("small"); sm.textContent = MP_TIPO[s.t]; b.append(s.nome, sm);
+      b.addEventListener("pointerdown", e=>e.preventDefault()); // il campo resta attivo: niente salto della tastiera prima del tocco
+      b.addEventListener("click", ()=>{ inp.value = s.nome; L.hidden = true; if (scelta) scelta(s.nome); }); L.append(b); } };
+  inp.addEventListener("input", agg);
+  inp.addEventListener("focus", ()=>setTimeout(()=>inp.scrollIntoView({block:"start", behavior:"smooth"}), 300)); // il campo sale sopra la tastiera, i suggerimenti sotto restano visibili
+  inp.addEventListener("blur", ()=>setTimeout(()=>{ L.hidden = true; }, 250)); }
 function setMappa(C){
   const B = bozzaMap || (bozzaMap = mpImp());
   const n = document.createElement("p"); n.className = "iNota"; n.textContent = "La Mappa carica solo la rete che raggiungi dalla tua base operativa entro i km di binario scelti: si apre prima e occupa meno memoria. Senza base carica tutta la rete di Italia e Svizzera."; C.append(n);
@@ -4299,9 +4311,9 @@ function setMappa(C){
   const box = document.createElement("div"); box.className = "sI";
   const riga = (et, nota, el) => { const r = document.createElement("div"); r.className = "r tx"; const l = document.createElement("label"); l.htmlFor = el.id; l.textContent = et; const sm = document.createElement("small"); sm.textContent = nota; l.append(sm); r.append(l, el); box.append(r); return r; };
   const dl = document.createElement("datalist"); dl.id = "sMpL"; C.append(dl);
-  const bi = document.createElement("input"); bi.id = "sMp_base"; bi.setAttribute("list", "sMpL"); bi.autocomplete = "off"; bi.placeholder = "Nessuna: tutta la rete"; bi.value = B._base != null ? B._base : B.base;
-  bi.addEventListener("input", ()=>{ B._base = bi.value; mpSuggTutte(bi, dl); }); bi.addEventListener("focus", ()=>mpSuggTutte(bi, dl));
-  riga("Base operativa", "Stazione o scalo dove inizi i turni: sulla mappa è la casetta", bi);
+  const bi = document.createElement("input"); bi.id = "sMp_base"; bi.autocomplete = "off"; bi.placeholder = "Nessuna: tutta la rete"; bi.value = B._base != null ? B._base : B.base;
+  bi.addEventListener("input", ()=>{ B._base = bi.value; });
+  mpSuggSotto(bi, riga("Base operativa", "Stazione o scalo dove inizi i turni: sulla mappa è la casetta", bi), v=>{ B._base = v; });
   const se = document.createElement("select"); se.id = "sMp_r"; for (const [v, t] of MP_RAGGI) { const o = document.createElement("option"); o.value = v; o.textContent = t; se.append(o); }
   se.value = String(MP_RAGGI.some(r=>r[0] === +B.raggio) ? +B.raggio : 150); se.addEventListener("change", ()=>{ B.raggio = +se.value; });
   riga("Rete caricata intorno alla base", "Km lungo i binari a partire dalla base, non in linea d'aria: le località più lontane non si trovano sulla mappa", se);
@@ -4313,11 +4325,10 @@ function setMappa(C){
     const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.setAttribute("aria-label", "Togli " + nome); x.innerHTML = '<i class="fi x" aria-hidden="true"></i>';
     x.addEventListener("click", ()=>{ const [tolta] = B.pref.splice(i, 1); B.linee = (B.linee || []).filter(l=>l.da !== tolta && l.a !== tolta); disegnaSet(); }); r.append(t, x); pb.append(r); });
   if (!B.pref.length) { const v = document.createElement("p"); v.className = "hint"; v.textContent = "Nessuna località preferita."; pb.append(v); }
-  const ar = document.createElement("div"); ar.className = "mpPrefA"; const ai = document.createElement("input"); ai.id = "sMp_add"; ai.setAttribute("list", "sMpL"); ai.autocomplete = "off"; ai.placeholder = "Aggiungi una stazione"; ai.setAttribute("aria-label", "Aggiungi una località preferita");
-  ai.addEventListener("input", ()=>mpSuggTutte(ai, dl));
+  const ar = document.createElement("div"); ar.className = "mpPrefA"; const ai = document.createElement("input"); ai.id = "sMp_add"; ai.autocomplete = "off"; ai.placeholder = "Aggiungi una stazione"; ai.setAttribute("aria-label", "Aggiungi una località preferita");
   const ab = document.createElement("button"); ab.type = "button"; ab.className = "sm"; ab.textContent = "Aggiungi";
   ab.addEventListener("click", ()=>{ const nm = mpNomeEsatto(ai.value); if (!nm) { setErr = "“" + ai.value.trim() + "” non è una stazione della mappa: scegli un nome dai suggerimenti."; disegnaSet(); return; } if (!B.pref.includes(nm)) B.pref.push(nm); setErr = ""; disegnaSet(); });
-  ar.append(ai, ab); pb.append(ar); C.append(pb);
+  ar.append(ai, ab); pb.append(ar); mpSuggSotto(ai, pb, nm=>{ if (!B.pref.includes(nm)) B.pref.push(nm); setErr = ""; disegnaSet(); }); C.append(pb);
   mpSetLinee(C, B);
 }
 function mpSalvaImp(){ // dal Salva delle impostazioni: testo d'errore oppure ""
