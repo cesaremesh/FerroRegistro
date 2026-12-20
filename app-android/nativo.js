@@ -39,10 +39,15 @@
   // 3) copia di sicurezza: una volta al giorno tutto l'archivio in Documenti/FerroRegistro (resta anche se l'app viene disinstallata).
   //    Per ripristinarla: Importa file e scegliere il file da Documenti/FerroRegistro.
   function archivio() {
-    const out = { app: "dashboard-attivita", versione: 1, esportato: new Date().toISOString(), servizi: {}, turni: {} };
+    // (20/12) formato dati stabile: come "Tutti i dati (JSON)" della pagina, quindi anche impostazioni, mappa, FerroMercato, appunti... (altri)
+    const out = { app: "dashboard-attivita", formato: "ferroregistro", versione: 1, schema: +(localStorage.getItem("turno.schema") || 0), esportato: new Date().toISOString(), servizi: {}, turni: {}, altri: {} };
     for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i); let v; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
-      if (k.startsWith("turno.v2.")) out.servizi[k.slice(9)] = v; else if (k.startsWith("turno.prog.")) out.turni[k.slice(11)] = v;
+      const k = localStorage.key(i), raw = localStorage.getItem(k); if (!/^turno\./.test(k) || k === "turno.schema") continue;
+      if (k.startsWith("turno.v2.") || k.startsWith("turno.prog.") || ["turno.impostazioni", "turno.indennita", "turno.rfr"].includes(k)) {
+        let v; try { v = JSON.parse(raw); } catch (e) { out.altri[k] = raw; continue; } // illeggibile: resta com'è, tra gli altri
+        if (k.startsWith("turno.v2.")) out.servizi[k.slice(9)] = v; else if (k.startsWith("turno.prog.")) out.turni[k.slice(11)] = v;
+        else out[{ "turno.impostazioni": "impostazioni", "turno.indennita": "indennita", "turno.rfr": "rfr" }[k]] = v;
+      } else out.altri[k] = raw;
     }
     return out;
   }
@@ -133,7 +138,7 @@
   let t1 = null;
   const dopoSalvataggio = () => { clearTimeout(t1); t1 = setTimeout(() => { aggiornaAvvisi(); copiaSicurezza(); }, 1500); };
   const orig = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (this === localStorage && (/^turno\.(v2|prog)\./.test(k) || k === "turno.notifiche" || k === "turno.ultimaCopia")) dopoSalvataggio(); };
+  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (this === localStorage && /^turno\./.test(k) && !/^turno\.(prima|danneggiato|chiestoEsatto)\b/.test(k)) dopoSalvataggio(); }; // (20/12) qualsiasi dato: anche mappa, appunti...
   document.addEventListener("change", e => { if (e.target && e.target.id === "dd") dopoSalvataggio(); });
   if (App) App.addListener("appStateChange", s => { if (s.isActive) { ultimiAvvisi = ""; dopoSalvataggio(); } else { aggiornaAvvisi(); copiaSicurezza(); } });
   setInterval(aggiornaAvvisi, 60000);

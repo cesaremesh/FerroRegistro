@@ -1,0 +1,21 @@
+# (20/12) Prova del formato dati: i dati salvati dalle versioni vecchie devono arrivare intatti nella nuova.
+# Gira solo qui su GitHub (mai sui telefoni): se fallisce, la PR va corretta prima di essere unita.
+name: Prova formato dati
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dati:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock playwright@1
+      - run: npx playwright install --with-deps chromium
+      - run: node test/dati/prova.mjs
