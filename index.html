@@ -731,8 +731,7 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;top:50%;width:min(62v
 .mpSel[hidden]{display:none}
 .mpSel b{font:600 20px/1.1 var(--f-tit);letter-spacing:.02em;color:var(--acc)}
 .mpSel small{font-size:13px;color:var(--mut)}
-.mpPer{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.mpPer button.on{color:var(--acc);border-color:var(--acc)}
+.mpSel small.mpUltT{display:flex;align-items:center;gap:8px;margin-top:4px}
 .mpPos{position:absolute;left:8px;right:60px;bottom:40px;background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:var(--r-s);padding:4px 8px;font-size:13px;color:var(--ink)}
 .mpPos.poco{border-left-color:var(--warn)}
 .mpPos[hidden]{display:none}
@@ -778,6 +777,7 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mpDot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .mpLinCol{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid var(--line);margin-top:8px}
 .mpLinCol .u{margin-right:4px}
+.mpLinCol input.mpUlt{width:auto;flex:1;min-width:150px}
 .mpCol{width:28px;height:28px;min-height:28px;min-width:0;padding:0;border-radius:50%;border:2px solid var(--line)}
 .mpCol.on{border:3px solid var(--ink)}
 .mpSelH{margin-top:8px;font:600 14px var(--f-tit);letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
@@ -808,6 +808,11 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mpOpz[hidden]{display:none}
 .mpOpz label{display:inline-flex;align-items:center;gap:8px;margin:0;color:var(--ink);min-height:36px}
 .mpOpz input{width:20px;height:20px;accent-color:var(--acc)}
+.mpConL{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:13px;color:var(--mut)}
+.mpConL[hidden]{display:none}
+.mpConL span{display:inline-flex;align-items:center;gap:8px}
+.mpConL i{width:20px;height:6px;border-radius:999px}
+.mpConL i.nero{background:#000;box-shadow:0 0 0 1px var(--mut)}
 .mpSelB{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .mpPref{padding:0 12px}
 .mpPrefR{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:14px}
@@ -983,7 +988,6 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <p class="hint">1. Tieni premuto un giorno nel Mese (o apri il turno) e scegli Metti su FerroMercato: scegli la fascia da liberare e condividi nel gruppo. 2. I colleghi aprono il link: l'app dice se il loro turno lascia libera la fascia e se va bene col CCNL, e possono offrirlo. 3. Apri i link delle offerte: le confronti qui sotto la tua richiesta, con la differenza di indennità. 4. Scegli tu: il collega scelto riceve la conferma. 5. Dopo l'approvazione della Sala Operativa, tutti e due toccate Applica: il turno di prima resta conservato e si può rimettere.</p>
 </section>
 <section id="vR" hidden>
-  <div class="mpPer" id="mpPer" role="group" aria-label="Periodo"><button type="button" class="sm" data-p="g">Giorno</button><button type="button" class="sm" data-p="s">Settimana</button><button type="button" class="sm" data-p="m">Mese</button></div>
   <div class="mpD"><button type="button" class="sm" id="mpSx" aria-label="Periodo prima"><i class="fi sx" aria-hidden="true"></i></button><span id="mpGg"></span><button type="button" class="sm" id="mpDx" aria-label="Periodo dopo"><i class="fi dx" aria-hidden="true"></i></button></div>
   <div class="mpDb" id="mpDb" hidden><div id="mpDbT" role="status"></div><div class="mpDbB"><button type="button" class="sm" id="mpDbU">Togli ultimo</button><button type="button" class="sm" id="mpDbX">Annulla</button><button type="button" class="sm go" id="mpDbF">Fatto</button></div></div>
   <div class="mpW" id="mpW">
@@ -993,7 +997,8 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <div class="mpZ"><button type="button" id="mpPiu" aria-label="Avvicina"><i class="fi piu" aria-hidden="true"></i></button><button type="button" id="mpMeno" aria-label="Allontana"><i class="fi meno" aria-hidden="true"></i></button><button type="button" id="mpTut" aria-label="Tutto il percorso"><i class="fi tutto" aria-hidden="true"></i></button><button type="button" id="mpGps" aria-label="La mia posizione"><i class="fi gps" aria-hidden="true"></i></button></div>
     <div class="mpPos" id="mpPos" role="status" hidden></div>
   </div>
-  <div class="mpOpz" id="mpOpz" hidden><label><input type="checkbox" id="mpLinC"> Linee preferite</label><label><input type="checkbox" id="mpIsoC"> Raggio d'azione</label></div>
+  <div class="mpOpz" id="mpOpz" hidden><label><input type="checkbox" id="mpLinC"> Linee preferite</label><label><input type="checkbox" id="mpIsoC"> Raggio d'azione</label><label><input type="checkbox" id="mpConC"> Conoscenza linea</label></div>
+  <div class="mpConL" id="mpConL" hidden><span><i style="background:var(--ok)"></i>meno di 6 mesi</span><span><i style="background:var(--acc)"></i>6-9 mesi</span><span><i style="background:var(--err)"></i>9-12 mesi</span><span><i class="nero"></i>oltre un anno o mai</span></div>
   <div class="mpSel" id="mpSel" hidden></div>
   <button type="button" class="mpCtl" id="mpCtl" aria-expanded="false" hidden></button>
   <div class="mpCtlL" id="mpCtlL" hidden></div>
@@ -2115,7 +2120,7 @@ const SET_NUM = {
             ["permAnno", "Permessi ex festività per anno", "gg", "Art. 29 p. 4: 4 giorni"]]};
 const apriDlg = d => { if (d.open) return; if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
 function apriSet(pag){
-  bozzaImp = JSON.parse(JSON.stringify(IMP)); bozzaInd = JSON.parse(JSON.stringify(INDS)); bozzaNot = notImp(); bozzaMap = mpImp(); setErr = ""; setInfo = ""; setPag = typeof pag === "string" ? pag : "root";
+  bozzaImp = JSON.parse(JSON.stringify(IMP)); bozzaInd = JSON.parse(JSON.stringify(INDS)); bozzaNot = notImp(); if (typeof mpUltAggiorna === "function") mpUltAggiorna(); bozzaMap = mpImp(); setErr = ""; setInfo = ""; setPag = typeof pag === "string" ? pag : "root";
   const F = $("dSetF"); F.innerHTML = ""; F.hidden = false;
   const bA = document.createElement("button"); bA.textContent = "Annulla"; bA.addEventListener("click", ()=>$("dSet").close());
   const bS = document.createElement("button"); bS.className = "go"; bS.textContent = "Salva"; bS.addEventListener("click", salvaSet);
@@ -3834,15 +3839,17 @@ function mpIsoGriglia(Rt, dn, rag){
   const cel = 1000, R = 9, nb = Math.max(1, Math.ceil(rag/50000 - 1e-9)), P = Rt.P; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (let i = 0; i < dn.length; i++) if (dn[i] <= rag) { const x = Rt.NX[i], y = Rt.NY[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (!isFinite(x0)) return null; x0 -= (R + 2)*cel; y0 -= (R + 2)*cel; x1 += (R + 2)*cel; y1 += (R + 2)*cel;
-  const w = Math.ceil((x1 - x0)/cel), h = Math.ceil((y1 - y0)/cel), g = new Uint8Array(w*h).fill(255), off = [], top = new Array(nb).fill(null);
+  const w = Math.ceil((x1 - x0)/cel), h = Math.ceil((y1 - y0)/cel), g = new Uint8Array(w*h).fill(255), off = [], cross = [];
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (dx*dx + dy*dy <= R*R) off.push(dx, dy);
-  const timbra = (x, y, b) => { const cx = Math.floor((x - x0)/cel), cy = Math.floor((y1 - y)/cel); for (let k = 0; k < off.length; k += 2) { const i = (cy + off[k+1])*w + cx + off[k]; if (g[i] > b) g[i] = b; }
-    for (let j = b; j < nb; j++) if (!top[j] || y > top[j][1]) top[j] = [x, y]; };
+  const timbra = (x, y, b) => { const cx = Math.floor((x - x0)/cel), cy = Math.floor((y1 - y)/cel); for (let k = 0; k < off.length; k += 2) { const i = (cy + off[k+1])*w + cx + off[k]; if (g[i] > b) g[i] = b; } };
   for (const e of Rt.E) { const d1 = dn[e.n1], d2 = dn[e.n2]; if (d1 > rag && d2 > rag) continue;
     let tot = 0; for (let i = 1; i < e.n; i++) tot += Math.hypot(P[2*(e.o+i)] - P[2*(e.o+i-1)], P[2*(e.o+i)+1] - P[2*(e.o+i-1)+1]); tot = tot || 1;
-    let cum = 0; for (let i = 1; i < e.n; i++) { const ax = P[2*(e.o+i-1)], ay = P[2*(e.o+i-1)+1], bx = P[2*(e.o+i)], by = P[2*(e.o+i)+1], sl = Math.hypot(bx - ax, by - ay), m = Math.max(1, Math.ceil(sl/cel));
-      for (let k = (i === 1 ? 0 : 1); k <= m; k++) { const t = k/m, u = (cum + t*sl)/tot, dd = Math.min(d1 + u*e.len, d2 + (1 - u)*e.len); if (dd > rag) continue;
-        timbra(ax + t*(bx - ax), ay + t*(by - ay), Math.min(nb - 1, Math.max(0, Math.ceil(dd/50000) - 1))); }
+    let cum = 0, pb = -1, qx = 0, qy = 0, qd = 0; // (20/12, Cesare) dove il binario passa da una fascia all'altra: lì va l'etichetta dei km
+    for (let i = 1; i < e.n; i++) { const ax = P[2*(e.o+i-1)], ay = P[2*(e.o+i-1)+1], bx = P[2*(e.o+i)], by = P[2*(e.o+i)+1], sl = Math.hypot(bx - ax, by - ay), m = Math.max(1, Math.ceil(sl/cel));
+      for (let k = (i === 1 ? 0 : 1); k <= m; k++) { const t = k/m, u = (cum + t*sl)/tot, dd = Math.min(d1 + u*e.len, d2 + (1 - u)*e.len), sx = ax + t*(bx - ax), sy = ay + t*(by - ay), bb = Math.floor(dd/50000);
+        if (pb >= 0 && bb !== pb && dd !== qd) for (let j = Math.min(bb, pb) + 1; j <= Math.max(bb, pb); j++) { if (j*50000 > rag + 1) continue; const f = (j*50000 - qd)/(dd - qd); cross.push([qx + f*(sx - qx), qy + f*(sy - qy), j*50]); }
+        pb = bb; qx = sx; qy = sy; qd = dd; if (dd > rag) continue;
+        timbra(sx, sy, Math.min(nb - 1, Math.max(0, Math.ceil(dd/50000) - 1))); }
       cum += sl; } }
   const hex = h => [1, 3, 5].map(i=>parseInt(h.trim().slice(i, i + 2), 16)), b0 = hex(mpVar("--s1")), b1 = hex(mpVar("--c-treno")), bo = hex(mpVar("--c-acc"));
   const col = Array.from({length:nb}, (_, b)=>{ const u = nb > 1 ? .7 - .58*b/(nb - 1) : .5; return b0.map((v, i)=>Math.round(v + (b1[i] - v)*u)); });
@@ -3851,7 +3858,7 @@ function mpIsoGriglia(Rt, dn, rag){
     const bordo = x === 0 || y === 0 || x === w - 1 || y === h - 1 || g[i-1] > b || g[i+1] > b || g[i-w] > b || g[i+w] > b, c = bordo ? bo : col[b];
     px[4*i] = c[0]; px[4*i+1] = c[1]; px[4*i+2] = c[2]; px[4*i+3] = 255; }
   cx.putImageData(im, 0, 0);
-  return {cv, x0, y1, cel, w, h, fasce:top.map((t, b)=>({km:(b + 1)*50 > rag/1000 ? Math.round(rag/1000) : (b + 1)*50, top:t}))}; }
+  return {cv, x0, y1, cel, w, h, cross}; }
 function mpAnelli(L, q){ return L.map(fl=>{ const a = new Float64Array(fl.length); let x = 0, y = 0; for (let i = 0; i < fl.length; i += 2) { x += fl[i]; y += fl[i+1]; a[i] = mpX(x*q); a[i+1] = mpY(y*q); } return a; }); }
 
 // --- nomi: le località scritte nei turni diventano stazioni della rete ---
@@ -3979,9 +3986,7 @@ function mpDisegna(){
   if (MP.cont) { anelli(MP.cont.terra, C.s1, C.line); anelli(MP.cont.laghi, C.bg, C.line); }
   if (mpVis.iso && !MP.iso && MP.isoDati) { const D = MP.isoDati; MP.iso = mpIsoGriglia(D.Rt, D.dn, D.rag); MP.isoDati = null; }
   if (mpVis.iso && MP.iso && !MP.dis) { const I = MP.iso; // raggio d'azione: una sola immagine già pronta, allargata alla vista
-    x.save(); x.globalAlpha = .85; x.imageSmoothingEnabled = true; x.drawImage(I.cv, X(I.x0), Y(I.y1), I.w*I.cel*V.s, I.h*I.cel*V.s); x.restore(); x.globalAlpha = 1;
-    x.font = "600 13px " + mpVar("--f-tit"); x.fillStyle = mpVar("--c-acc");
-    for (const f of I.fasce) if (f.top) { const tx = f.km + " km", tw = x.measureText(tx).width, lx = X(f.top[0]) - tw/2, ly = Y(f.top[1]) - 9000*V.s - 4; x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(tx, lx, ly); x.fillText(tx, lx, ly); } }
+    x.save(); x.globalAlpha = .85; x.imageSmoothingEnabled = true; x.drawImage(I.cv, X(I.x0), Y(I.y1), I.w*I.cel*V.s, I.h*I.cel*V.s); x.restore(); x.globalAlpha = 1; }
   // linee: per classe (principali, secondarie, altre, scartamento ridotto), salta i punti più vicini di 1,5 px
   const zoom = V.s * 1000; // pixel per km
   // (19/12, Cesare) binari degli scali (+128): sottili, solo da vicino (da ~4 px per km)
@@ -4000,14 +4005,19 @@ function mpDisegna(){
   const scrivi = (s, col, forza, fnt, off) => { x.font = fnt || fT; const tw = x.measureText(s.nome).width, px = X(s.x) + (off || 6), py = Y(s.y) - 7;
     if (!forza && !libero(px - 2, py - 12, tw + 4, 16)) return false; etich.push([px - 2, py - 12, tw + 4, 16]);
     x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(s.nome, px, py); x.fillStyle = col; x.fillText(s.nome, px, py); return true; };
+  // (20/12, Cesare) raggio d'azione: i km scritti dove ogni binario incrocia un'isolinea, senza sovrapporsi (posto riservato qui, disegnati alla fine sopra a tutto)
+  const isoE = []; if (mpVis.iso && MP.iso && !MP.dis) { x.font = fT; let n = 0; etich.push([0, H - 44, 200, 44]); // la scala resta libera
+    for (const c of MP.iso.cross) { if (c[0] < wx0 || c[0] > wx1 || c[1] < wy0 || c[1] > wy1) continue; const tx = c[2] + " km", tw = x.measureText(tx).width + 12, bx = X(c[0]) - tw/2, by = Y(c[1]) - 9;
+      if (!libero(bx - 12, by - 10, tw + 24, 38)) continue; etich.push([bx - 12, by - 10, tw + 24, 38]); isoE.push([bx, by, tw, tx]); if (++n >= 60) break; } }
   // (20/12, Cesare) linee preferite (casella sulla Mappa), ognuna col suo colore: sotto i percorsi del turno. Toccandone una si vedono i suoi dati.
-  const LP = mpVis.lin && !MP.dis ? mpLineeMappa() : [];
+  const LP = (mpVis.lin || mpVis.con) && !MP.dis ? mpLineeMappa() : [];
   const LWL = 6, segL = (g, larg, col) => { x.strokeStyle = col; x.lineWidth = larg; x.lineCap = "round";
     for (let i = 2; i < g.pts.length; i += 2) { const ax = X(g.pts[i-2]), ay = Y(g.pts[i-1]), bx = X(g.pts[i]), by = Y(g.pts[i+1]), L = (g.vic && g.vic[i/2 - 1]) || [g];
       const sp = (L.indexOf(g) - (L.length - 1)/2) * LWL, vv = (g.vs && g.vs[i/2 - 1]) || 1, dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, ox = -dy/l*sp*vv, oy = dx/l*sp*vv;
       x.beginPath(); x.moveTo(ax + ox, ay + oy); x.lineTo(bx + ox, by + oy); x.stroke(); } };
   for (const g of LP) if (MP.selL && MP.selL.k === g.k) segL(g, LWL + 5, C.ink);
-  for (const g of LP) segL(g, LWL, mpColLinea(g));
+  if (mpVis.con) { const U = mpUltAuto(); for (const g of LP) { const c = mpConCol(mpUltGruppo(g, U)); if (c === "#000") segL(g, LWL + 2, C.mut); segL(g, LWL, c); } } // (20/12, Cesare) conoscenza linea: colore secondo l'ultima percorrenza
+  else for (const g of LP) segL(g, LWL, mpColLinea(g));
   // percorso del giorno
   const T = MP.tratte || [], fermi = new Set();
   // (19/12, Cesare) un colore per treno; dove più tratte passano sullo stesso binario le linee si affiancano
@@ -4054,6 +4064,9 @@ function mpDisegna(){
   else if (zoom > 1.5) { for (const s of vis) if (primo(s)) punto(s, 1.8, C.ink); }
   if (zoom > 1.2 && !soloL) { const rango = s => scalo(s) ? 0 : s.t === 0 ? 1 : 2, ord = vis.slice().sort((a, b)=>rango(a) - rango(b) || a.nome.length - b.nome.length); let n = 0; // scali per primi: sono i posti dei turni merci
     for (const s of ord) { if (fermi.has(s) || s === MP.sel) continue; if (!primo(s) && zoom < 12) continue; if (scrivi(s, primo(s) ? C.ink : C.mut) && ++n > 160) break; } }
+  if (isoE.length) { const ca = mpVar("--c-acc"); x.font = fT; x.lineWidth = 1; x.textAlign = "center";
+    for (const [bx, by, tw, tx] of isoE) { x.beginPath(); if (x.roundRect) x.roundRect(bx, by, tw, 18, 9); else x.rect(bx, by, tw, 18); x.fillStyle = C.bg; x.fill(); x.strokeStyle = ca; x.stroke(); x.fillStyle = ca; x.fillText(tx, bx + tw/2, by + 13.5); }
+    x.textAlign = "start"; }
   // scala
   const km = [1, 2, 5, 10, 20, 50, 100, 200].find(k=>k*zoom/Math.cos(mpLat(V.cy)*Math.PI/180) > 60) || 200, lp = km*zoom/Math.cos(mpLat(V.cy)*Math.PI/180);
   x.strokeStyle = C.mut; x.lineWidth = 2; x.beginPath(); x.moveTo(12, H - 28); x.lineTo(12, H - 22); x.lineTo(12 + lp, H - 22); x.lineTo(12 + lp, H - 28); x.stroke();
@@ -4083,7 +4096,7 @@ function mpTocco(sx, sy){ const cv = $("mpCv"), V = MP.vista, W = cv.clientWidth
   if (MP.poiNuovo) return;
   let best = null, bd = 22/V.s; for (const s of MP.rete.S) { const d = Math.hypot(s.x - wx, s.y - wy); if (d < bd) { bd = d; best = s; } }
   if (MP.dis) { if (best && MP.dis.punti[MP.dis.punti.length - 1] !== best) { MP.dis.punti.push(best); mpDisCalcola(); } return; }
-  const lin = mpVis.lin && !(best && (MP.pref.has(best.nome) || best === MP.base) && bd*V.s <= 12) ? mpLineaVicina(wx, wy, 14/V.s) : null; // sulla linea vince la linea, tranne le località preferite
+  const lin = (mpVis.lin || mpVis.con) && !(best && (MP.pref.has(best.nome) || best === MP.base) && bd*V.s <= 12) ? mpLineaVicina(wx, wy, 14/V.s) : null; // sulla linea vince la linea, tranne le località preferite
   if (lin) { MP.sel = null; MP.selL = {k:lin.k}; } else { MP.sel = best; MP.selL = null; } mpInfo(); mpRidisegna(); }
 const MP_TIPO = ["Stazione", "Fermata", "Scalo", "Posto di servizio", "Stazione merci", "Fascio", "Ufficio", "Deposito locomotive", "Località"], MP_POIT = [8, 0, 1, 2, 5, 6, 7];
 function mpPoiTutte(){ if (!MP.tutte) return; MP.tutte = MP.tutte.filter(s=>!s.poi).concat((mpImp().poi || []).map(p=>({nome:p.nome, t:p.t, alias:[], k:mpNorm(p.nome), ka:[], q:null, poi:true}))); }
@@ -4191,8 +4204,8 @@ function mpRaccogli(ks){ // tratte del periodo, km per gruppo, località da cont
   return R; }
 function renderMappa(){
   const g = MP.giorno || (MP.giorno = S && S.data || oggi());
-  document.querySelectorAll("#mpPer button").forEach(b=>{ b.classList.toggle("on", b.dataset.p === MP.per); b.setAttribute("aria-pressed", b.dataset.p === MP.per); });
   $("mpGg").textContent = mpTitoloPer(g);
+  MP.ultC = null; // le date di conoscenza linea si rifanno coi turni di adesso
   if (!MP.rete) { $("mpSt").hidden = false; $("mpSt").textContent = MP.err || "Carico la mappa…"; mpCarica().then(()=>{ MP.vista = null; renderMappa(); }).catch(()=>{ $("mpSt").textContent = MP.err; }); return; }
   $("mpSt").hidden = true;
   MP.tratte = MP.per === "g" ? mpTratte(g) : []; const T = MP.tratte; mpColori(T); mpVicine(T);
@@ -4276,7 +4289,6 @@ function mpCerca(){ const q = $("mpQ").value, L = $("mpQL"); L.textContent = "";
   $("mpGps").addEventListener("click", ()=>{ if (MP.gpsId != null) { mpGpsFerma(); MP.gps = null; mpGpsTesto(); mpRidisegna(); } else mpGpsAvvia(); });
   $("mpSx").addEventListener("click", ()=>mpSposta(-1));
   $("mpDx").addEventListener("click", ()=>mpSposta(1));
-  document.querySelectorAll("#mpPer button").forEach(b=>b.addEventListener("click", ()=>{ if (MP.per === b.dataset.p) return; if (MP.dis) mpDisChiudi(); MP.per = b.dataset.p; MP.sel = null; MP.vista = null; renderMappa(); }));
   $("mpCtl").addEventListener("click", ()=>{ const l = $("mpCtlL"); l.hidden = !l.hidden; $("mpCtl").setAttribute("aria-expanded", String(!l.hidden)); });
   $("mpQ").addEventListener("input", mpCerca);
   $("mpDbU").addEventListener("click", ()=>{ if (MP.dis) { MP.dis.punti.pop(); mpDisCalcola(); } });
@@ -4502,7 +4514,10 @@ function mpSetLinee(C, B){
     for (const [c, tt2] of [["it", "Italia"], ["ch", "Svizzera"]]) { const bn = document.createElement("button"); bn.type = "button"; bn.className = "sm mpNaz" + (l.naz === c ? " on" : ""); bn.setAttribute("aria-pressed", String(l.naz === c));
       const fl = document.createElement("i"); fl.className = "mpBand " + c; fl.setAttribute("aria-hidden", "true"); bn.append(fl, tt2);
       bn.addEventListener("click", ()=>{ const k = mpChiaveGruppo(l); B.linee.forEach(o=>{ if (mpChiaveGruppo(o) === k) o.naz = c; }); disegnaSet(); }); naz.append(bn); }
-    box.append(az, naz, cr); C.append(box); });
+    const ur = document.createElement("div"); ur.className = "mpLinCol"; const ue = document.createElement("span"); ue.className = "u"; ue.textContent = "Ultima percorrenza";
+    const ui = document.createElement("input"); ui.type = "date"; ui.className = "mpUlt"; ui.max = oggi(); ui.value = l.ult || ""; ui.setAttribute("aria-label", "Ultima percorrenza della linea");
+    ui.addEventListener("change", ()=>{ const k = mpChiaveGruppo(l), v = /^\d{4}-\d{2}-\d{2}$/.test(ui.value) ? ui.value : ""; B.linee.forEach(o=>{ if (mpChiaveGruppo(o) === k) { if (v) o.ult = v; else delete o.ult; } }); });
+    ur.append(ue, ui); box.append(az, ur, naz, cr); C.append(box); });
   // nuova linea: due preferite diverse
   const nb = document.createElement("div"); nb.className = "sI mpLinN";
   if (B.pref.length < 2) { const v = document.createElement("p"); v.className = "hint"; v.textContent = "Per creare una linea servono almeno due località preferite."; nb.append(v); C.append(nb); return; }
@@ -4552,6 +4567,8 @@ function mpLineaVicina(wx, wy, tol){ let best = null, bd = tol;
 function mpInfoLinea(el){ const g = mpLineeMappa().find(g=>g.k === MP.selL.k); if (!g) { MP.selL = null; el.hidden = true; return; }
   el.hidden = false; el.textContent = ""; const l0 = g.linee[0], b = document.createElement("b"), dot = document.createElement("i"); dot.className = "mpDot"; dot.style.background = mpColLinea(g); const nz = (g.linee.find(l=>l.naz) || {}).naz; b.append(dot); if (nz) { const fl = document.createElement("i"); fl.className = "mpBand " + nz; fl.setAttribute("aria-label", nz === "ch" ? "Svizzera" : "Italia"); b.append(fl); } b.append(mpNomeLinea(l0));
   const t = document.createElement("small"); t.textContent = mpKm(g.km) + " · linea preferita"; el.append(b, t);
+  { const u = mpUltGruppo(g, mpUltAuto()), r = document.createElement("small"); r.className = "mpUltT"; const dc = document.createElement("i"); dc.className = "mpDot"; dc.style.background = mpConCol(u);
+    r.append(dc, u ? "Ultima percorrenza: " + u.split("-").reverse().join("/") : "Ultima percorrenza: mai registrata"); el.append(r); }
   for (const l of g.linee) { const h = document.createElement("div"); h.className = "mpSelH"; h.textContent = "Da " + l.da + " verso " + l.a; el.append(h);
     const P = document.createElement("div"); P.className = "mpSelP";
     if (!(l.prest || []).length) { const v = document.createElement("span"); v.textContent = "Nessuna prestazione"; P.append(v); }
@@ -4561,7 +4578,7 @@ function mpInfoLinea(el){ const g = mpLineeMappa().find(g=>g.k === MP.selL.k); i
   bm.addEventListener("click", ()=>{ for (const l of g.linee) mpLinAperte.add(mpChiaveLinea(l)); apriSet("mappa"); }); az.append(bm); el.append(az); }
 const MP_VISK = "turno.mappa.vista", mpVis = (()=>{ try { return JSON.parse(localStorage.getItem(MP_VISK)||"{}") || {}; } catch(e) { return {}; } })();
 function mpLineeMappa(){ // percorsi delle linee preferite (una sola volta per strada, anche con i due sensi)
-  const L = mpImp().linee || [], ch = JSON.stringify(L) + "|" + (MP.rete ? MP.rete.S.length : 0); if (MP.linP && MP.linP.ch === ch) return MP.linP.v;
+  const L = mpImp().linee || [], ch = JSON.stringify(L, (k, v)=>k === "ult" ? undefined : v) + "|" + (MP.rete ? MP.rete.S.length : 0); if (MP.linP && MP.linP.ch === ch) return MP.linP.v;
   const per = new Map(); for (const l of L) { const k = mpChiaveGruppo(l); let g = per.get(k);
     if (!g) { const p = mpPuntiLinea(l); if (!p) continue; g = {k, pts:p.pts, km:p.km, linee:[]}; per.set(k, g); } g.linee.push(l); }
   const v = [...per.values()]; mpVicine(v); // (20/12, Cesare) dove due linee coincidono si affiancano, come nelle mappe della metro
@@ -4573,10 +4590,32 @@ function mpLineeMappa(){ // percorsi delle linee preferite (una sola volta per s
         for (const s of gs.get(cx + "," + cy) || []) { if (st.has(s)) continue; const u = l2 ? Math.max(0, Math.min(1, ((s.x - ax)*dx + (s.y - ay)*dy)/l2)) : 0; if (Math.hypot(ax + u*dx - s.x, ay + u*dy - s.y) <= lim) st.add(s); } } }
   v.staz = st; MP.linP = {ch, v}; return v; }
 function mpOpzioni(){ const el = $("mpOpz"); if (!el) return; const ci = (mpImp().linee || []).length, iso = !!(MP.iso || MP.isoDati); el.hidden = !ci && !iso;
-  $("mpLinC").checked = !!mpVis.lin; $("mpLinC").parentNode.hidden = !ci; $("mpIsoC").checked = !!mpVis.iso; $("mpIsoC").parentNode.hidden = !iso; }
+  $("mpLinC").checked = !!mpVis.lin; $("mpLinC").parentNode.hidden = !ci; $("mpIsoC").checked = !!mpVis.iso; $("mpIsoC").parentNode.hidden = !iso;
+  $("mpConC").checked = !!mpVis.con; $("mpConC").parentNode.hidden = !ci; $("mpConL").hidden = !(ci && mpVis.con); }
+{ const c4 = $("mpConC"); if (c4) c4.addEventListener("change", ()=>{ mpVis.con = c4.checked; try { localStorage.setItem(MP_VISK, JSON.stringify(mpVis)); } catch(e) {} if (!c4.checked && !mpVis.lin) { MP.selL = null; mpInfo(); } mpOpzioni(); mpRidisegna(); }); }
+// (20/12, Cesare) CONOSCENZA LINEA: per ogni linea preferita la data dell'ultima percorrenza (l.ult, "AAAA-MM-GG", uguale nei due sensi).
+// Si aggiorna da sola quando la linea compare nei turni dell'ultimo anno (treno o scorta, almeno l'80% del percorso nello stesso giorno; oggi solo le attività fatte o in corso)
+// e si può scrivere a mano nelle impostazioni. Colore: verde fino a 6 mesi, giallo 6-9, rosso 9-12, nero oltre l'anno o mai.
+const MP_CEL = 500, mpCelle = (pts, set) => { for (let i = 2; i < pts.length; i += 2) { const ax = pts[i-2], ay = pts[i-1], dx = pts[i] - ax, dy = pts[i+1] - ay, m = Math.max(1, Math.ceil(Math.hypot(dx, dy)/(MP_CEL/2)));
+    for (let k = (i === 2 ? 0 : 1); k <= m; k++) set.add(Math.floor((ax + dx*k/m)/MP_CEL) + "," + Math.floor((ay + dy*k/m)/MP_CEL)); } return set; };
+function mpUltAuto(){ // {chiave gruppo: data più recente nei turni dell'ultimo anno}
+  if (!MP.rete) return {}; const L = mpLineeMappa(), og = oggi(), ch = (MP.linP ? MP.linP.ch : "") + "|" + og; if (MP.ultC && MP.ultC.ch === ch) return MP.ultC.v;
+  const v = {}, G = L.map(g=>({g, c:[...mpCelle(g.pts, new Set())]})).filter(o=>o.c.length), d = new Date(og + "T12:00:00");
+  for (let n = 0; n <= 365 && G.some(o=>!v[o.g.k]); n++) { const dk = new Date(d.getFullYear(), d.getMonth(), d.getDate() - n, 12), k = dk.getFullYear() + "-" + pad(dk.getMonth() + 1) + "-" + pad(dk.getDate()), cel = new Set();
+    for (const kk of [k, id2(k)]) for (const t of mpTratte(kk)) if (t.pts && (t.g === "treno" || t.g === "scorta") && (n || t.a.stato === "fatta" || t.a.stato === "corso")) mpCelle(t.pts, cel);
+    if (!cel.size) continue;
+    for (const o of G) if (!v[o.g.k]) { let s = 0; for (const c of o.c) if (cel.has(c)) s++; if (s >= .8*o.c.length) v[o.g.k] = k; } }
+  MP.ultC = {ch, v}; return v; }
+function mpUltGruppo(g, U){ let u = (U || {})[g.k] || ""; for (const l of g.linee) if (l.ult && l.ult > u) u = l.ult; return u; }
+function mpConCol(u){ if (!u) return "#000"; const gg = (new Date(oggi() + "T12:00:00") - new Date(u + "T12:00:00"))/864e5;
+  return gg <= 182 ? mpVar("--ok") : gg <= 273 ? mpVar("--acc") : gg <= 365 ? mpVar("--err") : "#000"; }
+function mpUltAggiorna(){ // porta nelle linee salvate le date trovate nei turni, se più recenti
+  try { if (!MP.rete) return; const o = mpImp(); if (!(o.linee || []).length) return; const U = mpUltAuto(); let cambia = false;
+    for (const l of o.linee) { const u = U[mpChiaveGruppo(l)]; if (u && (!l.ult || u > l.ult)) { l.ult = u; cambia = true; } }
+    if (cambia) mpSalvaImpL(o); } catch(e) {} }
 { const c3 = $("mpIsoC"); if (c3) c3.addEventListener("change", ()=>{ mpVis.iso = c3.checked; try { localStorage.setItem(MP_VISK, JSON.stringify(mpVis)); } catch(e) {} mpRidisegna(); }); }
 { const c1 = $("mpLinC");
-  if (c1) c1.addEventListener("change", ()=>{ mpVis.lin = c1.checked; try { localStorage.setItem(MP_VISK, JSON.stringify(mpVis)); } catch(e) {} if (!c1.checked) { MP.selL = null; mpInfo(); } mpOpzioni(); mpRidisegna(); }); }
+  if (c1) c1.addEventListener("change", ()=>{ mpVis.lin = c1.checked; try { localStorage.setItem(MP_VISK, JSON.stringify(mpVis)); } catch(e) {} if (!c1.checked && !mpVis.con) { MP.selL = null; mpInfo(); } mpOpzioni(); mpRidisegna(); }); }
 
 // (20/12, Cesare) IMPOSTAZIONI › LOCOMOTIVE: elenco dei tipi di locomotiva, suggeriti nelle prestazioni delle linee (si salvano col Salva delle impostazioni)
 function mpLocoTutte(B){ return [...new Set([...(B.loco || []), ...(B.linee || []).flatMap(l=>(l.prest || []).flatMap(p=>mpLocoL(p._loco != null ? p._loco : p.loco)))])].filter(Boolean); }
