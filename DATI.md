@@ -15,7 +15,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | Chiave | Contenuto |
 |---|---|
 | `turno.schema` | versione dei dati (testo, oggi `1`) |
-| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. Attività: `{u, tipo, treno, loco, da, a, via?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta}` |
+| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. Attività: `{u, tipo, treno, loco, da, a, via?, aria?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta}` |
 | `turno.prog.<aaaa-mm-gg>[~2]` | turno programmato importato o inserito: `{data, codice, mec, fascia, inizio, fine, attivita:[{tipo, nome, inizio, fine, durata, da, a, treno?}], esempio?}` |
 | `turno.impostazioni` | normativa (sezione, ruolo, impresa, limiti, moduli di equipaggio, `giorni`, `aggiornato`) |
 | `turno.indennita` | retributiva e accordo (importi, `accordo`, `festivi`, `aggiornato`) |
@@ -37,6 +37,9 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 - `linee` linee preferite: `{id, da, a, via:[nomi], col, naz, ult, vn?, prest:[{loco:[…], t}], daRif?, aRif?}`.
 - `manovre` instradamenti di manovra: `{id, da, a, via:[nomi], col, aria?, daRif?, aRif?}`.
 - `camminamenti`: `{id, da, a, col, daRif?, aRif?}`.
+- `spostamenti` (auto, traghetto, autozug; per ora in linea d'aria): `{id, da, a, col, mezzo: auto/traghetto/autozug, min?, daRif?, aRif?}`. `min` = durata in minuti, niente km.
+- Attività `aria: true`: la tratta va in linea d'aria perché chiesto a mano (solo se sui binari non c'è un percorso).
+- Un punto eliminato non viene sostituito da solo: se `daRif.id`/`aRif.id` non esiste più, il percorso resta "da sistemare" finché non si sceglie un altro punto.
 - Riferimenti a un punto (`daRif`, `aRif`, e in futuro i passaggi): `{id?, lat, lon}`. Si risolvono in quest'ordine: `id` del punto, nome, punto più vicino alle coordinate. Così rinominare un punto o un cambio di nome nei dati OpenStreetMap non rompe linee, manovre e camminamenti.
 
 ## File esportati
