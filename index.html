@@ -3953,16 +3953,17 @@ function mpDisegna(){
     if (fill) { x.fillStyle = fill; x.fill("evenodd"); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1; x.stroke(); } };
   if (MP.cont) { anelli(MP.cont.terra, C.s1, C.line); anelli(MP.cont.laghi, C.bg, C.line); }
   if (mpVis.iso && MP.iso && MP.iso.length && !MP.dis) { // fasce dall'esterno: più strati vicino alla base = blu più intenso; bordo sottile ogni 50 km
-    const blu = mpVar("--c-treno"), al = Math.min(.12, .36/MP.iso.length), o = MP.isoCv || (MP.isoCv = document.createElement("canvas")), ox = o.getContext("2d"), dpr2 = dpr;
-    if (o.width !== cv.width || o.height !== cv.height) { o.width = cv.width; o.height = cv.height; }
-    const rg = Math.max(6000, 7/V.s), mondo = () => ox.setTransform(dpr2*V.s, 0, 0, -dpr2*V.s, dpr2*(W/2 - V.cx*V.s), dpr2*(H/2 + V.cy*V.s));
-    x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
-    for (const f of [...MP.iso].reverse()) {
-      ox.setTransform(1, 0, 0, 1, 0, 0); ox.clearRect(0, 0, o.width, o.height); mondo(); ox.lineCap = "round"; ox.lineJoin = "round"; ox.strokeStyle = blu;
-      ox.globalCompositeOperation = "source-over"; ox.lineWidth = 2*rg; ox.stroke(f.pa); x.globalAlpha = al; x.drawImage(o, 0, 0);
-      ox.lineWidth = 2*rg + 3/V.s; ox.stroke(f.pa); ox.globalCompositeOperation = "destination-out"; ox.lineWidth = 2*rg; ox.stroke(f.pa); ox.globalCompositeOperation = "source-over";
-      x.globalAlpha = .6; x.drawImage(o, 0, 0); }
-    x.restore(); x.globalAlpha = 1;
+    const blu = mpVar("--c-treno"), n = MP.iso.length, cnv = k => MP[k] || (MP[k] = document.createElement("canvas")), o = cnv("isoCv"), t = cnv("isoCv2"), ox = o.getContext("2d"), tx2 = t.getContext("2d"), dpr2 = dpr;
+    for (const c of [o, t]) if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; }
+    const rg = Math.max(9000, 9/V.s), mondo = c => { c.setTransform(dpr2*V.s, 0, 0, -dpr2*V.s, dpr2*(W/2 - V.cx*V.s), dpr2*(H/2 + V.cy*V.s)); c.lineCap = "round"; c.lineJoin = "round"; },
+      hex = h => [1, 3, 5].map(i=>parseInt(h.trim().slice(i, i + 2), 16)), b0 = hex(C.s1), b1 = hex(blu), mix = u => "rgb(" + b0.map((v, i)=>Math.round(v + (b1[i] - v)*u)).join(",") + ")";
+    ox.setTransform(1, 0, 0, 1, 0, 0); ox.clearRect(0, 0, o.width, o.height); mondo(ox); // fasce piene, ognuna col suo tono: dalla più lontana (chiara) alla più vicina (intensa)
+    for (let i = n - 1; i >= 0; i--) { ox.strokeStyle = mix(n > 1 ? .7 - .58*i/(n - 1) : .5); ox.lineWidth = 2*rg; ox.stroke(MP.iso[i].pa); }
+    ox.setTransform(1, 0, 0, 1, 0, 0);
+    for (const f of MP.iso) { tx2.setTransform(1, 0, 0, 1, 0, 0); tx2.clearRect(0, 0, t.width, t.height); mondo(tx2); tx2.strokeStyle = mpVar("--c-acc"); // bordo netto di ogni fascia
+      tx2.globalCompositeOperation = "source-over"; tx2.lineWidth = 2*rg + 3/V.s; tx2.stroke(f.pa); tx2.globalCompositeOperation = "destination-out"; tx2.lineWidth = 2*rg; tx2.stroke(f.pa); tx2.globalCompositeOperation = "source-over";
+      ox.globalAlpha = .85; ox.drawImage(t, 0, 0); ox.globalAlpha = 1; }
+    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = .85; x.drawImage(o, 0, 0); x.restore(); x.globalAlpha = 1;
     x.font = "600 13px " + mpVar("--f-tit"); x.fillStyle = mpVar("--c-acc");
     for (const f of MP.iso) if (f.top) { const tx = f.km + " km", tw = x.measureText(tx).width, lx = X(f.top[0]) - tw/2, ly = Y(f.top[1]) - rg*V.s - 4; x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(tx, lx, ly); x.fillText(tx, lx, ly); } }
   // linee: per classe (principali, secondarie, altre, scartamento ridotto), salta i punti più vicini di 1,5 px
