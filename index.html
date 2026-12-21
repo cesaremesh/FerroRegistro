@@ -1020,7 +1020,7 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <p class="hint" id="mpFonte"></p>
 </section>
 <p class="hint" id="save">Salvataggio: in attesa.</p>
-<div class="btns" id="dati" hidden><button class="sm" id="bImp">Importa file</button><button class="sm" id="bEsp">Esporta</button><input type="file" id="fImp" accept=".json,application/json" hidden></div>
+<div class="btns" id="dati" hidden><button class="sm" id="bImp">Importa file</button><button class="sm" id="bEsp">Esporta</button><input type="file" id="fImp" hidden></div>
 </div>
 
 <script>
@@ -2249,18 +2249,18 @@ function setRoot(C){
   rn.append(ln, inn); box.append(rn);
   const ea = document.createElement("div"); ea.className = "btns";
   const be = document.createElement("button"); be.type = "button"; be.className = "sm"; be.textContent = "Esporta per i colleghi"; be.addEventListener("click", esportaAccordo);
-  const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa accordo"; bi.addEventListener("click", ()=>$("fImp").click());
+  const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa accordo"; bi.addEventListener("click", ()=>scegliFile());
   ea.append(be, bi); box.append(ea); C.append(box);
   // (14/12 sera, Cesare) Normativa e Retributiva sotto la scelta degli accordi
   setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["loc", "Località", "Base operativa, raggio d'azione, località preferite e sigle"], ["mappa", "Linee", "Linee preferite: percorso, prestazioni, tempi di percorrenza"], ["loco", "Locomotive", "Tipi di locomotiva per le prestazioni delle linee"], ["man", "Manovre", "Instradamenti di manovra negli scali, tra segnali bassi e punti"], ["cam", "Camminamenti", "Percorsi a piedi tra due punti, in linea retta"], ["spo", "Spostamenti", "Auto, traghetto o autozug tra due punti, con la durata in minuti"]]);
   { const bx = document.createElement("div"); bx.className = "sI"; const h = document.createElement("h3"); h.textContent = "Punti e percorsi della mappa"; const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Punti aggiunti, segnali bassi, linee preferite, manovre, camminamenti, spostamenti e sigle in un file: per passarli a un collega o a un altro telefono. Importando, quelli che hai già restano e si aggiungono i nuovi.";
     const az = document.createElement("div"); az.className = "btns"; const be = document.createElement("button"); be.type = "button"; be.className = "sm"; be.textContent = "Esporta punti e percorsi"; be.addEventListener("click", mpEsporta);
-    const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa punti e percorsi"; bi.addEventListener("click", ()=>$("fImp").click()); az.append(be, bi); bx.append(h, n, az); C.append(bx); } // (20/12, Cesare)
+    const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa punti e percorsi"; bi.addEventListener("click", ()=>scegliFile()); az.append(be, bi); bx.append(h, n, az); C.append(bx); } // (20/12, Cesare)
   // (17/12) primo avvio guidato: si riapre da qui, con i suggerimenti da capo
   const bv = document.createElement("div"); bv.className = "btns"; const bb = document.createElement("button"); bb.type = "button"; bb.className = "sm"; bb.textContent = "Rivedi il benvenuto e i suggerimenti";
   bb.addEventListener("click", ()=>{ try { localStorage.removeItem("turno.suggerimenti"); } catch(e) {} $("dSet").close(); apriBenv(); }); bv.append(bb); C.append(bv);
   const hd = document.createElement("h3"); hd.textContent = "Dati"; const dd = document.createElement("div"); dd.className = "sDati";
-  [["Importa file", "bImp"], ["Esporta", "bEsp"]].forEach(([t, id])=>{ const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.textContent = t; x.addEventListener("click", ()=>{ $("dSet").close(); $(id).click(); }); dd.append(x); });
+  [["Importa file", "bImp"], ["Esporta", "bEsp"]].forEach(([t, id])=>{ const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.textContent = t; x.addEventListener("click", ()=>{ if (id === "bImp") { scegliFile(); $("dSet").close(); } else { $("dSet").close(); $(id).click(); } }); dd.append(x); }); // (21/12) Importa: la scelta file parte subito dal tocco
   const dw = document.createElement("div"); dw.className = "sDatiW"; dw.append(hd, dd); C.append(dw);
   const pv = document.createElement("p"); pv.className = "iNota"; pv.append("I dati restano solo sul telefono. "); const al = document.createElement("a"); al.href = "https://cesaremesh.github.io/FerroRegistro/privacy.html"; al.target = "_blank"; al.rel = "noopener"; al.textContent = "Informativa sulla privacy"; pv.append(al); C.append(pv);
 }
@@ -2492,14 +2492,14 @@ function disegnaBenv(){
   } else if (p === 1) {
     par("Se la tua impresa ha un accordo aziendale (importi diversi dal CCNL, indennità, deroghe), un collega che usa FerroRegistro te lo può passare come file.");
     const v = voci();
-    v("Importa l'accordo di un collega", "Scegli il file .json che ti ha mandato (Esporta per i colleghi, dall'ingranaggio)", ()=>{ $("fImp").click(); BEN.p = 2; disegnaBenv(); });
+    v("Importa l'accordo di un collega", "Scegli il file .json che ti ha mandato (Esporta per i colleghi, dall'ingranaggio)", ()=>{ scegliFile(); BEN.p = 2; disegnaBenv(); });
     v("Tengo i valori del CCNL", "Importi e limiti del contratto nazionale. Li correggi quando vuoi da Impostazioni › Retributiva", ()=>{ BEN.p = 2; disegnaBenv(); });
     par("Attuale: " + (INDS.accordo || "CCNL") + ".", "iNota");
   } else {
     par("Come vuoi inserire i turni? Puoi cambiare strada quando vuoi.");
     const v = voci();
     v("Li scrivo a mano nel Mese", "Tieni premuto un giorno e scegli Inserisci turno. Per i turni che si ripetono usa Copia turno e Incolla turno", ()=>fineBenv("mese"));
-    v("Importo un file FerroRegistro", "Il file .json esportato da un'altra app FerroRegistro (Esporta › Tutti i dati)", ()=>{ fineBenv("mese"); $("fImp").click(); });
+    v("Importo un file FerroRegistro", "Il file .json esportato da un'altra app FerroRegistro (Esporta › Tutti i dati)", ()=>{ scegliFile(); fineBenv("mese"); });
     v("Parto vuoto", "Apri il Turno del giorno e registri le attività mentre le fai", ()=>fineBenv("turno"));
     v("Prova con un mese di esempio", "Turni finti per vedere come funziona. Si cancellano con un tocco dal Mese", ()=>{ esempioCrea(); fineBenv("mese"); });
   }
@@ -3602,8 +3602,14 @@ if (!IN_ART) { clearTimeout(to); db = LOCALE; $("save").textContent = "Archivio 
 setTimeout(()=>{ if (FD.nuovo) msg("Attenzione: i dati sono di una versione più nuova di FerroRegistro. Aggiorna l'app: questa li legge ma potrebbe non mostrarli tutti.");
   else if (FD.danneggiati.length) msg("Alcuni dati non erano leggibili: ne ho tenuto una copia (" + FD.danneggiati.join(", ") + "). Il resto è a posto."); }, 1500); // (20/12) formato dati stabile
 // (10/12) Importa: file dei turni ({"turni":[...]}, uno o più giorni) o un file esportato da qui (backup)
-$("bImp").addEventListener("click", ()=>$("fImp").click());
-$("fImp").addEventListener("change", ()=>{ const f = $("fImp").files[0]; $("fImp").value = ""; if (!f) return;
+$("bImp").addEventListener("click", ()=>scegliFile());
+// (21/12, Cesare) sull'app installata (Samsung) la scelta file non si apriva dall'ingranaggio: il click passava per 3 tasti dopo la chiusura del menu.
+// Ora ogni "Importa" crea un campo file dentro la finestra aperta (fuori dalla finestra la pagina è inerte) e lo apre nello stesso tocco; nessun filtro sul tipo (Android spesso salva i .json con un altro tipo).
+function scegliFile(){ const box = document.querySelector("dialog[open]") || document.body, i = document.createElement("input"); i.type = "file";
+  i.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0"; i.addEventListener("change", ()=>{ const f = i.files && i.files[0]; i.remove(); if (f) importaFile(f); });
+  box.append(i); i.click(); }
+$("fImp").addEventListener("change", ()=>{ const f = $("fImp").files[0]; $("fImp").value = ""; if (f) importaFile(f); });
+function importaFile(f){
   f.text().then(t=>{ const j = JSON.parse(t), dest = db || LOCALE, ops = []; let nt = 0, ns = 0, saltati = 0;
     if (j && j.app === "ferroregistro-mappa") { const n = mpImporta(j); if ($("dSet").open) { bozzaMap = mpImp(); setInfo = "Punti e percorsi importati: " + n + "."; disegnaSet(); } msg("Punti e percorsi importati: " + n + "."); if (location.hash === "#mappa") renderMappa(); return; } // (20/12, Cesare)
     if (j && j.app === "ferroregistro-accordo" && j.valori) { // (13/12 sera) accordo di un collega: sostituisce importi e regole, non la retribuzione
@@ -3637,7 +3643,7 @@ $("fImp").addEventListener("change", ()=>{ const f = $("fImp").files[0]; $("fImp
     if (!nt && !ns && !ni && !na && !saltati) throw new Error("vuoto");
     return Promise.all(ops).then(()=>{ msg("Importati: " + nt + " turni programmati, " + ns + " giorni effettivi" + (ni ? ", impostazioni" : "") + (na ? ", " + na + " altri dati (mappa, appunti...): l'app si riavvia" : "") + (saltati ? " (" + saltati + " lasciati com'erano perché più recenti qui)" : "") + "."); meseCache.mese = null; carica($("dd").value); if (na) setTimeout(()=>location.reload(), 2500); });
   }).catch(()=>msg("File non valido: serve un file dei turni o un file esportato da qui."));
-});
+}
 // (13/12, Cesare) ESPORTA: il tasto chiede cosa esportare. Del turno del giorno scelto: PDF, Excel o JSON; oppure tutti i dati (come prima).
 // PDF ed Excel si generano qui sul telefono, senza librerie esterne e senza rete.
 function condividi(nome, blob, tipo){
