@@ -768,6 +768,26 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mpDb small{display:block;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
 .mpDbB{display:flex;gap:8px;margin-top:8px}
 .mpDbB button{flex:1}
+.mpEdT,.mpEdS{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mpEdT button.on{color:var(--acc);border-color:var(--acc)}
+.mpEdS{align-items:center;font-size:14px;color:var(--mut)}
+.mpEdS label{display:inline-flex;align-items:center;gap:4px}
+.mpEdN{display:grid;gap:4px;margin-top:8px}
+.mpEdN[hidden]{display:none}
+.mpEdN label{font-size:14px;color:var(--mut)}
+.mpEsp{display:grid;gap:8px}
+.mpEspR{display:flex;align-items:center;gap:8px;font-size:16px;margin:0}
+.mpEspR.sub{padding-left:24px;font-size:14px}
+.mpEspR input,.mpEdS input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--acc)}
+.mpEspR{justify-content:flex-start;text-align:left;padding:4px 0}
+.mpEspD{display:flex;gap:12px;flex-wrap:wrap}
+.mpEspD label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.mpEspH{font-size:13px;color:var(--mut)}
+.mpEspT{font-size:14px;color:var(--ink);margin:12px 0}
+.mpAgT{font-size:14px;color:var(--mut);margin:4px 0}
+.mpKLoc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mpKLoc small{display:block;font-size:13px;color:var(--mut)}
+.mpKNm{flex:1;min-width:0}
 #fLocH[hidden]{display:none}
 #bGpsS{margin-top:8px;width:100%}
 #bGpsS.on{color:var(--acc);border-color:var(--acc)}
@@ -969,6 +989,7 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <div class="row" id="rTr"><div><label for="fN">Treno</label><input id="fN" inputmode="numeric"></div><div><label for="fL">Locomotiva</label><input id="fL" placeholder="474 016"></div></div>
     <div class="row"><div><label for="fDa">Da</label><input id="fDa" list="loc"></div><div><label for="fA">A</label><input id="fA" list="loc"></div></div>
     <datalist id="loc"></datalist><p class="hint" id="fLocH" hidden></p>
+    <div id="rIs" hidden><label for="fIs">Instradamento di manovra</label><select id="fIs"></select></div>
     <div class="row"><div><label for="fPi" id="lPi">Inizio programmato</label><input id="fPi" type="time"></div><div id="wDur"><label for="fD">Durata prevista (min)</label><input id="fD" type="number" inputmode="numeric" min="0" max="900"></div><div id="wArr" hidden><label for="fAr">Arrivo programmato</label><input id="fAr" type="time"></div></div>
     <div class="row"><div><label for="fI">Inizio effettivo</label><input id="fI" type="time"></div><div><label for="fF">Fine effettiva</label><input id="fF" type="time"></div></div>
     <label for="fNo">Note</label><input id="fNo">
@@ -1000,7 +1021,7 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </section>
 <section id="vR" hidden>
   <div class="mpD" id="mpD" hidden><span id="mpGg"></span><button type="button" class="sm" id="mpTuX">Torna al turno</button></div>
-  <div class="mpDb" id="mpDb" hidden><div id="mpDbT" role="status"></div><div class="mpDbB"><button type="button" class="sm" id="mpDbP" hidden>Segna il tratto</button><button type="button" class="sm" id="mpDbU">Togli ultimo</button><button type="button" class="sm" id="mpDbX">Annulla</button><button type="button" class="sm go" id="mpDbF">Fatto</button></div></div>
+  <div class="mpDb" id="mpDb" hidden><div id="mpDbT" role="status"></div><div class="mpEdN" id="mpEdN" hidden></div><div class="mpEdT" id="mpEdT" role="toolbar" aria-label="Strumenti"></div><div class="mpEdS" id="mpEdS"></div><div class="mpDbB"><button type="button" class="sm" id="mpDbP" hidden>Segna il tratto</button><button type="button" class="sm" id="mpDbU">Annulla</button><button type="button" class="sm" id="mpDbR">Ripeti</button><button type="button" class="sm" id="mpDbX">Esci</button><button type="button" class="sm go" id="mpDbF">Fatto</button></div></div>
   <div class="mpW" id="mpW">
     <canvas id="mpCv" aria-label="Mappa ferroviaria di Italia e Svizzera"></canvas>
     <div class="mpSt" id="mpSt" hidden></div>
@@ -1020,7 +1041,7 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <p class="hint" id="mpFonte"></p>
 </section>
 <p class="hint" id="save">Salvataggio: in attesa.</p>
-<div class="btns" id="dati" hidden><button class="sm" id="bImp">Importa file</button><button class="sm" id="bEsp">Esporta</button><input type="file" id="fImp" accept=".json,application/json" hidden></div>
+<div class="btns" id="dati" hidden><button class="sm" id="bImp">Importa file</button><button class="sm" id="bEsp">Esporta</button><input type="file" id="fImp" hidden></div>
 </div>
 
 <script>
@@ -1146,7 +1167,7 @@ const LOCALE = { locale:true, collection: c => ({ doc: d => { const k = (c==="se
   set: v => { localStorage.setItem(k, JSON.stringify(v)); return Promise.resolve(); } }; } }) };
 const IN_ART = !!(window.claude && claude.use); // anteprima web con archivio esterno
 // una attività: {u, tipo, treno, loco, da, a, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog|corso|fatta}
-const daProg = (q) => ({u:uid(), tipo:tipoN(q.tipo), treno:q.treno||"", loco:"", da:q.da||"", a:q.a||"", ...(Array.isArray(q.via) && q.via.length ? {via:q.via.slice()} : {}), p_ini:q.inizio||null, p_fine:q.fine||null, dur:q.durata||durDef(q.tipo), inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:q.nome && q.nome!==q.tipo ? q.nome : "", stato:"prog"});
+const daProg = (q) => ({u:uid(), tipo:tipoN(q.tipo), treno:q.treno||"", loco:"", da:q.da||"", a:q.a||"", ...(Array.isArray(q.via) && q.via.length ? {via:q.via.slice()} : {}), ...(q.manRif ? {manRif:q.manRif} : {}), ...(q.daRif ? {daRif:q.daRif} : {}), ...(q.aRif ? {aRif:q.aRif} : {}), p_ini:q.inizio||null, p_fine:q.fine||null, dur:q.durata||durDef(q.tipo), inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:q.nome && q.nome!==q.tipo ? q.nome : "", stato:"prog"});
 const vuoto = d => ({id:d, data:d, seq:[], chiuso:false});
 
 const fineProg = a => D(a.p_fine) || (D(a.p_ini) && a.dur ? new Date(D(a.p_ini).getTime() + a.dur*60000) : null);
@@ -1691,7 +1712,7 @@ function renderAtt(){
   $("bStop").hidden = !(a.stato==="corso" && (g==="auto"||g==="treno"||g==="vettura"||g==="scorta")); $("bStop").textContent = a.fermoDa ? "Ripartito" : "Fermo";
   // campi
   if (!$("vA").contains(document.activeElement) || document.activeElement.tagName==="BUTTON") {
-    $("fT").value = a.tipo; $("fN").value = a.treno||""; $("fL").value = a.loco||""; $("fDa").value = a.da||""; $("fA").value = a.a||""; try { mpLocSpia(); } catch(e) {}
+    $("fT").value = a.tipo; $("fN").value = a.treno||""; $("fL").value = a.loco||""; $("fDa").value = a.da||""; $("fA").value = a.a||""; try { mpLocSpia(); } catch(e) {} try { mpIsRiempi(a); } catch(e) {}
     $("fPi").value = a.p_ini ? hm(D(a.p_ini)) : ""; $("fD").value = a.dur||""; $("fI").value = a.inizio ? hm(D(a.inizio)) : ""; $("fF").value = a.fine ? hm(D(a.fine)) : ""; $("fNo").value = a.note||"";
     campiTreno(g==="treno"||g==="vettura"||g==="scorta"); const pi = D(a.p_ini); $("fAr").value = pi && a.dur ? hm(new Date(pi.getTime()+a.dur*60000)) : (a.p_fine ? hm(D(a.p_fine)) : "");
   }
@@ -2101,7 +2122,9 @@ $("bSave").addEventListener("click", ()=>{
   const a = S.seq[sel], g0 = gruppo(a.tipo), fo = (voci().find(x=>x.a===a)||{}).fin; // fine prima della modifica, per l'effetto domino
   if ($("fPr").value) a.presa = $("fPr").value; else delete a.presa;
   a.tipo = $("fT").value; a.treno = $("fN").value.trim(); a.loco = $("fL").value.trim(); { const d0 = a.da, a0 = a.a; a.da = $("fDa").value.trim(); a.a = $("fA").value.trim(); if ((a.da !== d0 || a.a !== a0) && a.via) delete a.via;
-    try { for (const [n, r] of [["da", "daRif"], ["a", "aRif"]]) { const p = (mpImp().poi || []).find(p=>p.nome === a[n]); if (p) a[r] = {id:p.id, lat:p.lat, lon:p.lon}; else delete a[r]; } } catch(e) {} } // (20/12, Cesare) Da/A su un tuo punto: l'attività lo segue se lo rinomini o lo sposti a.note = $("fNo").value.trim();
+    try { for (const [n, r] of [["da", "daRif"], ["a", "aRif"]]) { const p = (mpImp().poi || []).find(p=>p.nome === a[n]); if (p) a[r] = {id:p.id, lat:p.lat, lon:p.lon}; else delete a[r]; } } catch(e) {} } /* (20/12, Cesare) Da/A su un tuo punto: l'attività lo segue se lo rinomini o lo sposti */
+  { const v = $("rIs") && !$("rIs").hidden ? $("fIs").value : "", l = v && (mpImp().manovre || []).find(l=>l.id === v); if (l && a.tipo === "Manovra" && a.da === l.da && a.a === l.a) a.manRif = {id:l.id}; else delete a.manRif; } /* (21/12, Cesare) instradamento di manovra scelto */
+  a.note = $("fNo").value.trim(); /* (21/12) la nota si salva di nuovo: un commento l'aveva inghiottita nella v1.0.220 */
   a.dur = +$("fD").value || 0;
   const base = D(a.inizio) || D(a.p_ini) || (PRG && D(PRG.inizio)) || new Date();
   a.p_ini = $("fPi").value ? oraSu(base, $("fPi").value).toISOString() : null;
@@ -2197,7 +2220,7 @@ function apriSet(pag){
   F.append(bA, bS); disegnaSet(); apriDlg($("dSet"));
 }
 let bozzaNot = null; // (19/12) notifiche nuove
-const setSu = p => p === "root" ? null : p === "norm" || p === "retr" || p === "notif" || p === "mappa" || p === "loc" || p === "loco" || p === "man" || p === "cam" || p === "spo" ? "root" : p.startsWith("n:") ? "norm" : "retr";
+const setSu = p => p === "root" ? null : p === "norm" || p === "retr" || p === "notif" || p === "mappa" || p === "loc" || p === "loco" || p === "man" || p === "cam" || p === "spo" || p === "esp" || p === "impm" ? "root" : p.startsWith("n:") ? "norm" : "retr";
 function vaiSet(p){ setPag = p; setErr = ""; setInfo = ""; disegnaSet(); $("dSet").scrollTop = 0; }
 $("bSetB").addEventListener("click", ()=>{ const u = setSu(setPag); if (u) vaiSet(u); });
 function setMenu(C, voci){ const m = document.createElement("div"); m.className = "sMenu";
@@ -2205,9 +2228,9 @@ function setMenu(C, voci){ const m = document.createElement("div"); m.className 
     const sm = document.createElement("small"); sm.textContent = sub; sp.append(sm); b.append(sp); b.addEventListener("click", ()=>vaiSet(k)); m.append(b); });
   C.append(m); return m; }
 function disegnaSet(){
-  const C = $("dSetC"), p = setPag; C.innerHTML = ""; $("bSetB").hidden = p === "root";
+  const C = $("dSetC"), p = setPag; C.innerHTML = ""; $("bSetB").hidden = p === "root"; $("dSetF").hidden = p === "esp" || p === "impm";
   let tit = "Impostazioni", path = "";
-  if (p === "norm") tit = "Normativa"; else if (p === "retr") tit = "Retributiva"; else if (p === "notif") tit = "Notifiche"; else if (p === "mappa") tit = "Linee"; else if (p === "loc") tit = "Località"; else if (p === "loco") tit = "Locomotive"; else if (p === "man") tit = "Manovre"; else if (p === "cam") tit = "Camminamenti"; else if (p === "spo") tit = "Spostamenti";
+  if (p === "norm") tit = "Normativa"; else if (p === "retr") tit = "Retributiva"; else if (p === "notif") tit = "Notifiche"; else if (p === "mappa") tit = "Linee"; else if (p === "loc") tit = "Località"; else if (p === "loco") tit = "Locomotive"; else if (p === "man") tit = "Manovre"; else if (p === "cam") tit = "Camminamenti"; else if (p === "spo") tit = "Spostamenti"; else if (p === "esp") tit = "Esporta"; else if (p === "impm") tit = "Importa punti e percorsi";
   else if (p.startsWith("n:")) { tit = (SET_NORM.find(x=>x[0]===p.slice(2))||[0,""])[1]; path = "Normativa"; }
   else if (p.startsWith("r:")) { tit = (SET_IND[+p.slice(2)]||[""])[0]; path = "Retributiva"; }
   $("dSetT").textContent = tit;
@@ -2223,6 +2246,8 @@ function disegnaSet(){
   else if (p === "notif") setNotif(C);
   else if (p === "mappa" || p === "loc") setMappa(C);
   else if (p === "loco") mpSetLoco(C);
+  else if (p === "esp") mpSetEsp(C);
+  else if (p === "impm") mpSetImpm(C);
   else if (p === "man" || p === "cam" || p === "spo") mpSetK(C, p === "man" ? "manovre" : p === "cam" ? "camminamenti" : "spostamenti");
   else if (p === "n:profilo") setProfilo(C);
   else if (p === "n:moduli") setModuli(C);
@@ -2249,18 +2274,18 @@ function setRoot(C){
   rn.append(ln, inn); box.append(rn);
   const ea = document.createElement("div"); ea.className = "btns";
   const be = document.createElement("button"); be.type = "button"; be.className = "sm"; be.textContent = "Esporta per i colleghi"; be.addEventListener("click", esportaAccordo);
-  const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa accordo"; bi.addEventListener("click", ()=>$("fImp").click());
+  const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa accordo"; bi.addEventListener("click", ()=>scegliFile());
   ea.append(be, bi); box.append(ea); C.append(box);
   // (14/12 sera, Cesare) Normativa e Retributiva sotto la scelta degli accordi
   setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["loc", "Località", "Base operativa, raggio d'azione, località preferite e sigle"], ["mappa", "Linee", "Linee preferite: percorso, prestazioni, tempi di percorrenza"], ["loco", "Locomotive", "Tipi di locomotiva per le prestazioni delle linee"], ["man", "Manovre", "Instradamenti di manovra negli scali, tra segnali bassi e punti"], ["cam", "Camminamenti", "Percorsi a piedi tra due punti, in linea retta"], ["spo", "Spostamenti", "Auto, traghetto o autozug tra due punti, con la durata in minuti"]]);
-  { const bx = document.createElement("div"); bx.className = "sI"; const h = document.createElement("h3"); h.textContent = "Punti e percorsi della mappa"; const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Punti aggiunti, segnali bassi, linee preferite, manovre, camminamenti, spostamenti e sigle in un file: per passarli a un collega o a un altro telefono. Importando, quelli che hai già restano e si aggiungono i nuovi.";
-    const az = document.createElement("div"); az.className = "btns"; const be = document.createElement("button"); be.type = "button"; be.className = "sm"; be.textContent = "Esporta punti e percorsi"; be.addEventListener("click", mpEsporta);
-    const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa punti e percorsi"; bi.addEventListener("click", ()=>$("fImp").click()); az.append(be, bi); bx.append(h, n, az); C.append(bx); } // (20/12, Cesare)
+  { const bx = document.createElement("div"); bx.className = "sI"; const h = document.createElement("h3"); h.textContent = "Esporta e importa"; const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli cosa mettere nel file: turni, impostazioni, la mappa intera o solo i punti e i percorsi di una località, da passare a un collega o a un altro telefono. Importando non si cancella niente: si aggiunge o si aggiorna.";
+    const az = document.createElement("div"); az.className = "btns"; const be = document.createElement("button"); be.type = "button"; be.className = "sm"; be.textContent = "Scegli cosa esportare"; be.addEventListener("click", ()=>vaiSet("esp"));
+    const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa punti e percorsi"; bi.addEventListener("click", ()=>scegliFile()); az.append(be, bi); bx.append(h, n, az); C.append(bx); } // (20/12, Cesare)
   // (17/12) primo avvio guidato: si riapre da qui, con i suggerimenti da capo
   const bv = document.createElement("div"); bv.className = "btns"; const bb = document.createElement("button"); bb.type = "button"; bb.className = "sm"; bb.textContent = "Rivedi il benvenuto e i suggerimenti";
   bb.addEventListener("click", ()=>{ try { localStorage.removeItem("turno.suggerimenti"); } catch(e) {} $("dSet").close(); apriBenv(); }); bv.append(bb); C.append(bv);
   const hd = document.createElement("h3"); hd.textContent = "Dati"; const dd = document.createElement("div"); dd.className = "sDati";
-  [["Importa file", "bImp"], ["Esporta", "bEsp"]].forEach(([t, id])=>{ const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.textContent = t; x.addEventListener("click", ()=>{ $("dSet").close(); $(id).click(); }); dd.append(x); });
+  [["Importa file", "bImp"], ["Esporta", "bEsp"]].forEach(([t, id])=>{ const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.textContent = t; x.addEventListener("click", ()=>{ if (id === "bImp") { scegliFile(); $("dSet").close(); } else { $("dSet").close(); $(id).click(); } }); dd.append(x); }); // (21/12) Importa: la scelta file parte subito dal tocco
   const dw = document.createElement("div"); dw.className = "sDatiW"; dw.append(hd, dd); C.append(dw);
   const pv = document.createElement("p"); pv.className = "iNota"; pv.append("I dati restano solo sul telefono. "); const al = document.createElement("a"); al.href = "https://cesaremesh.github.io/FerroRegistro/privacy.html"; al.target = "_blank"; al.rel = "noopener"; al.textContent = "Informativa sulla privacy"; pv.append(al); C.append(pv);
 }
@@ -2492,14 +2517,14 @@ function disegnaBenv(){
   } else if (p === 1) {
     par("Se la tua impresa ha un accordo aziendale (importi diversi dal CCNL, indennità, deroghe), un collega che usa FerroRegistro te lo può passare come file.");
     const v = voci();
-    v("Importa l'accordo di un collega", "Scegli il file .json che ti ha mandato (Esporta per i colleghi, dall'ingranaggio)", ()=>{ $("fImp").click(); BEN.p = 2; disegnaBenv(); });
+    v("Importa l'accordo di un collega", "Scegli il file .json che ti ha mandato (Esporta per i colleghi, dall'ingranaggio)", ()=>{ scegliFile(); BEN.p = 2; disegnaBenv(); });
     v("Tengo i valori del CCNL", "Importi e limiti del contratto nazionale. Li correggi quando vuoi da Impostazioni › Retributiva", ()=>{ BEN.p = 2; disegnaBenv(); });
     par("Attuale: " + (INDS.accordo || "CCNL") + ".", "iNota");
   } else {
     par("Come vuoi inserire i turni? Puoi cambiare strada quando vuoi.");
     const v = voci();
     v("Li scrivo a mano nel Mese", "Tieni premuto un giorno e scegli Inserisci turno. Per i turni che si ripetono usa Copia turno e Incolla turno", ()=>fineBenv("mese"));
-    v("Importo un file FerroRegistro", "Il file .json esportato da un'altra app FerroRegistro (Esporta › Tutti i dati)", ()=>{ fineBenv("mese"); $("fImp").click(); });
+    v("Importo un file FerroRegistro", "Il file .json esportato da un'altra app FerroRegistro (Esporta › Tutti i dati)", ()=>{ scegliFile(); fineBenv("mese"); });
     v("Parto vuoto", "Apri il Turno del giorno e registri le attività mentre le fai", ()=>fineBenv("turno"));
     v("Prova con un mese di esempio", "Turni finti per vedere come funziona. Si cancellano con un tocco dal Mese", ()=>{ esempioCrea(); fineBenv("mese"); });
   }
@@ -3602,10 +3627,16 @@ if (!IN_ART) { clearTimeout(to); db = LOCALE; $("save").textContent = "Archivio 
 setTimeout(()=>{ if (FD.nuovo) msg("Attenzione: i dati sono di una versione più nuova di FerroRegistro. Aggiorna l'app: questa li legge ma potrebbe non mostrarli tutti.");
   else if (FD.danneggiati.length) msg("Alcuni dati non erano leggibili: ne ho tenuto una copia (" + FD.danneggiati.join(", ") + "). Il resto è a posto."); }, 1500); // (20/12) formato dati stabile
 // (10/12) Importa: file dei turni ({"turni":[...]}, uno o più giorni) o un file esportato da qui (backup)
-$("bImp").addEventListener("click", ()=>$("fImp").click());
-$("fImp").addEventListener("change", ()=>{ const f = $("fImp").files[0]; $("fImp").value = ""; if (!f) return;
+$("bImp").addEventListener("click", ()=>scegliFile());
+// (21/12, Cesare) sull'app installata (Samsung) la scelta file non si apriva dall'ingranaggio: il click passava per 3 tasti dopo la chiusura del menu.
+// Ora ogni "Importa" crea un campo file dentro la finestra aperta (fuori dalla finestra la pagina è inerte) e lo apre nello stesso tocco; nessun filtro sul tipo (Android spesso salva i .json con un altro tipo).
+function scegliFile(){ const box = document.querySelector("dialog[open]") || document.body, i = document.createElement("input"); i.type = "file";
+  i.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0"; i.addEventListener("change", ()=>{ const f = i.files && i.files[0]; i.remove(); if (f) importaFile(f); });
+  box.append(i); i.click(); }
+$("fImp").addEventListener("change", ()=>{ const f = $("fImp").files[0]; $("fImp").value = ""; if (f) importaFile(f); });
+function importaFile(f){
   f.text().then(t=>{ const j = JSON.parse(t), dest = db || LOCALE, ops = []; let nt = 0, ns = 0, saltati = 0;
-    if (j && j.app === "ferroregistro-mappa") { const n = mpImporta(j); if ($("dSet").open) { bozzaMap = mpImp(); setInfo = "Punti e percorsi importati: " + n + "."; disegnaSet(); } msg("Punti e percorsi importati: " + n + "."); if (location.hash === "#mappa") renderMappa(); return; } // (20/12, Cesare)
+    if (j && j.app === "ferroregistro-mappa") { mpImpChiedi(j); return; } // (21/12, Cesare) prima si vede cosa entra
     if (j && j.app === "ferroregistro-accordo" && j.valori) { // (13/12 sera) accordo di un collega: sostituisce importi e regole, non la retribuzione
       const v = {}; Object.entries(j.valori).forEach(([k, x])=>{ if (!PERSONALI.includes(k)) v[k] = x; });
       const n = indsNorm(conAccordo(INDS, String(j.nome||"Accordo importato"), v)); if (!n) throw new Error("accordo");
@@ -3634,10 +3665,11 @@ $("fImp").addEventListener("change", ()=>{ const f = $("fImp").files[0]; $("fImp
     let na = 0; if (j.altri && typeof j.altri === "object") { Object.entries(j.altri).forEach(([k, v])=>{ // (20/12) mappa, FerroMercato, appunti...: solo se qui mancano
       if (!fdNostra(k) || k === FD_SK || typeof v !== "string" || /^turno\.(v2|prog)\./.test(k) || [IMP_KEY, INDS_KEY, RFR_KEY].includes(k) || localStorage.getItem(k) != null) return;
       try { localStorage.setItem(k, v); na++; } catch(e) {} }); if (na) try { fdMigra(0); } catch(e) {} }
-    if (!nt && !ns && !ni && !na && !saltati) throw new Error("vuoto");
-    return Promise.all(ops).then(()=>{ msg("Importati: " + nt + " turni programmati, " + ns + " giorni effettivi" + (ni ? ", impostazioni" : "") + (na ? ", " + na + " altri dati (mappa, appunti...): l'app si riavvia" : "") + (saltati ? " (" + saltati + " lasciati com'erano perché più recenti qui)" : "") + "."); meseCache.mese = null; carica($("dd").value); if (na) setTimeout(()=>location.reload(), 2500); });
+    const jm = j.mappa && j.mappa.app === "ferroregistro-mappa" ? j.mappa : null; /* (21/12, Cesare) file con la mappa dentro (pagina Esporta) */
+    if (!nt && !ns && !ni && !na && !saltati) { if (jm) { mpImpChiedi(jm); return; } throw new Error("vuoto"); }
+    return Promise.all(ops).then(()=>{ if (jm) mpImpChiedi(jm); msg("Importati: " + nt + " turni programmati, " + ns + " giorni effettivi" + (ni ? ", impostazioni" : "") + (na ? ", " + na + " altri dati (mappa, appunti...): l'app si riavvia" : "") + (saltati ? " (" + saltati + " lasciati com'erano perché più recenti qui)" : "") + "."); meseCache.mese = null; carica($("dd").value); if (na) setTimeout(()=>location.reload(), 2500); });
   }).catch(()=>msg("File non valido: serve un file dei turni o un file esportato da qui."));
-});
+}
 // (13/12, Cesare) ESPORTA: il tasto chiede cosa esportare. Del turno del giorno scelto: PDF, Excel o JSON; oppure tutti i dati (come prima).
 // PDF ed Excel si generano qui sul telefono, senza librerie esterne e senza rete.
 function condividi(nome, blob, tipo){
@@ -4040,6 +4072,7 @@ function mpTratte(k){
   const out = [];
   mpSeqDi(k).forEach((a, idx)=>{ const mk = a.tipo === "Manovra" ? "man" : a.tipo === "Camminamento" ? "cam" : null, g = mk || gruppo(a.tipo); if (!MP_GR[g] && !mk) return; // (20/12, Cesare) manovre e camminamenti solo se le località sono sulla mappa
     const da = a.da || (idx === 0 ? mpImp().base || "" : ""); // (20/12, Cesare) la prima attività del turno parte dalla base operativa
+    if (mk === "man" && a.manRif && a.manRif.id) { const gk = mpKMappa("manovre").find(x=>x.l.id === a.manRif.id); if (gk) { const sa = mpRisolvi(gk.l.da, gk.l.daRif), sb = mpRisolvi(gk.l.a, gk.l.aRif); if (sa && sb) { out.push({a, idx, g, da:gk.l.da, al:gk.l.a, A:{s:sa, certo:true}, B:{s:sb, certo:true}, V:[], km:gk.km, pts:gk.pts, retta:gk.aria, col:gk.l.col || MP_KIND.manovre.col, ist:mpNomeK(gk.l)}); return; } } } /* (21/12, Cesare) instradamento scelto: il suo percorso */
     if (!da || !a.a) { if (mk) return; if (k) out.push({a, idx, g, da, al:a.a||"", A:null, B:null, km:null, pts:null, retta:g === "auto", vuota:true}); return; } // da disegnare sulla mappa
     if (mpNorm(da) === mpNorm(a.a) && !(a.via && a.via.length)) return;
     const rv = (n, r) => { const s = r && r.id ? mpRisolvi(n, r) : null; return s ? {s, certo:true} : mpTrova(n); };
@@ -4071,9 +4104,10 @@ function mpDisegna(){
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
   const anelli = (L, fill, stroke) => { x.beginPath(); for (const a of L) { for (let i = 0; i < a.length; i += 2) { const px = X(a[i]), py = Y(a[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath(); }
     if (fill) { x.fillStyle = fill; x.fill("evenodd"); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1; x.stroke(); } };
-  if (MP.cont) { anelli(MP.cont.terra, C.s1, C.line); anelli(MP.cont.laghi, C.bg, C.line); }
+  const metro = mpG("con") && !MP.dis, ed = MP.dis ? MP.edStr : null; /* (21/12, Cesare) vista metro della conoscenza linea; strati della mappa di modifica */
+  if (MP.cont) { if (metro) x.globalAlpha = .5; anelli(MP.cont.terra, C.s1, C.line); anelli(MP.cont.laghi, C.bg, C.line); x.globalAlpha = 1; }
   if (mpG("iso") && !MP.iso && MP.isoDati) { const D = MP.isoDati; MP.iso = mpIsoGriglia(D.Rt, D.dn, D.rag); MP.isoDati = null; }
-  if (mpG("iso") && MP.iso && !MP.dis) { const I = MP.iso; // raggio d'azione: una sola immagine già pronta, allargata alla vista
+  if (mpG("iso") && MP.iso && !MP.dis && !metro) { const I = MP.iso; // raggio d'azione: una sola immagine già pronta, allargata alla vista
     x.save(); x.globalAlpha = .85; x.imageSmoothingEnabled = true; x.drawImage(I.cv, X(I.x0), Y(I.y1), I.w*I.cel*V.s, I.h*I.cel*V.s); x.restore(); x.globalAlpha = 1; }
   if (MP.turno && mpVis.tiso && !MP.dis) mpTisoDisegna(x, X, Y, C); // (20/12, Cesare) Mappa turno: raggio d'azione a tempo
   // linee: per classe (principali, secondarie, altre, scartamento ridotto), salta i punti più vicini di 1,5 px
@@ -4081,7 +4115,7 @@ function mpDisegna(){
   // (19/12, Cesare) binari degli scali (+128): sottili, solo da vicino (da ~4 px per km)
   const tipi = [[e=>e.cls & 128, C.mut, 1, zoom > 4 ? null : "no"], [e=>(e.cls & 3) === 0 && !(e.cls & 132), C.ink, zoom > 2 ? 2 : 1.4, null], [e=>(e.cls & 3) === 1 && !(e.cls & 132), C.mut, zoom > 2 ? 1.6 : 1, null],
                 [e=>(e.cls & 3) === 2 && !(e.cls & 132), C.mut, 1, zoom > 8 ? null : "skip"], [e=>(e.cls & 4) && !(e.cls & 128), C.mut, 1.2, [4, 3]]];
-  for (const [f, col, lw, dash] of tipi) { if (dash === "skip" && zoom < 1.2 || dash === "no") continue;
+  for (const [f, col, lw, dash] of tipi) { if (dash === "skip" && zoom < 1.2 || dash === "no" || metro || (ed && !ed.bin)) continue;
     x.beginPath();
     for (const e of R.E) { if (e.x1 < wx0 || e.x0 > wx1 || e.y1 < wy0 || e.y0 > wy1 || (e.cls & 64) || !f(e)) continue;
       let lx = X(R.P[2*e.o]), ly = Y(R.P[2*e.o+1]); x.moveTo(lx, ly);
@@ -4097,7 +4131,7 @@ function mpDisegna(){
   // (20/12, Cesare) raggio d'azione: i km scritti dove ogni binario incrocia un'isolinea, senza sovrapporsi (posto riservato qui, disegnati alla fine sopra a tutto)
   // (20/12, Cesare) la sede operativa resta sempre in primo piano: il suo nome ha il posto per primo, la casa si disegna per ultima
   let sedeE = null; if (MP.base) { const s = MP.base, hx = X(s.x), hy = Y(s.y); x.font = "600 16px " + mpVar("--f-tit"); const tw = x.measureText(s.nome).width; sedeE = [hx, hy, hx + 17, hy - 3]; etich.push([hx - 16, hy - 18, 33 + tw + 4, 24]); }
-  const isoE = []; if (mpG("iso") && MP.iso && !MP.dis) { x.font = fT; let n = 0; etich.push([0, H - 44, 200, 44]); // la scala resta libera
+  const isoE = []; if (mpG("iso") && MP.iso && !MP.dis && !metro) { x.font = fT; let n = 0; etich.push([0, H - 44, 200, 44]); // la scala resta libera
     for (const c of MP.iso.cross) { if (c[0] < wx0 || c[0] > wx1 || c[1] < wy0 || c[1] > wy1) continue; const tx = c[2] + " km", tw = x.measureText(tx).width + 12, bx = X(c[0]) - tw/2, by = Y(c[1]) - 9;
       if (!libero(bx - 12, by - 10, tw + 24, 38)) continue; etich.push([bx - 12, by - 10, tw + 24, 38]); isoE.push([bx, by, tw, tx]); if (++n >= 60) break; } }
   // (20/12, Cesare) linee preferite (casella sulla Mappa), ognuna col suo colore: sotto i percorsi del turno. Toccandone una si vedono i suoi dati.
@@ -4109,8 +4143,9 @@ function mpDisegna(){
   for (const g of LP) if (MP.selL && MP.selL.k === g.k) segL(g, LWL + 5, C.ink);
   if (mpG("con")) { const U = mpUltAuto(); for (const g of LP) { const c = mpConCol(mpUltGruppo(g, U)); if (c === "#000") segL(g, LWL + 2, C.mut); segL(g, LWL, c); } } // (20/12, Cesare) conoscenza linea: colore secondo l'ultima percorrenza
   else for (const g of LP) segL(g, LWL, mpColLinea(g));
+  if (MP.dis) mpEdAltri(x, X, Y, C);
   // (20/12, Cesare) instradamenti di manovra (pieni, tratteggiati se in linea d'aria) e camminamenti (puntini), ognuno con la sua casella
-  for (const [kind, on] of [["manovre", mpVis.man], ["camminamenti", mpVis.cam], ["spostamenti", mpVis.spo]]) if (on && !MP.dis) for (const g of mpKMappa(kind)) {
+  for (const [kind, on] of [["manovre", mpVis.man], ["camminamenti", mpVis.cam], ["spostamenti", mpVis.spo]]) if (on && !MP.dis && !metro) for (const g of mpKTurno(kind)) {
     x.beginPath(); for (let i = 0; i < g.pts.length; i += 2) { const px = X(g.pts[i]), py = Y(g.pts[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.lineCap = "round"; x.lineJoin = "round";
     if (MP.selL && MP.selL.k === g.k) { x.setLineDash([]); x.strokeStyle = C.ink; x.lineWidth = 9; x.stroke(); }
     x.strokeStyle = g.l.col || MP_KIND[kind].col; x.lineWidth = kind === "manovre" ? 4 : 3.5; x.setLineDash(kind === "camminamenti" ? [0.1, 7] : kind === "spostamenti" ? [10, 6] : g.aria ? [8, 5] : []); x.stroke(); x.setLineDash([]);
@@ -4136,13 +4171,16 @@ function mpDisegna(){
     D.punti.forEach((s, i)=>{ x.beginPath(); x.arc(X(s.x), Y(s.y), 9, 0, 7); x.fillStyle = C.acc; x.fill(); x.fillStyle = C.bg; x.font = "700 13px " + mpVar("--f-tit"); x.textAlign = "center"; x.fillText(String(i + 1), X(s.x), Y(s.y) + 4.5); x.textAlign = "start"; });
     D.punti.forEach(s=>scrivi(s, C.acc, false, "600 16px " + mpVar("--f-tit")));
     if (D.tr && D.tr.length) { const er = mpVar("--err"); for (const s of D.tr) { x.beginPath(); x.arc(X(s.x), Y(s.y), 13, 0, 7); x.lineWidth = 3; x.strokeStyle = er; x.stroke(); } } }
+  if (MP.dis) mpEdDisegna(x, X, Y, C);
   for (const s of fermi) { x.beginPath(); x.arc(X(s.x), Y(s.y), 5, 0, 7); x.fillStyle = C.ink; x.fill(); x.lineWidth = 2; x.strokeStyle = C.bg; x.stroke(); }
   for (const s of fermi) scrivi(s, C.ink, false, "600 16px " + mpVar("--f-tit")); // nomi delle località del turno per primi (senza sovrapporsi)
   // (19/12, Cesare) località preferite: pallino blu; base operativa: casetta gialla. I loro nomi vengono subito dopo quelli del turno.
   const soloL = LP.length ? LP.staz : null; // (20/12, Cesare) con le linee preferite si vedono solo le località delle linee
-  const blu = mpVar("--c-treno"), pref = R.S.filter(s=>MP.pref.has(s.nome) && s !== MP.base && (!soloL || soloL.has(s)) && s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
+  const nodi = metro ? mpNodiMetro(LP) : [], nodiS = new Set(nodi.map(n=>n.s).filter(Boolean)); /* (21/12, Cesare) dove le linee si uniscono o si separano */
+  const blu = mpVar("--c-treno"), pref = R.S.filter(s=>MP.pref.has(s.nome) && s !== MP.base && !nodiS.has(s) && (!soloL || soloL.has(s)) && s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
   for (const s of pref) { x.beginPath(); x.arc(X(s.x), Y(s.y), 6, 0, 7); x.fillStyle = blu; x.fill(); x.lineWidth = 2; x.strokeStyle = C.ink; x.stroke(); }
   for (const s of pref) if (!fermi.has(s)) scrivi(s, C.ink, false, "600 16px " + mpVar("--f-tit"));
+  if (metro) { for (const n of nodi) mpCapsula(x, X(n.x), Y(n.y), n.ang, n.n, C); for (const n of nodi) if (n.s) scrivi({x:n.x, y:n.y, nome:n.s.nome}, C.ink, false, "600 16px " + mpVar("--f-tit"), 12); }
   if (MP.sel && !fermi.has(MP.sel)) { const s = MP.sel; x.beginPath(); x.arc(X(s.x), Y(s.y), 6, 0, 7); x.fillStyle = C.acc; x.fill(); scrivi(s, C.acc, true, "600 16px " + mpVar("--f-tit")); }
   // GPS: punto giallo sulla linea più vicina, cerchio della precisione
   if (MP.gps) { const g = MP.gps, gx = X(g.ag ? g.ag.x : g.x), gy = Y(g.ag ? g.ag.y : g.y), rr = g.acc / Math.cos(g.lat*Math.PI/180) * V.s;
@@ -4152,14 +4190,15 @@ function mpDisegna(){
   // (19/12, Cesare) gli scali contano come le stazioni: quadratino invece del tondo, nome alle stesse distanze
   const scalo = s => s.t === 2 || s.t === 4, primo = s => s.t === 0 || scalo(s);
   const punto = (s, r, col) => { x.fillStyle = col; x.beginPath(); if (scalo(s)) x.rect(X(s.x) - r, Y(s.y) - r, 2*r, 2*r); else x.arc(X(s.x), Y(s.y), r, 0, 7); x.fill(); };
-  if (mpVis.poi) for (const s of R.S) if (s.poi && s !== MP.base && s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1) { // punti aggiunti da te: pittogramma del tipo, sempre col nome
+  if ((ed ? ed.poi : mpVis.poi) && !metro) for (const s of R.S) if (s.poi && s !== MP.base && s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1) { // punti aggiunti da te: pittogramma del tipo, sempre col nome
     const pc = mpPoiCol(s.t); mpPitto(x, X(s.x), Y(s.y), s.t, pc, C.bg); if (!fermi.has(s) && s !== MP.sel) scrivi(s.t === 9 && s.num != null && s.num !== "" ? {x:s.x, y:s.y, nome:"s.b." + s.num} : s, pc, false, null, 16); } // (20/12, Cesare) i segnali bassi si leggono "s.b.<numero>"
+  mpMirino(x, X, Y, W, H, C); /* (21/12, Cesare) mirino con aggancio */
   if (MP.poiNuovo) { const px = X(MP.poiNuovo.x), py = Y(MP.poiNuovo.y); x.beginPath(); x.moveTo(px, py - 9); x.lineTo(px + 9, py); x.lineTo(px, py + 9); x.lineTo(px - 9, py); x.closePath(); x.fillStyle = C.acc; x.fill(); x.lineWidth = 2; x.strokeStyle = C.bg; x.stroke(); }
-  if (soloL) { for (const s of vis) punto(s, primo(s) ? 3 : 2.2, C.ink); const ord = vis.slice().sort((a, b)=>(primo(b) - primo(a)) || a.nome.length - b.nome.length);
+  if (metro || (ed && !ed.staz)) {} else if (soloL) { for (const s of vis) punto(s, primo(s) ? 3 : 2.2, C.ink); const ord = vis.slice().sort((a, b)=>(primo(b) - primo(a)) || a.nome.length - b.nome.length);
     for (const s of ord) if (!fermi.has(s) && s !== MP.sel) scrivi(s, primo(s) ? C.ink : C.mut); }
   else if (zoom > 6) { for (const s of vis) punto(s, primo(s) ? 2.6 : 1.8, primo(s) ? C.ink : C.mut); }
   else if (zoom > 1.5) { for (const s of vis) if (primo(s)) punto(s, 1.8, C.ink); }
-  if (zoom > 1.2 && !soloL) { const rango = s => scalo(s) ? 0 : s.t === 0 ? 1 : 2, ord = vis.slice().sort((a, b)=>rango(a) - rango(b) || a.nome.length - b.nome.length); let n = 0; // scali per primi: sono i posti dei turni merci
+  if (zoom > 1.2 && !soloL && !metro && !(ed && !ed.staz)) { const rango = s => scalo(s) ? 0 : s.t === 0 ? 1 : 2, ord = vis.slice().sort((a, b)=>rango(a) - rango(b) || a.nome.length - b.nome.length); let n = 0; // scali per primi: sono i posti dei turni merci
     for (const s of ord) { if (fermi.has(s) || s === MP.sel) continue; if (!primo(s) && zoom < 12) continue; if (scrivi(s, primo(s) ? C.ink : C.mut) && ++n > 160) break; } }
   if (sedeE) { const [hx, hy, px, py] = sedeE, nm = MP.base.nome; mpSede(x, hx, hy, C.acc, C.bg); x.font = "600 16px " + mpVar("--f-tit"); x.lineWidth = 3; x.strokeStyle = C.bg; x.strokeText(nm, px, py); x.fillStyle = C.acc; x.fillText(nm, px, py); }
   if (isoE.length) { const ca = mpVar("--c-acc"); x.font = fT; x.lineWidth = 1; x.textAlign = "center";
@@ -4175,27 +4214,34 @@ let mpRaf = 0; const mpRidisegna = () => { if (!mpRaf) mpRaf = requestAnimationF
 
 // --- gesti: trascina, pizzica, rotellina, doppio tocco; un tocco su una stazione la mostra ---
 function mpGesti(cv){
-  const P = new Map(); let ini = null, mosso = false, ultimo = 0, lpT = 0, lungo = false;
+  const P = new Map(); let ini = null, mosso = false, ultimo = 0, lpT = 0, lungo = false, drag = -1, d0 = null;
   const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const zoomA = (f, sx, sy) => { const V = MP.vista, W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s;
-    V.s = Math.max(2e-5, Math.min(0.5, V.s * f)); V.cx = wx - (sx - W/2)/V.s; V.cy = wy + (sy - H/2)/V.s; mpRidisegna(); };
+    V.s = Math.max(2e-5, Math.min(MP_ZMAX, V.s * f)); V.cx = wx - (sx - W/2)/V.s; V.cy = wy + (sy - H/2)/V.s; mpRidisegna(); };
   cv.addEventListener("pointerdown", e=>{ cv.setPointerCapture(e.pointerId); P.set(e.pointerId, pt(e)); mosso = false; lungo = false; clearTimeout(lpT);
-    if (P.size === 1) { const p0 = pt(e); lpT = setTimeout(()=>{ if (!mosso && P.size === 1 && !MP.dis) { lungo = true; mpPoiInizia(p0[0], p0[1]); } }, 600); } // tenendo premuto: nuovo punto
+    if (P.size === 1) { const p0 = pt(e); d0 = p0; drag = MP.dis && (MP.dis.tool || "perc") === "perc" && !MP.poiNuovo ? mpEdManiglia(p0[0], p0[1]) : -1; /* (21/12, Cesare) maniglie del percorso */
+      lpT = setTimeout(()=>{ if (mosso || P.size !== 1) return; if (MP.dis) { if (drag >= 0) { lungo = true; mpEdTogli(drag); drag = -1; } return; } if (MP.poiNuovo) return; lungo = true; mpPoiInizia(p0[0], p0[1]); }, 600); } // tenendo premuto: nuovo punto
     ini = P.size === 2 ? (()=>{ const [a, b] = [...P.values()]; return {d:Math.hypot(a[0]-b[0], a[1]-b[1]), m:[(a[0]+b[0])/2, (a[1]+b[1])/2]}; })() : null; });
   cv.addEventListener("pointermove", e=>{ if (!P.has(e.pointerId)) return; const prima = P.get(e.pointerId), ora = pt(e); P.set(e.pointerId, ora);
+    if (P.size === 1 && drag >= 0 && MP.dis) { if (Math.abs(ora[0] - d0[0]) + Math.abs(ora[1] - d0[1]) > 4) { mosso = true; clearTimeout(lpT); } if (mosso) { MP.dis.drag = {i:drag, sx:ora[0], sy:ora[1]}; mpRidisegna(); } return; }
     if (P.size === 1) { const dx = ora[0] - prima[0], dy = ora[1] - prima[1]; if (Math.abs(dx) + Math.abs(dy) > 0) { if (Math.abs(dx) + Math.abs(dy) > 2) { mosso = true; clearTimeout(lpT); } MP.vista.cx -= dx/MP.vista.s; MP.vista.cy += dy/MP.vista.s; mpRidisegna(); } }
     else if (P.size === 2 && ini) { const [a, b] = [...P.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]), m = [(a[0]+b[0])/2, (a[1]+b[1])/2]; mosso = true; clearTimeout(lpT);
       MP.vista.cx -= (m[0] - ini.m[0])/MP.vista.s; MP.vista.cy += (m[1] - ini.m[1])/MP.vista.s; zoomA(d/ini.d, m[0], m[1]); ini = {d, m}; } });
-  const su = e => { if (!P.has(e.pointerId)) return; const p = P.get(e.pointerId); P.delete(e.pointerId); if (P.size < 2) ini = null; clearTimeout(lpT); if (lungo) { lungo = false; return; }
+  const su = e => { if (!P.has(e.pointerId)) return; const p = P.get(e.pointerId); P.delete(e.pointerId); if (P.size < 2) ini = null; clearTimeout(lpT); if (lungo) { lungo = false; drag = -1; return; }
+    if (drag >= 0) { const i = drag; drag = -1; if (mosso && MP.dis) { mpEdMolla(i, p[0], p[1]); return; } if (MP.dis) MP.dis.drag = null; }
     if (!mosso && P.size === 0) { const ora = Date.now(); if (ora - ultimo < 300) { zoomA(2, p[0], p[1]); ultimo = 0; return; } ultimo = ora; mpTocco(p[0], p[1]); } };
-  cv.addEventListener("pointerup", su); cv.addEventListener("pointercancel", e=>{ P.delete(e.pointerId); ini = null; });
+  cv.addEventListener("pointerup", su); cv.addEventListener("pointercancel", e=>{ P.delete(e.pointerId); ini = null; drag = -1; if (MP.dis) MP.dis.drag = null; });
   cv.addEventListener("wheel", e=>{ e.preventDefault(); const p = pt(e); zoomA(Math.exp(-e.deltaY/300), p[0], p[1]); }, {passive:false});
 }
 function mpTocco(sx, sy){ const cv = $("mpCv"), V = MP.vista, W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s;
   if (MP.poiNuovo) return;
   let best = null, bd = 22/V.s; for (const s of MP.rete.S) { const d = Math.hypot(s.x - wx, s.y - wy); if (d < bd) { bd = d; best = s; } }
-  if (MP.dis && MP.dis.linea) { if (best) mpLineaTocca(best); return; }
-  if (MP.dis) { if (best && MP.dis.punti[MP.dis.punti.length - 1] !== best) { MP.dis.punti.push(best); mpDisCalcola(); } return; }
+  if (MP.dis) { const D = MP.dis, tl = D.tool || "perc"; /* (21/12, Cesare) mappa di modifica: strumenti */
+    if (tl === "rig") { const g = mpAggancia(wx, wy, 16/V.s); D.rig = D.rig && D.rig.length === 1 ? [D.rig[0], g] : [g]; mpDisTesto(); mpRidisegna(); return; }
+    if (tl === "sposta") { let b = null, bd = 22/V.s; for (const s of MP.rete.S) if (s.poi) { const d = Math.hypot(s.x - wx, s.y - wy); if (d < bd) { bd = d; b = s; } }
+      if (b) { MP.poiNuovo = {x:b.x, y:b.y, mod:b, mir:true}; V.cx = b.x; V.cy = b.y; V.s = Math.max(V.s, 0.5); mpInfo(); mpRidisegna(); setTimeout(()=>$("mpSel").scrollIntoView({block:"nearest", behavior:"smooth"}), 60); } else msg("Tocca uno dei tuoi punti per spostarlo."); return; }
+    if (D.linea) { if (best) mpLineaTocca(best); return; }
+    if (best && D.punti[D.punti.length - 1] !== best) { mpEdPush(); D.punti.push(best); mpDisCalcola(); } return; }
   const lin = (mpG("lin") || mpG("con")) && !(best && (MP.pref.has(best.nome) || best === MP.base) && bd*V.s <= 12) ? mpLineaVicina(wx, wy, 14/V.s) : null; // sulla linea vince la linea, tranne le località preferite
   const kk = !lin && !(best && (MP.pref.has(best.nome) || best === MP.base || best.poi) && bd*V.s <= 12) ? mpKVicina(wx, wy, 14/V.s) : null; // instradamenti di manovra e camminamenti
   if (lin) { MP.sel = null; MP.selL = {k:lin.k}; } else if (kk) { MP.sel = null; MP.selL = {k:kk.k, kind:kk.kind}; } else { MP.sel = best; MP.selL = null; } mpInfo(); mpRidisegna(); }
@@ -4203,7 +4249,7 @@ const MP_TIPO = ["Stazione", "Fermata", "Scalo", "Posto di servizio", "Stazione 
 function mpPoiTutte(){ if (!MP.tutte) return; MP.tutte = MP.tutte.filter(s=>!s.poi).concat((mpImp().poi || []).map(p=>({nome:p.nome, t:p.t, alias:[], k:mpNorm(p.nome), ka:[], q:null, poi:true}))); }
 // (20/12, Cesare) punti aggiunti a mano sulla mappa (località generica, stazione, fermata, scalo, fascio, ufficio, deposito loc): si tiene premuto sulla mappa dove metterlo.
 // Può diventare la base operativa: la vecchia base resta una località come le altre.
-function mpPoiInizia(sx, sy){ const cv = $("mpCv"), V = MP.vista, W = cv.clientWidth, H = cv.clientHeight; MP.poiNuovo = {x:V.cx + (sx - W/2)/V.s, y:V.cy - (sy - H/2)/V.s}; MP.sel = null; MP.selL = null;
+function mpPoiInizia(sx, sy){ const cv = $("mpCv"), V = MP.vista, W = cv.clientWidth, H = cv.clientHeight; const px = V.cx + (sx - W/2)/V.s, py = V.cy - (sy - H/2)/V.s; MP.poiNuovo = {x:px, y:py, mir:true}; V.cx = px; V.cy = py; V.s = Math.max(V.s, 0.5); MP.sel = null; MP.selL = null; /* (21/12, Cesare) il punto va sotto il mirino al centro */
   try { navigator.vibrate && navigator.vibrate(30); } catch(e) {} mpInfo(); mpRidisegna(); setTimeout(()=>$("mpSel").scrollIntoView({block:"nearest", behavior:"smooth"}), 60); }
 // (20/12, Cesare) pittogrammi dei punti: deposito loc = locomotiva, fascio = segnale ferroviario, ufficio = casetta quadrata, sede = sagoma dell'edificio principale
 const MP_PITTO = {
@@ -4233,30 +4279,35 @@ function mpInfoPoi(el){ el.hidden = false; el.textContent = ""; const P = MP.poi
   const nu = document.createElement("input"); nu.id = "mpPoiNum"; nu.inputMode = "numeric"; nu.maxLength = 8; nu.placeholder = "Numero del segnale"; nu.setAttribute("aria-label", "Numero del segnale basso"); nu.value = P.bz ? P.bz.u : M && M.num != null ? M.num : "";
   const sb = () => { nu.hidden = +ti.value !== 9; if (+ti.value === 9) { const m = /^([^-\s]*-)/.exec(nm.value); nm.value = (m ? m[1] : pre) + "s.b." + nu.value.trim(); } };
   ti.addEventListener("change", sb); nu.addEventListener("input", sb); nu.hidden = +ti.value !== 9;
-  const bz = () => { P.bz = {n:nm.value, t:ti.value, u:nu.value}; }; nm.addEventListener("input", bz); ti.addEventListener("change", bz); nu.addEventListener("input", bz);
+  const bz = () => { P.bz = Object.assign(P.bz || {}, {n:nm.value, t:ti.value, u:nu.value}); }; nm.addEventListener("input", bz); ti.addEventListener("change", bz); nu.addEventListener("input", bz);
   f.append(nm, ti, nu); el.append(f);
+  { const ag = document.createElement("p"); ag.className = "mpAgT"; ag.id = "mpAgT"; ag.setAttribute("role", "status"); ag.textContent = "Sposta la mappa sotto il mirino."; el.append(ag); } /* (21/12, Cesare) mirino e aggancio */
+  const lw = document.createElement("div"), li = document.createElement("input"); lw.className = "mpPoiF"; li.id = "mpPoiL"; li.autocomplete = "off"; li.placeholder = "Località"; li.setAttribute("aria-label", "Località del punto");
+  { const pm = M ? (mpImp().poi || []).find(p=>(M.pid && p.id === M.pid) || p.nome === M.nome) : null; const lp = mpLocPref(P.x, P.y); li.value = P.bz && P.bz.l != null ? P.bz.l : pm && pm.loc ? pm.loc : lp ? lp.nome : ""; }
+  li.addEventListener("input", ()=>{ bz(); P.bz.l = li.value; }); lw.append(li); el.append(lw); mpSuggSotto(li, lw, v=>{ bz(); P.bz.l = v; }); /* (21/12, Cesare) località del punto: la più vicina, si può cambiare */
   const bl = document.createElement("label"); bl.className = "mpPoiB"; const bc = document.createElement("input"); bc.type = "checkbox"; bc.id = "mpPoiB"; bc.checked = !!(M && MP.base === M); bl.append(bc, " È la base operativa" + (MP.base && MP.base !== M ? " (al posto di " + MP.base.nome + ")" : "")); el.append(bl);
   const ok = document.createElement("button"); ok.type = "button"; ok.className = "sm go"; ok.textContent = "Salva";
   ok.addEventListener("click", ()=>{ const n = nm.value.trim(), t = +ti.value, num = nu.value.trim(); if (!n || n === pre.trim()) { msg("Scrivi il nome del punto."); nm.focus(); return; }
     if (t === 9 && !num) { msg("Scrivi il numero del segnale basso."); nu.focus(); return; }
     if (MP.rete.S.some(s=>s !== M && s.k === mpNorm(n))) { msg("C'è già una località con questo nome."); nm.focus(); return; }
+    const lv = li.value.trim(), lc = lv ? (mpNomeEsatto(lv) || lv) : "";
     const o = mpImp(), sg = /^([^-\s]+)-./.exec(n); if (sg && loc && sg[1] !== mpSigla(loc.nome, o)) (o.sigle || (o.sigle = {}))[loc.nome] = sg[1]; // la sigla cambiata a mano resta per quella località
     let s;
-    if (M) { const p = (o.poi || []).find(p=>(M.pid && p.id === M.pid) || p.nome === M.nome); if (p) { p.nome = n; p.t = t; if (t === 9) p.num = num; else delete p.num; } mpRinomina(o, M.nome, n); mpSalvaImpL(o);
+    if (M) { const p = (o.poi || []).find(p=>(M.pid && p.id === M.pid) || p.nome === M.nome); if (p) { p.nome = n; p.t = t; if (t === 9) p.num = num; else delete p.num; if (lc) p.loc = lc; else delete p.loc; if (Math.hypot(P.x - M.x, P.y - M.y) > 0.3) { p.x = Math.round(P.x); p.y = Math.round(P.y); Object.assign(p, mpGeo(P.x, P.y)); M.x = p.x; M.y = p.y; MP.perc.clear(); } } mpRinomina(o, M.nome, n); mpSalvaImpL(o);
       s = M; s.nome = n; s.k = mpNorm(n); s.t = t; s.num = t === 9 ? num : undefined; }
-    else { const p = {id:fdId("p"), nome:n, t, ...mpGeo(P.x, P.y), x:Math.round(P.x), y:Math.round(P.y), ...(t === 9 ? {num} : {})}; o.poi = (o.poi || []).concat(p); mpSalvaImpL(o);
+    else { const p = {id:fdId("p"), nome:n, t, ...mpGeo(P.x, P.y), x:Math.round(P.x), y:Math.round(P.y), ...(t === 9 ? {num} : {}), ...(lc ? {loc:lc} : {})}; o.poi = (o.poi || []).concat(p); mpSalvaImpL(o);
       s = {i:MP.rete.S.length, nome:n, x:p.x, y:p.y, t, alias:[], k:mpNorm(n), ka:[], poi:true, num:p.num, pid:p.id}; MP.rete.S.push(s); }
     mpPoiTutte(); MP.linP = null; MP.kP = null; MP.pref = new Set(mpImp().pref); MP.poiNuovo = null; MP.sel = s; if (!mpVis.poi) { mpVis.poi = true; try { localStorage.setItem(MP_VISK, JSON.stringify(mpVis)); } catch(e) {} mpOpzioni(); }
     if (bc.checked && MP.base !== s) { const o2 = mpImp(); o2.base = n; o2.pref = [n, ...o2.pref.filter(x=>x !== n)]; mpSalvaImpL(o2); mpRicarica(); renderMappa(); msg(n + " è la nuova base operativa."); return; }
     mpInfo(); mpRidisegna(); msg((M ? "Punto aggiornato: " : "Punto aggiunto: ") + n + "."); });
   az.append(no, ok); el.append(az); setTimeout(()=>{ nm.focus(); nm.setSelectionRange(nm.value.length, nm.value.length); }, 50); }
-function mpInfo(){ const el = $("mpSel"); if (!el) return; if (MP.poiNuovo && !MP.dis) { mpInfoPoi(el); return; } if (MP.selL && !MP.sel && !MP.dis) { if (MP.selL.kind) mpInfoK(el); else mpInfoLinea(el); return; } const s = MP.sel; el.hidden = !s; if (!s) return;
+function mpInfo(){ const el = $("mpSel"); if (!el) return; if (MP.poiNuovo) { mpInfoPoi(el); return; } if (MP.selL && !MP.sel && !MP.dis) { if (MP.selL.kind) mpInfoK(el); else mpInfoLinea(el); return; } const s = MP.sel; el.hidden = !s; if (!s) return;
   el.textContent = ""; const b = document.createElement("b"); b.textContent = s.nome; const t = document.createElement("small"); t.textContent = MP_TIPO[s.t] + (s.t === 9 && s.num ? " n. " + s.num : "") + (s.alias.length ? " · " + s.alias.join(", ") : ""); el.append(b, t);
   const az = document.createElement("div"), pr = MP.pref.has(s.nome); az.className = "mpSelB";
   const bp = document.createElement("button"); bp.type = "button"; bp.className = "sm"; bp.textContent = pr ? "Togli dalle preferite" : "Aggiungi alle preferite";
   bp.addEventListener("click", ()=>{ const o = mpImp(); o.pref = pr ? o.pref.filter(n=>n !== s.nome) : o.pref.concat(s.nome); mpSalvaImpL(o); MP.pref = new Set(o.pref); mpInfo(); mpRidisegna(); });
   az.append(bp);
-  if (s.poi) { const bm = document.createElement("button"); bm.type = "button"; bm.className = "sm"; bm.textContent = "Modifica il punto"; bm.addEventListener("click", ()=>{ MP.poiNuovo = {x:s.x, y:s.y, mod:s}; MP.sel = null; mpInfo(); mpRidisegna(); }); az.append(bm); }
+  if (s.poi) { const bm = document.createElement("button"); bm.type = "button"; bm.className = "sm"; bm.textContent = "Modifica il punto"; bm.addEventListener("click", ()=>{ MP.poiNuovo = {x:s.x, y:s.y, mod:s, mir:true}; const V = MP.vista; V.cx = s.x; V.cy = s.y; V.s = Math.max(V.s, 0.5); MP.sel = null; mpInfo(); mpRidisegna(); }); az.append(bm); }
   if (s.poi) { const bx = document.createElement("button"); bx.type = "button"; bx.className = "sm"; bx.textContent = "Elimina il punto";
     const usi = mpUsiPunto(s), ut = usi.length ? "Lo usano " + usi.join(", ") + ": resteranno da sistemare. Tocca ancora" : "Tocca ancora per eliminarlo";
     bx.addEventListener("click", ()=>{ if (!doppio(bx, ut)) return; const o = mpImp(); o.poi = (o.poi || []).filter(p=>p.nome !== s.nome); o.pref = o.pref.filter(n=>n !== s.nome); const eraB = o.base === s.nome; if (eraB) o.base = ""; mpSalvaImpL(o); if (eraB) { mpRicarica(); renderMappa(); return; }
@@ -4350,7 +4401,7 @@ function renderMappa(){
     if (!T.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = giornoInfo(g) ? "In questo turno non ci sono tratte da una località a un'altra (treno, scorta, vettura, auto, manovre e camminamenti sulla mappa)." : "Nessun turno in questo giorno."; L.append(p); }
     for (const t of T) { const r = document.createElement("div"); r.className = "mpR";
       const i = document.createElement("i"); i.style.background = mpCss(t.col || MP_GR[t.g]); if (t.retta) i.className = "tr";
-      const tx = document.createElement("div"); const n = document.createElement("b"); n.textContent = t.a.tipo + (t.a.treno ? " " + t.a.treno : "");
+      const tx = document.createElement("div"); const n = document.createElement("b"); n.textContent = t.a.tipo + (t.a.treno ? " " + t.a.treno : "") + (t.ist ? " · " + t.ist : "");
       const sm = document.createElement("small");
       if (t.vuota) sm.append("Località non scritte"); else { sm.append(mpLuogo(t.da, t.A)); for (let j = 0; j < (t.a.via || []).length; j++) sm.append(" → ", mpLuogo(t.a.via[j], t.V[j])); sm.append(" → ", mpLuogo(t.al, t.B)); }
       const dz = document.createElement("button"); dz.type = "button"; dz.className = "mpDz"; dz.textContent = t.vuota ? "Disegna sulla mappa" : "Ridisegna sulla mappa"; dz.addEventListener("click", ()=>mpDisInizia(t));
@@ -4372,8 +4423,8 @@ function mpLuogo(testo, m){ const b = document.createElement("button"); b.type =
   b.title = m ? (m.certo ? "" : "Scelta automatica: tocca per correggere") : "Non trovata: tocca per sceglierla"; b.addEventListener("click", ()=>mpScegli(testo)); return b; }
 // (19/12, Cesare) ITINERARIO DISEGNATO: tocchi partenza, passaggi e arrivo; tra un tocco e l'altro si seguono i binari.
 // Fatto → Da, A e i passaggi (a.via, nomi esatti della mappa) vanno nell'attività, sul turno salvato o sul programmato.
-function mpDisInizia(t){ $("mpDbP").hidden = true; MP.dis = {k:MP.giorno, idx:t.idx, g:t.g, retta:t.retta, nome:t.a.tipo + (t.a.treno ? " " + t.a.treno : ""), punti:[], perc:null}; MP.sel = null; mpInfo();
-  $("mpDb").hidden = false; mpDisTesto(); $("mpW").scrollIntoView({behavior:"smooth", block:"center"}); mpRidisegna(); }
+function mpDisInizia(t){ $("mpDbP").hidden = true; MP.dis = {k:MP.giorno, idx:t.idx, g:t.g, retta:t.retta, nome:"Ridisegna · " + t.a.tipo + (t.a.treno ? " " + t.a.treno : ""), punti:t.A && t.B && !t.vuota && !t.ist ? [t.A.s, ...(t.V || []).filter(Boolean).map(v=>v.s), t.B.s] : [], perc:null, st:[], rs:[]}; MP.sel = null; MP.poiNuovo = null; mpInfo();
+  $("mpDb").hidden = false; if (MP.dis.punti.length >= 2) mpDisCalcola(); mpDisTesto(); $("mpW").scrollIntoView({behavior:"smooth", block:"center"}); mpRidisegna(); }
 function mpDisCalcola(){ const D = MP.dis, P = D.punti;
   if (P.length < 2) D.perc = null;
   else if (D.retta || (D.linea && D.linea.kind === "manovre" && !mpTrattaPunti(P))) { /* (20/12, Cesare) le manovre vanno in linea d'aria se non c'è un percorso */ let km = 0, pts = []; for (let i = 1; i < P.length; i++) { km += Math.hypot(P[i].x - P[i-1].x, P[i].y - P[i-1].y) * Math.cos(mpLat((P[i].y + P[i-1].y)/2)*Math.PI/180) / 1000; pts.push(P[i-1].x, P[i-1].y, P[i].x, P[i].y); } D.perc = {km, pts}; }
@@ -4385,8 +4436,11 @@ function mpDisTesto(){ const D = MP.dis, P = D.punti, el = $("mpDbT"); el.textCo
   if (D.linea) sm.textContent = (D.perc ? P.map(s=>s.nome).join(" → ") + " · " + mpKm(D.perc.km) : "Tra queste stazioni non ci sono binari: togli l'ultima.") + (D.trOn ? ". Tratto della prestazione: tocca " + (D.tr.length ? "l'altro estremo." : "il primo estremo sul percorso.") : ". Tocca una stazione per far passare la linea da lì, toccala di nuovo per toglierla." + (D.linea.kind === "linee" ? " Prestazione: " + (D.tr.length === 2 ? "tratto " + D.tr[0].nome + " – " + D.tr[1].nome : "tutta la linea") + "." : ""));
   if (D.linea) { const bp = $("mpDbP"); bp.textContent = D.trOn ? "Tutta la linea" : "Segna il tratto"; }
   else sm.textContent = !P.length ? "Tocca sulla mappa la stazione di partenza." : P.length === 1 ? (D.linea ? "Tocca le stazioni da cui passa la linea, poi l'arrivo: " + D.linea.a + "." : "Ora tocca le stazioni da cui passi, poi l'arrivo.") : P.map(s=>s.nome).join(" → ") + (D.perc ? " · " + mpKm(D.perc.km) : " · tra queste stazioni non ci sono binari") + (D.linea && P[P.length-1].nome !== D.linea.a ? " · finisci su " + D.linea.a : "");
-  el.append(sm); $("mpDbU").disabled = D.linea ? P.length <= 2 : !P.length; $("mpDbF").disabled = P.length < 2 || !D.perc || (!!D.linea && (P[0].nome !== D.linea.da || P[P.length-1].nome !== D.linea.a)); }
-function mpDisChiudi(){ MP.dis = null; $("mpDb").hidden = true; mpRidisegna(); }
+  if (D.tool === "rig") sm.textContent = D.rig && D.rig.length === 2 ? "Righello: " + mpRigTesto(D.rig) + ". Tocca ancora per misurare un'altra distanza." : "Righello: tocca " + (D.rig && D.rig.length ? "il secondo punto." : "il primo punto (si aggancia a stazioni, punti e binari).");
+  else if (D.tool === "sposta") sm.textContent = "Sposta: tocca uno dei tuoi punti, poi muovi la mappa sotto il mirino e salva.";
+  else if (P.length >= 2 && !D.trOn) sm.textContent += " Trascina un passaggio per spostarlo, tienilo premuto per toglierlo.";
+  el.append(sm); $("mpDbF").disabled = P.length < 2 || !D.perc || (!!D.linea && (P[0].nome !== D.linea.da || P[P.length-1].nome !== D.linea.a)); mpEdBarra(); }
+function mpDisChiudi(){ MP.dis = null; MP.poiNuovo = null; $("mpDb").hidden = true; try { mpOpzioni(); mpInfo(); } catch(e) {} mpRidisegna(); }
 function mpAttAgg(k, idx, metti){ const F = mpFonte(k); // cambia un'attività del turno (salvato o programmato)
   if (F.f === "s") { metti(F.seq[idx]); if (S && F.d === S) salva(); else try { localStorage.setItem(KEY(k), JSON.stringify(F.d)); } catch(e) {} }
   else if (F.d && F.d.attivita && F.d.attivita[idx]) { metti(F.d.attivita[idx]); try { localStorage.setItem(KEYP(k), JSON.stringify(F.d)); } catch(e) {} if (S && S.data === k && S.seq && S.seq[idx]) { metti(S.seq[idx]); salva(); } } }
@@ -4411,7 +4465,7 @@ function mpCerca(){ const q = $("mpQ").value, L = $("mpQL"); L.textContent = "";
     b.addEventListener("click", ()=>{ MP.sel = s; $("mpQ").value = ""; L.hidden = true; const V = MP.vista; V.cx = s.x; V.cy = s.y; V.s = Math.max(V.s, 0.02); mpInfo(); mpRidisegna(); }); L.append(b); } }
 {
   const cv = $("mpCv"); mpGesti(cv);
-  $("mpPiu").addEventListener("click", ()=>{ MP.vista.s = Math.min(0.5, MP.vista.s*2); mpRidisegna(); });
+  $("mpPiu").addEventListener("click", ()=>{ MP.vista.s = Math.min(MP_ZMAX, MP.vista.s*2); mpRidisegna(); });
   $("mpMeno").addEventListener("click", ()=>{ MP.vista.s = Math.max(2e-5, MP.vista.s/2); mpRidisegna(); });
   $("mpTut").addEventListener("click", ()=>{ const b = mpBoxTratte(MP.tratte || []); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } });
   $("mpGps").addEventListener("click", ()=>{ if (MP.gpsId != null) { mpGpsFerma(); MP.gps = null; mpGpsTesto(); mpRidisegna(); } else mpGpsAvvia(); });
@@ -4419,10 +4473,9 @@ function mpCerca(){ const q = $("mpQ").value, L = $("mpQL"); L.textContent = "";
   $("tR").addEventListener("click", ()=>{ if (MP.turno) { MP.turno = null; MP.vista = null; MP.sel = null; if (MP.dis) mpDisChiudi(); } if (location.hash === "#mappa") renderMappa(); }); // dalla barra: mappa generale
   $("mpCtl").addEventListener("click", ()=>{ const l = $("mpCtlL"); l.hidden = !l.hidden; $("mpCtl").setAttribute("aria-expanded", String(!l.hidden)); });
   $("mpQ").addEventListener("input", mpCerca);
-  $("mpDbP").addEventListener("click", ()=>{ const D = MP.dis; if (!D || !D.linea) return; if (D.trOn) { D.trOn = false; D.tr = []; } else { D.trOn = true; D.tr = []; } mpDisTesto(); mpRidisegna(); });
-  $("mpDbU").addEventListener("click", ()=>{ const D = MP.dis; if (!D) return;
-    if (D.linea) { if (D.punti.length <= 2) return; const s = D.agg.pop() || D.punti[D.punti.length - 2]; D.punti.splice(D.punti.indexOf(s), 1); } else D.punti.pop(); mpDisCalcola(); });
-  $("mpDbX").addEventListener("click", ()=>{ if (MP.dis && MP.dis.linea) mpLineaTorna(MP.dis.linea.i, MP.dis.linea.kind); else mpDisChiudi(); });
+  $("mpDbP").addEventListener("click", ()=>{ const D = MP.dis; if (!D || !D.linea) return; mpEdPush(); D.tool = "perc"; D.rig = null; if (D.trOn) { D.trOn = false; D.tr = []; } else { D.trOn = true; D.tr = []; } mpDisTesto(); mpRidisegna(); });
+  $("mpDbU").addEventListener("click", ()=>mpEdRipri("st", "rs")); $("mpDbR").addEventListener("click", ()=>mpEdRipri("rs", "st")); /* (21/12, Cesare) Annulla e Ripeti a più passi */
+  $("mpDbX").addEventListener("click", ()=>{ if (MP.dis && MP.dis.mod && !doppio($("mpDbX"), "Tocca ancora: esci senza salvare")) return; if (MP.dis && MP.dis.linea) mpLineaTorna(MP.dis.linea.i, MP.dis.linea.kind); else mpDisChiudi(); });
   $("mpDbF").addEventListener("click", mpDisSalva);
   window.addEventListener("hashchange", ()=>{ if (location.hash !== "#mappa" && MP.dis) mpDisChiudi(); });
   $("mpDQ").addEventListener("input", mpLista);
@@ -4685,24 +4738,25 @@ function mpLineeOk(B){ // controlla e pulisce le linee prima di salvare: testo d
 function mpLineaDisegna(li, kind){ const KK = kind || "linee", B = bozzaMap, l = B && (B[KK] || [])[li]; if (!l) return; const da = l.da, a = l.a;
   salvaSet(); if ($("dSet").open) return; // errori nelle impostazioni: restano aperte
   const o = mpImp(), i = (o[KK] || []).findIndex(x=>x.da === da && x.a === a && mpChiaveLinea(x) === mpChiaveLinea(l)); if (i < 0) return;
-  MP.per = "g"; MP.vista = null; location.hash = "mappa";
+  MP.per = "g"; MP.vista = null; MP.turno = null; location.hash = "mappa";
   mpCarica().then(()=>setTimeout(()=>{ const L0 = o[KK][i], s0 = mpRisolvi(da, L0.daRif), s1 = mpRisolvi(a, L0.aRif);
     if (!s0 || !s1) { msg("Le località della linea sono fuori dalla rete caricata: allarga i km di binario nelle impostazioni."); return; }
     // (20/12, Cesare) partenza e arrivo sono già noti: il percorso più breve si traccia subito (con i passaggi già salvati) e cambia a ogni stazione toccata
     const via = (L0.via || []).map(n=>mpRisolvi(n)).filter(Boolean);
     const trS = KK === "linee" && L0.tr ? [mpRisolvi(L0.tr.da, L0.tr.daRif), mpRisolvi(L0.tr.a, L0.tr.aRif)].filter(Boolean) : [];
-    MP.dis = {linea:{i, da, a, kind:KK}, nome:(KK === "linee" ? "Linea " : "Manovra ") + da + " - " + a, punti:[s0, ...via, s1], agg:[], perc:null, retta:!!L0.aria, tr:trS.length === 2 ? trS : [], trOn:false}; MP.sel = null; mpInfo();
+    MP.dis = {linea:{i, da, a, kind:KK}, nome:"Modifica · " + (KK === "linee" ? "linea " + mpNomeLinea(L0) : mpNomeK(L0)), nomeK:KK === "manovre" ? L0.nome || "" : null, punti:[s0, ...via, s1], agg:[], perc:null, retta:!!L0.aria, tr:trS.length === 2 ? trS : [], trOn:false, st:[], rs:[]}; MP.turno = null; MP.sel = null; MP.selL = null; MP.poiNuovo = null; mpInfo(); mpOpzioni(); /* (21/12, Cesare) mappa di modifica */
     $("mpDbP").hidden = KK !== "linee";
     $("mpDb").hidden = false; mpDisCalcola(); mpCentra([Math.min(s0.x, s1.x), Math.min(s0.y, s1.y), Math.max(s0.x, s1.x), Math.max(s0.y, s1.y)], 0.05); $("mpW").scrollIntoView({block:"center"}); }, 60)).catch(()=>{}); }
 function mpLineaSalva(D){ const P = D.punti, o = mpImp(), l = (o[D.linea.kind || "linee"] || [])[D.linea.i];
   if (!l || l.da !== D.linea.da || l.a !== D.linea.a) { msg("Linea non trovata: riprova dalle impostazioni."); return; }
   if ((D.linea.kind || "linee") === "linee") { if (D.tr && D.tr.length === 2) { l.tr = {da:D.tr[0].nome, a:D.tr[1].nome}; const ra = mpRifDi(l.tr.da, o), rb = mpRifDi(l.tr.a, o); if (ra) l.tr.daRif = ra; if (rb) l.tr.aRif = rb; } else delete l.tr; }
+  if ((D.linea.kind || "linee") === "manovre") { if (D.retta) l.aria = true; else delete l.aria; if (D.nomeK != null) { const v = D.nomeK.trim(); if (v) l.nome = v; else delete l.nome; } } /* (21/12, Cesare) nome e linea d'aria dalla mappa di modifica */
   l.via = P.slice(1, -1).map(s=>s.nome); const pr = D.agg.find(s=>l.via.includes(s.nome)); if (pr) l.vn = pr.nome; else if (!l.vn || !l.via.includes(l.vn)) delete l.vn; if (!l.via.length) { delete l.via; delete l.vn; } mpSalvaImpL(o); MP.linP = null; MP.kP = null;
   msg("Percorso della linea salvato: " + mpNomeLinea(l) + "."); mpLineaTorna(D.linea.i, D.linea.kind); }
 function mpLineaTocca(s){ const D = MP.dis, P = D.punti;
-  if (D.trOn) { if (D.tr.length >= 2) D.tr = []; if (!D.tr.includes(s)) D.tr.push(s); if (D.tr.length === 2) D.trOn = false; mpDisTesto(); mpRidisegna(); return; } // (20/12, Cesare) estremi del tratto della prestazione
+  if (D.trOn) { mpEdPush(); if (D.tr.length >= 2) D.tr = []; if (!D.tr.includes(s)) D.tr.push(s); if (D.tr.length === 2) D.trOn = false; mpDisTesto(); mpRidisegna(); return; } // (20/12, Cesare) estremi del tratto della prestazione
   if (s === P[0] || s === P[P.length - 1]) return;
-  const j = P.indexOf(s); if (j > 0) { P.splice(j, 1); D.agg = D.agg.filter(x=>x !== s); mpDisCalcola(); return; } // toccata di nuovo: si toglie
+  const j = P.indexOf(s); mpEdPush(); if (j > 0) { P.splice(j, 1); D.agg = D.agg.filter(x=>x !== s); mpDisCalcola(); return; } // toccata di nuovo: si toglie
   const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y); let bi = 1, bc = Infinity; // va nel tratto dove allunga meno la strada
   for (let i = 1; i < P.length; i++) { const c = d(P[i-1], s) + d(s, P[i]) - d(P[i-1], P[i]); if (c < bc) { bc = c; bi = i; } }
   P.splice(bi, 0, s); D.agg.push(s); mpDisCalcola(); }
@@ -4745,7 +4799,7 @@ function mpLineeMappa(){ // percorsi delle linee preferite (una sola volta per s
       for (let cx = Math.floor((Math.min(ax, ax + dx) - lim)/C2); cx <= Math.floor((Math.max(ax, ax + dx) + lim)/C2); cx++) for (let cy = Math.floor((Math.min(ay, ay + dy) - lim)/C2); cy <= Math.floor((Math.max(ay, ay + dy) + lim)/C2); cy++)
         for (const s of gs.get(cx + "," + cy) || []) { if (st.has(s)) continue; const u = l2 ? Math.max(0, Math.min(1, ((s.x - ax)*dx + (s.y - ay)*dy)/l2)) : 0; if (Math.hypot(ax + u*dx - s.x, ay + u*dy - s.y) <= lim) st.add(s); } } }
   v.staz = st; MP.linP = {ch, v}; return v; }
-function mpOpzioni(){ const el = $("mpOpz"); if (!el) return; const o = mpImp(), tu = !!MP.turno, ci = mpLineeVere(o).length, iso = !!(MP.iso || MP.isoDati), nm = (o.manovre || []).length, nc = (o.camminamenti || []).length, ns = (o.spostamenti || []).length, np = (o.poi || []).length;
+function mpOpzioni(){ const el = $("mpOpz"); if (!el) return; if (MP.dis && MP.dis.linea) { el.hidden = true; $("mpConL").hidden = true; $("mpTisoH").hidden = true; return; } const o = mpImp(), tu = !!MP.turno, ci = mpLineeVere(o).length, iso = !!(MP.iso || MP.isoDati), nm = tu ? mpKTurno("manovre").length : (o.manovre || []).length, nc = tu ? mpKTurno("camminamenti").length : (o.camminamenti || []).length, ns = tu ? mpKTurno("spostamenti").length : (o.spostamenti || []).length, np = (o.poi || []).length;
   const tre = tu && (MP.tratte || []).some(t=>t.g === "treno"), tt = tu && mpLineeVere(o).some(l=>(l.tempi || []).length >= 5 || (l.tempiR || []).length >= 5);
   el.hidden = !(tu ? ci || tre || nm || nc || ns || np : ci || iso || nm || nc || ns || np);
   $("mpOraC").checked = !!mpVis.ora; $("mpOraC").parentNode.hidden = !tre; $("mpPrsC").checked = !!mpVis.pre; $("mpPrsC").parentNode.hidden = !(tre && ci); $("mpTisoC").checked = !!mpVis.tiso; $("mpTisoC").parentNode.hidden = !(tre && tt);
@@ -4886,6 +4940,172 @@ function mpTempoLinee(c){ if (!MP.rete || gruppo(c.tipo) !== "treno" || !c.da ||
       for (const g of mpLineeMappa()) { const v = mpIntera(g, p.pts, cel); if (!v) continue; const m = mpTempiMedia(g.linee[0], v.rov); if (m == null) { manca = true; break; } min += m; km += g.km; }
       if (!manca && km >= .5*p.km) { if (p.km > km) min += (p.km - km) * min/km; ris = {min:Math.max(1, Math.round(min)), vel:{v:p.km/min*60, n:5, km:p.km, min, linee:true}}; } } } catch(e) { ris = null; }
   mpTLCache.set(ch, ris); if (mpTLCache.size > 200) mpTLCache.clear(); return ris; }
+// ===== (21/12, Cesare) VISTA METRO, MAPPA DI MODIFICA, MIRINO CON AGGANCIO, INSTRADAMENTI CON NOME, LOCALITÀ, ESPORTA CON SPUNTE =====
+const MP_ZMAX = 5; /* zoom massimo: circa 15 cm per pixel (prima 0,5: 1,4 m per pixel) */
+const mpNomeK = l => l && l.nome ? l.nome : mpNomeLinea(l);
+/* località: un tuo punto ha la sua (p.loc, scritta o la stazione più vicina); una stazione è la località di sé stessa */
+/* la località più vicina: prima una preferita entro 3 km (es. lo scalo dove lavori), altrimenti la stazione più vicina */
+function mpLocPref(x, y){ let b = null, bd = 3000/Math.cos(mpLat(y)*Math.PI/180); for (const s of MP.rete.S) { if (s.poi || !MP.pref.has(s.nome)) continue; const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; b = s; } } return b || mpLocVicina(x, y); }
+function mpLocDiS(s, o){ if (!s) return null; if (!s.poi) return s.nome; const p = ((o || mpImp()).poi || []).find(p=>(s.pid && p.id === s.pid) || p.nome === s.nome); if (p && p.loc) return p.loc; const v = mpLocPref(s.x, s.y); return v ? v.nome : null; }
+function mpKLoc(l, o){ return [l.locDa || mpLocDiS(mpRisolvi(l.da, l.daRif), o), l.locA || mpLocDiS(mpRisolvi(l.a, l.aRif), o)]; }
+function mpPoiLoc(p){ if (p.loc) return p.loc; if (!MP.rete || p.x == null) return null; const v = mpLocPref(p.x, p.y); return v ? v.nome : null; }
+
+/* AGGANCIO: stazione o punto vicino, altrimenti il binario più vicino, altrimenti dove sei */
+function mpAggancia(wx, wy, tol, salta){ const R = MP.rete; let b = null, bd = tol;
+  for (const s of R.S) { if (s === salta) continue; const d = Math.hypot(s.x - wx, s.y - wy); if (d < bd) { bd = d; b = {x:s.x, y:s.y, k:s.poi ? "punto" : "stazione", s}; } }
+  if (b) return b; bd = tol;
+  for (const e of R.E) { if (e.x1 < wx - tol || e.x0 > wx + tol || e.y1 < wy - tol || e.y0 > wy + tol) continue;
+    for (let h = 1; h < e.n; h++) { const a = e.o + h - 1, ax = R.P[2*a], ay = R.P[2*a+1], dx = R.P[2*a+2] - ax, dy = R.P[2*a+3] - ay, l2 = dx*dx + dy*dy, u = l2 ? Math.max(0, Math.min(1, ((wx - ax)*dx + (wy - ay)*dy)/l2)) : 0, px = ax + u*dx, py = ay + u*dy, d = Math.hypot(px - wx, py - wy);
+      if (d < bd) { bd = d; b = {x:px, y:py, k:"binario"}; } } }
+  return b || {x:wx, y:wy, k:""}; }
+/* MIRINO fisso al centro: il punto nuovo (o spostato) sta sotto il mirino, il dito non lo copre */
+function mpMirino(x, X, Y, W, H, C){ const P = MP.poiNuovo, V = MP.vista; if (!P || !P.mir) return;
+  const g = mpAggancia(V.cx, V.cy, 16/V.s, P.mod); P.x = g.x; P.y = g.y; P.ag = g.k;
+  const cx = W/2, cy = H/2, col = g.k ? C.acc : C.ink, croce = () => { x.beginPath(); x.moveTo(cx - 24, cy); x.lineTo(cx - 8, cy); x.moveTo(cx + 8, cy); x.lineTo(cx + 24, cy); x.moveTo(cx, cy - 24); x.lineTo(cx, cy - 8); x.moveTo(cx, cy + 8); x.lineTo(cx, cy + 24); x.stroke(); };
+  x.save(); x.lineCap = "round"; x.lineWidth = 5; x.strokeStyle = C.bg; croce(); x.lineWidth = 2; x.strokeStyle = col; croce();
+  if (g.k) { x.setLineDash([3, 3]); x.beginPath(); x.moveTo(cx, cy); x.lineTo(X(g.x), Y(g.y)); x.stroke(); x.setLineDash([]); }
+  x.restore(); const t = $("mpAgT"); if (t) { const tx = g.k ? "Agganciato " + (g.k === "binario" ? "al binario" : g.k === "stazione" ? "alla stazione " + g.s.nome : "al punto " + g.s.nome) + "." : "Libero: sposta la mappa sotto il mirino."; if (t.textContent !== tx) t.textContent = tx; } }
+
+/* VISTA METRO della conoscenza linea: dove le linee preferite si uniscono o si separano, una capsula che prende tutte le linee affiancate */
+function mpNodiMetro(LP){ if (LP.nodi) return LP.nodi; const C = [];
+  for (const g of LP) { if (!g.vic || !g.vic.length) continue; const key = L => L.map(u=>LP.indexOf(u)).sort((a, b)=>a - b).join(",");
+    /* tratti con lo stesso gruppo di linee affiancate; i pezzi sotto 400 m si uniscono ai vicini (piccole differenze di disegno) */
+    const run = []; for (let k = 0; k < g.vic.length; k++) { const kk = key(g.vic[k]), m = Math.hypot(g.pts[2*k+2] - g.pts[2*k], g.pts[2*k+3] - g.pts[2*k+1]) * Math.cos(mpLat(g.pts[2*k+1])*Math.PI/180);
+      const r = run[run.length - 1]; if (r && r.k === kk) { r.b = k; r.m += m; } else run.push({k:kk, a:k, b:k, m, L:g.vic[k]}); }
+    for (let i = 0; i < run.length; i++) if (run.length > 1 && run[i].m < 400) { const j = i > 0 ? i - 1 : i + 1; run[j].a = Math.min(run[j].a, run[i].a); run[j].b = Math.max(run[j].b, run[i].b); run[j].m += run[i].m; run.splice(i, 1); i = -1; }
+    for (let i = 0; i < run.length; i++) { const r = run[i]; if (i > 0 && run[i-1].k === r.k) { run[i-1].b = r.b; run[i-1].m += r.m; run.splice(i, 1); i--; } }
+    for (let i = 1; i < run.length; i++) { const p = run[i-1], q = run[i], L = p.L.length >= q.L.length ? p.L : q.L; if (L.length < 2) continue;
+      const j = q.a, sg = p.L.length >= q.L.length ? p.b : q.a; C.push({x:g.pts[2*j], y:g.pts[2*j+1], n:L.length, ang:Math.atan2(g.pts[2*sg+3] - g.pts[2*sg+1], g.pts[2*sg+2] - g.pts[2*sg])}); } }
+  /* più nodi vicini (entro 1,5 km) sono lo stesso: resta quello con più linee */
+  C.sort((a, b)=>b.n - a.n); const N = []; for (const c of C) { const lim = 1500/Math.cos(mpLat(c.y)*Math.PI/180); if (N.some(n=>Math.hypot(n.x - c.x, n.y - c.y) < lim)) continue; N.push(c); }
+  /* nome: la stazione più vicina sulle linee */
+  const S = [...(LP.staz || [])]; for (const n of N) { let b = null, bd = 2500/Math.cos(mpLat(n.y)*Math.PI/180); for (const s of S) { const d = Math.hypot(s.x - n.x, s.y - n.y); if (d < bd) { bd = d; b = s; } } n.s = b; }
+  const vis = new Set(), U = N.filter(n=>{ if (!n.s) return true; if (vis.has(n.s)) return false; vis.add(n.s); return true; }); /* una capsula per stazione */
+  LP.nodi = U; return U; }
+function mpCapsula(x, cx, cy, ang, n, C){ const len = (n - 1)*6 + 14, w = 14; x.save(); x.translate(cx, cy); x.rotate(-ang); x.beginPath();
+  if (x.roundRect) x.roundRect(-w/2, -len/2, w, len, w/2); else x.rect(-w/2, -len/2, w, len); x.fillStyle = C.ink; x.fill(); x.lineWidth = 2.5; x.strokeStyle = C.bg; x.stroke(); x.restore(); }
+
+/* MAPPA TURNO: spostamenti, manovre e camminamenti salvati solo se li usa il turno (stessi estremi, in un senso o nell'altro, o instradamento scelto) */
+function mpKTurno(kind){ const v = mpKMappa(kind); if (!MP.turno) return v; const cp = new Set(), ids = new Set();
+  for (const t of MP.tratte || []) { if (t.a && t.a.manRif && t.a.manRif.id) ids.add(t.a.manRif.id); if (t.A && t.B) { cp.add(t.A.s.nome + ">" + t.B.s.nome); cp.add(t.B.s.nome + ">" + t.A.s.nome); } }
+  return v.filter(g=>{ if (g.l.id && ids.has(g.l.id)) return true; const a = mpRisolvi(g.l.da, g.l.daRif), b = mpRisolvi(g.l.a, g.l.aRif); return !!(a && b && cp.has(a.nome + ">" + b.nome)); }); }
+
+/* INSTRADAMENTO nell'attività Manovra: l'elenco di quelli salvati per la località dell'attività */
+function mpIsRiempi(a){ const r = $("rIs"), se = $("fIs"); if (!r || !se) return; const o = mpImp(), L = (o.manovre || []).filter(l=>l && l.id), man = $("fT").value === "Manovra";
+  r.hidden = !man || !L.length; if (r.hidden) return;
+  const scelto = a !== undefined ? (a && a.manRif && a.manRif.id) || "" : se.value;
+  let V = L; if (MP.rete) { const rif = $("fDa").value.trim() || $("fA").value.trim(), s = rif ? mpRisolvi(rif, null) || (mpTrova(rif) || {}).s : null, loc = s ? mpLocDiS(s, o) : null;
+    if (loc) { const f = L.filter(l=>mpKLoc(l, o).includes(loc) || l.id === scelto); if (f.length) V = f; } }
+  else mpCarica().then(()=>{ if (!$("rIs").hidden) mpIsRiempi(); }).catch(()=>{});
+  se.textContent = ""; const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Nessuno: scrivo Da e A"; se.append(o0);
+  for (const l of V) { const op = document.createElement("option"); op.value = l.id; op.textContent = mpNomeK(l) + (l.nome ? " · " + l.da + " → " + l.a : ""); se.append(op); }
+  se.value = V.some(l=>l.id === scelto) ? scelto : ""; }
+{ const se = $("fIs"); if (se) se.addEventListener("change", ()=>{ const l = (mpImp().manovre || []).find(l=>l.id === se.value); if (!l) return; $("fDa").value = l.da; $("fA").value = l.a; try { mpLocSpia(); } catch(e) {} });
+  $("fT").addEventListener("change", ()=>mpIsRiempi());
+  for (const id of ["fDa", "fA"]) $(id).addEventListener("change", ()=>{ if (!$("rIs").hidden) mpIsRiempi(); }); }
+
+/* MAPPA DI MODIFICA: strumenti, Annulla/Ripeti a più passi, maniglie, strati, righello */
+MP.edStr = {bin:true, staz:true, poi:true, altri:false};
+const mpEdFoto = D => ({p:D.punti.slice(), a:(D.agg || []).slice(), t:(D.tr || []).slice(), r:!!D.retta});
+function mpEdPush(){ const D = MP.dis; if (!D) return; (D.st || (D.st = [])).push(mpEdFoto(D)); if (D.st.length > 80) D.st.shift(); D.rs = []; D.mod = true; }
+function mpEdRipri(da, a){ const D = MP.dis; if (!D || !(D[da] || []).length) return; (D[a] || (D[a] = [])).push(mpEdFoto(D)); const s = D[da].pop(); D.punti = s.p; D.agg = s.a; D.tr = s.t; D.retta = s.r; D.mod = true; mpDisCalcola(); }
+function mpEdBarra(){ const D = MP.dis, T = $("mpEdT"), Sx = $("mpEdS"), N = $("mpEdN"); if (!D || !T) return;
+  const kind = D.linea ? D.linea.kind || "linee" : null, tl = D.tool || "perc"; T.textContent = "";
+  const voci = [["perc", "Percorso"], ["punto", "Punto"], ["sposta", "Sposta"], ["rig", "Righello"]];
+  for (const [k, t] of voci) { const b = document.createElement("button"); b.type = "button"; b.className = "sm" + (tl === k ? " on" : ""); b.setAttribute("aria-pressed", String(tl === k)); b.textContent = t;
+    b.addEventListener("click", ()=>{ D.tool = k; D.rig = null; if (D.trOn) { D.trOn = false; } if (k === "punto") { const V = MP.vista; MP.poiNuovo = {x:V.cx, y:V.cy, mir:true}; MP.sel = null; mpInfo(); setTimeout(()=>$("mpSel").scrollIntoView({block:"nearest", behavior:"smooth"}), 60); D.tool = "perc"; }
+      mpDisTesto(); mpRidisegna(); }); T.append(b); }
+  if (kind === "manovre" || (!D.linea && D.g !== "auto" && D.g !== "cam")) { const b = document.createElement("button"); b.type = "button"; b.className = "sm" + (D.retta ? " on" : ""); b.setAttribute("aria-pressed", String(!!D.retta)); b.textContent = "Linea d'aria";
+    b.addEventListener("click", ()=>{ mpEdPush(); D.retta = !D.retta; mpDisCalcola(); }); T.append(b); }
+  Sx.textContent = ""; const se = document.createElement("span"); se.className = "u"; se.textContent = "Strati"; Sx.append(se);
+  for (const [k, t] of [["bin", "Binari"], ["staz", "Stazioni"], ["poi", "Punti"], ["altri", D.linea ? "Altri elementi" : "Altre tratte"]]) { const l = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox"; c.checked = k === "altri" && !D.linea ? MP.edStr.altriT !== false : !!MP.edStr[k];
+    c.addEventListener("change", ()=>{ if (k === "altri" && !D.linea) MP.edStr.altriT = c.checked; else MP.edStr[k] = c.checked; mpRidisegna(); }); l.append(c, " " + t); Sx.append(l); }
+  N.textContent = ""; N.hidden = !(kind === "manovre");
+  if (kind === "manovre") { const lb = document.createElement("label"); lb.htmlFor = "mpEdNm"; lb.textContent = "Nome"; const i = document.createElement("input"); i.id = "mpEdNm"; i.maxLength = 60; i.autocomplete = "off"; i.placeholder = "Es. Sgancio e deposito"; i.value = D.nomeK != null ? D.nomeK : "";
+    i.addEventListener("input", ()=>{ D.nomeK = i.value; D.mod = true; }); N.append(lb, i); }
+  $("mpDbU").disabled = !(D.st || []).length; $("mpDbR").disabled = !(D.rs || []).length; }
+function mpEdDisegna(x, X, Y, C){ const D = MP.dis; if (!D) return;
+  if (D.drag && D.drag.sx != null) { const P = D.punti, i = D.drag.i; x.save(); x.setLineDash([6, 5]); x.strokeStyle = C.acc; x.lineWidth = 2; x.beginPath();
+    if (i > 0) { x.moveTo(X(P[i-1].x), Y(P[i-1].y)); x.lineTo(D.drag.sx, D.drag.sy); } if (i < P.length - 1) { x.moveTo(D.drag.sx, D.drag.sy); x.lineTo(X(P[i+1].x), Y(P[i+1].y)); } x.stroke(); x.setLineDash([]);
+    x.beginPath(); x.arc(D.drag.sx, D.drag.sy, 11, 0, 7); x.lineWidth = 3; x.stroke(); x.restore(); }
+  if (D.rig && D.rig.length) { const R = D.rig; x.save(); x.strokeStyle = C.acc; x.fillStyle = C.acc; x.lineWidth = 2.5;
+    if (R.length === 2) { x.beginPath(); x.moveTo(X(R[0].x), Y(R[0].y)); x.lineTo(X(R[1].x), Y(R[1].y)); x.stroke(); }
+    for (const p of R) { x.beginPath(); x.arc(X(p.x), Y(p.y), 5, 0, 7); x.fill(); }
+    if (R.length === 2) { const t = mpRigTesto(R), mx = (X(R[0].x) + X(R[1].x))/2, my = (Y(R[0].y) + Y(R[1].y))/2 - 10; x.font = "600 16px " + mpVar("--f-tit"); x.textAlign = "center"; x.lineWidth = 4; x.strokeStyle = C.bg; x.strokeText(t, mx, my); x.fillText(t, mx, my); x.textAlign = "start"; }
+    x.restore(); } }
+function mpRigTesto(R){ const m = Math.hypot(R[1].x - R[0].x, R[1].y - R[0].y) * Math.cos(mpLat((R[0].y + R[1].y)/2)*Math.PI/180); return m < 1000 ? Math.round(m) + " m" : mpKm(m/1000); }
+/* altri elementi sotto il disegno, in grigio: linee preferite, manovre, camminamenti, spostamenti (o le altre tratte del turno) */
+function mpEdAltri(x, X, Y, C){ const D = MP.dis; if (!D) return; x.save(); x.globalAlpha = .55; x.lineCap = "round"; x.lineJoin = "round";
+  const tira = (pts, lw, col, dash) => { x.beginPath(); for (let i = 0; i < pts.length; i += 2) { const px = X(pts[i]), py = Y(pts[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(dash || []); x.stroke(); x.setLineDash([]); };
+  if (D.linea) { if (MP.edStr.altri) { for (const g of mpLineeMappa()) tira(g.pts, 5, C.mut); for (const k of ["manovre", "camminamenti", "spostamenti"]) for (const g of mpKMappa(k)) if (!(D.linea.kind === k && g.i === D.linea.i)) tira(g.pts, 3, C.mut, g.aria || k !== "manovre" ? [6, 5] : null); } }
+  else if (MP.edStr.altriT !== false) { x.globalAlpha = .7; for (const t of MP.tratte || []) if (t.pts && t.idx !== D.idx) tira(t.pts, 4, mpCol(t.col || MP_GR[t.g]), t.retta ? [6, 5] : null); }
+  x.restore(); }
+
+/* PAGINA ESPORTA: si sceglie cosa mettere nel file */
+const MP_ESP = {turni:true, imp:false, mappa:true, poi:true, linee:true, tempi:true, manovre:true, camminamenti:true, spostamenti:true, sigle:true, loc:"", da:"", a:""};
+function mpEspLoc(){ const o = mpImp(), s = new Set(); if (!MP.rete) return [];
+  for (const p of o.poi || []) { const l = mpPoiLoc(p); if (l) s.add(l); }
+  for (const k of ["manovre", "camminamenti", "spostamenti"]) for (const l of o[k] || []) for (const n of mpKLoc(l, o)) if (n) s.add(n);
+  for (const n of o.pref || []) s.add(n); return [...s].sort((a, b)=>a.localeCompare(b, "it")); }
+/* la parte mappa del file: senza mai la data dell'ultima percorrenza (personale); con una località sola, anche i punti dell'altra località usati dai suoi percorsi */
+function mpEspMappa(E){ const o = mpImp(), d = {app:"ferroregistro-mappa", schema:FD_SCHEMA, esportato:new Date().toISOString()}, L = E.loc, cp = x => JSON.parse(JSON.stringify(x));
+  const tocca = l => !L || mpKLoc(l, o).includes(L), usati = new Set();
+  for (const k of ["manovre", "camminamenti", "spostamenti"]) { d[k] = E[k] ? (o[k] || []).filter(tocca).map(cp) : []; for (const l of d[k]) for (const n of [l.da, l.a, ...(l.via || [])]) usati.add(n); }
+  d.linee = E.linee ? mpLineeVere(o).filter(l=>!L || [l.da, l.a].some(n=>mpLocDiS(mpRisolvi(n), o) === L)).map(l=>{ const c = cp(l); delete c.ult; if (!E.tempi) { delete c.tempi; delete c.tempiR; } return c; }) : [];
+  for (const l of d.linee) for (const n of [l.da, l.a, ...(l.via || []), ...(l.tr ? [l.tr.da, l.tr.a] : [])]) usati.add(n);
+  d.poi = (o.poi || []).filter(p=>(E.poi && (!L || mpPoiLoc(p) === L)) || usati.has(p.nome)).map(p=>{ const c = cp(p); if (!c.loc) { const l = mpPoiLoc(p); if (l) c.loc = l; } return c; });
+  d.sigle = {}; if (E.sigle) for (const [k, v] of Object.entries(o.sigle || {})) if (!L || k === L || d.poi.some(p=>p.loc === k)) d.sigle[k] = v;
+  return d; }
+function mpEspConta(E){ const n = {turni:0, giorni:0}, ks = new Set(); if (E.turni) for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); const m = /^turno\.(v2|prog)\.(.+)$/.exec(k || ""); if (!m) continue; const g = m[2].slice(0, 10); if ((E.da && g < E.da) || (E.a && g > E.a)) continue; ks.add(m[2]); if (m[1] === "v2") n.giorni++; else n.turni++; }
+  const d = E.mappa ? mpEspMappa(E) : null; return {n, d, ks}; }
+function mpSetEsp(C){ const E = MP_ESP, n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli cosa mettere nel file: tutto per una copia, oppure solo una parte per un collega (per esempio solo i punti e le manovre di uno scalo). La data dell'ultima percorrenza delle linee non esce mai: è tua."; C.append(n);
+  const box = document.createElement("div"); box.className = "sI mpEsp"; C.append(box);
+  const spunta = (k, t, sub, dis) => { const l = document.createElement("label"); l.className = "mpEspR" + (sub ? " sub" : ""); const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!E[k]; c.disabled = !!dis; c.addEventListener("change", ()=>{ E[k] = c.checked; disegnaSet(); }); l.append(c, " " + t); box.append(l); return l; };
+  spunta("turni", "Turni (programmati e svolti)");
+  if (E.turni) { const r = document.createElement("div"); r.className = "mpEspD"; for (const [k, t] of [["da", "Dal"], ["a", "Al"]]) { const lb = document.createElement("label"); lb.textContent = t; const i = document.createElement("input"); i.type = "date"; i.value = E[k]; i.setAttribute("aria-label", t); i.addEventListener("change", ()=>{ E[k] = i.value; disegnaSet(); }); lb.append(i); r.append(lb); } box.append(r);
+    const h = document.createElement("small"); h.className = "mpEspH"; h.textContent = "Senza date: tutti i giorni."; box.append(h); }
+  spunta("imp", "Impostazioni (normativa, retributiva, notifiche)");
+  spunta("mappa", "Mappa");
+  if (E.mappa) { spunta("poi", "Punti e segnali bassi", true); spunta("linee", "Linee preferite", true); spunta("tempi", "Tempi di percorrenza delle linee", true, !E.linee); spunta("manovre", "Instradamenti di manovra", true); spunta("camminamenti", "Camminamenti", true); spunta("spostamenti", "Spostamenti", true); spunta("sigle", "Sigle delle località", true);
+    const r = document.createElement("div"); r.className = "r tx"; const lb = document.createElement("label"); lb.htmlFor = "mpEspL"; lb.textContent = "Località"; const sm = document.createElement("small"); sm.textContent = "Solo i punti e i percorsi di una località, con i punti dell'altra località che usano"; lb.append(sm);
+    const se = document.createElement("select"); se.id = "mpEspL"; const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Tutte"; se.append(o0);
+    for (const l of mpEspLoc()) { const op = document.createElement("option"); op.value = l; op.textContent = l; se.append(op); } se.value = E.loc; if (se.value !== E.loc) E.loc = "";
+    se.addEventListener("change", ()=>{ E.loc = se.value; disegnaSet(); }); r.append(lb, se); box.append(r);
+    if (!MP.rete) { const w = document.createElement("p"); w.className = "hint"; w.textContent = "Carico la mappa per le località…"; box.append(w); mpCarica().then(()=>{ if (setPag === "esp") disegnaSet(); }).catch(()=>{ w.textContent = "Mappa non disponibile: le località si scelgono quando è caricata."; }); } }
+  const {n: nn, d} = mpEspConta(E), parti = [];
+  const pl = (v, a, b) => v + " " + (v === 1 ? a : b); if (E.turni) parti.push(pl(nn.turni, "turno programmato", "turni programmati") + " e " + pl(nn.giorni, "giorno svolto", "giorni svolti")); if (E.imp) parti.push("impostazioni");
+  if (d) { const q = [[d.poi.length, "punto", "punti"], [d.linee.length, "linea", "linee"], [d.manovre.length, "manovra", "manovre"], [d.camminamenti.length, "camminamento", "camminamenti"], [d.spostamenti.length, "spostamento", "spostamenti"], [Object.keys(d.sigle).length, "sigla", "sigle"]].filter(([v])=>v).map(([v, a, b])=>pl(v, a, b)); parti.push(q.length ? q.join(", ") : "nessun elemento della mappa"); }
+  const rp = document.createElement("p"); rp.className = "mpEspT"; rp.setAttribute("role", "status"); rp.textContent = parti.length ? "Esporti: " + parti.join("; ") + "." : "Scegli almeno una voce."; C.append(rp);
+  const az = document.createElement("div"); az.className = "btns"; const be = document.createElement("button"); be.type = "button"; be.className = "go"; be.textContent = "Esporta"; be.disabled = !parti.length; be.addEventListener("click", ()=>mpEspFai()); az.append(be); C.append(az); }
+function mpEspFai(){ const E = MP_ESP, {d, ks} = mpEspConta(E);
+  if (!E.turni && !E.imp && d) { condividi("ferroregistro_mappa" + (E.loc ? "_" + mpNorm(E.loc).replace(/\W+/g, "_") : "") + ".json", new Blob([JSON.stringify(d, null, 1)], {type:"application/json"}), "application/json"); msg("Mappa esportata. Si carica con Importa file (ingranaggio)."); return; }
+  const out = {app:"dashboard-attivita", formato:"ferroregistro", versione:1, schema:FD_SCHEMA, esportato:new Date().toISOString(), servizi:{}, turni:{}};
+  if (E.turni) for (const k of ks) { for (const [p, dest] of [["turno.v2.", out.servizi], ["turno.prog.", out.turni]]) { const v = localStorage.getItem(p + k); if (v != null) try { dest[k] = JSON.parse(v); } catch(e) {} } }
+  if (E.imp) { out.impostazioni = IMP; out.indennita = INDS; out.rfr = RFR; }
+  if (d) out.mappa = d;
+  condividi("ferroregistro_" + oggi() + ".json", new Blob([JSON.stringify(out)], {type:"application/json"}), "application/json"); msg("File esportato: si carica con Importa file (ingranaggio)."); }
+
+/* IMPORTA LA MAPPA: prima si vede cosa entra, poi si unisce (niente si cancella; stesso id = versione nuova; la tua ultima percorrenza resta; i tempi si sommano) */
+function mpImpRiep(j){ const o = mpImp(), r = []; for (const [k, t] of [["poi", "punti"], ["linee", "linee"], ["manovre", "manovre"], ["camminamenti", "camminamenti"], ["spostamenti", "spostamenti"]]) { const L = Array.isArray(j[k]) ? j[k].filter(x=>x && typeof x === "object") : [], M = o[k] || [];
+    let nu = 0, ag = 0; for (const x of L) { if (x.id && M.some(y=>y.id === x.id)) ag++; else if (k === "poi" ? !M.some(y=>y.nome === x.nome) : true) nu++; } if (nu || ag) r.push(t + ": " + [nu ? nu + (nu === 1 ? " nuovo" : " nuovi") : "", ag ? ag + (ag === 1 ? " aggiornato" : " aggiornati") : ""].filter(Boolean).join(", ")); }
+  const ns = Object.keys(j.sigle || {}).filter(k=>!(o.sigle || {})[k]).length; if (ns) r.push("sigle: " + ns + " nuove"); return r; }
+function mpImpChiedi(j){ MP.impPend = j; if ($("dSet").open) vaiSet("impm"); else apriSet("impm"); }
+function mpSetImpm(C){ const j = MP.impPend; if (!j) { vaiSet("root"); return; } const r = mpImpRiep(j), n = document.createElement("p"); n.className = "iNota";
+  n.textContent = "Dal file arrivano questi elementi della mappa. Niente di tuo si cancella: quelli che hai già con lo stesso codice si aggiornano, gli altri si aggiungono. La tua data di ultima percorrenza resta la tua; i tempi di percorrenza si uniscono ai tuoi."; C.append(n);
+  const b = document.createElement("div"); b.className = "sI"; if (!r.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Nel file non c'è niente di nuovo."; b.append(p); } for (const t of r) { const p = document.createElement("p"); p.className = "mpEspR"; p.textContent = t; b.append(p); } C.append(b);
+  const az = document.createElement("div"); az.className = "btns"; const bn = document.createElement("button"); bn.type = "button"; bn.textContent = "Annulla"; bn.addEventListener("click", ()=>{ MP.impPend = null; vaiSet("root"); });
+  const bi = document.createElement("button"); bi.type = "button"; bi.className = "go"; bi.textContent = "Importa"; bi.disabled = !r.length;
+  bi.addEventListener("click", ()=>{ const k = mpImporta(j); MP.impPend = null; bozzaMap = mpImp(); setInfo = "Punti e percorsi importati: " + k + "."; vaiSet("root"); msg("Punti e percorsi importati: " + k + "."); if (location.hash === "#mappa") renderMappa(); }); az.append(bn, bi); C.append(az); }
+function mpTempiUnisci(a, b){ const v = [...(a || []), ...(b || [])].filter(t=>t && t.d && t.min > 0), s = new Set(), u = []; for (const t of v.sort((p, q)=>q.d.localeCompare(p.d))) { const k = t.d + "|" + t.min; if (s.has(k)) continue; s.add(k); u.push(t); } return u.slice(0, 5); }
+/* maniglie del percorso: trascini un passaggio su un'altra stazione, lo tieni premuto per toglierlo */
+function mpEdManiglia(sx, sy){ const D = MP.dis, V = MP.vista, cv = $("mpCv"), W = cv.clientWidth, H = cv.clientHeight, P = D.punti; let b = -1, bd = 20;
+  P.forEach((s, i)=>{ if (D.linea && (i === 0 || i === P.length - 1)) return; const d = Math.hypot((s.x - V.cx)*V.s + W/2 - sx, H/2 - (s.y - V.cy)*V.s - sy); if (d < bd) { bd = d; b = i; } }); return b; }
+function mpEdTogli(i){ const D = MP.dis; if (!D || i < 0 || i >= D.punti.length) return; if (D.linea && (i === 0 || i === D.punti.length - 1)) return; mpEdPush(); const s = D.punti.splice(i, 1)[0]; D.agg = (D.agg || []).filter(x=>x !== s); D.drag = null; try { navigator.vibrate && navigator.vibrate(30); } catch(e) {} mpDisCalcola(); }
+function mpEdMolla(i, sx, sy){ const D = MP.dis, V = MP.vista, cv = $("mpCv"), W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s; D.drag = null;
+  let b = null, bd = 30/V.s; for (const s of MP.rete.S) { const d = Math.hypot(s.x - wx, s.y - wy); if (d < bd) { bd = d; b = s; } }
+  if (!b || D.punti.includes(b)) { if (!b) msg("Lascia il passaggio su una stazione o su un punto."); mpRidisegna(); return; }
+  mpEdPush(); const v = D.punti[i]; D.punti[i] = b; if (D.agg) { const j = D.agg.indexOf(v); if (j >= 0) D.agg[j] = b; else D.agg.push(b); } mpDisCalcola(); }
+
 // (20/12, Cesare) SIGLE, SEGNALI BASSI, INSTRADAMENTI DI MANOVRA, CAMMINAMENTI, ESPORTA/IMPORTA dei punti e percorsi (formato in DATI.md).
 // Sigla di una località: scelta a mano (turno.mappa.imp.sigle) oppure fatta dal nome (Domodossola II → DO2, Novara Boschetto → NB).
 const MP_ROM = {I:1, II:2, III:3, IV:4, V:5, VI:6, VII:7, VIII:8};
@@ -4930,11 +5150,11 @@ function mpPercK(kind, l){ const P = [l.da, ...(l.via || []), l.a].map((n, i, A)
 function mpKMappa(kind){ if (!MP.rete) return []; const L = mpImp()[kind] || [], ch = JSON.stringify(L) + "|" + MP.rete.S.length; MP.kP = MP.kP || {}; if (MP.kP[kind] && MP.kP[kind].ch === ch) return MP.kP[kind].v;
   const v = []; L.forEach((l, i)=>{ const p = mpPercK(kind, l); if (p) v.push({k:kind + ":" + (l.id || i), kind, i, l, pts:p.pts, km:p.km, aria:p.aria}); }); MP.kP[kind] = {ch, v}; return v; }
 function mpKVicina(wx, wy, tol){ let best = null, bd = tol;
-  for (const [kind, on] of [["manovre", mpVis.man], ["camminamenti", mpVis.cam], ["spostamenti", mpVis.spo]]) if (on) for (const g of mpKMappa(kind)) for (let i = 2; i < g.pts.length; i += 2) { const ax = g.pts[i-2], ay = g.pts[i-1], dx = g.pts[i] - ax, dy = g.pts[i+1] - ay, l2 = dx*dx + dy*dy;
+  for (const [kind, on] of [["manovre", mpVis.man], ["camminamenti", mpVis.cam], ["spostamenti", mpVis.spo]]) if (on && !mpG("con")) for (const g of mpKTurno(kind)) for (let i = 2; i < g.pts.length; i += 2) { const ax = g.pts[i-2], ay = g.pts[i-1], dx = g.pts[i] - ax, dy = g.pts[i+1] - ay, l2 = dx*dx + dy*dy;
     const u = l2 ? Math.max(0, Math.min(1, ((wx - ax)*dx + (wy - ay)*dy)/l2)) : 0, d = Math.hypot(ax + u*dx - wx, ay + u*dy - wy); if (d < bd) { bd = d; best = g; } }
   return best; }
 function mpInfoK(el){ const g = mpKMappa(MP.selL.kind).find(g=>g.k === MP.selL.k); if (!g) { MP.selL = null; el.hidden = true; return; } const K = MP_KIND[g.kind];
-  el.hidden = false; el.textContent = ""; const b = document.createElement("b"), dot = document.createElement("i"); dot.className = "mpDot"; dot.style.background = g.l.col || K.col; b.append(dot, mpNomeLinea(g.l));
+  el.hidden = false; el.textContent = ""; const b = document.createElement("b"), dot = document.createElement("i"); dot.className = "mpDot"; dot.style.background = g.l.col || K.col; b.append(dot, mpNomeK(g.l));
   const t = document.createElement("small"); t.textContent = g.kind === "spostamenti" ? (g.l.min ? g.l.min + " min" : "durata da scrivere") + " · " + (MP_MEZZO[g.l.mezzo] || MP_MEZZO.auto)[0].toLowerCase() : (g.km < 1 ? Math.round(g.km*1000) + " m" : mpKm(g.km)) + " · " + (g.kind === "manovre" ? "instradamento di manovra" : "camminamento") + (g.aria && g.kind === "manovre" ? " · in linea d'aria" : ""); el.append(b, t);
   const az = document.createElement("div"), bm = document.createElement("button"); az.className = "mpSelB"; bm.type = "button"; bm.className = "sm"; bm.textContent = "Modifica";
   bm.addEventListener("click", ()=>{ if (g.l.id) mpKAperte.add(g.l.id); apriSet(K.pag); }); az.append(bm); el.append(az); }
@@ -4944,7 +5164,7 @@ function mpSetK(C, kind){ const B = bozzaMap || (bozzaMap = mpImp()), K = MP_KIN
   const h = document.createElement("h3"); h.className = "yH"; h.textContent = K.tit; C.append(h);
   if (!B[kind].length) { const v = document.createElement("p"); v.className = "hint"; v.textContent = kind === "manovre" ? "Nessun instradamento di manovra." : kind === "spostamenti" ? "Nessuno spostamento." : "Nessun camminamento."; C.append(v); }
   B[kind].forEach((l, li)=>{ if (!l.id) l.id = fdId(kind[0]); const box = document.createElement("div"), ap = mpKAperte.has(l.id); box.className = "sI mpLin";
-    const t = document.createElement("div"); t.className = "mpLinT"; const bb = document.createElement("b"), dot = document.createElement("i"); dot.className = "mpDot"; dot.style.background = l.col || K.col; bb.append(dot, mpNomeLinea(l));
+    const t = document.createElement("div"); t.className = "mpLinT"; const bb = document.createElement("b"), dot = document.createElement("i"); dot.className = "mpDot"; dot.style.background = l.col || K.col; bb.append(dot, mpNomeK(l));
     const p = MP.rete ? mpPercK(kind, l) : null, sm = document.createElement("small"); sm.textContent = kind === "spostamenti" ? (l.min ? l.min + " min" : "durata da scrivere") + " · " + (MP_MEZZO[l.mezzo] || MP_MEZZO.auto)[0].toLowerCase() : p ? (p.km < 1 ? Math.round(p.km*1000) + " m" : mpKm(p.km)) + (p.aria && kind === "manovre" ? " · in linea d'aria" : "") : "da " + l.da + " a " + l.a;
     const tx = document.createElement("div"); tx.className = "mpLinA"; tx.setAttribute("role", "button"); tx.tabIndex = 0; tx.setAttribute("aria-expanded", String(ap)); tx.append(bb, sm);
     const apri = () => { if (mpKAperte.has(l.id)) mpKAperte.delete(l.id); else mpKAperte.add(l.id); disegnaSet(); };
@@ -4953,6 +5173,12 @@ function mpSetK(C, kind){ const B = bozzaMap || (bozzaMap = mpImp()), K = MP_KIN
     const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.setAttribute("aria-label", "Togli " + mpNomeLinea(l)); x.innerHTML = '<i class="fi x" aria-hidden="true"></i>';
     x.addEventListener("click", ()=>{ if (!doppio(x, "Tocca ancora")) return; B[kind].splice(li, 1); disegnaSet(); }); t.append(tx, cv, x); box.append(t); mpDaSistemare(box, l, B);
     if (!ap) { box.classList.add("chiusa"); C.append(box); return; }
+    if (kind === "manovre") { const nr = document.createElement("div"); nr.className = "mpLinCol"; const ne = document.createElement("span"); ne.className = "u"; ne.textContent = "Nome"; const ni = document.createElement("input"); ni.className = "mpKNm"; ni.maxLength = 60; ni.autocomplete = "off"; ni.placeholder = "Es. Sgancio e deposito"; ni.value = l.nome || ""; ni.setAttribute("aria-label", "Nome dell'instradamento");
+      ni.addEventListener("input", ()=>{ const v = ni.value.trim(); if (v) l.nome = v; else delete l.nome; }); nr.append(ne, ni); box.append(nr); } /* (21/12, Cesare) ogni instradamento ha un nome suo */
+    { const lr = document.createElement("div"); lr.className = "mpKLoc"; const au = MP.rete ? mpKLoc({da:l.da, a:l.a, daRif:l.daRif, aRif:l.aRif}, B) : [null, null]; /* (21/12, Cesare) località di partenza e di arrivo: anche due diverse */
+      for (const [kk, et, j] of [["locDa", "Località di partenza", 0], ["locA", "Località di arrivo", 1]]) { const w = document.createElement("div"), lb = document.createElement("small"), i = document.createElement("input"); lb.textContent = et; i.autocomplete = "off"; i.value = l[kk] || ""; i.placeholder = au[j] || "Località"; i.setAttribute("aria-label", et);
+        i.addEventListener("input", ()=>{ const v = i.value.trim(); if (v) l[kk] = mpNomeEsatto(v) || v; else delete l[kk]; }); w.append(lb, i); lr.append(w); mpSuggSotto(i, w, v=>{ l[kk] = v; }); }
+      box.append(lr); }
     if (kind === "spostamenti") { const mr = document.createElement("div"); mr.className = "mpLinCol"; const me = document.createElement("span"); me.className = "u"; me.textContent = "Mezzo"; mr.append(me);
       for (const [k, [nm]] of Object.entries(MP_MEZZO)) { const on = (l.mezzo || "auto") === k, bn = document.createElement("button"); bn.type = "button"; bn.className = "sm mpNaz" + (on ? " on" : ""); bn.setAttribute("aria-pressed", String(on)); bn.innerHTML = mpMezzoSvg(k); bn.append(nm); bn.addEventListener("click", ()=>{ l.mezzo = k; disegnaSet(); }); mr.append(bn); }
       const dr = document.createElement("div"); dr.className = "mpLinCol"; const de = document.createElement("span"); de.className = "u"; de.textContent = "Durata"; const di = document.createElement("input"); di.inputMode = "numeric"; di.className = "mpMin"; di.maxLength = 4; di.value = l.min || ""; di.setAttribute("aria-label", "Durata in minuti");
@@ -4970,7 +5196,7 @@ function mpSetK(C, kind){ const B = bozzaMap || (bozzaMap = mpImp()), K = MP_KIN
   bA.addEventListener("click", ()=>{ const da = mpNomeEsatto(di.value), a = mpNomeEsatto(ai.value);
     if (!da || !a) { setErr = "“" + (!da ? di.value : ai.value).trim() + "” non è una stazione né un punto della mappa: scegli un nome dai suggerimenti."; disegnaSet(); return; }
     if (da === a) { setErr = "Partenza e arrivo sono lo stesso punto."; disegnaSet(); return; }
-    const l = {id:fdId(kind[0]), da, a, col:K.col, ...(kind === "spostamenti" ? {mezzo:"auto"} : {})}; for (const [nn, r] of [["da", "daRif"], ["a", "aRif"]]) { const g = mpRifDi(l[nn], B); if (g) l[r] = g; } if (K.via) l.via = [];
+    const l = {id:fdId(kind[0]), da, a, col:K.col, ...(kind === "spostamenti" ? {mezzo:"auto"} : {})}; for (const [nn, r] of [["da", "daRif"], ["a", "aRif"]]) { const g = mpRifDi(l[nn], B); if (g) l[r] = g; } if (K.via) l.via = []; if (MP.rete) { const lc = mpKLoc(l, B); if (lc[0]) l.locDa = lc[0]; if (lc[1]) l.locA = lc[1]; }
     B[kind].push(l); mpKAperte.add(l.id); setErr = ""; disegnaSet(); });
   az.append(bA); ag.append(az); C.append(ag); }
 function mpEsporta(){ const o = mpImp(), d = {app:"ferroregistro-mappa", schema:FD_SCHEMA, esportato:new Date().toISOString(), poi:o.poi || [], linee:o.linee || [], manovre:o.manovre || [], camminamenti:o.camminamenti || [], spostamenti:o.spostamenti || [], sigle:o.sigle || {}};
@@ -4978,10 +5204,11 @@ function mpEsporta(){ const o = mpImp(), d = {app:"ferroregistro-mappa", schema:
   msg("Punti e percorsi esportati. Si caricano con Importa punti e percorsi (ingranaggio)."); }
 function mpImporta(j){ const o = mpImp(); let n = 0; const nomi = new Set((o.poi || []).map(p=>p.nome));
   const unisci = (k, nuovo) => { const L = Array.isArray(o[k]) ? o[k] : (o[k] = []);
-    for (const x of Array.isArray(j[k]) ? j[k] : []) { if (!x || typeof x !== "object") continue; const i = x.id ? L.findIndex(y=>y.id === x.id) : -1; if (i >= 0) { L[i] = x; n++; continue; } if (!nuovo(x)) continue; L.push(x); n++; } };
+    for (const x of Array.isArray(j[k]) ? j[k] : []) { if (!x || typeof x !== "object") continue; const i = x.id ? L.findIndex(y=>y.id === x.id) : -1; if (i >= 0) { if (k === "linee") { const m = L[i]; delete x.ult; if (m.ult) x.ult = m.ult; x.tempi = mpTempiUnisci(m.tempi, x.tempi); x.tempiR = mpTempiUnisci(m.tempiR, x.tempiR); if (!x.tempi.length) delete x.tempi; if (!x.tempiR.length) delete x.tempiR; } L[i] = x; n++; continue; } /* (21/12, Cesare) la tua ultima percorrenza resta, i tempi si uniscono */ if (!nuovo(x)) continue; L.push(x); n++; } };
   unisci("poi", p=>{ if (!p.nome || nomi.has(p.nome)) return false; if (!p.id) p.id = fdId("p");
     if (p.lat != null && p.lon != null && (p.x == null || p.y == null)) { p.x = Math.round(mpX(p.lon)); p.y = Math.round(mpY(p.lat)); } else if (p.x != null && p.lat == null) Object.assign(p, mpGeo(p.x, p.y)); return p.x != null; });
-  for (const k of ["linee", "manovre", "camminamenti", "spostamenti"]) unisci(k, x=>{ if (!x.da || !x.a) return false; if (!x.id) x.id = fdId(k[0]); return true; });
+  for (const k of ["linee", "manovre", "camminamenti", "spostamenti"]) unisci(k, x=>{ if (!x.da || !x.a) return false; if (!x.id) x.id = fdId(k[0]);
+    if (k === "linee") { delete x.ult; const m = (o.linee || []).find(y=>!y.unita && mpChiaveGruppo(y) === mpChiaveGruppo(x)); if (m) { const rv = mpChiaveLinea(m) !== mpChiaveLinea(x); m.tempi = mpTempiUnisci(m.tempi, rv ? x.tempiR : x.tempi); m.tempiR = mpTempiUnisci(m.tempiR, rv ? x.tempi : x.tempiR); if (!m.tempi.length) delete m.tempi; if (!m.tempiR.length) delete m.tempiR; return false; } } return true; });
   mpUnisciSensi(o.linee); // (20/12) file di prima: i sensi opposti diventano la stessa linea
   for (const l of o.linee) for (const nm of [l.da, l.a]) if (!o.pref.includes(nm)) o.pref.push(nm); // le linee vanno tra località preferite
   o.sigle = Object.assign({}, j.sigle && typeof j.sigle === "object" ? j.sigle : {}, o.sigle || {}); // le mie sigle restano

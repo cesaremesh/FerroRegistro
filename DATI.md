@@ -15,7 +15,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | Chiave | Contenuto |
 |---|---|
 | `turno.schema` | versione dei dati (testo, oggi `2`) |
-| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. Attività: `{u, tipo, treno, loco, da, a, via?, aria?, daRif?, aRif?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta}` |
+| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. Attività: `{u, tipo, treno, loco, da, a, via?, aria?, daRif?, aRif?, manRif?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta}` |
 | `turno.prog.<aaaa-mm-gg>[~2]` | turno programmato importato o inserito: `{data, codice, mec, fascia, inizio, fine, attivita:[{tipo, nome, inizio, fine, durata, da, a, treno?}], esempio?}` |
 | `turno.impostazioni` | normativa (sezione, ruolo, impresa, limiti, moduli di equipaggio, `giorni`, `aggiornato`) |
 | `turno.indennita` | retributiva e accordo (importi, `accordo`, `festivi`, `aggiornato`) |
@@ -33,15 +33,18 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 
 ## Mappa (`turno.mappa.imp`)
 - `base` nome della base operativa; `raggio` km di rete; `pref` nomi delle località preferite; `loco` tipi di locomotiva; `sigle` (nuovo) `{"<località>": "DO2"}`.
-- `poi` punti aggiunti a mano: `{id, nome, t, lat, lon, x, y, num?}`. `id` fisso (`p…`), `lat`/`lon` in gradi (6 decimali), `x`/`y` Mercatore in metri (come la mappa). Tipi `t`: 5 fascio, 6 ufficio, 7 deposito locomotive, 8 località, 9 segnale basso (`num` = numero del segnale).
+- `poi` punti aggiunti a mano: `{id, nome, t, lat, lon, x, y, num?, loc?}`. `loc` = località a cui appartiene il punto (nome di una stazione o località; senza: la preferita entro 3 km, altrimenti la stazione più vicina). `id` fisso (`p…`), `lat`/`lon` in gradi (6 decimali), `x`/`y` Mercatore in metri (come la mappa). Tipi `t`: 5 fascio, 6 ufficio, 7 deposito locomotive, 8 località, 9 segnale basso (`num` = numero del segnale).
 - `linee` linee preferite: `{id, da, a, via:[nomi], col, naz, ult, vn?, prest:[{loco:[…], t}], prestR?, tr?, tempi?, tempiR?, daRif?, aRif?, unita?}`. Una linea vale nei due sensi (schema 2): `prest` = prestazioni (in Svizzera peso norma) da → a, `prestR` = da a → da; se un senso non ha prestazioni vale `{loco:["Tutte"], t:2500}`. `tr` = tratto a cui vale la prestazione `{da, a, daRif?, aRif?}` (senza: tutta la linea). `tempi`/`tempiR` = ultimi 5 tempi di percorrenza della linea intera per senso `[{d:"aaaa-mm-gg", min, k}]` (`k` = giorno#attività, per non contare due volte un viaggio). `unita` = id della linea in cui è stata fusa (vecchio senso opposto, conservato ma non più mostrato).
-- `manovre` instradamenti di manovra: `{id, da, a, via:[nomi], col, aria?, daRif?, aRif?}`.
-- `camminamenti`: `{id, da, a, col, daRif?, aRif?}`.
-- `spostamenti` (auto, traghetto, autozug; per ora in linea d'aria): `{id, da, a, col, mezzo: auto/traghetto/autozug, min?, daRif?, aRif?}`. `min` = durata in minuti, niente km.
+- `manovre` instradamenti di manovra: `{id, nome?, da, a, via:[nomi], col, aria?, daRif?, aRif?, locDa?, locA?}`. `nome` = nome scelto dall'utente (senza: "da - a"). `locDa`/`locA` = località di partenza e di arrivo (possono essere diverse; senza: come per `poi.loc`). Vale anche per `camminamenti` e `spostamenti`.
+- `camminamenti`: `{id, da, a, col, daRif?, aRif?, locDa?, locA?}`.
+- `spostamenti` (auto, traghetto, autozug; per ora in linea d'aria): `{id, da, a, col, mezzo: auto/traghetto/autozug, min?, daRif?, aRif?, locDa?, locA?}`. `min` = durata in minuti, niente km.
 - Attività `aria: true`: la tratta va in linea d'aria perché chiesto a mano (solo se sui binari non c'è un percorso).
-- Attività del turno con Da/A su un punto dell'utente: `daRif`/`aRif` `{id, lat, lon}` (stesse regole dei riferimenti qui sotto).
+- Attività del turno con Da/A su un punto dell'utente: `daRif`/`aRif` `{id, lat, lon}` (stesse regole dei riferimenti qui sotto). Attività Manovra con un instradamento scelto: `manRif` `{id}` (id della manovra; vale finché Da e A sono quelli dell'instradamento).
 - Un punto eliminato non viene sostituito da solo: se `daRif.id`/`aRif.id` non esiste più, il percorso resta "da sistemare" finché non si sceglie un altro punto.
 - Riferimenti a un punto (`daRif`, `aRif`, e in futuro i passaggi): `{id?, lat, lon}`. Si risolvono in quest'ordine: `id` del punto, nome, punto più vicino alle coordinate. Così rinominare un punto o un cambio di nome nei dati OpenStreetMap non rompe linee, manovre e camminamenti.
 
 ## File esportati
 - **Tutti i dati** (`ferroregistro_<data>.json`, e copia giornaliera Android in Documenti/FerroRegistro): `{app:"dashboard-attivita", formato:"ferroregistro", versione:1, schema, esportato, servizi, turni, impostazioni, indennita, rfr, altri}`. `altri` = tutte le altre chiavi `turno.*`, con il testo salvato così com'è. Importa accetta per sempre anche i file vecchi senza `altri`; le chiavi di `altri` si aggiungono solo se sul telefono mancano, mai sovrascritte.
+- **Esporta con le spunte** (ingranaggio › Esporta e importa › Scegli cosa esportare): stesso formato di *Tutti i dati* ma solo con le parti scelte (`servizi`/`turni` del periodo, `impostazioni`/`indennita`/`rfr`), senza `altri`, più `mappa` = un file mappa (sotto). Se si sceglie solo la mappa il file è direttamente un file mappa.
+- **Mappa** (`ferroregistro_mappa[_<località>].json`): `{app:"ferroregistro-mappa", schema, esportato, poi, linee, manovre, camminamenti, spostamenti, sigle}`. `linee[].ult` (ultima percorrenza) non esce mai: è personale. `tempi`/`tempiR` solo con la spunta *Tempi di percorrenza*. Con una località sola: i punti con quella `loc`, i percorsi che hanno lì `locDa` o `locA`, le linee con un estremo lì, più i punti (anche di altre località) usati da quei percorsi.
+- **Importa un file mappa**: prima si vede cosa entra, poi si unisce. Niente si cancella; stesso `id` = si prende la versione del file; un punto con lo stesso nome di uno già presente resta quello di prima; per le linee la `ult` resta quella del telefono e i tempi si uniscono (senza doppioni, i 5 più recenti per senso); una linea con lo stesso percorso ma id diverso porta solo i tempi.
