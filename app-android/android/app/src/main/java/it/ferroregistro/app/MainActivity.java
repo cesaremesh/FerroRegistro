@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(FileApertoPlugin.class); // prima di super: file aperti da altre app
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

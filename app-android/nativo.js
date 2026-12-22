@@ -159,6 +159,15 @@
   const apriLink = u => { if (!u) return; const vai = () => window.frApriLink ? window.frApriLink(u) : setTimeout(vai, 300); vai(); };
   if (App) { App.addListener("appUrlOpen", e => apriLink(e && e.url)); if (App.getLaunchUrl) App.getLaunchUrl().then(r => apriLink(r && r.url)).catch(() => {}); }
 
+  // 4d) (22/12) file .json aperto con FerroRegistro ("Apri con") o condiviso con l'app: prima si chiede conferma (può arrivare da qualsiasi app), poi importa la pagina
+  const FA = C.Plugins.FileAperto;
+  if (FA) FA.addListener("file", d => {
+    const nome = (d && d.nome) || "file.json";
+    if (!d || d.errore != null) { avviso("Non riesco a leggere \"" + nome + "\" (" + ((d && d.errore) || "errore") + "). Scaricalo sul telefono e riprova."); return; }
+    const vai = () => { if (!window.frImporta) { setTimeout(vai, 300); return; } if (confirm("Importare \"" + nome + "\" in FerroRegistro?")) window.frImporta(nome, d.testo || ""); };
+    vai();
+  });
+
   // 5) nuova versione dell'app su GitHub: un avviso in basso con il tasto per scaricarla
   async function controllaVersione() {
     const mia = window.EHIRAIL_APK; if (!mia || mia === "sviluppo") return;

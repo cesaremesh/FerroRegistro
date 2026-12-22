@@ -4,4 +4,5 @@
     <string name="title_activity_main">FerroRegistro</string>
     <string name="package_name">it.ferroregistro.app</string>
     <string name="custom_url_scheme">it.ferroregistro.app</string>
+    <string name="importa_file">Importa in FerroRegistro</string>
 </resources>
