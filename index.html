@@ -3641,9 +3641,18 @@ function scegliFile(){ const box = document.querySelector("dialog[open]") || doc
   i.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0"; i.addEventListener("change", ()=>{ const f = i.files && i.files[0]; i.remove(); if (f) importaFile(f); });
   box.append(i); i.click(); }
 $("fImp").addEventListener("change", ()=>{ const f = $("fImp").files[0]; $("fImp").value = ""; if (f) importaFile(f); });
-function importaFile(f){
-  f.text().then(t=>{ const j = JSON.parse(t), dest = db || LOCALE, ops = []; let nt = 0, ns = 0, saltati = 0;
-    if (j && j.app === "ferroregistro-mappa") { mpImpChiedi(j); return; } // (21/12, Cesare) prima si vede cosa entra
+// (22/12, Cesare) errori precisi (prima ogni errore diceva "File non valido") e, dopo i turni, il Mese si apre sul mese importato.
+// errImp = errore con il testo già pronto da mostrare; gli altri errori si traducono nel catch.
+const errImp = t => Object.assign(new Error(t), {imp:true});
+const mesiImp = ds => [...new Set(ds.map(d=>String(d).slice(0,7)))].filter(m=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m)).sort();
+const meseIt = m => MESI[+m.slice(5) - 1] + " " + m.slice(0,4);
+function importaFile(f){ const nome = "\"" + (f.name || "file") + "\""; msg("Leggo " + nome + "...");
+  return f.text().catch(()=>{ throw errImp("Non riesco a leggere " + nome + ". Se è su un archivio online (es. Drive), scaricalo prima sul telefono."); }).then(t=>{ let j; const gg = [];
+    if (!t.trim()) throw errImp(nome + " è vuoto: scaricalo di nuovo.");
+    try { j = JSON.parse(t.replace(/^\uFEFF/, "")); } catch(e) { throw errImp(nome + " non è un file JSON, oppure è arrivato incompleto: scaricalo di nuovo."); }
+    if (!j || typeof j !== "object") throw errImp(nome + " non contiene turni né dati di FerroRegistro.");
+    const dest = db || LOCALE, ops = []; let nt = 0, ns = 0, saltati = 0;
+    if (j.app === "ferroregistro-mappa") { msg(""); mpImpChiedi(j); return; } // (21/12, Cesare) prima si vede cosa entra
     if (j && j.app === "ferroregistro-accordo" && j.valori) { // (13/12 sera) accordo di un collega: sostituisce importi e regole, non la retribuzione
       const v = {}; Object.entries(j.valori).forEach(([k, x])=>{ if (!PERSONALI.includes(k)) v[k] = x; });
       const n = indsNorm(conAccordo(INDS, String(j.nome||"Accordo importato"), v)); if (!n) throw new Error("accordo");
@@ -3658,7 +3667,7 @@ function importaFile(f){
     const turni = Array.isArray(j) ? j : j.turni ? (Array.isArray(j.turni) ? j.turni : Object.values(j.turni)) : j.attivita ? [j] : [];
     // (14/12) due turni programmati con la stessa data (o "turno": 2): il secondo va nel 2° turno del giorno (data~2)
     turni.forEach((x, i)=>{ if (x && x.data && x.attivita && !/~2$/.test(x.data) && (x.turno === 2 || turni.slice(0, i).some(z=>z && z.data === x.data && z.turno !== 2))) turni[i] = x = Object.assign({}, x, {data: id2(x.data)}); });
-    turni.forEach(x=>{ if (x && x.data && x.attivita) { nt++; ops.push(dest.collection("turni").doc(x.data).set(x)); if (dest !== LOCALE) LOCALE.collection("turni").doc(x.data).set(x); } });
+    turni.forEach(x=>{ if (x && x.data && x.attivita) { nt++; gg.push(x.data); ops.push(dest.collection("turni").doc(x.data).set(x)); if (dest !== LOCALE) LOCALE.collection("turni").doc(x.data).set(x); } });
     Object.entries(j.servizi||{}).forEach(([d, v])=>{ if (!v || !v.seq) return;
       let att = null; try { att = JSON.parse(localStorage.getItem(KEY(d))||"null"); } catch(e) {}
       if (att && att.aggiornato && v.aggiornato && att.aggiornato > v.aggiornato) { saltati++; return; } // non sovrascrivo un giorno più recente
@@ -3673,10 +3682,14 @@ function importaFile(f){
       if (!fdNostra(k) || k === FD_SK || typeof v !== "string" || /^turno\.(v2|prog)\./.test(k) || [IMP_KEY, INDS_KEY, RFR_KEY].includes(k) || localStorage.getItem(k) != null) return;
       try { localStorage.setItem(k, v); na++; } catch(e) {} }); if (na) try { fdMigra(0); } catch(e) {} }
     const jm = j.mappa && j.mappa.app === "ferroregistro-mappa" ? j.mappa : null; /* (21/12, Cesare) file con la mappa dentro (pagina Esporta) */
-    if (!nt && !ns && !ni && !na && !saltati) { if (jm) { mpImpChiedi(jm); return; } throw new Error("vuoto"); }
-    return Promise.all(ops).then(()=>{ if (jm) mpImpChiedi(jm); msg("Importati: " + nt + " turni programmati, " + ns + " giorni effettivi" + (ni ? ", impostazioni" : "") + (na ? ", " + na + " altri dati (mappa, appunti...): l'app si riavvia" : "") + (saltati ? " (" + saltati + " lasciati com'erano perché più recenti qui)" : "") + "."); meseCache.mese = null; carica($("dd").value); if (na) setTimeout(()=>location.reload(), 2500); });
-  }).catch(()=>msg("File non valido: serve un file dei turni o un file esportato da qui."));
+    if (!nt && !ns && !ni && !na && !saltati) { if (jm) { msg(""); mpImpChiedi(jm); return; } throw errImp(nome + " non contiene turni né dati di FerroRegistro."); }
+    return Promise.all(ops).then(()=>{ if (jm) mpImpChiedi(jm); const mm = mesiImp(gg); if (mm.length && !jm) { meseInd = false; meseV = mm[mm.length - 1]; if (location.hash !== "#mese") { window.addEventListener("hashchange", ()=>msg(esito), {once:true}); location.hash = "mese"; } } // il cambio scheda svuota il messaggio: si rimette
+      const esito = "Importati da " + nome + ": " + nt + " turni programmati" + (mm.length ? " (" + (mm.length > 2 ? "da " + meseIt(mm[0]) + " a " + meseIt(mm[mm.length - 1]) : mm.map(meseIt).join(" e ")) + ")" : "") + ", " + ns + " giorni effettivi" + (ni ? ", impostazioni" : "") + (na ? ", " + na + " altri dati (mappa, appunti...): l'app si riavvia" : "") + (saltati ? " (" + saltati + " lasciati com'erano perché più recenti qui)" : "") + "."; msg(esito); meseCache.mese = null; carica($("dd").value); if (na) setTimeout(()=>location.reload(), 2500); });
+  }).catch(e=>{ console.warn("importa", e); const piena = e && (e.name === "QuotaExceededError" || e.code === 22);
+    msg(e && e.imp ? e.message : piena ? "Memoria dell'app piena: " + nome + " non è stato importato tutto. Esporta una copia dei dati prima di liberare spazio." : "Non riesco a importare " + nome + ": il contenuto non è quello di un file di FerroRegistro (" + (e && e.message || "errore") + ")."); });
 }
+// (22/12) file aperto o condiviso da un'altra app di Android ("Apri con" FerroRegistro): lo passa nativo.js
+window.frImporta = (nome, testo) => { if ($("dSet").open) $("dSet").close(); return importaFile(new File([testo], nome || "file.json", {type:"application/json"})); };
 // (13/12, Cesare) ESPORTA: il tasto chiede cosa esportare. Del turno del giorno scelto: PDF, Excel o JSON; oppure tutti i dati (come prima).
 // PDF ed Excel si generano qui sul telefono, senza librerie esterne e senza rete.
 function condividi(nome, blob, tipo){

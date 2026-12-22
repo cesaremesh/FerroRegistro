@@ -5,6 +5,7 @@ La logica JS resta una sola: chi modifica la PWA aggiorna anche l'app. In più, 
 - avvisi con suono e vibrazione anche a schermo spento: fine servizio massima (30' prima e all'ora), deadline dei treni (15' prima e all'ora), 6 ore di lavoro continuativo (30' prima e all'ora). Li calcola la pagina stessa (`limiti()`, `deadline()`, `continuo()`);
 - copia di sicurezza giornaliera di tutto l'archivio in Documenti/FerroRegistro (si tiene 31 giorni, resta anche se si disinstalla l'app; si ripristina con Importa file);
 - Esporta dati apre la condivisione di Android;
+- "Apri con" e "Condividi" di Android: un file .json aperto con FerroRegistro si importa dopo una conferma (`FileApertoPlugin.java` lo legge, `frImporta()` della pagina lo importa);
 - avviso quando in Releases c'è una versione più nuova.
 
 ## Come si costruisce
