@@ -53,6 +53,7 @@
   }
   let ultimaCopia = "";
   async function copiaSicurezza() {
+    if (window.frSim) return; // (22/12) simulazione: la copia di prova non va nel backup
     const oggi = giorno(new Date()), a = archivio();
     if (!Object.keys(a.servizi).length && !Object.keys(a.turni).length) return;
     const testo = JSON.stringify(a); if (testo === ultimaCopia) return;
@@ -120,7 +121,7 @@
   function avvisiExtra() { try { return (typeof window.frAvvisiExtra === "function" ? window.frAvvisiExtra() : []).filter(a => a.quando instanceof Date && a.quando > new Date()); } catch (e) { return []; } }
   let ultimiAvvisi = "", ultimiTurno = [];
   async function aggiornaAvvisi() {
-    if (!pronte) return;
+    if (!pronte || window.frSim) return; // (22/12) simulazione: le notifiche vere restano com'erano
     let t = avvisiDelTurno(); if (t === null) t = ultimiTurno.filter(a => a.quando > new Date()); else ultimiTurno = t; // sto guardando un altro giorno: gli avvisi del turno restano com'erano
     const lista = t.concat(avvisiExtra());
     const firma = JSON.stringify(lista.map(a => [+a.quando, a.titolo])); if (firma === ultimiAvvisi) return;
