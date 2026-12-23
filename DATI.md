@@ -56,7 +56,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 
 ## Gruppo FerroMercato (23/12)
 `fr.mercato.gruppo` in `localStorage`: `{versione:1, chiave, dal, gruppo, nome, admin, membri}`. `chiave` = 32 byte casuali creati dal telefono, che lo fanno riconoscere dal server: è come una password, perciò sta **fuori da `turno.*`** e non esce mai con le esportazioni né con la copia giornaliera. Su un telefono nuovo serve un codice invito nuovo.
-Sul server (`server/ferromercato.sql`) ci sono solo membri, inviti, richieste e offerte; i turni sono nella stessa forma compatta dei link. Gli id di richieste e offerte sono gli stessi sul telefono e sul server.
+Sul server (`server/ferromercato.sql`) ci sono solo membri, inviti, richieste e offerte; i turni sono nella forma compatta dei link ma ridotti a `{d, i, f, m?, a:[[tipo, inizio, durata]]}`: niente treni, località, codice né note (li scarta anche il server). Gli id di richieste e offerte sono gli stessi sul telefono e sul server.
 
 ## Simulazione (22/12)
 La Simulazione (ingranaggio) non scrive mai in `localStorage`: legge i dati veri e tiene le modifiche in `sessionStorage` (`fr.sim`), che sparisce uscendo o chiudendo l'app. In quel periodo niente esportazioni, importazioni, copia giornaliera né notifiche (`window.frSim` in `nativo.js`). `fr.sim` non fa parte del formato dati e non va esportata.

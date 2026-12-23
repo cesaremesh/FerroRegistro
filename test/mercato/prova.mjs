@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 await new Promise(k => srv.listen(0, k)); const URL0 = "http://localhost:" + srv.address().port;
 const RPC = async (fn, d) => { const [s, j] = await rpc(fn, d); return s === 200 ? j : j.message; };
 const K = c => c.repeat(64), G = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return new Intl.DateTimeFormat("sv-SE").format(d); };
-const T = (d, i = 360, f = 840) => [{d, i, f, a:[["Treno", i, f - i, "1", "A", "B"]]}];
+const T = (d, i = 360, f = 840) => [{d, i, f, c:"SEGRETO", note:"SEGRETO", m:"MEC3", a:[["Treno", i, f - i, "SEGRETO", "SEGRETO", "SEGRETO"], ["<b>SEGRETO", i, 5]]}];
 
 console.log("● database e accessi"); {
   const c0 = sql("select fm.inizio('Alfa', 'Capo')");
@@ -45,7 +45,7 @@ console.log("● database e accessi"); {
   ok(await RPC("fm_stato", {chiave:K("9")}) === "fm:accesso" && await RPC("fm_stato", {chiave:"' or 1=1"}) === "fm:accesso", "senza chiave giusta niente");
   const sc = await inv("Tardi"); sql("update fm.inviti set scade = now() - interval '1 minute' where usato_da is null"); ok(await RPC("fm_entra", {codice:sc, nome:"Tardi", chiave:K("e")}) === "fm:scaduto", "codice scaduto rifiutato");
   const pub = (k, id, n = 5) => RPC("fm_pubblica", {chiave:K(k), id, d:G(n), g:1, fl:[360, 840], tu:T(G(n))});
-  await pub("b", "richiesta1"); await pub("b", "richiesta1"); let c = await RPC("fm_stato", {chiave:K("c")}), z = await RPC("fm_stato", {chiave:K("d")});
+  await pub("b", "richiesta1"); await pub("b", "richiesta1"); ok(sql("select tu from fm.richieste") === `[{"a": [["Treno", 360, 480], ["Altro", 360, 5]], "d": "${G(5)}", "f": 840, "i": 360, "m": "MEC3"}]`, "il server scarta treni, località, codice e note"); ok(await RPC("fm_pubblica", {chiave:K("b"), id:"malattia1", d:G(6), g:1, fl:[0, 60], tu:[{d:G(6), ass:"mutua"}]}) === "fm:dati", "ferie e mutua rifiutate"); let c = await RPC("fm_stato", {chiave:K("c")}), z = await RPC("fm_stato", {chiave:K("d")});
   ok(c.richieste.length === 1 && c.richieste[0].n === "Bea", "il collega vede la richiesta, una sola volta"); ok(z.gruppo === "Beta" && z.richieste.length === 0, "l'altra impresa non vede niente");
   ok(await RPC("fm_offri", {chiave:K("d"), richiesta:"richiesta1", offerta:"offertaZ1", tu:T(G(5))}) === "fm:chiusa", "l'altra impresa non può offrire"); ok(await RPC("fm_offri", {chiave:K("b"), richiesta:"richiesta1", offerta:"offertaB1", tu:T(G(5))}) === "fm:dati", "non si offre a sé stessi");
   ok(await pub("b", "x") === "fm:dati" && await pub("b", "passata01", -1) === "fm:dati" && await pub("c", "richiesta1") === "fm:dati", "dati sbagliati rifiutati");
@@ -71,7 +71,7 @@ console.log("● tre telefoni"); {
   const A = await tel("Anna", 360, 780), B = await tel("Bruno", 900, 1320), C = await tel("Carla", 300, 700), tutti = [A, B, C];
   const entra = async (t, c) => { await t.p.fill("#fgCod", c); await t.p.fill("#fgN", t.nome); await t.p.click("#fgEntra"); await t.p.waitForSelector("#fgDentro:not([hidden])"); };
   const agg = async t => { await t.p.click("#fgAgg"); await t.p.waitForFunction(() => !document.getElementById("fgAgg").disabled); await t.p.waitForTimeout(150); }, bot = (t, n) => t.p.locator("#fmL button", {hasText:n}).first(), testo = t => t.p.innerText("#vK"), foto = async (t, n) => { if (process.env.FOTO) await t.p.screenshot({path:path.join(process.env.FOTO, n + ".png"), fullPage:true}); };
-  await foto(A, "1_entra"); await entra(A, sql("select fm.inizio('Ferrovie Esempio', 'Anna')")); ok(/Gruppo Ferrovie Esempio/i.test(await testo(A)), "Anna (amministratrice) entra");
+  await foto(A, "1_entra"); await entra(A, sql("select fm.inizio('Gruppo Esempio', 'Anna')")); ok(/^Gruppo Esempio/im.test(await testo(A)), "Anna (amministratrice) entra");
   await A.p.click("#fgAdm summary"); const invita = async n => { await A.p.fill("#fgP", n); const prima = await A.p.innerText("#fgCc").catch(() => ""); await A.p.click("#fgInv"); await A.p.waitForFunction(x => { const e = document.getElementById("fgCc"); return e.offsetParent && e.textContent && e.textContent !== x; }, prima); return A.p.innerText("#fgCc"); };
   await entra(B, await invita("Bruno")); await entra(C, await invita("Carla")); await agg(A); await foto(A, "2_inviti"); ok(!(await B.p.isVisible("#fgAdm")), "chi non è amministratore non vede gli inviti");
   const crea = async t => { await t.p.evaluate(k => window.frApri(k), g); await t.p.waitForTimeout(300); await t.p.click("#bMkT"); await t.p.waitForSelector("#dMk[open]"); if (t === B) await foto(t, "3_nuova"); ok(await t.p.innerText("#bMkOk").then(x => /pubblica nel gruppo/i.test(x)), "il tasto è Pubblica nel gruppo"); await t.p.click("#bMkOk"); await t.p.waitForTimeout(600); };
@@ -80,13 +80,14 @@ console.log("● tre telefoni"); {
   await agg(A); await agg(C); ok(/Richiesta di Bruno/.test(await testo(A)) && /Richiesta di Bruno/.test(await testo(C)), "i colleghi la vedono senza link"); await foto(A, "4_richiesta");
   await A.p.evaluate(() => { location.hash = "mese"; }); await A.p.waitForTimeout(300); ok(await A.p.locator(".mG .fmS").count() === 0, "la richiesta di un collega non segna il mio calendario"); await A.p.evaluate(() => { location.hash = "mercato"; }); await A.p.waitForTimeout(500);
   for (const t of [A, C]) { await bot(t, "Offri il mio turno").click(); await t.p.waitForTimeout(600); ok(/offerta inviata/i.test(await testo(t)), t.nome + " offre"); }
+  ok(!/T-|100\d|Alfa|Beta/.test(sql("select string_agg(x, ' ') from (select tu::text x from fm.richieste union all select tu::text from fm.offerte) z")), "l'app non manda treni, località e codici");
   await agg(B); ok(/2 offerte/i.test(await testo(B)), "Bruno riceve le due offerte"); await foto(B, "5_offerte");
   const scegli = async n => { const b = B.p.locator(".fmO", {hasText:n}).locator("button"); await b.click(); if (/tocca ancora/i.test(await b.innerText({timeout:300}).catch(() => ""))) await b.click(); await B.p.waitForTimeout(600); };
   const due = async (t, n) => { const b = bot(t, n); await b.click(); await t.p.locator("#fmL button", {hasText:/tocca ancora/i}).first().click(); await t.p.waitForTimeout(600); };
   await scegli("Carla"); ok(/Hai scelto Carla/.test(await testo(B)), "Bruno sceglie Carla"); await agg(A); await agg(C); ok(/ha scelto il tuo turno/.test(await testo(C)) && /scelto un altro collega/i.test(await testo(A)), "Carla è scelta, Anna lo vede"); await due(C, "Annulla scambio"); await agg(B); await agg(A); ok(/1 offerta/i.test(await testo(B)) && /offerta inviata/i.test(await testo(A)), "Carla annulla: richiesta aperta, l'offerta di Anna vale ancora");
   await scegli("Anna"); ok(/Hai scelto Anna/.test(await testo(B)), "Bruno sceglie Anna"); await agg(A); await foto(A, "6_scelta");
   await bot(A, "Applica").click(); await A.p.waitForTimeout(900); await agg(B); await due(B, "Annulla scambio"); ok(/già applicato/.test(await testo(B)), "dopo l'Applica di Anna, Bruno non può annullare");
-  await bot(B, "Applica").click(); await B.p.waitForTimeout(900); const cod = t => t.p.evaluate(k => (JSON.parse(localStorage.getItem("turno.prog." + k)) || {}).codice, g); ok(await cod(A) === "T-Bruno" && await cod(B) === "T-Anna", "i turni sono scambiati sui due telefoni");
+  await bot(B, "Applica").click(); await B.p.waitForTimeout(900); const cod = t => t.p.evaluate(k => (JSON.parse(localStorage.getItem("turno.prog." + k)) || {}).inizio.slice(11), g); ok(await cod(A) === "15:00" && await cod(B) === "06:00", "i turni sono scambiati sui due telefoni");
   ok(sql("select stato || coalesce(tu::text, '-') || (select count(*) from fm.offerte) from fm.richieste") === "chiusa-0", "sul server non resta nessun turno");
   const exp = await A.p.evaluate(() => { const k = JSON.parse(localStorage.getItem("fr.mercato.gruppo")).chiave; return Object.keys(localStorage).filter(x => /^turno\./.test(x)).some(x => localStorage.getItem(x).includes(k)); }); ok(!exp, "la chiave del telefono non è tra i dati esportati");
   // un collega con nome e turno pieni di codice HTML non fa danni

@@ -1,13 +1,14 @@
 -- FERROMERCATO: database condiviso (Supabase, piano gratuito).
 -- Si incolla intero nell'SQL Editor del progetto e si preme Run. Si può rilanciare: non cancella dati.
--- Poi, una volta sola (il nome dell'impresa si scrive lì, non in questo file):
---   select fm.inizio('Nome della tua impresa', 'Il tuo nome');
+-- Poi, una volta sola (il nome del gruppo si scrive lì, non in questo file):
+--   select fm.inizio('Nome del gruppo', 'Il tuo nome');
 -- Restituisce il codice con cui l'amministratore entra dall'app. Se si perde, rilanciarlo dà un codice nuovo.
 --
 -- Come è protetto:
 -- * le tabelle stanno nello schema "fm", che non è esposto dalle API, con RLS accesa e nessuna regola: dall'app non si leggono mai direttamente;
 -- * l'app può chiamare solo le funzioni public.fm_*; ognuna riconosce il telefono dalla sua chiave e lavora solo dentro il gruppo di quel telefono;
 -- * la chiave del telefono e i codici invito sono salvati solo come impronta (sha256);
+-- * dei turni si salvano solo data, orari, modulo e tipo di attività: mai treni, località, codici o note;
 -- * i turni si cancellano a scambio chiuso, ritirato o scaduto (resta per 7 giorni la sola riga vuota con lo stato, per avvisare gli altri telefoni).
 
 create schema if not exists fm;
@@ -109,7 +110,18 @@ begin if not m.admin then raise exception 'fm:admin'; end if; return m; end $$;
 
 -- turni compatti dell'app: un elemento per giorno, al massimo 3 giorni
 create or replace function fm.turni_ok(tu jsonb, g int) returns boolean language sql immutable set search_path = '' as
-$$ select coalesce(jsonb_typeof(tu) = 'array' and jsonb_array_length(tu) = g and length(tu::text) <= 20000, false) $$;
+$$ select case when jsonb_typeof(tu) is distinct from 'array' or length(tu::text) > 20000 then false else jsonb_array_length(tu) = g
+  and not exists (select 1 from jsonb_array_elements(tu) x where jsonb_typeof(x) <> 'null' and (jsonb_typeof(x) <> 'object' or x ? 'ass'
+    or coalesce(x->>'d', '') !~ '^\d{4}-\d\d-\d\d$' or jsonb_typeof(x->'i') is distinct from 'number' or jsonb_typeof(x->'f') is distinct from 'number'
+    or (x ? 'a' and jsonb_typeof(x->'a') <> 'array'))) end $$;
+
+-- si salvano solo data, orari, modulo di equipaggio e tipo di attività: qualunque altra cosa arrivi (treni, località, codice del turno, note) si scarta qui
+create or replace function fm.turni_minimi(tu jsonb) returns jsonb language sql immutable set search_path = '' as $$
+  select jsonb_agg(case when jsonb_typeof(x) = 'null' then x else jsonb_strip_nulls(jsonb_build_object('d', x->'d', 'i', x->'i', 'f', x->'f',
+      'm', case when x->>'m' ~ '^[A-Za-z0-9]{1,8}$' then x->'m' end,
+      'a', coalesce((select jsonb_agg(jsonb_build_array(case when y->>0 ~ '^[[:alpha:] /-]{1,30}$' then y->0 else '"Altro"'::jsonb end, y->1, y->2) order by k)
+        from jsonb_array_elements(x->'a') with ordinality as z(y, k) where jsonb_typeof(y) = 'array' and jsonb_typeof(y->1) = 'number' and jsonb_typeof(y->2) = 'number'), '[]'::jsonb))) end order by n)
+  from jsonb_array_elements(tu) with ordinality as t(x, n) $$;
 
 -- svuota una richiesta: via turni e offerte, resta solo lo stato
 create or replace function fm.svuota(r text, nuovo text) returns void language plpgsql set search_path = '' as $$
@@ -191,13 +203,13 @@ begin
   if r.id is not null then
     if r.autore <> m.id then raise exception 'fm:dati'; end if;
     if r.stato = 'annullata' then -- ritirata e poi ripubblicata
-      update fm.richieste x set stato = 'aperta', scelta = null, d = fm_pubblica.d, g = fm_pubblica.g, fl = fm_pubblica.fl, tu = fm_pubblica.tu, aggiornato = now() where x.id = r.id;
+      update fm.richieste x set stato = 'aperta', scelta = null, d = fm_pubblica.d, g = fm_pubblica.g, fl = fm_pubblica.fl, tu = fm.turni_minimi(fm_pubblica.tu), aggiornato = now() where x.id = r.id;
     end if;
     return public.fm_stato(chiave); -- già pubblicata: riprovare non fa danni
   end if;
   perform 1 from fm.membri x where x.id = m.id for update;
   if (select count(*) from fm.richieste x where x.autore = m.id and x.stato in ('aperta', 'scelta')) >= 20 then raise exception 'fm:troppe'; end if;
-  insert into fm.richieste (id, gruppo, autore, d, g, fl, tu) values (fm_pubblica.id, m.gruppo, m.id, fm_pubblica.d, fm_pubblica.g, fm_pubblica.fl, fm_pubblica.tu);
+  insert into fm.richieste (id, gruppo, autore, d, g, fl, tu) values (fm_pubblica.id, m.gruppo, m.id, fm_pubblica.d, fm_pubblica.g, fm_pubblica.fl, fm.turni_minimi(fm_pubblica.tu));
   return public.fm_stato(chiave);
 end $$;
 
@@ -219,7 +231,7 @@ begin
   if r.id is null or r.stato <> 'aperta' then raise exception 'fm:chiusa'; end if;
   if r.autore = m.id or not fm.turni_ok(tu, r.g) or offerta is null or offerta !~ '^[A-Za-z0-9-]{6,40}$' then raise exception 'fm:dati'; end if;
   if exists (select 1 from fm.offerte x where x.id = offerta and (x.autore <> m.id or x.richiesta <> r.id)) then raise exception 'fm:dati'; end if;
-  insert into fm.offerte (id, richiesta, autore, tu) values (offerta, r.id, m.id, fm_offri.tu)
+  insert into fm.offerte (id, richiesta, autore, tu) values (offerta, r.id, m.id, fm.turni_minimi(fm_offri.tu))
     on conflict on constraint offerte_richiesta_autore_key do update set tu = excluded.tu, aggiornato = now();
   return public.fm_stato(chiave);
 end $$;

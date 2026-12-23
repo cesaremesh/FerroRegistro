@@ -1172,8 +1172,8 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
     <div id="fgFuori" hidden>
       <p>Le richieste dei colleghi compaiono qui da sole, senza link. Il codice invito te lo dà l'amministratore del gruppo.</p>
       <label for="fgCod">Codice invito</label><input id="fgCod" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGH23">
-      <label for="fgN">Il tuo nome, come lo vedono i colleghi</label><input id="fgN" type="text" maxlength="30">
-      <p class="fmMut">Sul server vanno il tuo nome e solo i turni che chiedi di cambiare o che offri. I turni si cancellano a scambio chiuso o scaduto, il nome quando esci dal gruppo. <a href="privacy.html" target="_blank" rel="noopener">Informativa</a></p>
+      <label for="fgN">Il tuo nome per i colleghi (va bene anche un soprannome)</label><input id="fgN" type="text" maxlength="30">
+      <p class="fmMut">Sul server vanno questo nome e, solo per i turni che chiedi di cambiare o che offri, data, orari e tipo di attività: niente treni, località o codici. I turni si cancellano a scambio chiuso o scaduto, il nome quando esci dal gruppo. <a href="privacy.html" target="_blank" rel="noopener">Informativa</a></p>
       <p class="err" id="fgEE" role="status" hidden></p>
       <div class="fmBt"><button type="button" class="sm go" id="fgEntra">Entra</button></div>
     </div>
@@ -1183,7 +1183,7 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
       <div class="fmBt"><button type="button" class="sm" id="fgAgg">Aggiorna</button></div>
       <details id="fgAdm" hidden><summary>Inviti e colleghi</summary>
         <label for="fgP">Nome del collega</label><input id="fgP" type="text" maxlength="30">
-        <label for="fgI">Impresa ferroviaria (un nome nuovo crea un altro gruppo)</label><input id="fgI" type="text" maxlength="40">
+        <label for="fgI">Gruppo (un nome nuovo ne crea un altro)</label><input id="fgI" type="text" maxlength="40">
         <div class="fmBt"><button type="button" class="sm" id="fgInv">Crea codice invito</button></div>
         <div id="fgC" hidden><p class="fgCod" id="fgCc"></p><p class="fmMut" id="fgCp"></p><div class="fmBt"><button type="button" class="sm" id="fgCb">Manda il codice</button></div></div>
         <div id="fgL" style="margin-top:12px"></div>
@@ -1202,7 +1202,7 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
   <div class="fmLk"><input id="fmNome" type="text" maxlength="30" placeholder="Facoltativo" aria-label="Il tuo nome"></div>
   <p class="hint">Se lo scrivi, va nei link che mandi, così i colleghi sanno chi offre o chiede. Nei link vanno solo i turni dei giorni dello scambio, nient'altro.</p>
   <h3 class="yH">Come funziona</h3>
-  <p class="hint" id="fmGu" hidden>Con il gruppo: 1. Tieni premuto un giorno nel Mese (o apri il turno), scegli Metti su FerroMercato e la fascia da liberare, poi Pubblica nel gruppo. 2. I colleghi vedono la richiesta nella loro app, che dice se il loro turno va bene, e possono offrirlo. 3. Le offerte arrivano qui sotto la tua richiesta: le confronti e scegli tu. 4. Dopo l'approvazione della Sala Operativa, tutti e due toccate Applica. Le novità si vedono aprendo l'app: ad app chiusa non arriva nessun avviso.</p>
+  <p class="hint" id="fmGu" hidden>Con il gruppo: 1. Tieni premuto un giorno nel Mese (o apri il turno), scegli Metti su FerroMercato e la fascia da liberare, poi Pubblica nel gruppo. 2. I colleghi vedono la richiesta nella loro app, che dice se il loro turno va bene, e possono offrirlo. 3. Le offerte arrivano qui sotto la tua richiesta: le confronti e scegli tu. 4. Dopo l'approvazione della Sala Operativa, tutti e due toccate Applica; treni e località non passano dal gruppo, quindi poi completateli nel turno. Le novità si vedono aprendo l'app: ad app chiusa non arriva nessun avviso.</p>
   <p class="hint" id="fmGl" hidden>Con i link, per chi non è nel gruppo:</p>
   <p class="hint">1. Tieni premuto un giorno nel Mese (o apri il turno) e scegli Metti su FerroMercato: scegli la fascia da liberare e condividi nel gruppo. 2. I colleghi aprono il link: l'app dice se il loro turno lascia libera la fascia e se va bene col CCNL, e possono offrirlo. 3. Apri i link delle offerte: le confronti qui sotto la tua richiesta, con la differenza di indennità. 4. Scegli tu: il collega scelto riceve la conferma. 5. Dopo l'approvazione della Sala Operativa, tutti e due toccate Applica: il turno di prima resta conservato e si può rimettere.</p>
 </section>
@@ -3995,7 +3995,7 @@ function mkLeggiBozza(){ const B = mkBozza, ds = mkGiorni(B.d, B.g), tu = ds.map
   z += (B.g - 1)*1440; if (z <= a) z += 1440; return {ds, tu, fl:[a, z]}; }
 function mkDisegnaNuova(){
   const C = $("dMkC"), B = mkBozza; C.innerHTML = ""; const R = mkLeggiBozza();
-  const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli la fascia oraria in cui vuoi essere libero: i colleghi vedranno se il loro turno la lascia libera. " + (mkIn() ? "Nel gruppo vanno solo i turni di questi giorni e il tuo nome (" + MKG.nome + ")." : "Nel link vanno solo i turni di questi giorni" + (mkNome() ? " e il tuo nome." : ".")); C.append(n);
+  const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli la fascia oraria in cui vuoi essere libero: i colleghi vedranno se il loro turno la lascia libera. " + (mkIn() ? "Nel gruppo vanno solo data, orari e tipo di attività di questi giorni, col tuo nome (" + MKG.nome + "): niente treni, località o codice del turno." : "Nel link vanno solo i turni di questi giorni" + (mkNome() ? " e il tuo nome." : ".")); C.append(n);
   const gr = document.createElement("div"); gr.className = "fmD";
   const campo = (et, el, cl) => { const w = document.createElement("div"); if (cl) w.className = cl; const l = document.createElement("label"); l.textContent = et; el.id = "mkF" + Math.random().toString(36).slice(2,6); l.htmlFor = el.id; w.append(l, el); gr.append(w); return el; };
   const sg = document.createElement("select"); [1, 2, 3].forEach(i=>{ const o = document.createElement("option"); o.value = i; o.textContent = i === 1 ? "Solo " + giornoIt(B.d) : i + " giorni da " + giornoIt(B.d); sg.append(o); }); sg.value = B.g;
@@ -4047,16 +4047,16 @@ function renderMercato(){
         c.append(o); });
       if (r.stato === "aperta" && !r.offerte.length) { const p = document.createElement("p"); p.className = "fmMut"; p.textContent = r.srv ? "Ancora nessuna offerta. Quando un collega offre il suo turno, compare qui." : r.attesa ? "Parte da sola appena c'è rete, con l'app aperta." : "Ancora nessuna offerta. Quando un collega ti manda il suo link, aprilo: l'offerta compare qui."; c.append(p); }
       if (r.stato === "aperta") { if (mkIn() && !r.srv && !mkScaduta(r)) mkBottone(bt, r.attesa ? "Riprova" : "Pubblica nel gruppo", ()=>{ mkFocus = r.id; mkPubblica(r); }); mkBottone(bt, r.srv || r.attesa ? "Manda anche il link" : "Condividi di nuovo", ()=>mkInvia("R", r)); const b = mkBottone(bt, "Ritira la richiesta", async ()=>{ if (!doppio(b, "Tocca ancora per ritirarla")) return; if ((r.srv || r.attesa) && mkIn()) { if (!await mkgFa("fm_ritira", {richiesta:r.id})) return; } delete r.attesa; r.stato = "annullata"; mkSalva(); renderTutto(); }); }
-      if (r.stato === "scelta" && ch) { const p = document.createElement("p"); p.textContent = "Hai scelto " + mkChi(ch.n) + ". Chiedete l'approvazione alla Sala Operativa; quando arriva tocca Applica (anche " + mkChi(ch.n) + " lo fa sul suo telefono)."; c.append(p);
+      if (r.stato === "scelta" && ch) { const p = document.createElement("p"); p.textContent = "Hai scelto " + mkChi(ch.n) + ". Chiedete l'approvazione alla Sala Operativa; quando arriva tocca Applica (anche " + mkChi(ch.n) + " lo fa sul suo telefono)." + (ch.srv ? MKG_COMP : ""); c.append(p);
         mkBottone(bt, "Applica", ()=>mkApplicaG(r, ch.tu, ch.n), prendiVerde()); if (!ch.srv) { mkBottone(bt, "Rimanda la conferma", ()=>mkInvia("S", r, ch)); mkBottone(bt, "Avvisa il gruppo: chiusa", ()=>mkInvia("C", r)); }
         const b = mkBottone(bt, "Annulla scambio", async ()=>{ if (!doppio(b, "Tocca ancora per annullare")) return; if (ch.srv && mkIn()) { await mkgFa("fm_scegli", {richiesta:r.id, offerta:null}); return; } r.stato = "aperta"; r.scelta = null; mkSalva(); renderTutto(); await mkInvia("A", r, ch); }); } }
     else { // chi riceve: la richiesta del collega e il proprio turno di quei giorni
       if (r.stato === "vista") r.mio = ds.map(mkTurno);
       mkScala(c); mkRighe(c, ds, mkChi(r.n), r.tu, r.fl, "chiede"); mkRighe(c, ds, "Tuo turno", r.mio, r.fl, "da offrire");
       if (["vista", "offerta", "scelta"].includes(r.stato)) mkEsito(c, mkEsame(ds, r.mio, r.tu, r.fl, r.mio), "");
-      if (r.stato === "vista") { const bo = mkBottone(bt, "Offri il mio turno", async ()=>{ if (r.srv && mkIn()) { mkFocus = r.id; await mkgFa("fm_offri", {richiesta:r.id, offerta:r.o, tu:r.mio}); return; } r.stato = "offerta"; r.offertaIl = new Date().toISOString(); mkSalva(); renderTutto(); await mkInvia("O", r); }, prendiVerde()); if (r.mio.some(x=>x && x.ass)) bo.disabled = true; mkBottone(bt, "Non mi interessa", ()=>{ if (r.srv) (MK.vie = MK.vie || []).push({id:r.id, d:r.d, g:r.g}); MK.off = MK.off.filter(x=>x !== r); mkSalva(); renderTutto(); }); }
+      if (r.stato === "vista") { const bo = mkBottone(bt, "Offri il mio turno", async ()=>{ if (r.srv && mkIn()) { mkFocus = r.id; await mkgFa("fm_offri", {richiesta:r.id, offerta:r.o, tu:mkMinimi(r.mio)}); return; } r.stato = "offerta"; r.offertaIl = new Date().toISOString(); mkSalva(); renderTutto(); await mkInvia("O", r); }, prendiVerde()); if (r.mio.some(x=>x && x.ass)) bo.disabled = true; mkBottone(bt, "Non mi interessa", ()=>{ if (r.srv) (MK.vie = MK.vie || []).push({id:r.id, d:r.d, g:r.g}); MK.off = MK.off.filter(x=>x !== r); mkSalva(); renderTutto(); }); }
       if (r.stato === "offerta") { if (!r.osrv) mkBottone(bt, "Rimanda l'offerta", ()=>mkInvia("O", r)); mkBottone(bt, "Ritira l'offerta", async ()=>{ if (r.osrv && mkIn()) { await mkgFa("fm_ritira_offerta", {richiesta:r.id}); return; } r.stato = "annullata"; mkSalva(); renderTutto(); await mkInvia("A", r); }); }
-      if (r.stato === "scelta") { const p = document.createElement("p"); p.textContent = mkChiM(r.n) + " ha scelto il tuo turno. Quando la Sala Operativa approva, tocca Applica."; c.append(p);
+      if (r.stato === "scelta") { const p = document.createElement("p"); p.textContent = mkChiM(r.n) + " ha scelto il tuo turno. Quando la Sala Operativa approva, tocca Applica." + (r.osrv ? MKG_COMP : ""); c.append(p);
         mkBottone(bt, "Applica", ()=>mkApplicaG(r, r.tu, r.n), prendiVerde()); const b = mkBottone(bt, "Annulla scambio", async ()=>{ if (!doppio(b, "Tocca ancora per annullare")) return; if (r.osrv && mkIn()) { await mkgFa("fm_ritira_offerta", {richiesta:r.id}); return; } r.stato = "annullata"; mkSalva(); renderTutto(); await mkInvia("A", r); }); } }
     if (r.stato === "applicata") { const p = document.createElement("p"); p.textContent = "Applicato il " + dataIt(dataDi(r.applicata || oggi())) + ". Il turno di prima è conservato nel giorno."; c.append(p);
       const b = mkBottone(bt, "Rimetti il turno originale", ()=>{ if (!doppio(b, "Tocca ancora: torna il turno di prima")) return; mkRimetti(r); }); }
@@ -4074,7 +4074,7 @@ const mkPallino = () => { $("bMkD").hidden = !((MK.nuove||0) > 0 || MK.off.some(
 // link aperto nella versione web: ...FerroRegistro/#mk=<codice> (la pagina /m/ ci manda qui)
 if (/^#mk=/.test(location.hash)) { const p = location.hash.slice(4); history.replaceState(null, "", location.pathname + location.search + "#mercato"); mkRicevi(p).then(()=>renderTutto()); }
 
-// ===== (23/12, Cesare) FERROMERCATO NEL GRUPPO: le stesse richieste e offerte, ma attraverso un database condiviso (Supabase) tra i colleghi della stessa impresa. =====
+// ===== (23/12, Cesare) FERROMERCATO NEL GRUPPO: le stesse richieste e offerte, ma attraverso un database condiviso (Supabase) tra colleghi. =====
 // Si entra con un codice invito che dà solo l'amministratore. Sul server vanno solo i turni messi su FerroMercato; tutto il resto resta sul telefono.
 // Senza server configurato, o senza essere nel gruppo, FerroMercato funziona con i link come prima. Database e regole di accesso: server/ferromercato.sql.
 // La chiave del telefono sta in "fr.mercato.gruppo", fuori da turno.*: non esce con Esporta né con la copia giornaliera.
@@ -4085,6 +4085,7 @@ const mkgSalva = () => { try { if (MKG) localStorage.setItem(MKG_KEY, JSON.strin
 const mkSrv = () => !!(MK_SRV.url && MK_SRV.chiave) && !IN_ART && !window.frSim, mkIn = () => !!MKG && mkSrv();
 const mkIdLungo = () => { if (crypto.randomUUID) return crypto.randomUUID(); const u = crypto.getRandomValues(new Uint8Array(16)); return [...u].map(x=>x.toString(16).padStart(2, "0")).join(""); };
 const mkScaduta = r => kPiu(r.d, r.g || 1) <= oggi();
+const MKG_COMP = " Treni e località non passano dal gruppo: fatteli dire dal collega e completa il turno dopo Applica.";
 let mkgErr = "", mkgOcc = false, mkgN = 0, mkgFatto = 0, mkgElenco = null, mkgCodice = null, mkgQuando = 0;
 const MKG_ERR = {codice:"Codice non valido o già usato: controllalo, o chiedine uno nuovo.", scaduto:"Il codice è scaduto: chiedine uno nuovo.", nome:"Scrivi un nome di almeno 2 lettere.",
   chiusa:"Questa richiesta non è più aperta.", offerta:"Quell'offerta è stata ritirata.", applicata:"Il collega ha già applicato lo scambio: non si può più annullare qui.", troppe:"Hai già 20 richieste aperte: ritirane qualcuna.",
@@ -4125,7 +4126,7 @@ function mkUnisci(st){
     if (!r) { if (q.stato !== "aperta" && !(mia && q.scelta)) return; if (vie.some(x=>x.id === q.id) && !mia) return;
       r = {id:q.id, d:q.d, g:q.g, fl:q.fl.map(Number), n, tu:mkPulisciT(q.tu), mio:mkGiorni(q.d, q.g).map(mkTurno), o:mkIdLungo(), stato:"vista", il:q.creato, srv:true}; MK.off.unshift(r); nuova(); }
     if (["applicata", "rimesso", "annullata"].includes(r.stato) || (r.stato !== "vista" && !r.osrv)) return; // offerta mandata con un link: la segue il link
-    r.srv = true; r.n = n; if (q.tu) r.tu = mkPulisciT(q.tu); if (mia) { r.osrv = true; r.o = mia.o; r.mio = mkPulisciT(mia.tu); }
+    r.srv = true; r.n = n; if (q.tu) r.tu = mkPulisciT(q.tu); if (mia) { r.osrv = true; r.o = mia.o; }
     if (!r.osrv) { if (q.stato !== "aperta") MK.off = MK.off.filter(x=>x !== r); return; }
     const era = r.stato;
     if (q.stato === "annullata") { r.stato = "annullata"; nuova(mkChiM(n) + " ha ritirato la richiesta di " + giornoIt(r.d) + "."); }
@@ -4146,7 +4147,9 @@ async function mkgChiama(fn, dati){
   const n = ++mkgN, ch = MKG.chiave;
   try { const st = await mkRpc(fn, Object.assign({chiave:ch}, dati)); mkgErr = ""; mkgQuando = Date.now(); if (!MKG || MKG.chiave !== ch || n < mkgFatto || !st || !st.richieste) return {st, cambiato:false}; mkgFatto = n; return {st, cambiato:mkUnisci(st)}; }
   catch(e) { mkgErr = e.message; if (e.fm === "accesso" && MKG && MKG.chiave === ch) { mkgFuori(); mkInfo = MKG_ERR.accesso; } throw e; } }
-const mkPubArg = r => ({id:r.id, d:r.d, g:r.g, fl:r.fl, tu:r.tu});
+// sul server vanno solo data, orari, modulo e tipo di attività: niente treni, località, codice del turno (Cesare, 23/12). Lo scarta anche il server
+const mkMinimi = tu => tu.map(C=>C && !C.ass ? Object.assign({d:C.d, i:C.i, f:C.f, a:(C.a||[]).map(x=>[x[0], x[1], x[2]])}, C.m ? {m:C.m} : {}) : null);
+const mkPubArg = r => ({id:r.id, d:r.d, g:r.g, fl:r.fl, tu:mkMinimi(r.tu)});
 let mkgInCorso = null;
 const mkSync = forza => mkgInCorso || (mkgInCorso = (async ()=>{
   if (!mkIn() || (mkgOcc && !forza)) return; let c = false; const era = mkgErr;
@@ -4182,12 +4185,12 @@ async function mkApplicaG(r, nuovi, con){ // prima di applicare si controlla che
 function mkgBox(){
   const on = mkSrv(), dentro = mkIn(), t = (id, v) => { $(id).textContent = v; };
   $("fgBox").hidden = !on; if (!on) return; $("fgFuori").hidden = dentro; $("fgDentro").hidden = !dentro;
-  t("fgT", dentro ? "Gruppo " + MKG.gruppo : "Entra nel gruppo della tua impresa");
+  t("fgT", dentro ? (/^gruppo\b/i.test(MKG.gruppo) ? "" : "Gruppo ") + MKG.gruppo : "Entra nel gruppo dei colleghi");
   if (!dentro) { if (!$("fgN").value && mkNome() && !crOk()) $("fgN").value = mkNome(); return; }
   t("fgS", (MKG.membri === 1 ? "Per ora ci sei solo tu" : MKG.membri + " colleghi") + " · nel gruppo sei " + MKG.nome + (mkgQuando ? " · aggiornato alle " + hm(new Date(mkgQuando)) : ""));
   $("fgE").hidden = !mkgErr; t("fgE", mkgErr); $("fgAdm").hidden = !MKG.admin; if (!MKG.admin) return;
   if (!$("fgI").value && document.activeElement !== $("fgI")) $("fgI").value = MKG.gruppo;
-  $("fgC").hidden = !mkgCodice; if (mkgCodice) { t("fgCc", mkgCodice.codice); t("fgCp", "Per " + mkgCodice.per + ", gruppo " + mkgCodice.gruppo + ". Vale 7 giorni e una volta sola. Ora mandaglielo: dopo non si può più rileggere."); }
+  $("fgC").hidden = !mkgCodice; if (mkgCodice) { t("fgCc", mkgCodice.codice); t("fgCp", "Per " + mkgCodice.per + ", per entrare in " + mkgCodice.gruppo + ". Vale 7 giorni e una volta sola. Ora mandaglielo: dopo non si può più rileggere."); }
   const L = $("fgL"); L.textContent = ""; if (!mkgElenco) return;
   const riga = (n, s, bt, chi, conf) => { const d = document.createElement("div"); d.className = "fgR"; const x = document.createElement("span"); x.textContent = n; const sm = document.createElement("small"); sm.textContent = s; x.append(sm); d.append(x);
     if (bt) { const b = mkBottone(d, bt, async ()=>{ if (conf && !doppio(b, conf)) return; b.disabled = true; try { mkgElenco = await mkRpc("fm_togli", {chiave:MKG.chiave, chi}); mkSync(); } catch(e) { mkgErr = e.message; } mkgBox(); }); } L.append(d); };
@@ -4198,7 +4201,7 @@ const mkgCarica = async () => { try { mkgElenco = await mkRpc("fm_elenco", {chia
 $("fgEntra").addEventListener("click", async ()=>{ if (simBlocca() || mkgOcc) return; const c = $("fgCod").value.trim(), n = $("fgN").value.trim(), out = $("fgEE"); out.hidden = false;
   if (c.replace(/[^A-Za-z0-9]/g, "").length !== 10) { out.textContent = "Il codice ha 10 caratteri, come ABCDE-FGH23."; return; } if (n.length < 2) { out.textContent = MKG_ERR.nome; return; }
   mkgOcc = true; out.textContent = "Entro nel gruppo…"; const b = $("fgEntra"); b.disabled = true; const k = mkgChiaveNuova = mkgChiaveNuova || [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2, "0")).join("");
-  try { const st = await mkRpc("fm_entra", {codice:c, nome:n, chiave:k}); MKG = {versione:1, chiave:k, dal:new Date().toISOString()}; mkgSalva(); mkgChiaveNuova = null; mkgErr = ""; mkgQuando = Date.now(); mkUnisci(st); if (!MK.nome) { MK.nome = MKG.nome; mkSalva(); } $("fgCod").value = ""; out.hidden = true; mkInfo = "Sei nel gruppo " + MKG.gruppo + "."; }
+  try { const st = await mkRpc("fm_entra", {codice:c, nome:n, chiave:k}); MKG = {versione:1, chiave:k, dal:new Date().toISOString()}; mkgSalva(); mkgChiaveNuova = null; mkgErr = ""; mkgQuando = Date.now(); mkUnisci(st); if (!MK.nome) { MK.nome = MKG.nome; mkSalva(); } $("fgCod").value = ""; out.hidden = true; mkInfo = "Sei entrato: " + MKG.gruppo + "."; }
   catch(e) { out.textContent = e.message; } mkgOcc = false; b.disabled = false; if (MKG) renderTutto(); });
 let mkgChiaveNuova = null; // la stessa chiave se si riprova: un codice già accettato ma con la risposta persa resta valido per questo telefono
 $("fgAgg").addEventListener("click", async ()=>{ const b = $("fgAgg"); b.disabled = true; await mkSync(); b.disabled = false; });
@@ -4208,7 +4211,7 @@ $("fgNb").addEventListener("click", async ()=>{ const n = $("fgNn").value.trim()
 $("fgAdm").addEventListener("toggle", ()=>{ if ($("fgAdm").open && mkIn()) mkgCarica(); });
 $("fgInv").addEventListener("click", async ()=>{ if (simBlocca()) return; const per = $("fgP").value.trim(), b = $("fgInv"); if (per.length < 2) { mkgErr = "Scrivi il nome del collega da invitare."; return mkgBox(); } b.disabled = true;
   try { const r = await mkRpc("fm_invita", {chiave:MKG.chiave, per, impresa:$("fgI").value.trim()}); mkgCodice = {codice:mkTx(r.codice, 12), gruppo:mkTx(r.gruppo), per}; $("fgP").value = ""; mkgErr = ""; await mkgCarica(); } catch(e) { mkgErr = e.message; mkgBox(); } b.disabled = false; });
-$("fgCb").addEventListener("click", ()=>{ if (mkgCodice) mkCondividi("Ti invito nel gruppo FerroMercato di " + mkgCodice.gruppo + ", per scambiare i turni con FerroRegistro.\nIl tuo codice: " + mkgCodice.codice + "\nNell'app apri il Mese, tocca l'icona con le due frecce in alto, scrivi il codice e il tuo nome. Vale 7 giorni e una volta sola."); });
+$("fgCb").addEventListener("click", ()=>{ if (mkgCodice) mkCondividi("Ti invito in " + mkgCodice.gruppo + " su FerroMercato, per scambiare i turni con FerroRegistro.\nIl tuo codice: " + mkgCodice.codice + "\nNell'app apri il Mese, tocca l'icona con le due frecce in alto, scrivi il codice e il tuo nome. Vale 7 giorni e una volta sola."); });
 // --- quando si aggiorna: all'apertura, quando si torna nell'app, entrando in FerroMercato; poi ogni minuto in FerroMercato e ogni 5 altrove. Ad app chiusa no
 setTimeout(mkSync, 1500);
 document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) mkSync(); });
