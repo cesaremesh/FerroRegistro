@@ -15,7 +15,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | Chiave | Contenuto |
 |---|---|
 | `turno.schema` | versione dei dati (testo, oggi `2`) |
-| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. Attività: `{u, tipo, treno, loco, da, a, via?, aria?, daRif?, aRif?, manRif?, std?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta}` |
+| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. `aggiornato` = ora UTC dell'ultima modifica fatta dall'utente (dal 23/12 è quella giusta anche sul telefono; un turno solo ripreso dal programmato non ce l'ha). Assenza (ferie, mutua, permesso, recupero festivo): `{id, data, seq:[], svuotato:true, assenza, aggiornato}`; dal 23/12 il turno sotto si cancella (programmato, effettivo e 2° turno), `primaAssenza` resta solo nelle assenze segnate prima. Attività: `{u, tipo, treno, loco, da, a, via?, aria?, daRif?, aRif?, manRif?, std?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta}` |
 | `turno.prog.<aaaa-mm-gg>[~2]` | turno programmato importato o inserito: `{data, codice, mec, fascia, inizio, fine, attivita:[{tipo, nome, inizio, fine, durata, da, a, treno?}], esempio?}` |
 | `turno.impostazioni` | normativa (sezione, ruolo, impresa, limiti, moduli di equipaggio, `giorni`, `aggiornato`) |
 | `turno.indennita` | retributiva e accordo (importi, `accordo`, `festivi`, `aggiornato`) |
