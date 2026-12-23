@@ -50,7 +50,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 
 ## Cassaforte (`turno.cassaforte`, 23/12)
 `{versione:1, posti:[…]}`, al massimo 5 turni non eliminati. Non sono giorni: nessun conteggio (ore, indennità, notti, riposi) li legge.
-- Turno: `{id, nome, data, fuso, creato, aggiornato, s, p}`. `id` fisso (`c…`); `nome` vuoto = "Turno di <giorno>"; `data` `aaaa-mm-gg`; `creato`/`aggiornato` in UTC (`…Z`), `aggiornato` cambia a ogni modifica; `s` = turno come in `turno.v2.<giorno>`, `p` = programmato come in `turno.prog.<giorno>` (o `null`); `fuso` (`Europe/Rome`) = fuso degli orari senza `Z` dentro `p` e `s`.
+- Turno: `{id, nome, data, fuso, posto, creato, aggiornato, s, p}`. `id` fisso (`c…`); `posto` 0-4 = carta del mazzo in cui sta (se manca o è doppio, il primo libero); `nome` vuoto = "Turno di <giorno>"; `data` `aaaa-mm-gg`; `creato`/`aggiornato` in UTC (`…Z`), `aggiornato` cambia a ogni modifica; `s` = turno come in `turno.v2.<giorno>`, `p` = programmato come in `turno.prog.<giorno>` (o `null`); `fuso` (`Europe/Rome`) = fuso degli orari senza `Z` dentro `p` e `s`.
 - Turno eliminato: resta `{id, eliminato, aggiornato}` (UTC), così un'altra copia dei dati non lo fa tornare.
 - Esce con *Tutti i dati* e con la copia giornaliera (dentro `altri`), non con le spunte.
 
