@@ -5,9 +5,9 @@ name: App Android
 
 on:
   push:
-    paths: ["index.html", "font/**", "icone/**", "mappa/**", "app-android/**", "!app-android/README.md", ".github/workflows/apk.yml"]
+    paths: ["index.html", "font/**", "icone/**", "mappa/**", "crea/**", "app-android/**", "!app-android/README.md", ".github/workflows/apk.yml"]
   pull_request:
-    paths: ["index.html", "font/**", "icone/**", "mappa/**", "app-android/**", ".github/workflows/apk.yml"]
+    paths: ["index.html", "font/**", "icone/**", "mappa/**", "crea/**", "app-android/**", ".github/workflows/apk.yml"]
   workflow_dispatch:
 
 permissions:

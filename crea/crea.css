@@ -1,0 +1,72 @@
+body.crea .wrap{padding-bottom:8px}
+body.crea #save,body.crea #dati{display:none}
+#vZ .crC{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
+#vZ .crC h2{margin:0;font:600 20px/1.1 var(--f-tit);letter-spacing:.02em;overflow-wrap:anywhere}
+#vZ .crC p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+#vZ .crV{margin:16px 0;font-size:16px;color:var(--mut)}
+.crB{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.crB button{flex:1 1 auto;min-height:44px}
+.crN{display:block;width:100%;min-height:52px;margin-top:16px}
+.crS{margin-top:12px}
+.crT{display:flex;align-items:center;gap:8px}
+.crBk,.crT button[aria-label=Annulla],.crT button[aria-label=Ripeti]{flex:none;width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+#vZ .crNome{flex:1;min-width:0;text-align:left;text-transform:none;letter-spacing:.02em;font:600 20px/1.1 var(--f-tit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crSch{display:flex;gap:8px;margin-top:8px}
+.crSch button{flex:1;min-height:44px;padding:0 4px}
+.crSch button.on{color:var(--acc);border-color:var(--acc)}
+.crW{position:relative;margin-top:8px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--bg)}
+.crWs{position:absolute;inset:0}
+.crZ{position:absolute;left:16px;bottom:8px;display:grid;gap:8px;z-index:75}
+.crZ button{width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+#vZ p.crA.crA,#vZ p.crSt.crSt{margin:12px 0 0;padding:8px 12px;font-size:14px;color:var(--ink);background:rgba(240,144,30,.14);border-left:4px solid var(--warn);border-radius:var(--r-s)}
+.crP{margin:12px 0 0}
+.crP dt{font:600 14px/1.1 var(--f-tit);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.crP dd{margin:4px 0 12px;font-size:16px}
+.crP dd:last-child{margin-bottom:0}
+.crF{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.crF label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.crF select{width:100%;min-height:44px;font-size:16px}
+.crH{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.crH small{display:block;font-size:13px;color:var(--mut)}
+.crH b{font:600 28px/1.1 var(--f-tit);font-variant-numeric:tabular-nums}
+.crH .su b{color:var(--ok)}
+#vZ .crM{margin-top:12px;font-size:13px}
+.crTb{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.crTb th{font-weight:400;font-size:13px;color:var(--mut)}
+.crTb th,.crTb td{padding:8px 0 8px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.crTb th:first-child,.crTb td:first-child{text-align:left;padding-left:0}
+.crTb tr:last-child td{border-bottom:0}
+.crR{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.crR>div{flex:1;min-width:0}
+.crR>b{font:600 20px/1 var(--f-tit)}
+.crR>.crA{flex:1 1 100%}
+.crL>div{display:flex;gap:12px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.crL>div:first-child{border-top:0;padding-top:0}
+.crL>div:last-child{padding-bottom:0}
+.crL small{display:block;font-size:13px;color:var(--mut)}
+.crL span{flex:none;font-variant-numeric:tabular-nums}
+#dCrea .crI{width:100%;min-height:52px;font-size:20px;padding:0 12px}
+#vZ .blocklySvg{background:var(--bg)}
+#vZ .blocklyMainBackground{stroke:none}
+#vZ .blocklyToolbox{padding:8px 0;border-right:1px solid var(--line);width:76px;box-sizing:border-box}
+#vZ .blocklyToolboxCategoryContainer{margin:0}
+#vZ .blocklyToolboxCategory{height:auto;min-height:56px;margin:0;padding:8px 4px!important;border-left:4px solid transparent!important;display:flex;align-items:center}
+#vZ .blocklyTreeRowContentContainer{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;pointer-events:none}
+#vZ .blocklyToolboxCategoryIcon{width:20px;height:20px;border-radius:50%;margin:0;border:1px solid var(--mut);visibility:visible;background:var(--k)}
+#vZ .blocklyToolboxCategoryLabel{font:600 14px/1 var(--f-tit)!important;letter-spacing:.03em;color:var(--ink);padding:0}
+#vZ #regola{--k:#2f3734}#vZ #cond{--k:#2E6FB7}#vZ #fless{--k:#6a4fb3}#vZ #comp{--k:#1f7a4c}#vZ #tranne{--k:#b0413a}
+#vZ .blocklyToolboxSelected{background:var(--s2)!important;border-left-color:var(--acc)!important}
+#vZ .blocklyToolboxSelected .blocklyToolboxCategoryLabel{color:var(--acc)}
+.blocklyText.crEt{fill:var(--acc)!important;font-weight:700!important;letter-spacing:.04em}
+.blocklyDropDownDiv,.blocklyWidgetDiv{z-index:70}
+.blocklyDropDownDiv{border-radius:var(--r)!important;box-shadow:none!important}
+.blocklyDropDownDiv .blocklyMenuItem{min-height:44px;display:flex;align-items:center;font:500 16px var(--f-txt)}
+.blocklyWidgetDiv .blocklyMenu{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);box-shadow:none;color:var(--ink)}
+.blocklyWidgetDiv .blocklyMenu .blocklyMenuItem{min-height:44px;display:flex;align-items:center;color:var(--ink);font:500 16px var(--f-txt)}
+.blocklyWidgetDiv .blocklyMenu .blocklyMenuItemDisabled{color:var(--mut)}
+.blocklyWidgetDiv .blocklyMenu .blocklyMenuItemHighlight{background:var(--s2)}
+.blocklyEditableField .blocklyText.blocklyText{font-variant-numeric:tabular-nums}
+#vZ .blocklyInputField>.blocklyText{fill:var(--bg)!important}
+#vZ .crGr .blocklyFlyoutLabelText,#vZ .blocklyFlyoutLabelText{fill:var(--acc)!important;font:600 16px var(--f-tit)!important;letter-spacing:.04em}
+#vZ p.crHint{position:absolute;left:92px;right:16px;bottom:16px;margin:0;padding:12px;z-index:76;pointer-events:none;background:var(--s2);border:1px solid var(--line);border-radius:var(--r-s);font-size:14px;color:var(--ink);text-align:center}
+@media (max-height:640px){.crZ{display:none}}

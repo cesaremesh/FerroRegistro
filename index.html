@@ -9,7 +9,7 @@
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0}
-.wrap{max-width:660px;margin:0 auto;padding:12px max(4vw,14px) 40px}
+.wrap{max-width:660px;margin:0 auto;padding:12px max(4vw,14px) 40px;overflow-x:clip}
 .tabs{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:21;padding:6px max(4vw,14px,(100% - 632px)/2) calc(6px + env(safe-area-inset-bottom))}
 body{color:var(--ink);font:16px/1.5 var(--f-txt);overflow-x:clip;padding-bottom:calc(var(--navH) + env(safe-area-inset-bottom))}
 .tabs a{flex:1;text-align:center;padding:12px}
@@ -601,6 +601,7 @@ button.gAv small{white-space:normal;overflow:visible;text-overflow:clip}
 .head{margin-top:12px;min-height:48px}
 .head h1.etic,[data-skin=banco] .head h1.etic{border-left:0;padding-left:0;align-items:center;gap:12px;margin:0;font:700 28px/1 var(--f-tit);text-shadow:none}
 .head h1.etic.lungo,[data-skin=banco] .head h1.etic.lungo{font-size:28px}
+@media (max-width:400px){.head h1.etic.lungo,[data-skin=banco] .head h1.etic.lungo{flex:1 1 0;white-space:normal}.head h1.etic.lungo~#hDd{flex:none}}
 .head .torna{font-size:28px;display:inline-flex;align-items:center;justify-content:center}
 [data-skin=banco] .tabs{background:var(--bg);border-top:1px solid var(--line)}
 [data-skin=banco] .tabs a{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);box-shadow:none;color:var(--mut);font:600 14px var(--f-tit);letter-spacing:.05em;text-transform:uppercase}
@@ -1173,6 +1174,7 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
   <div class="btns" id="caBt"></div>
   <p class="hint">Come nel Mese: tocca una carta per sceglierla, due tocchi aprono il turno, tienila premuta per il menu. Tienila premuta e trascinala per portarla su un giorno del Mese. Per mettere qui un turno del Mese tienilo premuto e trascinalo: le carte compaiono in fondo. I turni in cassaforte non contano in ore, indennità, notti e riposi, ma hanno il report normativa, anche con i turni vicini del Mese.</p>
 </section>
+<section id="vZ" hidden></section>
 <section id="vR" hidden>
   <div class="mpD" id="mpD" hidden><span id="mpGg"></span><button type="button" class="sm" id="mpTuX">Torna al turno</button></div>
   <div class="mpDb" id="mpDb" hidden><div id="mpDbT" role="status"></div><div class="mpEdN" id="mpEdN" hidden></div><div class="mpEdT" id="mpEdT" role="toolbar" aria-label="Strumenti"></div><div class="mpEdS" id="mpEdS"></div><div class="mpDbB"><button type="button" class="sm" id="mpDbP" hidden>Segna il tratto</button><button type="button" class="sm" id="mpDbU">Annulla</button><button type="button" class="sm" id="mpDbR">Ripeti</button><button type="button" class="sm" id="mpDbX">Esci</button><button type="button" class="sm go" id="mpDbF">Fatto</button></div></div>
@@ -2233,21 +2235,22 @@ $("bUn").addEventListener("click", ()=>{ if (!annulla) return; S.seq = JSON.pars
 let vistaPrima = null;
 function renderTutto(){
   document.querySelectorAll(".bmVelo").forEach(x=>x.remove()); { const mm = $("mpMini"); if (mm) mm.hidden = true; }
-  const vista = location.hash === "#attivita" ? "A" : location.hash === "#indennita" ? "I" : location.hash === "#mese" ? "M" : location.hash === "#settimana" ? "W" : location.hash === "#anno" ? "Y" : location.hash === "#mercato" ? "K" : location.hash === "#cassaforte" ? "C" : location.hash === "#mappa" ? "R" : "T";
+  const vista = location.hash === "#attivita" ? "A" : location.hash === "#indennita" ? "I" : location.hash === "#mese" ? "M" : location.hash === "#settimana" ? "W" : location.hash === "#anno" ? "Y" : location.hash === "#mercato" ? "K" : location.hash === "#cassaforte" ? "C" : location.hash === "#mappa" ? "R" : location.hash === "#crea" && crOk() ? "Z" : "T";
   if (vista === "W" && !LARGO.matches) { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); return; } // (19/12) la Settimana c'è solo in orizzontale
   if (S && S.cassa && !modifica && vista !== "T" && vista !== "A") { carica($("dd").value || oggi()); return; } // (23/12) uscendo dal turno in cassaforte si torna al giorno di prima
   document.body.classList.toggle("largo", vista === "M" || vista === "W");
-  { const ord = {Y:0, M:1, W:1.5, K:1.2, C:1.2, T:2, A:2, I:2, R:3}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
+  { const ord = {Y:0, M:1, W:1.5, K:1.2, C:1.2, T:2, A:2, I:2, R:3, Z:4}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
   setTimeout(()=>{ try { suggerisci(vista); } catch(e) {} }, 0); // (17/12) suggerimenti del primo avvio
-  $("vT").hidden = vista!=="T"; $("vA").hidden = vista!=="A"; $("vI").hidden = vista!=="I"; $("vM").hidden = vista!=="M"; $("vW").hidden = vista!=="W"; $("vY").hidden = vista!=="Y"; $("vK").hidden = vista!=="K"; $("vC").hidden = vista!=="C"; $("bCa").hidden = vista!=="M"; caBanda(vista); $("vR").hidden = vista!=="R";
+  $("vT").hidden = vista!=="T"; $("vA").hidden = vista!=="A"; $("vI").hidden = vista!=="I"; $("vM").hidden = vista!=="M"; $("vW").hidden = vista!=="W"; $("vY").hidden = vista!=="Y"; $("vK").hidden = vista!=="K"; $("vC").hidden = vista!=="C"; $("bCa").hidden = vista!=="M"; caBanda(vista); $("vR").hidden = vista!=="R"; $("vZ").hidden = vista!=="Z"; document.body.classList.toggle("crea", vista==="Z");
   $("bMk").hidden = vista!=="M"; try { mkPallino(); } catch(e) {} // (19/12) FerroMercato: icona nella testata del Mese, col pallino se c'è una novità
   // (14/12, Cesare) barra in basso: Anno / Mese / Turno. "Indennità turno" (pressione lunga su Turno) e Attività tengono acceso il tasto Turno.
   $("tT").className = vista==="T" || vista==="A" || vista==="I" ? "on" : "";
-  $("tM").className = vista==="M" || vista==="W" || vista==="K" || vista==="C" ? "on" : ""; $("tY").className = vista==="Y" ? "on" : ""; $("tR").classList.toggle("on", vista==="R"); $("stripw").hidden = $("lim").hidden = $("hDd").hidden = vista==="M" || vista==="W" || vista==="Y" || vista==="K" || vista==="C" || vista==="R"; if (S && S.cassa) $("hDd").hidden = true;
+  $("tM").className = vista==="M" || vista==="W" || vista==="K" || vista==="C" ? "on" : ""; $("tY").className = vista==="Y" ? "on" : ""; $("tR").classList.toggle("on", vista==="R"); $("stripw").hidden = $("lim").hidden = $("hDd").hidden = vista==="M" || vista==="W" || vista==="Y" || vista==="K" || vista==="C" || vista==="R" || vista==="Z"; if (S && S.cassa) $("hDd").hidden = true;
   if (vista!=="M" && rfrSel) rfrSel = null;
   $("h1").classList.toggle("lungo", vista==="I");
   if (S && S.data) { const due = nTurno(S.data) === 2 || !!giornoInfo(id2(S.data)); $("nTur").hidden = !due; $("nTur").querySelectorAll("button").forEach(b=>b.classList.toggle("on", +b.dataset.n === nTurno(S.data))); }
   if (vista==="R") { $("h1").textContent = MP && MP.turno ? "Mappa turno" : "Mappa"; /* (22/12, Cesare) */ $("hIco").innerHTML = ""; $("bTorna").hidden = true; mpDock(); setTimeout(renderMappa, 0); return; } // (19/12) mappa ferroviaria (il suo codice sta in fondo allo script)
+  if (vista==="Z") { $("h1").textContent = "Accordi"; $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); crApri(); return; }
   if (vista==="C") { $("h1").textContent = "Cassaforte"; $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); renderCassa(); return; }
   if (vista==="K") { $("h1").textContent = "FerroMercato"; $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); renderMercato(); return; }
   if (vista==="M" || vista==="W" || vista==="Y") { $("h1").textContent = vista==="M" ? (meseInd ? "Indennità mensili" : "Mese") : vista==="W" ? "Settimana" : (annoInd ? "Indennità anno" : "Anno"); $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); if (vista==="M") renderMese(); else if (vista==="W") renderSett(); else renderAnno(); return; }
@@ -2487,7 +2490,7 @@ function setRoot(C){
   const ea = document.createElement("div"); ea.className = "btns";
   const be = document.createElement("button"); be.type = "button"; be.className = "sm"; be.textContent = "Esporta per i colleghi"; be.addEventListener("click", esportaAccordo);
   const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa accordo"; bi.addEventListener("click", ()=>scegliFile());
-  ea.append(be, bi); box.append(ea); C.append(box);
+  if (crOk()) { const bc = document.createElement("button"); bc.type = "button"; bc.className = "sm"; bc.textContent = "Crea"; bc.addEventListener("click", ()=>{ $("dSet").close(); location.hash = "crea"; }); ea.append(bc, bi, be); } else ea.append(be, bi); box.append(ea); C.append(box);
   // (14/12 sera, Cesare) Normativa e Retributiva sotto la scelta degli accordi
   setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["wa", "Messaggi WhatsApp", "Partenza e arrivo dei treni: contatti e avviso automatico"], ["loc", "Località", "Base operativa, raggio d'azione, località preferite e sigle"], ["mappa", "Linee", "Linee preferite: percorso, prestazioni, tempi di percorrenza"], ["loco", "Locomotive", "Tipi di locomotiva per le prestazioni delle linee"], ["man", "Manovre", "Instradamenti di manovra negli scali, tra segnali bassi e punti"], ["cam", "Camminamenti", "Percorsi a piedi tra due punti, in linea retta"], ["spo", "Spostamenti", "Auto, traghetto o autozug tra due punti, con la durata in minuti"], ["sim", "Simulazione", "Prova un turno con l'orologio e il GPS finti, senza toccare i tuoi dati"]]);
   { const bx = document.createElement("div"); bx.className = "sI"; const h = document.createElement("h3"); h.textContent = "Esporta e importa"; const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli cosa mettere nel file: turni, impostazioni, la mappa intera o solo i punti e i percorsi di una località, da passare a un collega o a un altro telefono. Importando non si cancella niente: si aggiunge o si aggiorna.";
@@ -2891,7 +2894,7 @@ function intervalli(blk){
   const out = [], soglia = IMP.rsOre*3600000, lk = new Set(rfrValidi().map(([a, b])=>a + "|" + b)); let A = null;
   for (const B of blk) { if (A && B.ini > A.fin) { const ms = B.ini - A.fin, rfr = !A.ass && !B.ass && lk.has(A.k + "|" + B.k);
       if (rfr) out.push({da:A.fin, a:B.ini, ore:ms/3600000, rfr, rs:false, A, B});
-      else if (ms <= 7*24*3600000) senzaFestivi(A.fin, B.ini).forEach(([da, a])=>{ const rs = a - da >= soglia; // (15/12) quello che non arriva all'RS è riposo giornaliero (RG)
+      else if (ms <= 7*24*3600000) senzaFestivi(A.fin, B.ini).forEach(([da, a])=>{ const rs = a - da >= (IMP.rsP && IMP.rsP[B.k] ? IMP.rsP[B.k]*3600000 : soglia); // (15/12) quello che non arriva all'RS è riposo giornaliero (RG)
         if (rs || (!A.ass && !B.ass)) out.push({da, a, ore:(a - da)/3600000, rfr:false, rs, rg:!rs, A, B}); }); }
     if (!A || B.fin > A.fin) A = B; }
   return out; }
@@ -2942,8 +2945,8 @@ function controlli(BL){ // -> [{k (turno), g (giorno della casella), t (testo), 
     if (!nt[i]) return; nN++;
     if (G.nTraRS && nN > G.nTraRS) add(A, nN + "° servizio notturno tra due riposi settimanali (massimo " + numIt(G.nTraRS) + ")", "2.7." + X + ".5 a)");
     else if (sez === "SM" && nN === 3 && G.nTraRS === 3) {
-      if (ultN === i - 1 && !(pr && pr.rfr)) add(A, "3° servizio notturno tra due RS subito dopo la notte precedente: il 3° non può essere consecutivo", "2.7.D.5 a)");
-      else if (in05(A.ini, A.fin) > 60) add(A, "3° servizio notturno tra due RS con " + Math.round(in05(A.ini, A.fin)) + "' nella fascia 0-5 (massimo 1 ora)", "2.7.D.5 a)"); }
+      if (!IMP.terzaC && ultN === i - 1 && !(pr && pr.rfr)) add(A, "3° servizio notturno tra due RS subito dopo la notte precedente: il 3° non può essere consecutivo", "2.7.D.5 a)");
+      else if (in05(A.ini, A.fin) > (IMP.terzaM || 1)*60) add(A, "3° servizio notturno tra due RS con " + Math.round(in05(A.ini, A.fin)) + "' nella fascia 0-5 (massimo 1 ora)", "2.7.D.5 a)"); }
     ultN = i; });
   // al mese
   const perM = {}, rfrM = {};
@@ -3461,8 +3464,8 @@ function grafico(el, o){ // o: {y, punti:[{t, v, fatto}], lim, col, etLim, u}
     const t = new Date(x0.getTime() + Math.min(1, Math.max(0, (xs - L)/(W - L - R)))*(x1 - x0)); let v = 0, f = true, txt;
     for (const p of PS) { if (p.t <= t) { v = p.v; f = p.fatto; } else break; }
     if (ult && t > ult.t && proj != null) txt = fmt(ult.v + rate*(t - ult.t)) + " in proiezione"; else txt = fmt(v) + (PS.length && !f ? " con i programmati" : "");
-    tip.innerHTML = `<b>${dataBreve(t)}</b> ` + txt; const px = X(t)/W*r.width; tip.style.left = Math.min(r.width - 70, Math.max(70, px)) + "px";
-    cur.style.left = px + "px"; cur.style.height = ((H - B - T)/H*r.height) + "px"; tip.hidden = cur.hidden = false; };
+    tip.innerHTML = `<b>${dataBreve(t)}</b> ` + txt; const px = X(t)/W*r.width; cur.style.left = px + "px"; cur.style.height = ((H - B - T)/H*r.height) + "px"; tip.style.left = "0"; tip.hidden = cur.hidden = false;
+    const m = tip.offsetWidth/2; tip.style.left = Math.max(m, Math.min(r.width - m, px)) + "px"; };
   let giu = false; svg.addEventListener("pointerdown", e=>{ giu = true; leggi(e); }); svg.addEventListener("pointermove", e=>{ if (giu || e.pointerType === "mouse") leggi(e); });
   addEventListener("pointerup", ()=>{ giu = false; }); svg.addEventListener("pointerleave", e=>{ if (e.pointerType === "mouse") tip.hidden = cur.hidden = true; });
   // quando si passa la linea (reale, programmata o in proiezione)
@@ -4026,6 +4029,15 @@ $("bMkT").addEventListener("click", ()=>{ if (S) mkNuova(S.data); });
 const mkPallino = () => { $("bMkD").hidden = !((MK.nuove||0) > 0 || MK.off.some(r=>r.stato === "scelta" || r.stato === "vista")); }; // pallino: novità arrivate, o scambi che aspettano te
 // link aperto nella versione web: ...FerroRegistro/#mk=<codice> (la pagina /m/ ci manda qui)
 if (/^#mk=/.test(location.hash)) { const p = location.hash.slice(4); history.replaceState(null, "", location.pathname + location.search + "#mercato"); mkRicevi(p).then(()=>renderTutto()); }
+
+const crOk = () => mkNome() === "RSA";
+let crP = null;
+function crApri(){ const V = $("vZ"); if (window.frCrea && window.frCrea.pronta) return window.frCrea.disegna();
+  if (!crP) { V.textContent = "Carico…"; const f = n => new Promise((ok, no)=>{ const e = document.createElement("script"); e.src = "crea/" + n; e.onload = ok; e.onerror = no; document.head.append(e); }), l = document.createElement("link"); l.rel = "stylesheet"; l.href = "crea/crea.css"; document.head.append(l);
+    crP = f("blockly.js").then(()=>f("it.js")).then(()=>f("crea.js")).then(()=>{ window.frCrea.avvia(crPonte()); if (location.hash === "#crea") window.frCrea.disegna(); }).catch(e=>{ console.warn(e); crP = null; V.textContent = "Non riesco ad aprire questa pagina."; }); } }
+const crPonte = () => ({$, V:$("vZ"), D, M, hm, pad, eur, r2, oreArr, mins, durIt, numIt, giornoIt, MESI, GIORNI, VOCI, TIPI, FS, fsDi, FD_id:fdId, metti:fdMettiDaParte, oggi, kPiu, kDi, d0Di, dataDi, nTurno, id2, eFestivo, giornoDati, giornoInfo, bloccoDi, blocchiCtl, controlli, irrTurno, intervalli, notturno, calcInd, condottaDi, rfrDi, vuoto, daProg, clona, equip, sezDi, doppio, copiaTesto, icona, apriDlg, simBlocca,
+  IMP: () => IMP, INDS: () => INDS, conImp: (n, fn) => { const p = IMP; IMP = n; try { return fn(); } finally { IMP = p; } }, conInds: (n, fn) => { const p = INDS; INDS = n; try { return fn(); } finally { INDS = p; } }});
+{ const p = window.indietroApp; window.indietroApp = () => (location.hash === "#crea" && window.frCrea && window.frCrea.indietro()) || (p ? p() : false); }
 
 // ===== (22/12, Cesare) MESSAGGIO WHATSAPP PER I TRENI: solo attività Treno, partenza e arrivo. Sempre a mano; se lo attivi nelle impostazioni il messaggio si apre da solo a ogni partenza e arrivo, ma l'invio lo confermi tu in WhatsApp. =====
 // turno.messaggi: {auto, nome, contatti:[{id, nome, num:"+39..."}], ultimo}. Contatti e nome stanno solo sul telefono, mai nel codice.
