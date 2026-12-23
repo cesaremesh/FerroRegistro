@@ -23,7 +23,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.riposi`, `turno.escludiRiposi` | caselle dei riposi nel Mese (testo) |
 | `turno.appunti` | turno copiato (Copia/Incolla) |
 | `turno.esempio` | giorni del mese di esempio |
-| `turno.mercato` | FerroMercato `{nome, rich, off, nuove}` |
+| `turno.mercato` | FerroMercato `{nome, rich, off, nuove, vie?}`. Campi nuovi (23/12, facoltativi), per il gruppo: `srv` = richiesta o offerta che sta sul server, `osrv` = la mia offerta è sul server, `attesa` = da inviare appena c'è rete, `daDire` = applicata qui, il server non lo sa ancora; `vie` `[{id, d, g}]` = richieste dei colleghi tolte dall'elenco; stato in più `scaduta` |
 | `turno.notifiche` | `{inizio, anticipo, aperto, copia}` |
 | `turno.messaggi` | (nuovo, 22/12) messaggi WhatsApp per i treni `{auto, nome, contatti:[{id, nome, num}], ultimo?}`: `auto` = il messaggio si apre da solo a partenza e arrivo (base `false`), `nome` = macchinista (si scrive nel Profilo), `num` con prefisso internazionale (`+39…`), `ultimo` = id dell'ultimo contatto usato. Dati personali: escono solo con *Tutti i dati* e con la copia giornaliera, mai con l'accordo o con le spunte |
 | `turno.cassaforte` | (nuovo, 23/12) turni tenuti da parte, vedi sotto |
@@ -53,6 +53,10 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 - Turno: `{id, nome, data, fuso, posto, creato, aggiornato, s, p}`. `id` fisso (`c…`); `posto` 0-4 = carta del mazzo in cui sta (se manca o è doppio, il primo libero); `nome` vuoto = "Turno di <giorno>"; `data` `aaaa-mm-gg`; `creato`/`aggiornato` in UTC (`…Z`), `aggiornato` cambia a ogni modifica; `s` = turno come in `turno.v2.<giorno>`, `p` = programmato come in `turno.prog.<giorno>` (o `null`); `fuso` (`Europe/Rome`) = fuso degli orari senza `Z` dentro `p` e `s`.
 - Turno eliminato: resta `{id, eliminato, aggiornato}` (UTC), così un'altra copia dei dati non lo fa tornare.
 - Esce con *Tutti i dati* e con la copia giornaliera (dentro `altri`), non con le spunte.
+
+## Gruppo FerroMercato (23/12)
+`fr.mercato.gruppo` in `localStorage`: `{versione:1, chiave, dal, gruppo, nome, admin, membri}`. `chiave` = 32 byte casuali creati dal telefono, che lo fanno riconoscere dal server: è come una password, perciò sta **fuori da `turno.*`** e non esce mai con le esportazioni né con la copia giornaliera. Su un telefono nuovo serve un codice invito nuovo.
+Sul server (`server/ferromercato.sql`) ci sono solo membri, inviti, richieste e offerte; i turni sono nella stessa forma compatta dei link. Gli id di richieste e offerte sono gli stessi sul telefono e sul server.
 
 ## Simulazione (22/12)
 La Simulazione (ingranaggio) non scrive mai in `localStorage`: legge i dati veri e tiene le modifiche in `sessionStorage` (`fr.sim`), che sparisce uscendo o chiudendo l'app. In quel periodo niente esportazioni, importazioni, copia giornaliera né notifiche (`window.frSim` in `nativo.js`). `fr.sim` non fa parte del formato dati e non va esportata.

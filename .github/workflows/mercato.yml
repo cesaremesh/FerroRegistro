@@ -1,0 +1,34 @@
+# (23/12) Prova di FerroMercato nel gruppo: database di prova con server/ferromercato.sql e tre telefoni finti. Il database vero non viene toccato.
+name: Prova FerroMercato
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mercato:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock playwright@1
+      - run: npx playwright install --with-deps chromium
+      - run: node test/mercato/prova.mjs
+        env:
+          PGURL: postgres://postgres:postgres@localhost:5432/postgres
+      - name: Il server vero risponde e respinge chi non è nel gruppo
+        run: |
+          U=$(sed -nE 's/^const MK_SRV = \{url:"([^"]*)".*/\1/p' index.html); K=$(sed -nE 's/^const MK_SRV = \{url:"[^"]*", chiave:"([^"]*)".*/\1/p' index.html)
+          if [ -z "$U" ]; then echo "Server non ancora configurato"; exit 0; fi
+          case "$K" in sb_publishable_*) ;; *) echo "La chiave non è quella pubblicabile"; exit 1;; esac
+          R=$(curl -sS -m 30 -X POST "$U/rest/v1/rpc/fm_stato" -H "apikey: $K" -H "Content-Type: application/json" -d '{"chiave":"prova"}'); echo "$R"
+          echo "$R" | grep -q '"fm:accesso"'

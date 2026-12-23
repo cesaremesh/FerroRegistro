@@ -1,6 +1,6 @@
 # FerroRegistro
 
-App web (PWA) per seguire il turno: attività, limiti, indennità. Funziona offline e salva i dati solo sul telefono.
+App web (PWA) per seguire il turno: attività, limiti, indennità. Funziona offline e salva i dati sul telefono. Solo FerroMercato, per chi entra in un gruppo, usa un database condiviso (`server/`).
 I file di questo repository sono generati: non modificarli a mano.
 
 ## Mappa ferroviaria
