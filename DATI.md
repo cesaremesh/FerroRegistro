@@ -26,6 +26,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.mercato` | FerroMercato `{nome, rich, off, nuove}` |
 | `turno.notifiche` | `{inizio, anticipo, aperto, copia}` |
 | `turno.messaggi` | (nuovo, 22/12) messaggi WhatsApp per i treni `{auto, nome, contatti:[{id, nome, num}], ultimo?}`: `auto` = il messaggio si apre da solo a partenza e arrivo (base `false`), `nome` = macchinista (si scrive nel Profilo), `num` con prefisso internazionale (`+39…`), `ultimo` = id dell'ultimo contatto usato. Dati personali: escono solo con *Tutti i dati* e con la copia giornaliera, mai con l'accordo o con le spunte |
+| `turno.cassaforte` | (nuovo, 23/12) turni tenuti da parte, vedi sotto |
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
 | `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`) |
@@ -46,6 +47,12 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 - Attività del turno con Da/A su un punto dell'utente: `daRif`/`aRif` `{id, lat, lon}` (stesse regole dei riferimenti qui sotto). Attività Manovra, Camminamento, Spostamento o Guida auto con un elemento salvato scelto: `manRif` `{id}` (id della manovra, del camminamento o dello spostamento; vale finché Da e A sono i suoi). Per uno spostamento usato al contrario `{id, inv: true}` (nuovo, 22/12): Da e A scambiati, tappe rovesciate, stessa durata. Se il percorso si ridisegna solo per quel turno, `manRif` si toglie, tappe e linea d'aria vanno nell'attività (`via`, `aria`) e resta `std` (nuovo) = nome dell'elemento da cui veniva, solo come promemoria: l'elemento salvato non cambia.
 - Un punto eliminato non viene sostituito da solo: se `daRif.id`/`aRif.id` non esiste più, il percorso resta "da sistemare" finché non si sceglie un altro punto.
 - Riferimenti a un punto (`daRif`, `aRif`, e in futuro i passaggi): `{id?, lat, lon}`. Si risolvono in quest'ordine: `id` del punto, nome, punto più vicino alle coordinate. Così rinominare un punto o un cambio di nome nei dati OpenStreetMap non rompe linee, manovre e camminamenti.
+
+## Cassaforte (`turno.cassaforte`, 23/12)
+`{versione:1, posti:[…]}`, al massimo 5 turni non eliminati. Non sono giorni: nessun conteggio (ore, indennità, notti, riposi) li legge.
+- Turno: `{id, nome, data, fuso, posto, creato, aggiornato, s, p}`. `id` fisso (`c…`); `posto` 0-4 = carta del mazzo in cui sta (se manca o è doppio, il primo libero); `nome` vuoto = "Turno di <giorno>"; `data` `aaaa-mm-gg`; `creato`/`aggiornato` in UTC (`…Z`), `aggiornato` cambia a ogni modifica; `s` = turno come in `turno.v2.<giorno>`, `p` = programmato come in `turno.prog.<giorno>` (o `null`); `fuso` (`Europe/Rome`) = fuso degli orari senza `Z` dentro `p` e `s`.
+- Turno eliminato: resta `{id, eliminato, aggiornato}` (UTC), così un'altra copia dei dati non lo fa tornare.
+- Esce con *Tutti i dati* e con la copia giornaliera (dentro `altri`), non con le spunte.
 
 ## Simulazione (22/12)
 La Simulazione (ingranaggio) non scrive mai in `localStorage`: legge i dati veri e tiene le modifiche in `sessionStorage` (`fr.sim`), che sparisce uscendo o chiudendo l'app. In quel periodo niente esportazioni, importazioni, copia giornaliera né notifiche (`window.frSim` in `nativo.js`). `fr.sim` non fa parte del formato dati e non va esportata.

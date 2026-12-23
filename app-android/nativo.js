@@ -87,6 +87,7 @@
   }
   const idDi = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 2000000000 || 1; };
   function avvisiDelTurno() {
+    if (window.frCassaAperta && window.frCassaAperta()) return null; // (23/12) è aperto un turno della cassaforte: limiti() parlerebbe di quello
     const d = $("dd") && $("dd").value, ora = new Date(), oggi = giorno(ora), ieri = giorno(new Date(ora - 864e5));
     if (d !== oggi && d !== ieri) return null; // sto guardando un altro giorno: lascio gli avvisi com'erano
     let st = null; try { st = JSON.parse(localStorage.getItem("turno.v2." + d) || "null"); } catch (e) {}
