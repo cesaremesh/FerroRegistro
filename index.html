@@ -945,6 +945,34 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 .mpBaseE{font-size:13px;color:var(--mut)}
 #sMp_base,#sMp_add{scroll-margin-top:80px}
 .sI .r.tx .mpSg{grid-column:1/-1}
+/* (23/12, Cesare) scarti in minuti nel Turno, triangolo di pericolo nel Mese, Report normativa, Cassaforte */
+:root{--i-cs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='15' rx='2'/%3E%3Ccircle cx='12' cy='11.5' r='3.2'/%3E%3Cpath d='M12 8.3v-1M12 15.7v-1M15.2 11.5h1M7.8 11.5h1M6 19v2M18 19v2'/%3E%3C/svg%3E")}
+.fi.cs{--i:var(--i-cs)}
+.seq time.col .sc{display:none}
+.seq.scarti time.col .sc{display:inline-block;min-width:30px;margin-left:4px;text-align:left;font:600 13px/1 var(--f-txt);font-style:normal;opacity:1}
+.seq time.col .sc.rit{color:var(--err)}
+.seq time.col .sc.ant{color:var(--ok)}
+[data-skin=banco] .seq.scarti .it{grid-template-columns:auto minmax(0,1fr) auto}
+.per .pB{fill:var(--acc);stroke:var(--acc);stroke-width:4.4;stroke-linejoin:round}
+.per .pN{fill:var(--acc);stroke:var(--bg);stroke-width:2.2;stroke-linejoin:round}
+.per .pS{fill:none;stroke:var(--bg);stroke-width:2.6;stroke-linecap:round}
+.mG .n .mu.per{width:18px;height:18px;margin-left:2px;vertical-align:-3px}
+.mG .bd.irr{display:flex;align-items:center;justify-content:center;gap:1px;overflow:visible;z-index:1}
+.mG .bd.irr .per{flex:none;width:16px;height:16px}
+.mG .rl .per{display:block;width:16px;height:16px;margin:-2px auto 0}
+.repT{margin:0 0 4px;font:600 20px/1.1 var(--f-tit);letter-spacing:.02em}
+.repS{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.repG{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
+.repG h3{margin:0;font:600 20px/1.1 var(--f-tit);letter-spacing:.02em;color:var(--ink);text-transform:none}
+.repG h3::first-letter{text-transform:uppercase}
+.repG .gMP{margin-top:12px}
+.repG .gMP small{display:block}
+.repW{margin-top:12px;padding:8px 12px;font-size:14px;background:rgba(240,144,30,.14);border-left:4px solid var(--warn);border-radius:var(--r-s)}
+.caSt{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0 0}
+.caSt .per{width:20px;height:20px;flex:none}
+#dCa label{display:block;font-size:14px;color:var(--ink);margin:12px 0 4px}
+#dCa input,#dCa select{width:100%;min-height:44px;font-size:16px}
+#caIn:empty{display:none}
 </style>
 <link rel="stylesheet" href="font/font.css">
 <meta name="apple-mobile-web-app-title" content="FerroRegistro"><meta name="application-name" content="FerroRegistro">
@@ -959,11 +987,13 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 <dialog class="imp" id="dSet" aria-labelledby="dSetT"><div class="iTop"><button type="button" class="sm sBk" id="bSetB" hidden aria-label="Indietro"><i class="fi sx" aria-hidden="true"></i></button><h2 id="dSetT">Impostazioni</h2><button type="button" class="sm" id="bSetX">Chiudi</button></div><div class="iCorpo" id="dSetC"></div><div class="iFoot" id="dSetF"></div></dialog>
 <dialog class="imp ben" id="dBen" aria-labelledby="dBenT"><div class="iTop"><button type="button" class="sm sBk" id="bBenB" hidden aria-label="Indietro"><i class="fi sx" aria-hidden="true"></i></button><h2 id="dBenT">Benvenuto</h2><span class="bPas" id="bBenP"></span></div><div class="iCorpo" id="dBenC"></div><div class="iFoot" id="dBenF"></div></dialog>
 <dialog class="imp" id="dGio" aria-labelledby="dGioT"><div class="iTop"><h2 id="dGioT"></h2><button type="button" class="sm" id="bGioX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="dGioN"></p><div class="espL" id="dGioL"></div></div></dialog>
+<dialog class="imp" id="dRep" aria-labelledby="dRepT"><div class="iTop"><h2 id="dRepT">Report normativa</h2></div><div class="iCorpo" id="dRepC"></div><div class="iFoot"><button type="button" id="bRepX">Chiudi</button><button type="button" class="go" id="bRepOk">Copia</button></div></dialog>
+<dialog class="imp" id="dCa" aria-labelledby="dCaT"><div class="iTop"><h2 id="dCaT"></h2></div><div class="iCorpo" id="dCaC"></div><div class="iFoot"><button type="button" id="bCaX">Annulla</button><button type="button" class="go" id="bCaOk">Salva</button></div></dialog>
 <dialog class="imp" id="dMp" aria-labelledby="mpDT"><div class="iTop"><h2 id="mpDT">Località</h2></div><div class="iCorpo"><input id="mpDQ" type="search" aria-label="Nome della stazione" autocomplete="off"><div id="mpDL"></div></div><div class="iFoot"><button type="button" id="mpDX">Torna alla scelta automatica</button><button type="button" id="mpDC">Chiudi</button></div></dialog>
 <dialog class="imp" id="dMk" aria-labelledby="dMkT"><div class="iTop"><h2 id="dMkT">Metti su FerroMercato</h2></div><div class="iCorpo" id="dMkC"></div><div class="iFoot"><button type="button" id="bMkX">Annulla</button><button type="button" class="go" id="bMkOk">Condividi nel gruppo</button></div></dialog>
 <dialog class="imp" id="dWa" aria-labelledby="dWaT"><div class="iTop"><h2 id="dWaT">Messaggio WhatsApp</h2></div><div class="iCorpo" id="dWaC"></div><div class="iFoot"><button type="button" id="bWaX">Annulla</button><button type="button" class="go" id="bWaOk">Apri WhatsApp</button></div></dialog>
 <dialog class="imp" id="dEsp" aria-labelledby="dEspT"><div class="iTop"><h2 id="dEspT">Esporta</h2><button type="button" class="sm" id="bEspX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="espN"></p><div class="espL"><button type="button" data-f="pdf">PDF del turno<small>Da leggere, stampare o mandare: attività, orari, limiti e riepilogo</small></button><button type="button" data-f="xlsx">Excel del turno<small>Le stesse righe in un foglio, con gli orari pronti per i calcoli</small></button><button type="button" data-f="json">JSON del turno<small>Il turno di questo giorno com'è salvato nell'app (si reimporta con Importa file)</small></button><h3>Tutti i giorni</h3><button type="button" data-f="tutto">Tutti i dati (JSON)<small>Copia di sicurezza di tutti i giorni e delle impostazioni, da conservare o da portare su un altro telefono</small></button></div></div></dialog>
-<div class="head"><button type="button" class="torna" id="bTorna" hidden aria-label="Torna al turno"><i class="fi sx" aria-hidden="true"></i></button><h1 id="h1" class="etic">Turno</h1><div id="hIco" class="hico" aria-hidden="true"></div><button type="button" class="hMk" id="bMk" hidden aria-label="FerroMercato: scambio turni" title="FerroMercato"><i class="fi mk" aria-hidden="true"></i><span class="dot" id="bMkD" hidden></span></button><div id="hDd"><label for="dd">Turno del</label><input id="dd" type="date"><div class="nTur" id="nTur" hidden><button type="button" class="sm" data-n="1">1° turno</button><button type="button" class="sm" data-n="2">2° turno</button></div></div></div>
+<div class="head"><button type="button" class="torna" id="bTorna" hidden aria-label="Torna al turno"><i class="fi sx" aria-hidden="true"></i></button><h1 id="h1" class="etic">Turno</h1><div id="hIco" class="hico" aria-hidden="true"></div><button type="button" class="hMk" id="bMk" hidden aria-label="FerroMercato: scambio turni" title="FerroMercato"><i class="fi mk" aria-hidden="true"></i><span class="dot" id="bMkD" hidden></span></button><button type="button" class="hMk" id="bCa" hidden aria-label="Cassaforte turni" title="Cassaforte"><i class="fi cs" aria-hidden="true"></i></button><div id="hDd"><label for="dd">Turno del</label><input id="dd" type="date"><div class="nTur" id="nTur" hidden><button type="button" class="sm" data-n="1">1° turno</button><button type="button" class="sm" data-n="2">2° turno</button></div></div></div>
 <div class="stripw" id="stripw"><div class="strip" id="strip" aria-hidden="true"></div><span id="stripMk" class="mk" aria-hidden="true" hidden></span></div>
 <canvas id="mpMini" hidden role="button" tabindex="0" aria-label="Apri la mappa turno"></canvas><div class="lim" id="lim"></div>
 <p class="msg" id="msg"></p>
@@ -1001,7 +1031,7 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
   <div id="mTrHold" aria-hidden="true"></div>
   <p class="mSel" id="mSel" aria-live="polite"></p>
   <div class="gMP mVio" id="mVio"></div>
-  <div id="mOrari"><p class="mRiep" id="mRiep"></p><details class="mLegD" id="mLegD"><summary>Legenda dei colori</summary><div class="mLeg" id="mLeg"></div></details><h3 class="yH">Attività del mese</h3><div class="torta" id="mTorta"></div></div>
+  <div id="mOrari"><p class="mRiep" id="mRiep"></p><div class="btns"><button type="button" class="sm" id="bRep">Report normativa</button></div><details class="mLegD" id="mLegD"><summary>Legenda dei colori</summary><div class="mLeg" id="mLeg"></div></details><h3 class="yH">Attività del mese</h3><div class="torta" id="mTorta"></div></div>
   <div class="ind" id="mInd" hidden>
     <div class="iHd"><span class="iLb" id="iL2"></span><span class="iTot" id="iT2"></span></div>
     <div class="iSub" id="iS2"></div>
@@ -1045,6 +1075,7 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
   <p class="hint" id="yHint"></p>
 </section>
 <section id="vT">
+  <div class="mBand" id="caB" hidden><span id="caBT"></span><button type="button" class="sm" id="caBX">Torna alla cassaforte</button></div>
   <div class="modbar"><button id="bCal" class="sm" hidden>Vista calendario</button><button id="bOrig" class="sm" hidden>Turno originale</button><button id="bAnn" class="sm" hidden>Annulla</button><button id="bMod" class="sm">Modifica turno</button><button type="button" id="bMkT" class="sm" hidden>Metti su FerroMercato</button></div>
   <p class="hint" id="fmTN" hidden></p>
   <p class="hint" id="bozza" hidden></p>
@@ -1111,6 +1142,13 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
   <p class="hint">Se lo scrivi, va nei link che mandi, così i colleghi sanno chi offre o chiede. Nei link vanno solo i turni dei giorni dello scambio, nient'altro.</p>
   <h3 class="yH">Come funziona</h3>
   <p class="hint">1. Tieni premuto un giorno nel Mese (o apri il turno) e scegli Metti su FerroMercato: scegli la fascia da liberare e condividi nel gruppo. 2. I colleghi aprono il link: l'app dice se il loro turno lascia libera la fascia e se va bene col CCNL, e possono offrirlo. 3. Apri i link delle offerte: le confronti qui sotto la tua richiesta, con la differenza di indennità. 4. Scegli tu: il collega scelto riceve la conferma. 5. Dopo l'approvazione della Sala Operativa, tutti e due toccate Applica: il turno di prima resta conservato e si può rimettere.</p>
+</section>
+<section id="vC" hidden>
+  <div class="gCo" id="caIn" role="status"></div>
+  <p class="mRiep" id="caN"></p>
+  <div id="caL"></div>
+  <div class="btns"><button type="button" class="go" id="bCaN">Inserisci un turno a mano</button></div>
+  <p class="hint">Per conservare un turno del Mese tienilo premuto e scegli Metti in cassaforte: nel Mese resta com'è. I turni in cassaforte non contano in ore, indennità, notti e riposi; il report normativa invece c'è, anche con i turni vicini del Mese, così puoi controllare un turno prima di accettarlo.</p>
 </section>
 <section id="vR" hidden>
   <div class="mpD" id="mpD" hidden><span id="mpGg"></span><button type="button" class="sm" id="mpTuX">Torna al turno</button></div>
@@ -1752,9 +1790,11 @@ function renderSlitta(){
   [-15,-5,-1,1,5,15].forEach(n=>{ const b = document.createElement("button"); b.className = "sm"; b.textContent = (n>0?"+":"−") + Math.abs(n) + "'"; b.addEventListener("click", ()=>slitta(selCal, n)); s.append(b); });
   const x = document.createElement("button"); x.className = "sm"; x.textContent = "Chiudi"; x.style.flex = "0 0 auto"; x.addEventListener("click", ()=>{ selCal = null; renderTutto(); }); s.append(x);
 }
+// (23/12, Cesare) minuti tra orario programmato ed effettivo (null se uno dei due manca o se sono di giorni diversi)
+const scarto = (ef, pr) => ef && pr && Math.abs(ef - pr) < 12*3600000 ? Math.round((ef - pr)/60000) : null;
 let modifica = false; // i comandi di modifica (+, ✕, Sposta, durata) compaiono solo con "Modifica turno"
 function renderTurno(){
-  const ol = $("seq"); ol.textContent = "";
+  const ol = $("seq"); ol.textContent = ""; ol.classList.remove("scarti");
   if (!S.seq.length) { const li=document.createElement("li"); li.className="empty"; li.style.setProperty("--c","var(--line)"); li.textContent = S.assenza ? nomeAss(S.assenza) + ": " + oreMin(Math.round(oreAss(S.assenza)*60)) + " h. Per toglierle tieni premuto il giorno nella scheda Mese." : "Nessuna attività per questo giorno. Aggiungine una qui sotto o carica il turno programmato con Importa file."; ol.append(li); }
   S.seq.forEach((a,i)=>{
     const li = document.createElement("li"); li.style.setProperty("--c", `var(${GR[gruppo(a.tipo)][1]})`); if (a.stato==="fatta") li.className="done";
@@ -1763,8 +1803,11 @@ function renderTurno(){
     const ini = a.inizio ? D(a.inizio) : D(a.p_ini), fin = a.fine ? D(a.fine) : (ini && a.dur ? new Date(ini.getTime()+a.dur*60000) : null);
     // colonna orari (scelta di Cesare): in alto inizio effettivo, in mezzo inizio e fine programmati, in basso fine effettiva (stima se in corso)
     tm.className = "col"; const eS = a.stato==="corso" ? stima(a, new Date()).eta : null, fE = a.fine ? D(a.fine) : eS;
-    const riga = (cl, d, tit) => { const r = document.createElement("span"); r.className = cl + (d ? "" : " vuoto"); r.textContent = d ? hm(d) : "--:--"; r.title = tit; tm.append(r); };
-    riga("ef", a.inizio ? D(a.inizio) : null, "Inizio effettivo"); riga("pr", D(a.p_ini), "Inizio programmato"); riga("pr", fineProg(a), "Fine programmata"); riga("ef" + (a.stato==="corso" ? " st" : ""), fE, a.stato==="corso" ? "Fine stimata" : "Fine effettiva");
+    const riga = (cl, d, tit, pr) => { const r = document.createElement("span"); r.className = cl + (d ? "" : " vuoto"); r.textContent = d ? hm(d) : "--:--"; r.title = tit;
+      const n = scarto(d, pr), i = document.createElement("i"); i.className = "sc" + (n == null ? "" : n > 0 ? " rit" : " ant"); // (23/12, Cesare) scarto in minuti: rosso ritardo, verde in orario o anticipo
+      if (n != null) { i.textContent = (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n) + "'"; i.title = n ? Math.abs(n) + (n === 1 || n === -1 ? " minuto" : " minuti") + (n > 0 ? " di ritardo" : " di anticipo") : "In orario"; ol.classList.add("scarti"); }
+      r.append(i); tm.append(r); };
+    riga("ef", a.inizio ? D(a.inizio) : null, "Inizio effettivo", D(a.p_ini)); riga("pr", D(a.p_ini), "Inizio programmato"); riga("pr", fineProg(a), "Fine programmata"); riga("ef" + (a.stato==="corso" ? " st" : ""), fE, a.stato==="corso" ? "Fine stimata" : "Fine effettiva", fineProg(a));
     const nm = document.createElement("div"); nm.className="nm"; const sp = document.createElement("span"); sp.className="ico"; sp.innerHTML = iconaDi(a); const tt = document.createElement("span"); tt.className="tt"; tt.textContent = (i+1)+". "+a.tipo+(a.treno?" "+a.treno:""); const sm = document.createElement("small"); sm.textContent = [a.da && a.a && a.da!==a.a ? a.da+" → "+a.a : a.da, (gruppo(a.tipo)==="treno"||gruppo(a.tipo)==="vettura"||gruppo(a.tipo)==="scorta") && fin ? "arr. "+hm(fin) : (a.dur?a.dur+"'":""), a.note].filter(Boolean).join(" · "); tt.append(sm); nm.append(sp, tt);
     const bd = document.createElement("span"); bd.className = "badge" + (a.stato==="corso"?" cor":a.stato==="fatta"?" fat":""); bd.textContent = a.stato==="corso"?"in corso":a.stato==="fatta"?"fatta":"programmata"; bd.title = bd.textContent;
     it.append(tm, nm, bd);
@@ -1800,15 +1843,16 @@ function renderTurno(){
   ol.classList.toggle("mod", modifica); ol.classList.toggle("chiuso", concluso()); $("bMod").textContent = modifica ? "Salva" : "Modifica turno"; $("bMod").className = modifica ? "sm go" : "sm"; $("bMod").hidden = !S.seq.length && !modifica; /* (10/12) turno svuotato in modifica: Salva resta */
   $("addEnd").hidden = S.seq.length>0;
   renderGio();
-  $("bFine").disabled = !S.seq.length || inCorso()>=0; $("bFine").textContent = S.chiuso ? "Servizio chiuso (riapri)" : "Fine servizio";
+  $("bFine").hidden = !!S.cassa; $("bFine").disabled = !S.seq.length || inCorso()>=0; $("bFine").textContent = S.chiuso ? "Servizio chiuso (riapri)" : "Fine servizio";
 }
 
 // (17/12, Cesare) avviso subito, anche mentre rimoduli: regole tra più giorni che toccano questo turno (riposo prima e dopo, RFR, notti)
 function renderGio(){ const el = $("gGio"); el.textContent = ""; if (!S || !S.data || S.assenza || !S.seq.length) return;
-  let V = []; try { V = controlliDi(S.data).filter(v=>v.k === S.data || v.a === S.data); } catch(e) { return; }
+  let V = []; try { V = S.cassa ? irrCassa(S.data).tutte : controlliDi(S.data).filter(v=>v.k === S.data || v.a === S.data); } catch(e) { return; }
   V.forEach(v=>{ const d = document.createElement("div"), sm = document.createElement("small");
-    d.textContent = v.k === S.data ? v.t : /^Riposo prima del turno/.test(v.t) ? v.t.replace("Riposo prima del turno", "Riposo dopo questo turno, fino a quello di " + giornoIt(v.k)).replace(/ \(fine del turno prima alle [^)]*\)/, "") : "Turno di " + giornoIt(v.k) + ": " + v.t;
+    d.textContent = fraseIrr(v, S.data);
     sm.textContent = " · " + v.cit; d.append(sm); el.append(d); }); }
+const fraseIrr = (v, k) => v.k === k ? v.t : /^Riposo prima del turno/.test(v.t) && v.a === k ? v.t.replace("Riposo prima del turno", "Riposo dopo questo turno, fino a quello di " + giornoIt(v.k)).replace(/ \(fine del turno prima alle [^)]*\)/, "") : "Turno di " + giornoIt(v.k) + ": " + v.t;
 function renderAtt(){
   if (!S.seq.length) { $("vA").querySelector(".board").hidden = true; return; }
   $("vA").querySelector(".board").hidden = false;
@@ -1844,6 +1888,7 @@ function renderAtt(){
   $("bGo").hidden = a.stato!=="prog"; $("bEnd").hidden = a.stato!=="corso";
   $("bZero").hidden = !((a.stato==="corso" && a.fermoDa) || a.stato==="fatta"); $("bZero").dataset.ok=""; $("bZero").textContent = "Azzera";
   $("bStop").hidden = !(a.stato==="corso" && (g==="auto"||g==="treno"||g==="vettura"||g==="scorta")); $("bStop").textContent = a.fermoDa ? "Ripartito" : "Fermo";
+  if (S.cassa) { ["bGo", "bEnd", "bZero", "bStop", "bWaA"].forEach(x=>{ $(x).hidden = true; }); if (!s) st.textContent = "Turno in cassaforte: non si avvia."; } // (23/12)
   // campi
   if (!$("vA").contains(document.activeElement) || document.activeElement.tagName==="BUTTON") {
     $("fT").value = a.tipo; $("fN").value = a.treno||""; $("fL").value = a.loco||""; $("fDa").value = a.da || (sel > 0 && a.stato === "prog" ? luogoDopo(S.seq[sel-1]) : "") || ""; $("fA").value = a.a||""; try { mpLocSpia(); } catch(e) {} try { mpIsRiempi(a); } catch(e) {}
@@ -1863,7 +1908,7 @@ let annulla = null, tUndo = null;
 const nomeDi = a => a.tipo + (a.treno ? " " + a.treno : "");
 function passi(){ const c = inCorso(); const n = S.seq.findIndex((x,i)=>i>c && x.stato==="prog"); return {c, n}; }
 function renderGuida(){
-  const g = $("guida"); if (location.hash === "#attivita" || location.hash === "#indennita" || !S.seq.length || S.chiuso && inCorso()<0 && !S.seq.some(x=>x.stato==="prog")) { g.hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); return; }
+  const g = $("guida"); if (location.hash === "#attivita" || location.hash === "#indennita" || !S.seq.length || S.cassa || S.chiuso && inCorso()<0 && !S.seq.some(x=>x.stato==="prog")) { g.hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); return; }
   g.hidden = false; $("dock").hidden = false; document.body.classList.add("conDock"); const {c, n} = passi(), now = new Date(), info = $("gInfo"), b = $("bAv"); info.textContent = "";
   const a = c>=0 ? S.seq[c] : null, nx = n>=0 ? S.seq[n] : null, s = a ? stima(a, now) : null;
   const ico = document.createElement("span"); ico.className = "ico"; ico.innerHTML = iconaDi(a || nx || {tipo:""});
@@ -1884,9 +1929,8 @@ function renderGuida(){
   const riga = (t, rif) => { const r = document.createElement("div"), sm3 = document.createElement("small"); sm3.textContent = " · " + rif; r.append(t, sm3); gL.append(r); };
   oltreLimiti().forEach(([t, rif])=>riga(t, rif));
   // (15/12, Cesare) avviso rosso anche quando il programmato RIMODULATO (orari spostati nel turno) finisce dopo la fine max, non solo l'originale
-  const LMg = limiti(); if (LMg && !S.chiuso) { const pp = progPiano(S.seq), fr = pp ? D(pp.fine) : null, fpv = finePrevista(now), RF0 = rifDi(S), cit = "CCNL 2.7." + sezDi().fine + " e 2.8.2";
-    const rim = fr && RF0 && Math.abs(D(RF0.fine) - fr) >= M;
-    if (fr && fr > LMg.fine_max) riga((rim ? "Programmato rimodulato" : "Programmato") + " oltre la fine max: finisce alle " + hm(fr) + ", fine max " + hm(LMg.fine_max) + " (+" + mins((fr - LMg.fine_max)/M) + ")", cit);
+  const LMg = limiti(); if (LMg && !S.chiuso) { const fpv = finePrevista(now), of = oltreFine(), cit = citaFine();
+    if (of) riga(of[0], of[1]);
     else if (fpv && fpv > LMg.fine_max) riga("Fine prevista oltre la fine max: " + hm(fpv) + ", fine max " + hm(LMg.fine_max) + " (+" + mins((fpv - LMg.fine_max)/M) + ")", cit); }
   const mp = mancaPausa(), gM = $("gMP"); gM.textContent = "";
   if (mp && mp.lunga) { const v = mp.lunga; gM.append("Orari da controllare"); const sm2 = document.createElement("small"); sm2.textContent = " · " + nomeDi(v.a) + (v.a.stato === "corso" ? " è in corso dal " : " va dal ") + dataBreve(v.ini) + " " + hm(v.ini) + (v.a.stato === "corso" ? ": se è finita, chiudila o correggi l'orario" : " al " + dataBreve(v.fin) + " " + hm(v.fin)); gM.append(sm2); }
@@ -2072,6 +2116,10 @@ function oltreLimiti(){
     if (cc > LM.continua) out.push(["Superato limite " + mins(LM.continua) + " di condotta continuativa (programmata " + mins(cc) + " senza interruzioni di almeno 15')", citaCCNL("cond") + " " + mec]); }
   return out;
 }
+const citaFine = () => "CCNL 22/05/2025, 2.7." + sezDi().fine + " e 2.8.2";
+function oltreFine(){ // programmato (anche rimodulato) che finisce dopo la fine max -> [testo, riferimento] oppure null
+  const LM = limiti(), pp = progPiano(S.seq), fr = pp ? D(pp.fine) : null, RF = rifDi(S); if (!LM || !fr || fr <= LM.fine_max) return null;
+  return [(RF && Math.abs(D(RF.fine) - fr) >= M ? "Programmato rimodulato" : "Programmato") + " oltre la fine max: finisce alle " + hm(fr) + ", fine max " + hm(LM.fine_max) + " (+" + mins((fr - LM.fine_max)/M) + ")", citaFine()]; }
 function mancaPausa(){
   const V = voci().filter(v=>v.ini && v.fin).sort((x,y)=>x.ini-y.ini); let da = null, fin = null, peggio = null;
   const chiudi = () => { if (da && fin && (fin-da) > 6*3600000 && (!peggio || (fin-da) > (peggio.a-peggio.da))) peggio = {da, a:fin}; };
@@ -2162,30 +2210,32 @@ $("bUn").addEventListener("click", ()=>{ if (!annulla) return; S.seq = JSON.pars
 let vistaPrima = null;
 function renderTutto(){
   document.querySelectorAll(".bmVelo").forEach(x=>x.remove()); { const mm = $("mpMini"); if (mm) mm.hidden = true; }
-  const vista = location.hash === "#attivita" ? "A" : location.hash === "#indennita" ? "I" : location.hash === "#mese" ? "M" : location.hash === "#settimana" ? "W" : location.hash === "#anno" ? "Y" : location.hash === "#mercato" ? "K" : location.hash === "#mappa" ? "R" : "T";
+  const vista = location.hash === "#attivita" ? "A" : location.hash === "#indennita" ? "I" : location.hash === "#mese" ? "M" : location.hash === "#settimana" ? "W" : location.hash === "#anno" ? "Y" : location.hash === "#mercato" ? "K" : location.hash === "#cassaforte" ? "C" : location.hash === "#mappa" ? "R" : "T";
   if (vista === "W" && !LARGO.matches) { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); return; } // (19/12) la Settimana c'è solo in orizzontale
+  if (S && S.cassa && !modifica && vista !== "T" && vista !== "A") { carica($("dd").value || oggi()); return; } // (23/12) uscendo dal turno in cassaforte si torna al giorno di prima
   document.body.classList.toggle("largo", vista === "M" || vista === "W");
-  { const ord = {Y:0, M:1, W:1.5, K:1.2, T:2, A:2, I:2, R:3}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
+  { const ord = {Y:0, M:1, W:1.5, K:1.2, C:1.2, T:2, A:2, I:2, R:3}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
   setTimeout(()=>{ try { suggerisci(vista); } catch(e) {} }, 0); // (17/12) suggerimenti del primo avvio
-  $("vT").hidden = vista!=="T"; $("vA").hidden = vista!=="A"; $("vI").hidden = vista!=="I"; $("vM").hidden = vista!=="M"; $("vW").hidden = vista!=="W"; $("vY").hidden = vista!=="Y"; $("vK").hidden = vista!=="K"; $("vR").hidden = vista!=="R";
+  $("vT").hidden = vista!=="T"; $("vA").hidden = vista!=="A"; $("vI").hidden = vista!=="I"; $("vM").hidden = vista!=="M"; $("vW").hidden = vista!=="W"; $("vY").hidden = vista!=="Y"; $("vK").hidden = vista!=="K"; $("vC").hidden = vista!=="C"; $("bCa").hidden = vista!=="M"; caBanda(vista); $("vR").hidden = vista!=="R";
   $("bMk").hidden = vista!=="M"; try { mkPallino(); } catch(e) {} // (19/12) FerroMercato: icona nella testata del Mese, col pallino se c'è una novità
   // (14/12, Cesare) barra in basso: Anno / Mese / Turno. "Indennità turno" (pressione lunga su Turno) e Attività tengono acceso il tasto Turno.
   $("tT").className = vista==="T" || vista==="A" || vista==="I" ? "on" : "";
-  $("tM").className = vista==="M" || vista==="W" || vista==="K" ? "on" : ""; $("tY").className = vista==="Y" ? "on" : ""; $("tR").classList.toggle("on", vista==="R"); $("stripw").hidden = $("lim").hidden = $("hDd").hidden = vista==="M" || vista==="W" || vista==="Y" || vista==="K" || vista==="R";
+  $("tM").className = vista==="M" || vista==="W" || vista==="K" || vista==="C" ? "on" : ""; $("tY").className = vista==="Y" ? "on" : ""; $("tR").classList.toggle("on", vista==="R"); $("stripw").hidden = $("lim").hidden = $("hDd").hidden = vista==="M" || vista==="W" || vista==="Y" || vista==="K" || vista==="C" || vista==="R"; if (S && S.cassa) $("hDd").hidden = true;
   if (vista!=="M" && rfrSel) rfrSel = null;
   $("h1").classList.toggle("lungo", vista==="I");
   if (S && S.data) { const due = nTurno(S.data) === 2 || !!giornoInfo(id2(S.data)); $("nTur").hidden = !due; $("nTur").querySelectorAll("button").forEach(b=>b.classList.toggle("on", +b.dataset.n === nTurno(S.data))); }
   if (vista==="R") { $("h1").textContent = MP && MP.turno ? "Mappa turno" : "Mappa"; /* (22/12, Cesare) */ $("hIco").innerHTML = ""; $("bTorna").hidden = true; mpDock(); setTimeout(renderMappa, 0); return; } // (19/12) mappa ferroviaria (il suo codice sta in fondo allo script)
+  if (vista==="C") { $("h1").textContent = "Cassaforte"; $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); renderCassa(); return; }
   if (vista==="K") { $("h1").textContent = "FerroMercato"; $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); renderMercato(); return; }
   if (vista==="M" || vista==="W" || vista==="Y") { $("h1").textContent = vista==="M" ? (meseInd ? "Indennità mensili" : "Mese") : vista==="W" ? "Settimana" : (annoInd ? "Indennità anno" : "Anno"); $("hIco").innerHTML = ""; $("bTorna").hidden = true; $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); if (vista==="M") renderMese(); else if (vista==="W") renderSett(); else renderAnno(); return; }
   $("bTorna").hidden = vista!=="A";
   if (vista==="I") { $("h1").textContent = "Indennità turno"; $("hIco").innerHTML = ""; renderTesta(); $("guida").hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); renderInd(); return; }
   $("h1").textContent = vista==="T" ? "Turno" : "Attività"; if (vista==="T" || !S.seq.length) $("hIco").innerHTML = vista==="T" ? LOCO : "";
   renderTesta(); renderGuida(); if (vista==="T") renderTurno(); else renderAtt();
-  try { if (vista==="T") mpMini(); else $("mpMini").hidden = true; } catch(e) {} // (19/12) mappa piccola dei giri del turno
+  try { if (vista==="T" && !S.cassa) mpMini(); else $("mpMini").hidden = true; } catch(e) {} // (19/12) mappa piccola dei giri del turno
   if (vista==="T") { // (19/12) FerroMercato: si può mettere un turno non ancora iniziato; nota dello scambio applicato
-    const C = !modifica && S && dataDi(S.data) >= oggi() && S.seq.length && S.seq.every(a=>a.stato==="prog") && nTurno(S.data) === 1 ? mkTurno(S.data) : null; $("bMkT").hidden = !C || !!C.ass;
-    const sc = S && S.scambio, n = $("fmTN"); n.hidden = !sc; if (sc) n.textContent = "Turno avuto con uno scambio FerroMercato" + (sc.con ? " con " + sc.con : "") + ", applicato il " + dataIt(dataDi(sc.il)) + ". Il turno di prima si rimette dalla pagina FerroMercato (icona nella testata del Mese)."; }
+    const C = !modifica && S && !S.cassa && dataDi(S.data) >= oggi() && S.seq.length && S.seq.every(a=>a.stato==="prog") && nTurno(S.data) === 1 ? mkTurno(S.data) : null; $("bMkT").hidden = !C || !!C.ass;
+    const sc = S && !S.cassa && S.scambio, n = $("fmTN"); n.hidden = !sc; if (sc) n.textContent = "Turno avuto con uno scambio FerroMercato" + (sc.con ? " con " + sc.con : "") + ", applicato il " + dataIt(dataDi(sc.il)) + ". Il turno di prima si rimette dalla pagina FerroMercato (icona nella testata del Mese)."; }
 }
 
 // modifica come bozza (Cesare 10/12): le modifiche fatte con "Modifica turno" diventano definitive solo con "Salva";
@@ -2193,6 +2243,7 @@ function renderTutto(){
 let base = null, baseRif = null, sporco = false;
 function salvaB(){ if (modifica) { sporco = true; mostraBozza(); } else salva(); } // in modifica resta bozza (solo in memoria)
 function salva(){
+  if (S.cassa) { caSalvaAperto(); return; } // (23/12) turno in cassaforte: si salva lì, mai nei giorni
   try { localStorage.setItem(KEY(S.data), JSON.stringify(S)); } catch(e) {}
   const now = new Date(), c = inCorso();
   // campi per le skill: attivita (fatte) e cur (in corso, con eta)
@@ -2763,6 +2814,8 @@ const ICO_SM = '<svg class="smI" viewBox="0 0 24 24" aria-hidden="true"><path d=
 // (15/12 sera, Cesare) accanto al numero del giorno: sole = turno diurno, luna = turno notturno (tocca la fascia 0-5)
 const ICO_SOLE = '<svg class="mu" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="#ffc93c"/><path d="M12 2.2v3M12 18.8v3M2.2 12h3M18.8 12h3M5.1 5.1l2.1 2.1M16.8 16.8l2.1 2.1M5.1 18.9l2.1-2.1M16.8 7.2l2.1-2.1" stroke="#ffc93c" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const ICO_LUNA = '<svg class="mu" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 2.8A9.4 9.4 0 1 0 21.2 15 7.6 7.6 0 0 1 15.6 2.8z" fill="#dfe6ff"/></svg>';
+// (23/12, Cesare) turno o riposo irregolare: segnale di pericolo al posto del solito pittogramma
+const ICO_PER = '<svg class="mu per" viewBox="0 0 24 24" aria-hidden="true"><path class="pB" d="M12 3.4 21.6 20.4H2.4z"/><path class="pN" d="M12 4.4 20.6 19.8H3.4z"/><path class="pS" d="M12 9.6v4.6M12 17.2v.1"/></svg>';
 const ICO_FESTA = '<svg class="fe" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.6 6.1 6.6.5-5 4.3 1.6 6.4L12 16.4l-5.8 3.4 1.6-6.4-5-4.3 6.6-.5z"/></svg>';
 const nomeAss = a => a === "ferie" ? "Ferie" : a === "permesso" ? "Permesso" : a === "festivo" ? "Rec. festivo" : "Mutua";
 const oreAss = a => a === "festivo" ? 0 : INDS.oreAssenza; // (15/12) il giorno di riposo per festività non vale ore // (15/12) permesso = ex festività (art. 29 p. 4)
@@ -2837,7 +2890,7 @@ const durIt = ms => { const m = Math.round(ms/M); return Math.floor(m/60) + " h"
 const meseDi = b => dataDi(b.k).slice(0,7);
 function controlli(BL){ // -> [{k (turno), g (giorno della casella), t (testo), cit}]
   const G = IMP.giorni || giorniSez(IMP.sezione, IMP.ruolo), Z = sezDi(), X = Z.rif, sez = IMP.sezione, c3 = sez === "SP3", out = [], H = 3600000;
-  const add = (b, t, cit, a) => out.push({k:b.k, g:dataDi(b.k), t, cit: "CCNL 22/05/2025, " + cit, a: a ? a.k : null}); // a = turno prima (riposo dopo di lui)
+  const add = (b, t, cit, a, rip) => out.push({k:b.k, g:dataDi(b.k), t, cit: "CCNL 22/05/2025, " + cit, a: a ? a.k : null, r: rip ? rip.map(x=>x.k) : null}); // a = turno prima (riposo dopo di lui); r = i due turni attorno al riposo irregolare
   const T = BL.filter(b=>!b.ass), ASS = BL.filter(b=>b.ass), IV = intervalli(BL), lk = new Set(rfrValidi().map(([a, b])=>a + "|" + b));
   const rel = T.map((A, i)=>{ const B = T[i+1]; if (!B) return null; // legame tra un turno e il successivo
     const gap = B.ini - A.fin, sep = gap > 7*24*H || gap < 0 || ASS.some(x=>x.ini < B.ini && x.fin > A.fin);
@@ -2849,12 +2902,12 @@ function controlli(BL){ // -> [{k (turno), g (giorno della casella), t (testo), 
       let req = nt[i] ? G.rgN : G.rgD, perche = nt[i] ? "dopo un turno notturno" : "dopo un turno diurno";
       if (G.rg2N && nt[i]) { const pr = rel[i-1], secondo = i > 0 && nt[i-1] && pr && !pr.sep && !pr.rs && !pr.rfr, primo = nt[i+1];
         if (secondo || primo) { const dopoRfr = primo && !secondo && rel[i+1] && rel[i+1].rfr; req = Math.max(req, dopoRfr ? G.rg2NR : G.rg2N); perche = "tra due notti consecutive" + (dopoRfr ? ", la 2ª seguita da RFR" : ""); } }
-      if (req && r.gap < req*H - 30000) add(B, "Riposo prima del turno: " + durIt(r.gap) + ", minimo " + numIt(req) + " h " + perche + " (fine del turno prima alle " + hm(A.fin) + ")", "2.7." + X + ".2 a)", A);
+      if (req && r.gap < req*H - 30000) add(B, "Riposo prima del turno: " + durIt(r.gap) + ", minimo " + numIt(req) + " h " + perche + " (fine del turno prima alle " + hm(A.fin) + ")", "2.7." + X + ".2 a)", A, [A, B]);
     }
     if (r.rs && A.fin.getHours() < 6 && B.ini.getHours() < 6) add(B, "Dopo il riposo settimanale il turno inizia alle " + hm(B.ini) + ": il turno prima è finito alle " + hm(A.fin) + ", quindi non si riprende prima delle 6", "art. 27 p. 1.11 e 2.4.4", A);
     if (r.rfr) {
       const n05 = in05(A.fin, B.ini), corto = (sez === "SP2" || c3) && r.gap >= 6*H && n05 >= 240;
-      if (G.rfrMin && !corto && (r.gap < G.rfrMin*H - 30000 || n05 <= 0)) add(A, "RFR di " + durIt(r.gap) + (n05 <= 0 ? " che non tocca la fascia 0-5" : ", minimo " + numIt(G.rfrMin) + " h"), "2.7." + X + ".3 a)");
+      if (G.rfrMin && !corto && (r.gap < G.rfrMin*H - 30000 || n05 <= 0)) add(A, "RFR di " + durIt(r.gap) + (n05 <= 0 ? " che non tocca la fascia 0-5" : ", minimo " + numIt(G.rfrMin) + " h"), "2.7." + X + ".3 a)", null, [A, B]);
       if (G.assMax && B.fin - A.ini > G.assMax*H + 30000) add(A, "Assenza dalla residenza con RFR: " + durIt(B.fin - A.ini) + " (" + hm(A.ini) + " → " + hm(B.fin) + " del " + B.fin.getDate() + "), massimo " + numIt(G.assMax) + " h", "2.7." + X + ".3 " + (c3 ? "d)" : "c)"));
       const lav = (A.fin - A.ini) + (B.fin - B.ini); if (G.rfrSomma && lav > G.rfrSomma*H + 30000) add(A, "Lavoro di andata e ritorno con RFR: " + durIt(lav) + ", massimo " + numIt(G.rfrSomma) + " h", "2.7." + X + ".1 a)");
     }
@@ -2912,7 +2965,7 @@ tortaTocchi($("mTorta")); tortaTocchi($("yTorta"));
 function giornoLargo(x){ if (x._lg) return x._lg; let best = 0, g = new Date(x.da); g.setHours(0,0,0,0);
   for (; g < x.a; g.setDate(g.getDate()+1)) { const g1 = new Date(g); g1.setDate(g1.getDate()+1); const w = Math.min(x.a, g1) - Math.max(x.da, g); if (w > best) { best = w; x._lg = g.getTime(); } } return x._lg; }
 const sameK = (x, g0) => giornoLargo(x) === g0.getTime();
-function fasce(cella, k, iv){
+function fasce(cella, k, iv, irr){ // irr(x) = riposo irregolare
   const g0 = d0Di(k), g1 = new Date(g0); g1.setDate(g1.getDate()+1); let box = null, pieno = false;
   iv.forEach(x=>{ const a = Math.max(x.da, g0), b = Math.min(x.a, g1); if (b <= a) return; if (x.rs && x.da <= g0 && x.a >= g1) pieno = true;
     if (x.rfr && stessoG(x.da, x.a) && stessoG(x.da, g0) && cella.classList.contains("split")) return; // stesso giorno: la riga viola sta tra le due metà
@@ -2920,6 +2973,7 @@ function fasce(cella, k, iv){
     const s = document.createElement("i"); s.className = "bd " + tipoRip(x); s.style.left = ((a - g0)/864e5*100) + "%"; s.style.width = ((b - a)/864e5*100) + "%";
     // (15/12) etichetta una volta sola, nel giorno dove il tratto è più largo; se lì è corto solo le ore, sotto un quarto di giorno niente
     if (!x._et && sameK(x, g0) && (b - a) >= 864e5*0.25) { s.textContent = ((b - a) >= 864e5*0.5 ? tipoRip(x).toUpperCase() + " " : "") + Math.round(x.ore) + "h"; x._et = true; }
+    if (irr && irr(x) && sameK(x, g0)) { const ore = s.textContent ? Math.round((x.B.ini - x.A.fin)/3600000) + "h" : ""; s.classList.add("irr"); s.innerHTML = ICO_PER; s.append(ore); } // (23/12) triangolo al posto di RG/RFR
     box.append(s); });
   return pieno;
 }
@@ -2930,7 +2984,9 @@ function renderMese(){
   $("mTit").textContent = MESI[m-1] + " " + y;
   const IM = meseInd ? indMese(meseV) : null;
   const BL = blocchi(kPiu(kP, -10), kPiu(kU, 10)), IVt = meseInd ? [] : intervalli(BL), IV = IVt.filter(x=>RIP.has(tipoRip(x))), rip = !meseInd && RIP.size > 0;
-  const BLc = meseInd ? [] : blocchiCtl(kPiu(kP, -21), kPiu(kU, 21)), VIO = meseInd ? [] : controlli(BLc); // (17/12) controlli su più giorni
+  const BLc = meseInd ? [] : blocchiCtl(kPiu(kP, -21), kPiu(kU, 21)), VIO = meseInd ? [] : controlli(BLc).concat(BLc.filter(b=>!b.ass && meseDi(b) === meseV).flatMap(b=>irrTurno(b.k).V)); // (17/12) controlli su più giorni; (23/12) anche quelli del singolo turno
+  // (23/12, Cesare) il riposo irregolare si segna sulla sua striscia; se la striscia non si vede in questo mese si segna il turno
+  const eRip = (v, x) => !!v.r && !!x.A && !!x.B && x.A.k === v.r[0] && x.B.k === v.r[1], irrRip = x => VIO.some(v=>eRip(v, x)), vistoRip = v => rip && !!v.r && IV.some(x=>eRip(v, x) && (dataDi(v.r[0]) === dataDi(v.r[1]) || kDi(new Date(giornoLargo(x))).startsWith(meseV))), IRR = new Set(VIO.filter(v=>!vistoRip(v)).map(v=>v.k));
   const FM = mkGiorniAttivi(); // (19/12) giorni con uno scambio FerroMercato in corso
   $("mChkL").hidden = meseInd; document.querySelectorAll("#mChkL input").forEach(i=>{ i.checked = RIP.has(i.dataset.r); });
   const gr = $("mGr"); if (mTr && mTr.el && gr.contains(mTr.el)) $("mTrHold").append(mTr.el); gr.textContent = ""; // (16/12) la casella trascinata resta viva (eventi del dito)
@@ -2954,20 +3010,20 @@ function renderMese(){
     const nn = document.createElement("span"); nn.className = "n"; nn.textContent = g; b.append(nn);
     if (fes) b.insertAdjacentHTML("beforeend", ICO_FESTA);
     if (ass && ass.ass === "mutua") nn.insertAdjacentHTML("beforeend", ICO_MUTUA); else if (ass && ass.ass === "ferie") nn.insertAdjacentHTML("beforeend", ICO_FERIE);
-    tur.forEach(t=>nn.insertAdjacentHTML("beforeend", notturno(t) ? ICO_LUNA : ICO_SOLE)); // (15/12 sera, Cesare) accanto al numero del giorno
+    tur.forEach(t=>nn.insertAdjacentHTML("beforeend", !meseInd && IRR.has(t.k) ? ICO_PER : notturno(t) ? ICO_LUNA : ICO_SOLE)); // (15/12 sera, Cesare) accanto al numero del giorno
     let et = giornoIt(k) + (fes ? ", festivo" : "");
     const riga = (cls, t) => { const s = document.createElement("span"); s.className = cls; s.textContent = t; b.append(s); return s; };
     if (ass) { ass.ass === "ferie" ? nFe++ : ass.ass === "permesso" ? nPe++ : ass.ass === "festivo" ? nFs++ : nMu++; riga("sm", nomeAss(ass.ass)); if (!meseInd && oreAss(ass.ass)) riga("o f", oreMin(Math.round(oreAss(ass.ass)*60))); et += ": " + nomeAss(ass.ass); }
     else if (tur.length === 2) { // casella divisa: turno 1 sopra, riga viola RFR (se collegati), turno 2 sotto
       tur.forEach((t, i)=>{ nLav++; minTot += (t.pFin - t.pIni)/M; const x = meseInd ? IM.giorni[t.k] : null;
         const h = riga("hf" + (notturno(t) ? " not" : "") + (t.k===selMese ? " sel" : "") + (t.k===rfrSel || t.k===rfrCand ? " rfrA" : ""), meseInd ? (x ? x.tot.toFixed(2).replace(".", ",") : "—") : hm(t.pIni)); if (!meseInd) { const f = document.createElement("span"); f.className = "f"; f.textContent = hm(t.pFin); h.append(f); } h.dataset.k = t.k;
-        if (i === 0 && !meseInd) { const lk = RFR.some(([a, z])=>a===tur[0].k && z===tur[1].k); if (lk && !meseInd && RIP.has("rfr")) riga("rl", "RFR"); else riga("rl", "").style.background = "transparent"; } });
+        if (i === 0 && !meseInd) { const lk = RFR.some(([a, z])=>a===tur[0].k && z===tur[1].k); if (lk && !meseInd && RIP.has("rfr")) { const l = riga("rl", "RFR"); if (irrRip({A:tur[0], B:tur[1]})) l.innerHTML = ICO_PER; } else riga("rl", "").style.background = "transparent"; } });
       et += ": due turni, " + tur.map(t=>hm(t.pIni) + "-" + hm(t.pFin)).join(" e "); }
     else if (meseInd) { const x = tur.length ? IM.giorni[tur[0].k] : null; if (x) { riga("o", x.tot.toFixed(2).replace(".", ",")); et += ": indennità " + eur(x.tot); } else if (tur.length) et += ": turno"; else et += smo ? ": smonto notte" : ": nessun turno"; }
     else if (tur.length) { const t = tur[0]; nLav++; minTot += (t.pFin - t.pIni)/M; riga("o", hm(t.pIni)); riga("o f", hm(t.pFin)); et += ": turno " + hm(t.pIni) + "-" + hm(t.pFin); if (t.codice) b.title = t.codice; }
     else if (smo) { const s = document.createElement("span"); s.className = "smT"; s.innerHTML = ICO_SM; s.title = "Smonto notte"; s.append(document.createTextNode(hm(smo.pFin))); b.append(s); et += ": smonto notte fino alle " + hm(smo.pFin) + (smRs ? ", poi riposo settimanale" : ""); }
     else et += ": nessun turno";
-    if (rip && fasce(b, k, IV) && !cl) et += ", riposo settimanale";
+    if (rip && fasce(b, k, IV, irrRip) && !cl) et += ", riposo settimanale";
     const vv = VIO.filter(v=>v.g === k); if (vv.length) { b.classList.add("vio"); et += ", " + (vv.length === 1 ? "una regola CCNL non rispettata" : vv.length + " regole CCNL non rispettate"); } // (15/12 sera, Cesare) i giorni di RS non si colorano più: l'RS si vede solo nella striscia riposi
     if (FM.has(k)) { const f = document.createElement("span"); f.className = "fmS"; f.append(icona("mk")); b.append(f); et += ", scambio FerroMercato in corso"; }
     b.setAttribute("aria-label", et);
@@ -2998,8 +3054,8 @@ function renderMese(){
   $("mSel").innerHTML = ""; if (ks) { const b = document.createElement("b"); b.textContent = giornoIt(ks); $("mSel").append(b, document.createTextNode(": " +
     (iS && iS.assenza ? nomeAss(iS.assenza) : iS ? "turno " + (iS.ini ? hm(iS.ini) + "-" + hm(iS.fin) : "") + (iS.codice ? " · " + iS.codice : "") + (lk ? " · RFR " + (lk[0]===ks ? "dopo" : "prima") : "") + ". Il tasto Turno lo apre." : sS ? "smonto notte fino alle " + hm(sS.fin) : "nessun turno") +
     (meseInd && IM.giorni[ks] ? " Indennità " + eur(IM.giorni[ks].tot) + "." : ""))); }
-  const mV = $("mVio"); mV.textContent = ""; if (ks) VIO.filter(v=>v.g === dataDi(ks)).forEach(v=>{ const d = document.createElement("div"), sm = document.createElement("small");
-    d.textContent = (nTurno(v.k) === 2 ? "2° turno: " : "") + v.t; sm.textContent = v.cit; d.append(sm); mV.append(d); });
+  const mV = $("mVio"); mV.textContent = ""; if (ks) VIO.filter(v=>v.g === dataDi(ks) || v.r && dataDi(ks) >= dataDi(v.r[0]) && dataDi(ks) <= dataDi(v.r[1])).forEach(v=>{ const d = document.createElement("div"), sm = document.createElement("small");
+    d.textContent = (v.g !== dataDi(ks) ? "Turno di " + giornoIt(v.k) + ": " : nTurno(v.k) === 2 ? "2° turno: " : "") + v.t; sm.textContent = v.cit; d.append(sm); mV.append(d); });
   $("mOrari").hidden = meseInd; $("mInd").hidden = !meseInd;
   if (meseInd) { const t = IM.tot;
     $("iL2").textContent = MESI[m-1] + " " + y; $("iT2").textContent = eur(t.tot);
@@ -3018,7 +3074,7 @@ function renderMese(){
     if (nNo) $("mRiep").insertAdjacentHTML("beforeend", ` · <b${G.nMese && nNo > G.nMese ? ' class="bad"' : ""}>${nNo}</b> ${nNo === 1 ? "notte" : "notti"}` + (G.nMese ? " su " + G.nMese : ""));
     if (gV) $("mRiep").insertAdjacentHTML("beforeend", ` · <b class="bad">${gV}</b> ${gV === 1 ? "giorno fuori regola" : "giorni fuori regola"} (${gVs.map(k=>+k.slice(8, 10)).join(", ")}): tocca il giorno per sapere quale regola`);
     $("mLeg").innerHTML = '<span><i style="background:#1c5f8c"></i>turno</span><span><i style="background:#2e2a7c"></i>turno notturno</span><span><i style="background:#4a5466"></i>' + ICO_SM.replace(' class="smI"', '') + 'smonto notte</span><span><i style="background:#1d6b3b"></i>' + ICO_FERIE.replace(' class="mu"', '') + 'ferie</span><span>' + ICO_MUTUA.replace(' class="mu"', '') + 'mutua</span><span>' + ICO_SOLE.replace(' class="mu"', '') + 'turno diurno</span><span>' + ICO_LUNA.replace(' class="mu"', '') + 'turno notturno</span><span><i style="background:#7a5712"></i>permesso</span><span><i style="background:#6e2f5c"></i>recupero festivo</span>' +
-      (RIP.has("rs") ? '<span><i style="background:#2f8f4e"></i>RS riposo settimanale (≥ ' + numIt(IMP.rsOre) + ' h, mai nei festivi)</span>' : '') + (RIP.has("rg") ? '<span><i style="background:#8fd6a3"></i>RG riposo giornaliero</span>' : '') + (RIP.has("rfr") ? '<span><i style="background:#8e44d6"></i>RFR</span>' : '') + '<span>' + ICO_FESTA.replace(' class="fe"', '') + 'festivo</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px #ff4f45"></i>regola CCNL tra più giorni non rispettata (riposo, RFR, notti)</span>';
+      (RIP.has("rs") ? '<span><i style="background:#2f8f4e"></i>RS riposo settimanale (≥ ' + numIt(IMP.rsOre) + ' h, mai nei festivi)</span>' : '') + (RIP.has("rg") ? '<span><i style="background:#8fd6a3"></i>RG riposo giornaliero</span>' : '') + (RIP.has("rfr") ? '<span><i style="background:#8e44d6"></i>RFR</span>' : '') + '<span>' + ICO_FESTA.replace(' class="fe"', '') + 'festivo</span><span>' + ICO_PER + 'turno o riposo irregolare (tocca il giorno, o apri Report normativa)</span>';
     torta($("mTorta"), Array.from({length:n}, (_, i)=>meseV + "-" + pad(i+1)), "in " + MESI[m-1]);
     $("mHint").textContent = "Tocca un giorno per sceglierlo (il tasto Turno apre quello); tienilo premuto per modificare, inserire, copiare, incollare o eliminare il turno, segnare ferie, mutua, permesso o recupero festivo, o collegare due turni con un RFR. Per spostare un turno tienilo premuto e trascinalo su un altro giorno (sulle frecce del mese per cambiare mese). Tieni premuto il tasto Mese per le indennità del mese.";
   }
@@ -3067,6 +3123,7 @@ function apriGiorno(k){
   const voce = (t, sub, fn, cl) => { const b = document.createElement("button"); b.type = "button"; if (cl) b.className = cl; b.textContent = t; const s = document.createElement("small"); s.textContent = sub; b.append(s); b.addEventListener("click", fn); L.append(b); };
   if (info && !info.assenza && !due && dataDi(k) >= oggi()) voce("Metti su FerroMercato", "Chiedi ai colleghi un cambio: scegli la fascia da liberare e condividi nel gruppo", ()=>mkNuova(k)); // (19/12, Cesare)
   if (info && !info.assenza) voce("Copia turno", "Poi tieni premuto un altro giorno e scegli Incolla turno", ()=>copiaTurno(k));
+  if (info && !info.assenza) voce("Metti in cassaforte", caPosti().length < CA_MAX ? "Ne conserva una copia fuori dai conteggi (" + caPosti().length + " posti su " + CA_MAX + " usati)" : "Piena: " + CA_MAX + " posti su " + CA_MAX + ". Tocca per liberarne uno", ()=>caDaMese(k)); // (23/12, Cesare)
   if (APP) { const sub = "Incolla " + APP.et + " (come programmato)";
     if (!info) voce("Incolla turno", sub, ()=>incolla(k));
     else { if (!info.assenza && !due && !giornoInfo(id2(k))) voce("Incolla come secondo turno", sub + " come 2° turno di questo giorno", ()=>incolla(id2(k)));
@@ -3228,7 +3285,9 @@ $("mOggi").addEventListener("click", ()=>{ meseV = oggi().slice(0,7); renderMese
 premiLungo($("tM"), ()=>{ meseInd = !(location.hash === "#mese" && meseInd); meseV = (S && S.data || oggi()).slice(0,7); if (location.hash !== "#mese") location.hash = "mese"; else renderTutto(); },
   ()=>{ meseInd = false; meseV = (S && S.data || oggi()).slice(0,7); if (location.hash === "#mese") renderTutto(); });
 // F e O: il tasto Indietro di Android (nativo.js) chiede prima alla pagina
-window.indietroApp = () => { if (location.hash === "#mese" && rfrSel) { rfrSel = rfrCand = null; renderTutto(); return true; }
+window.indietroApp = () => { if (location.hash === "#cassaforte") { location.replace(location.pathname + location.search + "#mese"); return true; } // (23/12)
+  if (S && S.cassa && !modifica && location.hash === "#turno") { location.replace(location.pathname + location.search + "#cassaforte"); return true; }
+  if (location.hash === "#mese" && rfrSel) { rfrSel = rfrCand = null; renderTutto(); return true; }
   if (location.hash === "#mese" && meseInd) { meseInd = false; renderTutto(); return true; }
   if (location.hash === "#anno" && annoInd) { annoInd = false; renderTutto(); return true; }
   if (location.hash === "#mappa" && MP.dis && MP.dis.linea) { mpLineaTorna(MP.dis.linea.i, MP.dis.linea.kind); return true; }
@@ -3474,7 +3533,7 @@ function swipe(el, fn, salta, chi){ let x0 = null, y0 = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5*Math.abs(dy)) { fn(dx < 0 ? 1 : -1); anima(chi ? chi() : el, dx < 0 ? 1 : -1); } }, {passive:true});
   el.addEventListener("touchcancel", ()=>{ x0 = null; }, {passive:true}); }
 swipe($("vY"), d=>cambiaAnno(d), e=>!!e.target.closest(".graf svg"));
-function cambiaGiorno(d){ if (!S || !S.data) return; // (14/12) con due turni nello stesso giorno lo swipe passa anche dal 1° al 2° turno
+function cambiaGiorno(d){ if (!S || !S.data || S.cassa) return; // (14/12) con due turni nello stesso giorno lo swipe passa anche dal 1° al 2° turno
   const c = S.data, ha2 = k => !!giornoInfo(id2(k)); let k;
   if (d > 0) k = nTurno(c) === 1 && ha2(c) ? id2(c) : kPiu(dataDi(c), 1);
   else { if (nTurno(c) === 2) k = dataDi(c); else { const p = kPiu(c, -1); k = ha2(p) ? id2(p) : p; } }
@@ -3482,6 +3541,130 @@ function cambiaGiorno(d){ if (!S || !S.data) return; // (14/12) con due turni ne
 const noSwipe = e => modifica || drag || calDrag || regolando || !!e.target.closest(".blk,.bm,.ins,.man,input,select,textarea,.slitta,details[open]");
 // (22/12, Cesare) "lo swipe tra turni non fa nulla": partiva solo sull'elenco delle attività. Ora vale su tutta la scheda Turno (testata, striscia, limiti, mappa piccola, pannello, spazio vuoto), tranne la barra in basso e i tasti di servizio
 swipe(document, cambiaGiorno, e=>$("vT").hidden || !!document.querySelector("dialog[open]") || !(e.target instanceof Element) || !!e.target.closest(".tabs,.dock,#simB,dialog") || noSwipe(e), ()=>$("vT")); swipe($("vI"), cambiaGiorno, e=>!!e.target.closest("select,input"));
+// ===== (23/12, Cesare) REPORT NORMATIVA: irregolarità divise per turno, con i riferimenti, e testo pronto da copiare. =====
+// Le regole sono le stesse degli avvisi: qui si aggiungono quelle del singolo turno (lavoro, condotta, fine max, pausa) a quelle tra più giorni (controlli()).
+// limiti(), oltreLimiti() e gli altri calcoli leggono il turno aperto (S, PRG): conTurno li fa girare su un altro turno senza aprirlo.
+function conTurno(s, p, fn){ const s0 = S, p0 = PRG; S = s; PRG = p && p.attivita ? p : null; try { return fn(); } finally { S = s0; PRG = p0; } }
+function irrTurno(k){ // -> {V: [{k, g, t, cit}], dubbio: orari da controllare (testo) o ""}
+  const {s, p} = giornoDati(k), no = {V:[], dubbio:""}; if (s && s.assenza) return no;
+  let T = s && s.seq && s.seq.length ? s : null; if (!T && !(s && s.svuotato) && p && p.attivita && p.attivita.length) T = Object.assign({}, s || vuoto(k), {data:k, seq:p.attivita.map(daProg)});
+  if (!T) return no;
+  return conTurno(T, p, ()=>{ const out = []; let dubbio = "";
+    oltreLimiti().forEach(([t, c])=>out.push([t, c])); const of = oltreFine(); if (of) out.push(of);
+    const b = bloccoDi(k), LM = limiti(), mp = mancaPausa();
+    if (b && b.dubbio) dubbio = "gli orari effettivi superano 24 ore";
+    else if (b && b.conc && LM && b.fin > LM.fine_max) out.push(["Servizio finito oltre la fine max: alle " + hm(b.fin) + ", fine max " + hm(LM.fine_max) + " (+" + mins((b.fin - LM.fine_max)/M) + ")", citaFine() + " e 2.8.3"]);
+    if (mp && mp.lunga) dubbio = dubbio || nomeDi(mp.lunga.a) + " dura più di 16 ore";
+    else if (mp) out.push([mins((mp.a - mp.da)/M) + " di lavoro senza pausa, dalle " + hm(mp.da) + " alle " + hm(mp.a) + " (pausa oltre le 6 ore continuative)", "CCNL 22/05/2025, art. 27 p. 2.6 e 1.12"]);
+    return {V: out.map(([t, cit])=>({k, g:dataDi(k), t, cit, a:null, r:null})), dubbio}; }); }
+// i limiti si possono cambiare nelle impostazioni (accordo aziendale): se non sono quelli del CCNL il report lo dice
+function limitiCambiati(){ const base = moduliSez(IMP.sezione, IMP.ruolo), G0 = giorniSez(IMP.sezione, IMP.ruolo), G = IMP.giorni || G0, X = ["lavoro", "fine", "condotta", "continua"];
+  return Object.keys(G0).some(c=>(G[c] || 0) !== (G0[c] || 0)) || IMP.equipaggi.some(e=>{ const b = base.find(x=>x.nome === e.nome); return !b || ["diurno", "notturno"].some(f=>X.some(c=>(e[f][c] || 0) !== (b[f][c] || 0))); }); }
+const repProfilo = () => ["CCNL Mobilità/Area AF 22/05/2025", sezDi().nome, RUOLI[IMP.ruolo] || IMP.ruolo, IMP.impresa].filter(Boolean).join(" · ");
+const repConta = (n, m) => n + " irregolarità" + (m ? " in " + m + (m === 1 ? " turno" : " turni") : "");
+function repTurno(k){ const b = bloccoDi(k), {s, p} = giornoDati(k), mec = equip((s && s.mec) || (p && p.mec)).nome; // intestazione di un turno
+  return giornoIt(k).replace(" (2° turno)", "") + " " + dataDi(k).slice(0, 4) + (nTurno(k) === 2 ? " (2° turno)" : "") + (b ? ", " + hm(b.ini) + "-" + hm(b.fin) : "") + "\n" + [b && b.codice ? "Turno " + b.codice : "", mec, b && b.conc && !b.dubbio ? "orari effettivi" : "orari programmati"].filter(Boolean).join(" · "); }
+const repFine = R => { const n = R.gruppi.reduce((x, g)=>x + g.V.length, 0); R.n = n; R.testa = [repProfilo()]; if (limitiCambiati()) R.testa.push("Alcuni limiti sono quelli impostati nell'app (accordo aziendale), diversi dal CCNL."); return R; };
+function repMese(mese){ // {titolo, testa, gruppi:[{h, V}], avvisi}
+  const [y, m] = mese.split("-").map(Number), kP = mese + "-01", kU = kDi(new Date(y, m, 0)), BL = blocchiCtl(kPiu(kP, -21), kPiu(kU, 21)), V = controlli(BL).filter(v=>v.g.startsWith(mese)), avvisi = [], gruppi = [];
+  let nT = 0; BL.filter(b=>!b.ass && meseDi(b) === mese).forEach(b=>{ nT++; const I = irrTurno(b.k), L = I.V.concat(V.filter(v=>v.k === b.k)); if (I.dubbio) avvisi.push(giornoIt(b.k) + ": orari da controllare (" + I.dubbio + ")"); if (L.length) gruppi.push({h:repTurno(b.k), V:L.map(v=>[v.t, v.cit])}); });
+  const R = repFine({titolo:"Report normativa " + MESI[m-1] + " " + y, gruppi, avvisi}); R.esito = R.n ? repConta(R.n, gruppi.length) : nT ? "Nessuna irregolarità trovata in " + nT + (nT === 1 ? " turno" : " turni") : "Nessun turno in questo mese"; return R; }
+// report di un turno in cassaforte: regole del turno da solo e, a parte, quelle con i turni vicini del Mese se lo si mette nella sua data
+function irrCassa(kc){
+  const solo = irrTurno(kc), B = bloccoDi(kc); if (!B) return {solo:solo.V, vicini:[], tutte:solo.V, dubbio:solo.dubbio};
+  const g = dataDi(kc), m0 = g.slice(0, 7) + "-01", mf = d0Di(m0); mf.setMonth(mf.getMonth() + 1); mf.setDate(0); const BL = blocchiCtl(kPiu(m0, -21), kPiu(kDi(mf), 21)), prima = controlli(BL);
+  const uguale = BL.find(b=>!b.ass && dataDi(b.k) === g && +b.pIni === +B.pIni && +b.pFin === +B.pFin); let vicini;
+  if (uguale) vicini = prima.filter(v=>v.k === uguale.k || v.a === uguale.k).map(v=>Object.assign({}, v, {k: v.k === uguale.k ? kc : v.k, a: v.a === uguale.k ? kc : v.a})); // è lo stesso turno del Mese: valgono i suoi controlli (RFR compresi)
+  else { const c0 = new Set(prima.map(v=>v.k + v.t)); vicini = controlli(BL.filter(b=>dataDi(b.k) !== g).concat(bloccoVivo(B)).sort((a, b)=>a.ini - b.ini)).filter(v=>v.k === kc || v.a === kc || !c0.has(v.k + v.t)); }
+  return {solo:solo.V, vicini, tutte:solo.V.concat(vicini), dubbio:solo.dubbio}; }
+function repCassa(c){ const k = caK(c), I = irrCassa(k), g = giornoIt(c.data), gruppi = [], riga = v=>[fraseIrr(v, k), v.cit];
+  if (I.solo.length) gruppi.push({h:repTurno(k), V:I.solo.map(riga)});
+  if (I.vicini.length) gruppi.push({h:"Con i turni vicini del Mese\nSe il turno va in " + g, V:I.vicini.map(riga)});
+  const R = repFine({titolo:"Report normativa: " + caNome(c), gruppi, avvisi: I.dubbio ? ["Orari da controllare (" + I.dubbio + ")"] : []});
+  R.esito = R.n ? repConta(R.n) : bloccoDi(k) ? "Nessuna irregolarità trovata, né nel turno né con i turni vicini del Mese" : "Il turno non ha ancora attività con un orario"; if (!I.solo.length && I.vicini.length) R.testa.push(repTurno(k).replace("\n", " · ")); return R; }
+const repTesto = R => [R.titolo.toUpperCase(), ...R.testa, R.esito].join("\n") + "\n" + R.gruppi.map(g=>{ const h = g.h.charAt(0).toUpperCase() + g.h.slice(1); return "\n" + h + "\n" + g.V.map(([t, c], i)=>(i + 1) + ". " + t + "\n   Rif.: " + c).join("\n") + "\n"; }).join("");
+let repOra = null;
+function repApri(R){ repOra = R; const C = $("dRepC"); C.textContent = ""; const el = (t, cl, tx) => { const e = document.createElement(t); if (cl) e.className = cl; e.textContent = tx; return e; };
+  C.append(el("p", "repT", R.titolo)); R.testa.forEach(t=>C.append(el("p", "repS", t))); C.append(el("p", "repS", R.esito + "."));
+  R.avvisi.forEach(t=>C.append(el("p", "repW", t + ". Correggi gli orari prima di segnalare: questa riga non si copia.")));
+  R.gruppi.forEach(g=>{ const [h, sub] = g.h.split("\n"), d = el("div", "repG", ""), v = el("div", "gMP", ""); d.append(el("h3", "", h)); if (sub) d.append(el("p", "repS", sub));
+    g.V.forEach(([t, c])=>{ const r = el("div", "", t); r.append(el("small", "", c)); v.append(r); }); d.append(v); C.append(d); });
+  $("bRepOk").textContent = "Copia"; $("bRepOk").hidden = !R.n; apriDlg($("dRep")); $("dRep").scrollTop = 0; }
+async function copiaTesto(t, dove){ // dove = finestra aperta: il ripiego deve stare lì dentro
+  try { await navigator.clipboard.writeText(t); return true; } catch(e) {}
+  const a = document.createElement("textarea"); a.value = t; a.readOnly = true; a.style.cssText = "position:fixed;left:0;top:0;opacity:0"; dove.append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(e) {} a.remove(); return ok; }
+$("bRep").addEventListener("click", ()=>repApri(repMese(meseV)));
+$("bRepX").addEventListener("click", ()=>$("dRep").close());
+$("bRepOk").addEventListener("click", async ()=>{ const b = $("bRepOk"), ok = await copiaTesto(repTesto(repOra), $("dRep")); b.textContent = ok ? "Copiato" : "Copia non riuscita"; setTimeout(()=>{ b.textContent = "Copia"; }, 2500); });
+
+// ===== (23/12, Cesare) CASSAFORTE: fino a 5 turni da tenere da parte (per il futuro, o prima di accettarli). =====
+// Non sono giorni del Mese: niente ore, indennità, notti, riposi. Solo il report normativa.
+// Archivio turno.cassaforte {versione, posti}, già pronto per un server: ogni turno ha id fisso, creato/aggiornato in UTC e il fuso degli orari senza Z;
+// un turno eliminato lascia {id, eliminato, aggiornato}, così un'altra copia dei dati non lo fa tornare.
+// Per i calcoli ogni turno ha la chiave "<data>~<id>" in MD, che nessun conteggio legge (i conteggi leggono solo <data> e <data>~2).
+const CA_KEY = "turno.cassaforte", CA_MAX = 5;
+let CAS = (()=>{ try { const v = JSON.parse(localStorage.getItem(CA_KEY) || "null"); if (v && Array.isArray(v.posti)) return v; } catch(e) {} return {versione:1, posti:[]}; })();
+let caInfo = "", caFin = null;
+const caPosti = () => CAS.posti.filter(c=>c && c.id && !c.eliminato), caK = c => c.data + "~" + c.id, caNome = c => c.nome || "Turno di " + giornoIt(c.data), caDi = id => caPosti().find(c=>c.id === id);
+const caMD = () => { Object.keys(MD).forEach(k=>{ if (/~c/.test(k)) delete MD[k]; }); caPosti().forEach(c=>{ MD[caK(c)] = {s:Object.assign({}, c.s, {id:caK(c), data:caK(c)}), p:c.p || undefined}; }); };
+function caScrivi(c){ // c = turno toccato; se la memoria è piena si torna a com'era
+  if (c) c.aggiornato = new Date().toISOString(); let ok = true;
+  try { localStorage.setItem(CA_KEY, JSON.stringify(CAS)); } catch(e) { ok = false; try { CAS = JSON.parse(localStorage.getItem(CA_KEY) || "null") || {versione:1, posti:[]}; } catch(_) {} caInfo = "Memoria dell'app piena: la cassaforte non è stata salvata."; }
+  caMD(); return ok; }
+caMD();
+window.frCassaAperta = () => !!(S && S.cassa); // nativo.js: con un turno della cassaforte aperto gli avvisi del turno vero restano com'erano
+function caPulito(s, d){ const o = clona(s) || vuoto(d); o.id = o.data = d; ["cassa", "scambio", "attivita", "cur", "limiti", "deadline", "primaAssenza"].forEach(x=>delete o[x]); return o; }
+function caCrea(nome, data, d){ // d = {s, p} già nella data giusta
+  if (caPosti().length >= CA_MAX) return null; const ora = new Date().toISOString(), s = caPulito(d.s, data), p = d.p ? clona(d.p) : null; if (p) delete p.esempio;
+  if (!s.seq.length && p && p.attivita && !s.svuotato) s.seq = p.attivita.map(daProg);
+  const c = {id:fdId("c"), nome:nome || "", data, fuso:"Europe/Rome", creato:ora, aggiornato:ora, s, p}; CAS.posti.push(c); return caScrivi(c) ? c : null; }
+function caDaMese(k){ chiudiGio(); const {s} = giornoDati(k);
+  if (caPosti().length >= CA_MAX) caInfo = "Cassaforte piena: elimina un turno per fare posto.";
+  else { const c = caCrea("", dataDi(k), datiPer(datiDi(k), k, dataDi(k), !concT(s))); if (c) { caInfo = "Messo in cassaforte: " + etTurno(k) + ". Nel Mese il turno resta com'è."; caFin = c.id; } } // un turno in corso o da fare si conserva come programmato, uno concluso con gli orari effettivi
+  location.hash = "cassaforte"; }
+function caApri(c, mod){ const {s, p} = clona(MD[caK(c)]); version++; // le letture dell'archivio ancora in arrivo non valgono più
+  modifica = false; base = null; sporco = false; selCal = null; S = Object.assign(s, {cassa:c.id}); PRG = p || null; sel = 0; if (!S.orig && S.seq.length && !concT(S)) S.orig = clona(S.seq);
+  msg(""); location.hash = "turno"; if (mod) $("bMod").click(); }
+function caSalvaAperto(){ const c = caDi(S.cassa); if (!c) return; S.mec = mecDi(); S.aggiornato = new Date().toISOString(); c.s = caPulito(S, c.data);
+  $("save").textContent = caScrivi(c) ? "Salvato in cassaforte alle " + hm(new Date()) + "." : caInfo; }
+function caBanda(vista){ const c = S && S.cassa && (vista === "T" || vista === "A") ? caDi(S.cassa) : null; $("caB").hidden = !c; if (!c) return;
+  $("caBT").textContent = "In cassaforte: " + caNome(c) + (c.nome ? ", " + giornoIt(c.data) : "") + ". Non conta nel Mese."; $("caBX").hidden = modifica; }
+$("caBX").addEventListener("click", ()=>{ location.hash = "cassaforte"; });
+$("bCa").addEventListener("click", ()=>{ location.hash = "cassaforte"; });
+function renderCassa(){
+  const L = $("caL"), P = caPosti(); L.textContent = ""; $("caIn").textContent = caInfo; caInfo = "";
+  $("caN").textContent = P.length ? P.length + (P.length === 1 ? " posto usato su " : " posti usati su ") + CA_MAX : "Cassaforte vuota: " + CA_MAX + " posti liberi.";
+  $("bCaN").disabled = P.length >= CA_MAX;
+  P.forEach(c=>{ const k = caK(c), b = bloccoDi(k), n = c.s.seq.length, d = document.createElement("div"); d.className = "fmC" + (c.id === caFin ? " fmF" : ""); const h = document.createElement("h2"); h.textContent = caNome(c); d.append(h);
+    const p = document.createElement("p"); p.textContent = [c.nome || !b ? giornoIt(c.data) + " " + c.data.slice(0, 4) : "", b ? hm(b.ini) + "-" + hm(b.fin) + " (" + durIt(b.fin - b.ini) + ")" : "senza orari", n + " attività", b && b.codice ? b.codice : "", b && b.conc ? "orari effettivi" : ""].filter(Boolean).join(" · "); d.append(p);
+    if (b) { const I = irrCassa(k), st = document.createElement("div"); st.className = "caSt"; if (I.tutte.length) st.innerHTML = ICO_PER; st.append(I.tutte.length ? repConta(I.tutte.length) : "Nessuna irregolarità"); d.append(st); }
+    const bt = document.createElement("div"); bt.className = "fmBt"; mkBottone(bt, "Apri", ()=>caApri(c)); mkBottone(bt, "Report normativa", ()=>repApri(repCassa(c))); if (n) mkBottone(bt, "Metti nel Mese", ()=>caDlg("mese", c)); mkBottone(bt, "Nome e data", ()=>caDlg("dati", c));
+    const x = mkBottone(bt, "Elimina", ()=>{ if (!doppio(x, "Tocca ancora per eliminare")) return; const ora = new Date().toISOString(), i = CAS.posti.indexOf(c); CAS.posti[i] = {id:c.id, eliminato:ora, aggiornato:ora}; if (caScrivi()) caInfo = "Eliminato dalla cassaforte: " + caNome(c) + "."; renderTutto(); });
+    d.append(bt); L.append(d); });
+  caFin = null; }
+// finestra unica: turno nuovo a mano, nome e data, metti nel Mese
+let caD = null;
+function caDlg(modo, c){ caD = {modo, c}; const C = $("dCaC"); C.textContent = ""; $("dCaT").textContent = modo === "nuovo" ? "Nuovo turno in cassaforte" : modo === "dati" ? "Nome e data" : "Metti nel Mese"; $("bCaOk").textContent = modo === "nuovo" ? "Scrivi le attività" : modo === "dati" ? "Salva" : "Metti nel Mese";
+  const campo = (et, e, id) => { const l = document.createElement("label"); l.textContent = et; l.htmlFor = e.id = id; C.append(l, e); return e; }, inp = (t, v) => { const e = document.createElement("input"); e.type = t; e.value = v; return e; };
+  if (modo !== "mese") { const n = campo("Nome", inp("text", c ? c.nome : ""), "caFn"); n.maxLength = 40; n.placeholder = "Facoltativo, per riconoscerlo"; }
+  const d = campo(modo === "mese" ? "In che giorno" : "Data del turno", inp("date", c ? c.data : oggi()), "caFd"); d.addEventListener("change", caDove);
+  const n = document.createElement("p"); n.className = "iNota"; n.id = "caFt"; C.append(n); caDove(); apriDlg($("dCa")); }
+function caDove(){ // nel Mese: se il giorno è occupato si sceglie dove metterlo
+  const v = $("caFd").value, ok = $("bCaOk"), t = $("caFt"); ["caFs", "caFsL"].forEach(i=>{ const e = $(i); if (e) e.remove(); }); ok.disabled = !v; t.textContent = ""; if (!v) return;
+  if (caD.modo !== "mese") { t.textContent = caD.c && v !== caD.c.data ? "Gli orari delle attività passano a questo giorno." : ""; return; }
+  const i1 = giornoInfo(v), i2 = giornoInfo(id2(v)); t.textContent = "In cassaforte ne resta una copia." + (v !== caD.c.data && concT(caD.c.s) ? " In un altro giorno va come turno programmato, senza gli orari effettivi." : ""); if (!i1 && !i2) return;
+  const l = document.createElement("label"), s = document.createElement("select"); l.id = "caFsL"; l.htmlFor = s.id = "caFs"; l.textContent = "Il giorno è occupato: " + (i1 && i1.assenza ? nomeAss(i1.assenza).toLowerCase() : i2 ? "due turni" : etTurno(v));
+  const o = (val, tx) => { const x = document.createElement("option"); x.value = val; x.textContent = tx; s.append(x); }; o("", "Scegli dove metterlo"); if (i1 && !i1.assenza && !i2) o(id2(v), "Come secondo turno"); if (i1) o(v, i1.assenza ? "Al posto di " + nomeAss(i1.assenza).toLowerCase() : i2 ? "Al posto del 1° turno" : "Al posto di quel turno"); if (i2) o(id2(v), "Al posto del 2° turno");
+  s.addEventListener("change", ()=>{ ok.disabled = !s.value; }); ok.disabled = true; t.before(l, s); }
+$("bCaN").addEventListener("click", ()=>caDlg("nuovo"));
+$("bCaX").addEventListener("click", ()=>$("dCa").close());
+$("bCaOk").addEventListener("click", ()=>{ const {modo, c} = caD, v = $("caFd").value; if (!v) return;
+  if (modo === "mese") { const a = $("caFs") ? $("caFs").value : v; if (!a) return; $("dCa").close(); meseInd = false; meseV = v.slice(0, 7);
+    operaG([a], ()=>{ RFR = RFR.filter(r=>!r.includes(a)); scriviG(a, datiPer({s:caPulito(c.s, c.data), p:clona(c.p)}, c.data, a, v !== c.data || !concT(c.s))); }, "Messo in " + giornoIt(a) + " dalla cassaforte: " + caNome(c) + ".", a); location.hash = "mese"; return; }
+  const nome = $("caFn").value.trim(); $("dCa").close();
+  if (modo === "nuovo") { const x = caCrea(nome, v, {s:vuoto(v), p:null}); if (x) caApri(x, true); else renderTutto(); return; }
+  if (v !== c.data) { const n = giorniTra(c.data, v); c.s = spostaDate(c.s, n); if (c.p) { c.p = spostaDate(c.p, n); c.p.data = v; } c.data = v; c.s = caPulito(c.s, v); } c.nome = nome; caScrivi(c); renderTutto(); });
+
 // ===== (19/12, Cesare) FERROMERCATO: scambio dei turni tra colleghi, senza server. =====
 // Il ponte è WhatsApp (o qualsiasi condivisione): ogni passaggio è un link con dentro solo i turni di quei giorni, compressi.
 // 1) chi richiede pubblica una RICHIESTA: giorni, il suo turno, la fascia oraria che vuole liberare (impostabile), immagine del turno;
@@ -4066,7 +4249,7 @@ function esporta(f){
   if (!S || !S.seq.length) { msg("Nessuna attività nel turno del " + dataIt(S.data) + ": niente da esportare."); return; }
   const base = "turno_" + S.data.replace("~", "_");
   try {
-    if (f === "json") { const out = {app:"dashboard-attivita", versione:1, esportato:new Date().toISOString(), servizi:{[S.data]:JSON.parse(JSON.stringify(S))}, turni: PRG ? {[S.data]:PRG} : {}};
+    if (f === "json") { const out = {app:"dashboard-attivita", versione:1, esportato:new Date().toISOString(), servizi:{[S.cassa ? dataDi(S.data) : S.data]: S.cassa ? caPulito(S, dataDi(S.data)) : JSON.parse(JSON.stringify(S))}, turni: PRG ? {[S.cassa ? dataDi(S.data) : S.data]:PRG} : {}};
       condividi(base + ".json", new Blob([JSON.stringify(out, null, 1)], {type:"application/json"}), "application/json"); }
     else if (f === "pdf") condividi(base + ".pdf", new Blob([pdfTurno()], {type:"application/pdf"}), "application/pdf");
     else if (f === "xlsx") { const t = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; condividi(base + ".xlsx", new Blob([xlsxTurno()], {type:t}), t); }
