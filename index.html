@@ -941,7 +941,9 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 .mpPrefR:first-child{border-top:0}
 .mpPrefA{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .mpPrefA input{flex:1;min-width:0;min-height:36px;font-size:14px}
-.mpSg{margin-top:4px}
+.mpEst input{width:100%}
+.mpEst input,.mpKA input{scroll-margin-top:104px}
+.mpSg{margin-top:4px;max-height:264px;overflow-y:auto}
 .mpLinR .mpSg{grid-column:1/-1}
 .mpBaseE{font-size:13px;color:var(--mut)}
 #sMp_base,#sMp_add{scroll-margin-top:80px}
@@ -2268,22 +2270,23 @@ function renderTutto(){
 // "Annulla" torna a com'era prima di entrare, "Turno originale" rimette il programmato iniziale (fatte e in corso restano).
 let base = null, baseRif = null, sporco = false;
 function salvaB(){ if (modifica) { sporco = true; mostraBozza(); } else salva(); } // in modifica resta bozza (solo in memoria)
-function salva(){
+function salva(auto){ // auto = nessuna modifica tua (turno preso dal programmato, impostazioni cambiate): la data dell'ultima modifica resta quella che è
   if (S.cassa) { caSalvaAperto(); return; } // (23/12) turno in cassaforte: si salva lì, mai nei giorni
-  try { localStorage.setItem(KEY(S.data), JSON.stringify(S)); } catch(e) {}
-  const now = new Date(), c = inCorso();
-  // campi per le skill: attivita (fatte) e cur (in corso, con eta)
-  S.attivita = S.seq.filter(a=>a.stato==="fatta").map(a=>({tipo:a.tipo, treno:a.treno, loco:a.loco, da:a.da, a:a.a, inizio:a.inizio, fine:a.fine, fermo:Math.round(a.fermo||0), note:a.note}));
-  if (c>=0) { const a = S.seq[c], s = stima(a, now); S.cur = {tipo:a.tipo, treno:a.treno, loco:a.loco, da:a.da, a:a.a, inizio:a.inizio, dur:a.dur, fermo:Math.round(a.fermo||0), eta: s&&s.eta ? s.eta.toISOString() : null, percentuale: s ? s.pct : 0}; } else S.cur = null;
-  S.mec = mecDi(); const lm = limiti(); // per le skill: modulo e limiti del giorno
-  S.limiti = lm ? {d1:lm.d1, d6:lm.d6, fine_max:lm.fine_max.toISOString(), senza_avviso:lm.senza_avviso.toISOString(), avviso:lm.avviso.toISOString()} : null;
-  S.aggiornato = now.toISOString();
-  S.deadline = deadline().map(d=>({treno:d.treno, tipo:d.tipo, stazione:d.stazione, entro:d.entro.toISOString(), dubbio:d.dubbio, effettivo: d.eff ? d.eff.toISOString() : null})); // per le skill
+  const now = new Date(), c = inCorso(); if (auto !== true) S.aggiornato = now.toISOString(); // (23/12, Cesare) prima di scrivere: sul telefono restava la data del salvataggio precedente
+  try { salvaCampi(now, c); } finally { try { localStorage.setItem(KEY(S.data), JSON.stringify(S)); } catch(e) {} } // si scrive comunque, anche se un calcolo non riesce
   if (!db) { $("save").textContent = "Salvataggio: solo su questo telefono (archivio non raggiungibile)."; return; }
   if (db.locale) { $("save").textContent = "Salvato sul telefono alle "+hm(new Date())+"."; return; }
   db.collection("servizi").doc(S.data).set(JSON.parse(JSON.stringify(S)))
     .then(()=>{$("save").textContent = "Salvato alle "+hm(new Date())+".";})
     .catch(()=>{$("save").textContent = "Salvataggio non riuscito: riprovo al prossimo cambiamento.";});
+}
+function salvaCampi(now, c){
+  // campi per le skill: attivita (fatte) e cur (in corso, con eta)
+  S.attivita = S.seq.filter(a=>a.stato==="fatta").map(a=>({tipo:a.tipo, treno:a.treno, loco:a.loco, da:a.da, a:a.a, inizio:a.inizio, fine:a.fine, fermo:Math.round(a.fermo||0), note:a.note}));
+  if (c>=0) { const a = S.seq[c], s = stima(a, now); S.cur = {tipo:a.tipo, treno:a.treno, loco:a.loco, da:a.da, a:a.a, inizio:a.inizio, dur:a.dur, fermo:Math.round(a.fermo||0), eta: s&&s.eta ? s.eta.toISOString() : null, percentuale: s ? s.pct : 0}; } else S.cur = null;
+  S.mec = mecDi(); const lm = limiti(); // per le skill: modulo e limiti del giorno
+  S.limiti = lm ? {d1:lm.d1, d6:lm.d6, fine_max:lm.fine_max.toISOString(), senza_avviso:lm.senza_avviso.toISOString(), avviso:lm.avviso.toISOString()} : null;
+  S.deadline = deadline().map(d=>({treno:d.treno, tipo:d.tipo, stazione:d.stazione, entro:d.entro.toISOString(), dubbio:d.dubbio, effettivo: d.eff ? d.eff.toISOString() : null})); // per le skill
 }
 const msg = t => { $("msg").textContent = t || ""; };
 const oraSu = (base, v) => { const b = base || new Date(), [h,m] = v.split(":"), n = new Date(b); n.setHours(+h,+m,0,0); if (n - b > 12*3600000) n.setDate(n.getDate()-1); if (b - n > 12*3600000) n.setDate(n.getDate()+1); return n; };
@@ -2387,7 +2390,7 @@ function carica(d){
     if (s.exists && s.data().seq) { S = JSON.parse(JSON.stringify(s.data())); if (unaSola()) salva(); sel = Math.max(0, prossima()); renderTutto(); }
     return db.collection("turni").doc(d).get().then(p=>{
       if (tok!==version) return;
-      if (p.exists) { PRG = p.data(); if (!S.seq.length && !S.svuotato) { S.seq = (PRG.attivita||[]).map(daProg); sel = 0; salva(); } }
+      if (p.exists) { PRG = p.data(); if (!S.seq.length && !S.svuotato) { S.seq = (PRG.attivita||[]).map(daProg); sel = 0; salva(true); } }
       if (!S.orig && S.seq.length && !S.seq.some(a=>a.stato!=="prog")) S.orig = JSON.parse(JSON.stringify(S.seq)); // il turno originale: com'era prima di ogni modifica
       renderTutto();
     });
@@ -2577,7 +2580,7 @@ function salvaSet(){
   { const e = mpSalvaImp(); if (e) return err(e, /base|stazione della mappa: scegli la base/.test(e) ? "loc" : "mappa"); }
   if (bozzaWa) { const e = waLeggiBozza(); if (e) return err(e, "wa"); waSalvaImp(bozzaWa); }
   if (bozzaNot) try { localStorage.setItem(NOT_KEY, JSON.stringify(bozzaNot)); } catch(e) {}
-  impSalva(n); indsSalva(ri.o); benvenuto = false; $("dSet").close(); msg("Impostazioni salvate sul telefono."); if (S && S.data && !modifica) salva(); renderTutto(); // in Modifica turno il giorno resta bozza: si salva col suo Salva
+  impSalva(n); indsSalva(ri.o); benvenuto = false; $("dSet").close(); msg("Impostazioni salvate sul telefono."); if (S && S.data && !modifica) salva(true); renderTutto(); // in Modifica turno il giorno resta bozza: si salva col suo Salva
 }
 function setProfilo(C){
   const Z = SEZ[bozzaImp.sezione] || SEZ.SM;
@@ -3118,16 +3121,14 @@ function premiLungo(el, lunga, tocco){
 // H: menu del giorno
 function chiudiGio(){ const d = $("dGio"); if (d.close) d.close(); d.removeAttribute("open"); }
 function vaiTurno(k, mod){ chiudiGio(); selMese = k; meseInd = false; location.hash = "turno"; carica(k); if (mod && !modifica) $("bMod").click(); }
-function setAssenza(k, tipo){ // ferie/mutua: il giorno vale INDS.oreAssenza ore (Cesare 13/12: 38/5 = 7,6 h). Le attività del giorno si mettono da parte e tornano se si toglie.
-  const usa = S && S.data === k;
-  let T = usa ? S : null; if (!T) { try { T = JSON.parse(localStorage.getItem(KEY(k))||"null"); } catch(e) {} }
-  if (!T && MD[k] && MD[k].s) T = JSON.parse(JSON.stringify(MD[k].s)); if (!T) T = vuoto(k);
-  if (tipo) { if (!T.assenza) T.primaAssenza = T.seq || []; T.assenza = tipo; T.seq = []; T.svuotato = true; T.chiuso = false; }
-  else { T.seq = T.primaAssenza || []; delete T.primaAssenza; delete T.assenza; T.svuotato = false; } // senza attività messe da parte torna il programmato
-  if (usa) { if (modifica) { modifica = false; base = null; sporco = false; } salva(); if (!tipo && !S.seq.length) carica(k); }
-  else { T.aggiornato = new Date().toISOString(); try { localStorage.setItem(KEY(k), JSON.stringify(T)); } catch(e) {}
-    if (db && !db.locale) db.collection("servizi").doc(k).set(JSON.parse(JSON.stringify(T))).catch(()=>{}); MD[k] = MD[k] || {}; MD[k].s = T; }
-  chiudiGio(); msg(""); renderTutto();
+// (23/12, Cesare) il turno sotto un'assenza si cancella (programmato, effettivo e 2° turno): non resta in memoria. Si recupera solo con Annulla subito dopo.
+function setAssenza(k, tipo){ // ferie/mutua: il giorno vale INDS.oreAssenza ore (Cesare 13/12: 38/5 = 7,6 h)
+  const g = dataDi(k), k2 = id2(g), {s} = giornoDati(g), i = giornoInfo(g), c = i && !i.assenza || !!giornoInfo(k2), d2 = giornoDati(k2);
+  operaG([g], ()=>{
+    if (tipo) { scriviG(g, {s: Object.assign(vuoto(g), {svuotato:true, assenza:tipo}), p:null}); if (d2.s || d2.p) scriviG(k2, null); return; }
+    const t = Object.assign(vuoto(g), s && s.primaAssenza && s.primaAssenza.length ? clona(s) : {}); // assenze segnate prima del 23/12: il turno messo da parte allora torna
+    t.seq = t.primaAssenza || []; delete t.primaAssenza; delete t.assenza; delete t.svuotato; scriviG(g, {s:t, p:clona(giornoDati(g).p)});
+  }, tipo ? nomeAss(tipo) + ", " + giornoIt(g) + (c ? ": il turno è stato cancellato." : ".") : "Tolto: " + nomeAss(s.assenza).toLowerCase() + ", " + giornoIt(g) + ".", g);
 }
 // (15/12, Cesare) Elimina turno: il giorno resta vuoto (svuotato), il programmato non si cancella e torna con "Turno originale" in Modifica
 function eliminaTurno(k){
@@ -3162,15 +3163,17 @@ function apriGiorno(k){
   if (due && info) voce("Elimina secondo turno", "Toglie il 2° turno di questo giorno", ()=>{ const x = {id:k, data:k, seq:[], chiuso:false, svuotato:true, aggiornato:new Date().toISOString()};
     try { localStorage.removeItem(KEY(k)); localStorage.removeItem(KEYP(k)); } catch(e) {} if (db && !db.locale) db.collection("servizi").doc(k).set(x).catch(()=>{});
     MD[k] = {s:x}; if (S && S.data === k) { selMese = dataDi(k); carica(dataDi(k)); } chiudiGio(); rfrValidi(); msg("Secondo turno eliminato."); renderTutto(); }, "stop");
-  if (info && info.assenza) voce("Togli " + nomeAss(info.assenza).toLowerCase(), "Il giorno torna com'era prima", ()=>setAssenza(k, null), "stop");
-  if (!due && !(info && info.assenza === "ferie")) voce("Ferie", "Giorno di ferie: " + oreMin(Math.round(INDS.oreAssenza*60)) + " h" + (info && !info.assenza ? "; il turno si mette da parte" : ""), ()=>setAssenza(k, "ferie"));
+  if (info && info.assenza) voce("Togli " + nomeAss(info.assenza).toLowerCase(), (()=>{ const x = giornoDati(k); return x.p || x.s && (x.s.primaAssenza || []).length ? "Torna il turno di questo giorno" : "Il giorno resta vuoto"; })(), ()=>setAssenza(k, null), "stop");
+  const canc = !due && (info && !info.assenza || giornoInfo(id2(k))) ? "; il turno di questo giorno si cancella" : "", assenza = (e, tipo) => { // (23/12) c'è un turno: secondo tocco, poi resta Annulla
+    const bt = e.currentTarget; if (canc && !bt.dataset.ok) { bt.dataset.ok = "1"; bt.className = "stop"; bt.firstChild.textContent = nomeAss(tipo) + ": tocca di nuovo, il turno si cancella"; return; } setAssenza(k, tipo); };
+  if (!due && !(info && info.assenza === "ferie")) voce("Ferie", "Giorno di ferie: " + oreMin(Math.round(INDS.oreAssenza*60)) + " h" + canc, e=>assenza(e, "ferie"));
   if (info && !info.assenza) { const lk = rfrDi(k); // (14/12, Cesare) RFR tra due turni, collegati a mano
     if (lk) voce("Scollega RFR", "Toglie il riposo fuori residenza tra " + giornoIt(lk[0]) + " e " + giornoIt(lk[1]), ()=>{ RFR = RFR.filter(x=>x!==lk); rfrSalva(); chiudiGio(); renderMese(); });
     else voce("Collega con RFR", "Poi tocca il secondo turno e tienilo premuto per confermare", ()=>{ rfrSel = k; rfrCand = null; chiudiGio(); renderMese(); }); }
-  if (!due && !(info && info.assenza === "mutua")) voce("Mutua", "Giorno di malattia: " + oreMin(Math.round(INDS.oreAssenza*60)) + " h" + (info && !info.assenza ? "; il turno si mette da parte" : ""), ()=>setAssenza(k, "mutua"));
+  if (!due && !(info && info.assenza === "mutua")) voce("Mutua", "Giorno di malattia: " + oreMin(Math.round(INDS.oreAssenza*60)) + " h" + canc, e=>assenza(e, "mutua"));
   if (!due && !(info && info.assenza === "permesso")) { const yy = +dataDi(k).slice(0,4), np = permessiAnno(yy);
-    voce("Permesso", "Ex festività (art. 29 p. 4), giornata intera: " + oreMin(Math.round(INDS.oreAssenza*60)) + " h · già usati " + np + " di " + IMP.permAnno + " nel " + yy + (np >= IMP.permAnno ? " (finiti)" : "") + (info && !info.assenza ? "; il turno si mette da parte" : ""), ()=>setAssenza(k, "permesso")); }
-  if (!due && !(info && info.assenza === "festivo")) voce("Recupero festivo", "Giornata di riposo a recupero di una festività (art. 29 p. 2): non è riposo settimanale e non conta ore" + (info && !info.assenza ? "; il turno si mette da parte" : ""), ()=>setAssenza(k, "festivo"));
+    voce("Permesso", "Ex festività (art. 29 p. 4), giornata intera: " + oreMin(Math.round(INDS.oreAssenza*60)) + " h · già usati " + np + " di " + IMP.permAnno + " nel " + yy + (np >= IMP.permAnno ? " (finiti)" : "") + canc, e=>assenza(e, "permesso")); }
+  if (!due && !(info && info.assenza === "festivo")) voce("Recupero festivo", "Giornata di riposo a recupero di una festività (art. 29 p. 2): non è riposo settimanale e non conta ore" + canc, e=>assenza(e, "festivo"));
   if (info && !info.assenza && !due) voce("Elimina turno", "Toglie il turno di questo giorno; il programmato torna con Turno originale in Modifica", e=>{ // doppia conferma nel menu stesso (confirm() non va ovunque)
     const bt = e.currentTarget; if (!bt.dataset.ok) { bt.dataset.ok = "1"; bt.firstChild.textContent = "Tocca di nuovo per eliminare"; return; } eliminaTurno(k); }, "stop");
   renderMese(); const d = $("dGio"); if (d.showModal) d.showModal(); else d.setAttribute("open", "");
@@ -5015,7 +5018,7 @@ function mpDisTesto(){ const D = MP.dis, P = D.punti, el = $("mpDbT"); el.textCo
   el.append(sm); $("mpDbX").hidden = !!D.ed; $("mpDbF").disabled = !D.ed && (P.length < 2 || !D.perc || (!!D.linea && (P[0].nome !== D.linea.da || P[P.length-1].nome !== D.linea.a))); mpEdBarra(); }
 function mpDisChiudi(){ MP.dis = null; MP.poiNuovo = null; MP.selB = null; $("mpDb").hidden = true; try { mpOpzioni(); mpInfo(); } catch(e) {} mpRidisegna(); }
 function mpAttAgg(k, idx, metti){ const F = mpFonte(k); // cambia un'attività del turno (salvato o programmato)
-  if (F.f === "s") { metti(F.seq[idx]); if (S && F.d === S) salva(); else try { localStorage.setItem(KEY(k), JSON.stringify(F.d)); } catch(e) {} }
+  if (F.f === "s") { metti(F.seq[idx]); if (S && F.d === S) salva(); else try { F.d.aggiornato = new Date().toISOString(); localStorage.setItem(KEY(k), JSON.stringify(F.d)); } catch(e) {} }
   else if (F.d && F.d.attivita && F.d.attivita[idx]) { metti(F.d.attivita[idx]); try { localStorage.setItem(KEYP(k), JSON.stringify(F.d)); } catch(e) {} if (S && S.data === k && S.seq && S.seq[idx]) { metti(S.seq[idx]); salva(); } } }
 function mpDisSalva(){ const D = MP.dis; if (!D) return; if (D.ed) { const m = D.mod; mpDisChiudi(); renderMappa(); if (m) msg("Modifiche alla mappa salvate."); return; }
   const P = D.punti; if (P.length < 2 || !D.perc) return;
@@ -5199,12 +5202,18 @@ const MP_RAGGI = [[50, "50 km di binario"], [100, "100 km di binario"], [150, "1
 function mpNomeEsatto(v){ v = String(v||"").trim(); if (!v || !MP.tutte) return null; const k = mpNorm(v); const s = MP.tutte.find(x=>x.nome === v) || MP.tutte.find(x=>x.k === k || x.ka.includes(k)); return s ? s.nome : null; }
 function mpSuggTutte(inp, dl){ const c = mpCandidati(inp.value, 20, MP.tutte); dl.textContent = ""; for (const s of c) { const o = document.createElement("option"); o.value = s.nome; o.label = MP_TIPO[s.t]; dl.append(o); } }
 // (20/12, Cesare) suggerimenti delle stazioni SOTTO il campo: l'elenco del telefono (datalist) si apriva sopra e copriva il campo
-function mpSuggSotto(inp, cont, scelta){ const L = document.createElement("div"); L.className = "mpQL mpSg"; L.hidden = true; cont.append(L);
-  const agg = () => { L.textContent = ""; const c = inp.value.trim().length >= 2 && MP.tutte ? mpCandidati(inp.value, 6, MP.tutte) : []; L.hidden = !c.length;
-    for (const s of c) { const b = document.createElement("button"); b.type = "button"; const sm = document.createElement("small"); sm.textContent = MP_TIPO[s.t]; b.append(s.nome, sm);
+// (23/12, Cesare) miei = estremi di linee, manovre, camminamenti e spostamenti: i tuoi punti si vedono appena tocchi il campo e non finiscono più dietro alle stazioni con un nome simile
+function mpMieiPunti(q){ const o = mpImp(), L = (o.poi || []).map(p=>{ const loc = mpPoiLoc(p); return {nome:p.nome, t:p.t, k:mpNorm(p.nome), ka:[], poi:true, loc, kl:loc ? [loc, mpSigla(loc, o)].map(mpNorm) : []}; });
+  if (q.length < 2) return {nome:L.sort((a, b)=>a.nome.localeCompare(b.nome, "it", {numeric:true})), loc:[]};
+  const nome = mpCandidati(q, L.length, L); return {nome, loc:mpCandidati(q, L.length, L.filter(s=>!nome.includes(s) && s.kl.length).map(s=>({...s, k:s.kl[0], ka:s.kl.slice(1)})))}; }
+function mpSuggSotto(inp, cont, scelta, miei){ const L = document.createElement("div"); L.className = "mpQL mpSg"; L.hidden = true; cont.append(L);
+  const agg = tutti => { L.textContent = ""; L.scrollTop = 0; const q = tutti === true ? "" : inp.value.trim(), m = miei && MP.tutte ? mpMieiPunti(q) : {nome:[], loc:[]}, gia = new Set([...m.nome, ...m.loc].map(s=>s.nome));
+    const c = [...m.nome, ...(q.length >= 2 && MP.tutte ? mpCandidati(q, 6, MP.tutte).filter(s=>!(s.poi && gia.has(s.nome))) : []), ...m.loc]; L.hidden = !c.length;
+    for (const s of c) { const b = document.createElement("button"); b.type = "button"; const sm = document.createElement("small"); sm.textContent = MP_TIPO[s.t] + (s.loc ? " · " + s.loc : ""); b.append(s.nome, sm);
       b.addEventListener("pointerdown", e=>e.preventDefault()); // il campo resta attivo: niente salto della tastiera prima del tocco
       b.addEventListener("click", ()=>{ inp.value = s.nome; L.hidden = true; if (scelta) scelta(s.nome); }); L.append(b); } };
   inp.addEventListener("input", agg);
+  if (miei) inp.addEventListener("focus", ()=>{ const v = inp.value.trim(); if (v && mpNomeEsatto(v)) { inp.select(); agg(true); } else agg(); }); // nome già scritto: si seleziona, così scrivi subito quello nuovo
   inp.addEventListener("focus", ()=>setTimeout(()=>inp.scrollIntoView({block:"start", behavior:"smooth"}), 300)); // il campo sale sopra la tastiera, i suggerimenti sotto restano visibili
   inp.addEventListener("blur", ()=>setTimeout(()=>{ L.hidden = true; }, 250)); }
 function setMappa(C){
@@ -5256,6 +5265,31 @@ const mpChiaveLinea = l => [l.da, ...(l.via || []), l.a].join(">");
 function mpPuntiLinea(l){ if (!MP.rete) return null; const S = MP.rete.S, tr = n => S.find(s=>s.nome === n), P = [l.da, ...(l.via || []), l.a].map(tr); return P.some(s=>!s) ? null : mpTrattaPunti(P); }
 function mpKmLinea(l){ const p = mpPuntiLinea(l); return p ? p.km : null; }
 const mpLinAperte = new Set(); // (20/12, Cesare) linee aperte nelle impostazioni: le altre restano chiuse, così si trova subito quella da cambiare
+// (23/12, Cesare) ESTREMI di una linea già salvata. Colore, nazione e prestazioni restano. Tempi medi e ultima percorrenza valgono per la linea intera: restano se
+// i due estremi si spostano di meno di 500 m (la stessa tolleranza della linea percorsa per intero), altrimenti si tolgono e si ricalcolano dai turni.
+// Restano i passaggi che non fanno tornare indietro e il tratto della prestazione se è ancora sul percorso. Si riparte sempre da com'era la linea prima della modifica.
+const mpLinPrima = new WeakMap();
+function mpLineaEstremo(l, nn, nome, B){ // testo d'errore oppure ""
+  if (l[nn] === nome) return ""; if (l[nn === "da" ? "a" : "da"] === nome) return "Da e A devono essere due punti diversi.";
+  if (!mpLinPrima.has(l)) mpLinPrima.set(l, clona({da:l.da, a:l.a, daRif:l.daRif, aRif:l.aRif, via:l.via, vn:l.vn, tr:l.tr, tempi:l.tempi, tempiR:l.tempiR, ult:l.ult}));
+  const O = mpLinPrima.get(l), n = {da:l.da, a:l.a, daRif:l.daRif, aRif:l.aRif, [nn]:nome, [nn + "Rif"]:nome === O[nn] ? O[nn + "Rif"] : mpRifDi(nome, B)};
+  const pt = (nm, rif) => mpRisolvi(nm, rif) || (rif && rif.lat != null ? {x:mpX(rif.lon), y:mpY(rif.lat)} : null), qui = (p, q) => !!p && !!q && Math.hypot(p.x - q.x, p.y - q.y)*Math.cos(mpLat(p.y)*Math.PI/180) <= 500;
+  const sa = pt(n.da, n.daRif), sb = pt(n.a, n.aRif), stessa = (n.da === O.da || qui(pt(O.da, O.daRif), sa)) && (n.a === O.a || qui(pt(O.a, O.aRif), sb));
+  let P = [{nome:n.da, s:mpRisolvi(n.da, n.daRif)}, ...(O.via || []).filter(v=>v !== n.da && v !== n.a).map(v=>({nome:v, s:mpRisolvi(v)})), {nome:n.a, s:mpRisolvi(n.a, n.aRif)}];
+  if (P.every(p=>p.s)) { const indietro = i => { const a = mpTrattaPunti([P[i-1].s, P[i].s]), b = mpTrattaPunti([P[i].s, P[i+1].s]); if (!a || !b) return false; const ca = mpCelle(a.pts, new Set()), cb = mpCelle(b.pts, new Set()); let c = 0; for (const x of ca) if (cb.has(x)) c++; return c > .5*Math.min(ca.size, cb.size); };
+    while (P.length > 2 && indietro(1)) P.splice(1, 1); while (P.length > 2 && indietro(P.length - 2)) P.splice(P.length - 2, 1); }
+  n.via = P.slice(1, -1).map(p=>p.nome); const k = mpChiaveGruppo(n), dop = (B.linee || []).find(o=>o !== l && !o.unita && mpChiaveGruppo(o) === k); if (dop) return "La linea " + mpNomeLinea(dop) + " c'è già.";
+  const metti = (c, v) => { if (v == null || Array.isArray(v) && !v.length) delete l[c]; else l[c] = clona(v); };
+  for (const c of ["da", "a", "daRif", "aRif", "via"]) metti(c, n[c]); metti("vn", O.vn && n.via.includes(O.vn) ? O.vn : null);
+  for (const c of ["tempi", "tempiR", "ult"]) metti(c, stessa ? O[c] : null);
+  let tr = O.tr; if (tr && !stessa) { const p = P.every(p=>p.s) ? mpTrattaPunti(P.map(p=>p.s)) : null; for (const s of [mpRisolvi(tr.da, tr.daRif), mpRisolvi(tr.a, tr.aRif)]) if (!p || !s || mpVicinoPts(p.pts, s.x, s.y).d > 500) tr = null; } metti("tr", tr);
+  l._nuova = !stessa; return ""; }
+function mpLinEstremi(box, l, B){ const lr = document.createElement("div"); lr.className = "mpKLoc mpEst"; box.append(lr);
+  for (const [nn, et] of [["da", "Da"], ["a", "A"]]) { const w = document.createElement("div"), lb = document.createElement("small"), i = document.createElement("input"), c = "_e" + nn; lb.textContent = et; i.autocomplete = "off"; i.value = l[c] != null ? l[c] : l[nn]; i.disabled = !MP.rete; i.setAttribute("aria-label", et + ": estremo della linea");
+    const usa = nm => { delete l[c]; if (nm === l[nn]) return; const k = mpChiaveLinea(l); setErr = mpLineaEstremo(l, nn, nm, B); if (!setErr) { mpLinAperte.delete(k); mpLinAperte.add(mpChiaveLinea(l)); } disegnaSet(); };
+    i.addEventListener("input", ()=>{ l[c] = i.value; }); i.addEventListener("change", ()=>{ const nm = mpNomeEsatto(i.value); if (nm) usa(nm); }); w.append(lb, i); lr.append(w); mpSuggSotto(i, box, usa, true); }
+  const p = document.createElement("p"); p.className = "hint mpEstH"; p.textContent = !MP.rete ? "Carico la mappa per cambiare gli estremi…" : l._nuova ? "Estremi cambiati: tempi e ultima percorrenza ripartono e si ricalcolano dai tuoi turni. Controlla il percorso con " + ((l.via || []).length ? "Ridisegna" : "Disegna") + " il percorso." : ""; p.hidden = !p.textContent; box.append(p);
+  if (!MP.rete) mpCarica().then(()=>{ lr.querySelectorAll("input").forEach(i=>{ i.disabled = false; }); p.hidden = true; }).catch(()=>{ p.textContent = "Mappa non trovata: gli estremi non si possono cambiare adesso."; }); }
 function mpSetLinee(C, B){
   if (!Array.isArray(B.linee)) B.linee = [];
   const h = document.createElement("h3"); h.className = "yH"; h.textContent = "Linee preferite"; C.append(h);
@@ -5274,7 +5308,7 @@ function mpSetLinee(C, B){
     const x = document.createElement("button"); x.type = "button"; x.className = "sm"; x.setAttribute("aria-label", "Togli la linea " + mpNomeLinea(l)); x.innerHTML = '<i class="fi x" aria-hidden="true"></i>';
     x.addEventListener("click", ()=>{ if (!doppio(x, "Tocca ancora")) return; B.linee = B.linee.filter(o=>o !== l && !(l.id && o.unita === l.id)); disegnaSet(); }); t.append(tx, cv, x); box.append(t); mpDaSistemare(box, l, B);
     if (!ap) { box.classList.add("chiusa"); C.append(box); return; }
-    const pn = mpPrestNome(l);
+    mpLinEstremi(box, l, B); const pn = mpPrestNome(l);
     for (const rov of [false, true]) { const campo = rov ? "prestR" : "prest", hs = document.createElement("div"); hs.className = "mpSelH"; hs.textContent = pn + " da " + (rov ? l.a : l.da) + " verso " + (rov ? l.da : l.a); box.append(hs);
     if (!(l[campo] || []).length) { const v = document.createElement("p"); v.className = "hint"; v.textContent = "Non scritta: vale Tutte 2500 t."; box.append(v); }
     (l[campo] || []).forEach((p, pi)=>{ const r = document.createElement("div"); r.className = "mpLinR";
@@ -5305,7 +5339,7 @@ function mpSetLinee(C, B){
   // (20/12, Cesare) nuova linea: da e a sono qualsiasi stazione o punto della mappa
   const nb = document.createElement("div"); nb.className = "sI mpLinN"; const hn = document.createElement("h3"); hn.textContent = "Nuova linea"; nb.append(hn);
   const fd = document.createElement("div"); fd.className = "mpKA"; const sa = document.createElement("input"), sb = document.createElement("input"); sa.id = "sMp_lda"; sb.id = "sMp_la"; sa.autocomplete = sb.autocomplete = "off"; sa.placeholder = "Da"; sb.placeholder = "A"; sa.setAttribute("aria-label", "Da"); sb.setAttribute("aria-label", "A");
-  fd.append(sa, sb); nb.append(fd); mpSuggSotto(sa, nb); mpSuggSotto(sb, nb);
+  fd.append(sa, sb); nb.append(fd); mpSuggSotto(sa, nb, null, true); mpSuggSotto(sb, nb, null, true);
   const bt = document.createElement("button"); bt.type = "button"; bt.className = "sm"; bt.textContent = "Aggiungi linea";
   bt.addEventListener("click", ()=>{ const da = mpNomeEsatto(sa.value), a = mpNomeEsatto(sb.value);
     if (!da || !a) { setErr = "“" + (!da ? sa.value : sb.value).trim() + "” non è una stazione né un punto della mappa: scegli un nome dai suggerimenti."; disegnaSet(); return; }
@@ -5315,7 +5349,8 @@ function mpSetLinee(C, B){
   const az = document.createElement("div"); az.className = "btns"; az.append(bt); nb.append(az); C.append(nb); }
 function mpLineeOk(B){ // controlla e pulisce le linee prima di salvare: testo d'errore oppure ""
   const chiavi = new Set();
-  for (const l of B.linee || []) { if (!l || l.unita) continue; const nm = mpNomeLinea(l);
+  for (const l of B.linee || []) { if (!l || l.unita) continue; for (const nn of ["da", "a"]) { const v = l["_e" + nn]; if (v == null) continue; const x = mpNomeEsatto(v); if (!x) return "“" + v.trim() + "” non è una stazione né un punto della mappa: scegli un nome dai suggerimenti."; const e = mpLineaEstremo(l, nn, x, B); if (e) return e; delete l["_e" + nn]; }
+    const nm = mpNomeLinea(l);
     if (chiavi.has(mpChiaveGruppo(l))) return "La linea " + nm + " c'è due volte."; chiavi.add(mpChiaveGruppo(l));
     for (const campo of ["prest", "prestR"]) { if (!Array.isArray(l[campo])) continue; const viste = new Set(), ok = [];
     for (const p of l[campo]) { let L = mpLocoL(p._loco != null ? p._loco : p.loco); const raw = String(p._t != null ? p._t : (p.t ?? "")).trim(); if (L.length > 1) L = L.filter(x=>x.toUpperCase() !== "TUTTE"); // (20/12, Cesare) "Tutte" si toglie se scrivi una locomotiva
@@ -5325,6 +5360,7 @@ function mpLineeOk(B){ // controlla e pulisce le linee prima di salvare: testo d
       for (const lo of L) { if (viste.has(lo.toUpperCase())) return "Linea " + nm + ": " + lo + " c'è due volte."; viste.add(lo.toUpperCase()); }
       ok.push({loco:L, t:Math.round(v)}); }
     l[campo] = ok; } }
+  for (const l of B.linee || []) if (l) delete l._nuova;
   return ""; }
 // disegno del percorso di una linea: si salvano le impostazioni, si apre la Mappa con la partenza già messa; Fatto quando l'ultima stazione è l'arrivo
 function mpLineaDisegna(li, kind){ const KK = kind || "linee", B = bozzaMap, l = B && (B[KK] || [])[li]; if (!l) return; const da = l.da, a = l.a;
@@ -5838,7 +5874,7 @@ function mpPuntoCe(nome, rif, B){ if (rif && rif.id) return (B.poi || []).some(p
 function mpDaSistemare(box, l, B){ if (!MP.tutte) return;
   for (const [nn, r, et] of [["da", "daRif", "partenza"], ["a", "aRif", "arrivo"]]) { if (mpPuntoCe(l[nn], l[r], B)) continue;
     const w = document.createElement("div"); w.className = "mpSist"; const p = document.createElement("p"); p.textContent = "Da sistemare: il punto di " + et + " “" + l[nn] + "” non c'è più. Scegli il punto al suo posto."; const i = document.createElement("input"); i.autocomplete = "off"; i.placeholder = "Nuovo punto di " + et; i.setAttribute("aria-label", "Nuovo punto di " + et);
-    w.append(p, i); box.append(w); mpSuggSotto(i, w, nm=>{ l[nn] = nm; const g = mpRifDi(nm, B); if (g) l[r] = g; else delete l[r]; disegnaSet(); }); box.classList.add("sist"); } }
+    w.append(p, i); box.append(w); mpSuggSotto(i, w, nm=>{ l[nn] = nm; const g = mpRifDi(nm, B); if (g) l[r] = g; else delete l[r]; disegnaSet(); }, true); box.classList.add("sist"); } }
 const MP_KIND = {manovre:{tit:"Instradamenti di manovra", pag:"man", col:"#F28E1C", via:true}, camminamenti:{tit:"Camminamenti", pag:"cam", col:"#8DC63F", via:false}, spostamenti:{tit:"Spostamenti", pag:"spo", col:"#8C8C8C", via:false}};
 // (20/12, Cesare) SPOSTAMENTI (auto, traghetto, autozug; la vettura su treno resta un'attività a parte): per ora in linea d'aria, con la durata in minuti e senza km
 const MP_MEZZO = {auto:["Automobile", "M3 15v-3.5L5.5 6h13l2.5 5.5V15zM3 11.5h18M6.5 18a1.5 1.5 0 1 0 0.01 0M17.5 18a1.5 1.5 0 1 0 0.01 0"],
@@ -5954,7 +5990,7 @@ box.append(mr); }
   const bD = document.createElement("button"); bD.type = "button"; bD.className = "sm"; bD.textContent = "Disegna sulla mappa"; bD.hidden = true;
   const pronti = () => { const da = mpNomeEsatto(di.value), a = mpNomeEsatto(ai.value); bD.hidden = !(da && a && da !== a); if (!nn.dataset.mio) nn.value = da && a && da !== a ? mpNomeAuto({da, a}) : ""; };
   nn.addEventListener("input", ()=>{ if (nn.value.trim()) nn.dataset.mio = "1"; else delete nn.dataset.mio; });
-  fd.append(di, ai); ag.append(fd); mpSuggSotto(di, ag, pronti); mpSuggSotto(ai, ag, pronti); for (const i of [di, ai]) { i.addEventListener("input", pronti); i.addEventListener("change", pronti); }
+  fd.append(di, ai); ag.append(fd); mpSuggSotto(di, ag, pronti, true); mpSuggSotto(ai, ag, pronti, true); for (const i of [di, ai]) { i.addEventListener("input", pronti); i.addEventListener("change", pronti); }
   const aggiungi = () => { const da = mpNomeEsatto(di.value), a = mpNomeEsatto(ai.value);
     if (!da || !a) { setErr = "“" + (!da ? di.value : ai.value).trim() + "” non è una stazione né un punto della mappa: scegli un nome dai suggerimenti."; return -1; }
     if (da === a) { setErr = "Partenza e arrivo sono lo stesso punto."; return -1; }
