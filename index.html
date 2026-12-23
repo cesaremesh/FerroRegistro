@@ -986,6 +986,13 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 #caVas .caMz{margin:0;max-width:628px;margin:0 auto}
 #caVas .mG{aspect-ratio:auto;height:76px;padding:4px 4px 4px 8px}
 #caVas .mG .sm,#caVas .mG .caN{display:none}
+/* il turno sotto il dito: la sua casella, uguale, ingrandita */
+.mGhost.caGh{display:block;margin:0;padding:0;background:none;box-shadow:none;border-radius:var(--r);transform:translate(-50%,-50%) scale(1.3)}
+.mGhost.caGh .mG{padding-bottom:4px}
+#caVas .mG.trDst,.mGr .mG.trDst{outline-offset:6px;z-index:2}
+.head .hMk.trDst{z-index:61;background:var(--s2);outline:3px dashed var(--yel);outline-offset:4px}
+/* il messaggio con Annulla si vede subito, sopra la barra, anche se il Mese è più lungo dello schermo */
+#mAnn{position:sticky;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 8px);z-index:19;background:var(--s2)}
 </style>
 <link rel="stylesheet" href="font/font.css">
 <meta name="apple-mobile-web-app-title" content="FerroRegistro"><meta name="application-name" content="FerroRegistro">
@@ -2768,7 +2775,7 @@ function esempioCancella(){
   meseCache.mese = null; msg("Esempio cancellato."); if (S && ks.includes(S.data)) { if (modifica) { modifica = false; base = null; sporco = false; } carica(S.data); } else renderTutto(); }
 $("mEsX").addEventListener("click", e=>{ const b = e.currentTarget; if (!doppio(b, "Tocca ancora per cancellare")) return; esempioCancella(); });
 // SUGGERIMENTI: uno alla volta, nella scheda dove servono, una volta sola (solo dopo il benvenuto: chi usa già l'app non li vede)
-const SUGG = [["mese", "M", "Tieni premuto un giorno per inserire, copiare, incollare o eliminare un turno. Tienilo premuto e trascinalo per spostarlo su un altro giorno o in cassaforte."],
+const SUGG = [["mese", "M", "Tieni premuto un giorno per inserire, copiare, incollare o eliminare un turno. Tienilo premuto e trascinalo per spostarlo su un altro giorno, in cassaforte o su FerroMercato."],
   ["meseRosso", "M", "Sotto il Mese trovi i giorni che non rispettano una regola del CCNL tra più giorni (riposi, RFR, notti): tocca il giorno per leggere quale. I colori sono spiegati nella Legenda."],
   ["turno", "T", "Modifica turno apre il calendario del giorno: aggiungi le attività e trascinale per cambiare gli orari. Doppio tocco su un giorno del Mese apre il suo turno."],
   ["guida", "G", "In servizio usa il tasto grande in basso: Inizia, poi Avanti chiude l'attività in corso e fa partire la prossima. Fuori programma serve per quelle non previste."],
@@ -3092,7 +3099,7 @@ function renderMese(){
     $("mLeg").innerHTML = '<span><i style="background:#1c5f8c"></i>turno</span><span><i style="background:#2e2a7c"></i>turno notturno</span><span><i style="background:#4a5466"></i>' + ICO_SM.replace(' class="smI"', '') + 'smonto notte</span><span><i style="background:#1d6b3b"></i>' + ICO_FERIE.replace(' class="mu"', '') + 'ferie</span><span>' + ICO_MUTUA.replace(' class="mu"', '') + 'mutua</span><span>' + ICO_SOLE.replace(' class="mu"', '') + 'turno diurno</span><span>' + ICO_LUNA.replace(' class="mu"', '') + 'turno notturno</span><span><i style="background:#7a5712"></i>permesso</span><span><i style="background:#6e2f5c"></i>recupero festivo</span>' +
       (RIP.has("rs") ? '<span><i style="background:#2f8f4e"></i>RS riposo settimanale (≥ ' + numIt(IMP.rsOre) + ' h, mai nei festivi)</span>' : '') + (RIP.has("rg") ? '<span><i style="background:#8fd6a3"></i>RG riposo giornaliero</span>' : '') + (RIP.has("rfr") ? '<span><i style="background:#8e44d6"></i>RFR</span>' : '') + '<span>' + ICO_FESTA.replace(' class="fe"', '') + 'festivo</span><span>' + ICO_PER + 'turno o riposo irregolare (tocca il giorno, o apri Report normativa)</span>';
     torta($("mTorta"), Array.from({length:n}, (_, i)=>meseV + "-" + pad(i+1)), "in " + MESI[m-1]);
-    $("mHint").textContent = "Tocca un giorno per sceglierlo (il tasto Turno apre quello); tienilo premuto per modificare, inserire, copiare, incollare o eliminare il turno, segnare ferie, mutua, permesso o recupero festivo, o collegare due turni con un RFR. Per spostare un turno tienilo premuto e trascinalo su un altro giorno (sulle frecce del mese per cambiare mese) o su una carta della cassaforte, che compare in fondo. Tieni premuto il tasto Mese per le indennità del mese.";
+    $("mHint").textContent = "Tocca un giorno per sceglierlo (il tasto Turno apre quello); tienilo premuto per modificare, inserire, copiare, incollare o eliminare il turno, segnare ferie, mutua, permesso o recupero festivo, o collegare due turni con un RFR. Per spostare un turno tienilo premuto e trascinalo su un altro giorno (sulle frecce del mese per cambiare mese) o sulla cassaforte, che compare in fondo, o sull'icona di FerroMercato in alto per chiedere un cambio. Tieni premuto il tasto Mese per le indennità del mese.";
   }
 }
 // pressione lunga (H, O): dopo 550 ms parte lunga(); un tocco breve fa tocco(). Il click che segue una pressione lunga viene ignorato.
@@ -3263,11 +3270,11 @@ function premiMese(el, chiave, lunga, tocco){
   function muovi(e){ if (!mTr || e.pointerId !== mTr.id) return;
     if (!mTr.drag) { if (Math.hypot(e.clientX - x0, e.clientY - y0) < 12) return; mTr.drag = true;
       const gh = document.createElement("div"); gh.className = "mGhost"; const b = bloccoDi(mTr.src); gh.textContent = b ? hm(b.pIni) + "-" + hm(b.pFin) : "Turno";
-      const s = document.createElement("small"); s.textContent = giornoIt(mTr.src); gh.append(s); document.body.append(gh); mTr.gh = gh; el.classList.remove("trPr"); el.classList.add("trSrc"); caInizio(); }
+      const s = document.createElement("small"); s.textContent = giornoIt(mTr.src); gh.append(s); document.body.append(gh); mTr.gh = gh; el.classList.remove("trPr"); el.classList.add("trSrc"); caFantasma(gh); caInizio(); }
     mTr.gh.style.left = e.clientX + "px"; mTr.gh.style.top = e.clientY + "px";
     const x = sotto(e), c = x && x.closest(".mG:not(.fuori)"), fr = x && x.closest("#mPrev,#mNext");
-    document.querySelectorAll(".trDst").forEach(z=>{ if (z !== c && z !== fr) z.classList.remove("trDst"); });
-    mTr.posto = c && c.dataset.posto != null ? +c.dataset.posto : null; mTr.dst = c && mTr.posto == null ? c.dataset.k : null; mTr.met = c && x.closest(".hf") ? x.closest(".hf").dataset.k : null; if (c) c.classList.add("trDst");
+    const cs = caSotto(x, c, e), segna = cs || c; document.querySelectorAll(".trDst").forEach(z=>{ if (z !== segna && z !== fr) z.classList.remove("trDst"); });
+    mTr.dst = c && !cs ? c.dataset.k : null; mTr.met = c && x.closest(".hf") ? x.closest(".hf").dataset.k : null; if (segna) segna.classList.add("trDst");
     if (fr) { fr.classList.add("trDst"); if (mTr.fr !== fr.id) { mTr.fr = fr.id; clearTimeout(mTr.tFr); const giro = () => { if (!mTr || mTr.fr !== fr.id) return; cambiaMese(fr.id === "mNext" ? 1 : -1); mTr.tFr = setTimeout(giro, 1000); }; mTr.tFr = setTimeout(giro, 650); } }
     else if (mTr.fr) { mTr.fr = null; clearTimeout(mTr.tFr); } }
   function su(e){ if (!mTr || e.pointerId !== mTr.id) return; const m = mTr; fatta = true; fine(); mTrMangia = true;
@@ -3687,11 +3694,28 @@ function caMenu(c){ caSel = c.id; renderCassa(); const b = bloccoDi(caK(c)), voc
 const eCassa = k => /~c/.test(k || ""), caDaK = k => caPosti().find(c=>caK(c) === k);
 function caVassoio(si){ const V = $("caVas"); V.hidden = !si; V.textContent = ""; if (!si) return;
   const t = document.createElement("p"); t.textContent = caPosti().length >= CA_MAX && !eCassa(mTr.src) ? "Cassaforte piena" : "Cassaforte"; const g = document.createElement("div"); g.className = "caMz"; caMazzo().forEach((c, i)=>{ const b = caCarta(c, i); if (c && caK(c) === mTr.src) b.classList.add("trSrc"); g.append(b); }); V.append(t, g); }
+// (23/12, Cesare) sotto il dito va la casella stessa, con la sua grafica, solo più grande
+function caFantasma(gh){
+  const el = mTr.el, R = el.getBoundingClientRect(), carta = eCassa(mTr.src), due = el.classList.contains("split"); let c;
+  if (due) { const b = bloccoDi(mTr.src), not = notturno(b), h = el.querySelector('.hf[data-k="' + mTr.src + '"]'), n = document.createElement("span"); c = document.createElement("button"); c.className = "mG lav" + (not ? " not" : ""); n.className = "n"; n.textContent = +dataDi(mTr.src).slice(8, 10);
+    const ic = el.querySelectorAll(".n .mu")[nTurno(mTr.src) - 1]; if (ic) n.append(ic.cloneNode(true)); c.append(n); [b.pIni, b.pFin].forEach((t, i)=>{ const s = document.createElement("span"); s.className = i ? "o f" : "o"; s.textContent = hm(t); c.append(s); }); if (!h) return; }
+  else { c = el.cloneNode(true); c.classList.remove("trPr", "trSrc", "trDst", "sel", "oggi", "rfrA"); c.querySelectorAll(".bds,.fmS").forEach(x=>x.remove()); }
+  c.removeAttribute("data-k"); c.style.width = R.width + "px"; c.style.height = R.height + "px"; c.style.minHeight = "0"; c.tabIndex = -1;
+  gh.textContent = ""; gh.className = "mGhost caGh" + (carta ? " caMz" : ""); gh.setAttribute("aria-hidden", "true"); gh.append(c); }
+// dove si può lasciare oltre ai giorni: tutta la fascia delle carte (vale la più vicina), l'icona della cassaforte, l'icona di FerroMercato
+function caSotto(x, c, e){
+  mTr.posto = null; mTr.icona = null; if (!x) return null; const ic = x.closest("#bCa,#bMk"); if (ic) { mTr.icona = ic.id; return ic; }
+  if (!x.closest("#caVas")) return null; const vic = c || [...document.querySelectorAll("#caVas .mG")].map(b=>{ const q = b.getBoundingClientRect(); return [Math.abs(e.clientX - q.left - q.width/2), b]; }).sort((a, b)=>a[0] - b[0])[0][1];
+  mTr.posto = +vic.dataset.posto; return vic; }
+function caMercato(k){ // come "Metti su FerroMercato" nel menu del giorno, con le stesse condizioni
+  if (dataDi(k) < oggi()) return msg("Su FerroMercato vanno solo i turni da oggi in poi."); if (nTurno(k) === 2 || giornoInfo(id2(dataDi(k)))) return msg("Un giorno con due turni non si può mettere su FerroMercato."); mkNuova(k); }
 function caInizio(){ // il trascinamento parte: una carta porta sul Mese del suo turno, dove si sceglie il giorno
   if (eCassa(mTr.src) && location.hash === "#cassaforte") { mTr.torna = true; $("caHold").append(mTr.el); meseInd = false; rfrSel = rfrCand = null; meseV = dataDi(mTr.src).slice(0, 7); location.hash = "mese"; }
   caVassoio(true); }
 function caLascia(m){ // -> true se il rilascio riguarda la cassaforte
   const c = eCassa(m.src) ? caDaK(m.src) : null;
+  if (m.icona === "bMk") { if (c) { caInfo = "Per FerroMercato porta prima il turno su un giorno del Mese."; caSel = c.id; location.hash = "cassaforte"; } else caMercato(m.src); return true; }
+  if (m.icona === "bCa" && !c) { caPrendi(m.src, null); return true; }
   if (c) { if (m.posto != null) caScambiaPosti(c, m.posto); else if (m.dst) { caSuGiorno(c, m.dst, m.met && dataDi(m.met) === m.dst ? m.met : null); return true; } if (m.torna) { caSel = c.id; location.hash = "cassaforte"; } return true; }
   if (m.posto == null) return false; caPrendi(m.src, m.posto); return true; }
 function caScambiaPosti(c, i){ const M = caMazzo(), da = M.indexOf(c), x = M[i]; if (da === i) return; if (x) { x.posto = da; x.aggiornato = new Date().toISOString(); } c.posto = i; caScrivi(c); }
