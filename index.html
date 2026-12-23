@@ -722,6 +722,7 @@ body::before{content:"";position:fixed;z-index:-1;left:50%;top:50%;width:min(62v
 .mpSt[hidden]{display:none}
 .mpZ{position:absolute;right:8px;top:8px;display:grid;gap:8px}
 .mpZ button{width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+.mpZ button[hidden]{display:none}
 .mpZ button.on{color:var(--acc);border-color:var(--acc)}
 .mpQ{position:absolute;left:8px;top:8px;right:60px}
 .mpQ input{width:100%;min-height:44px}
@@ -815,8 +816,6 @@ button.gWa{min-height:44px}
 #dWa label{display:block;font-size:14px;color:var(--ink);margin:12px 0 4px}
 #dWa select{width:100%;min-height:44px}
 #dWa textarea{display:block;width:100%;min-height:152px;font:400 16px/1.4 var(--f-txt);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-s);padding:8px;resize:vertical}
-#dWa label.waP{display:flex;align-items:center;gap:8px;min-height:44px;margin:8px 0 0}
-#dWa label.waP input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
 .waEv{display:flex;gap:8px}
 .waEv button{flex:1;min-height:44px}
 .waEv button.on{color:var(--acc);border-color:var(--acc)}
@@ -1185,7 +1184,7 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
     <div class="mpSgn" id="mpSgn" hidden aria-hidden="true"></div>
     <div class="mpSt" id="mpSt" hidden></div>
     <div class="mpQ"><input id="mpQ" type="search" placeholder="Cerca stazione, fermata o scalo" aria-label="Cerca stazione" autocomplete="off"><div class="mpQL" id="mpQL" hidden></div></div>
-    <div class="mpZ"><button type="button" id="mpPiu" aria-label="Avvicina"><i class="fi piu" aria-hidden="true"></i></button><button type="button" id="mpMeno" aria-label="Allontana"><i class="fi meno" aria-hidden="true"></i></button><button type="button" id="mpTut" aria-label="Tutto il percorso"><i class="fi tutto" aria-hidden="true"></i></button><button type="button" id="mpGps" aria-label="La mia posizione"><i class="fi gps" aria-hidden="true"></i></button></div>
+    <div class="mpZ"><button type="button" id="mpPiu" aria-label="Avvicina"><i class="fi piu" aria-hidden="true"></i></button><button type="button" id="mpMeno" aria-label="Allontana"><i class="fi meno" aria-hidden="true"></i></button><button type="button" id="mpTut" aria-label="Tutto il percorso"><i class="fi tutto" aria-hidden="true"></i></button><button type="button" id="mpGps" aria-label="Posizione simulata" hidden><i class="fi gps" aria-hidden="true"></i></button></div>
     <div class="mpPos" id="mpPos" role="status" hidden></div>
   </div>
   <div class="mpOpz" id="mpOpz" hidden><span class="u">Strati</span><label><input type="checkbox" id="mpBinC"> Binari</label><label><input type="checkbox" id="mpStzC"> Stazioni</label><label><input type="checkbox" id="mpLinC"> Linee preferite</label><label><input type="checkbox" id="mpLunC"> Località lungo le linee</label><label><input type="checkbox" id="mpIsoC"> Raggio d'azione</label><label><input type="checkbox" id="mpConC"> Conoscenza linea</label><label><input type="checkbox" id="mpManC"> Instradamenti di manovra</label><label><input type="checkbox" id="mpCamC"> Camminamenti</label><label><input type="checkbox" id="mpSpoC"> Spostamenti</label><label><input type="checkbox" id="mpPoiC"> Punti</label><label><input type="checkbox" id="mpOraC"> Orari</label><label><input type="checkbox" id="mpPrsC"> Prestazioni</label><label><input type="checkbox" id="mpTisoC"> Raggio d'azione</label></div><p class="hint" id="mpTisoH" hidden></p>
@@ -1207,7 +1206,7 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 /* (22/12, Cesare) SIMULAZIONE: provare l'app col passare del tempo e del GPS, senza toccare i dati veri. Sta prima di tutto il resto.
    Lo stato vive in sessionStorage ("fr.sim"): {k: turno, t: ora finta, r: ora vera di quando è stata fissata t, v: velocità, pausa, rit: ritardo del treno in minuti,
    gps: "acceso"|"spento"|"segnale", set: chiavi cambiate, del: chiavi tolte}. Mentre c'è, tre cose sono finte:
-   localStorage (legge i dati veri, scrive solo nella copia), Date (orologio finto), navigator.geolocation (posizione finta).
+   localStorage (legge i dati veri, scrive solo nella copia), Date (orologio finto), frSim.geo (posizione finta: l'app non legge mai il GPS vero).
    Uscendo, o chiudendo l'app, la copia sparisce: i dati veri non sono mai stati scritti. */
 (function(){
   const oraVera = window.frOraVera = Date.now.bind(Date), CH = "fr.sim"; window.frSim = null;
@@ -1227,8 +1226,7 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
     if (st.gps === "spento") return err(2, "GPS spento"); const p = st.gps === "acceso" && window.frSimPos ? window.frSimPos() : null; if (!p) return err(3, "Segnale assente");
     ok({coords:{latitude:p.lat, longitude:p.lon, accuracy:p.acc || 12, altitude:null, altitudeAccuracy:null, heading:null, speed:null}, timestamp:Math.round(ora())}); };
   const geo = { getCurrentPosition: (ok, no) => { setTimeout(()=>leggi(ok, no), 400); }, watchPosition: (ok, no) => { setTimeout(()=>leggi(ok, no), 300); return setInterval(()=>leggi(ok, no), 1000); }, clearWatch: id => clearInterval(id) };
-  try { Object.defineProperty(navigator, "geolocation", {configurable:true, get:()=>geo}); } catch(e) {}
-  window.frSim = { get k(){ return st.k; }, get v(){ return st.v; }, get pausa(){ return st.pausa; }, get rit(){ return st.rit; }, get gps(){ return st.gps; }, ora,
+  window.frSim = { geo, get k(){ return st.k; }, get v(){ return st.v; }, get pausa(){ return st.pausa; }, get rit(){ return st.rit; }, get gps(){ return st.gps; }, ora,
     cambia: o => { st.t = ora(); st.r = oraVera(); Object.assign(st, o); tieni(); },
     vai: t => { st.t = t; st.r = oraVera(); tieni(); },
     esci: () => { sessionStorage.removeItem(CH); history.replaceState(null, "", location.pathname + location.search + "#turno"); location.reload(); } };
@@ -1246,6 +1244,8 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 // 3) un dato illeggibile non si sovrascrive mai: prima se ne fa una copia in turno.danneggiato.<chiave>.<ora>.
 // 4) l'indirizzo del sito e l'id dell'app Android (it.ferroregistro.app) non cambiano mai: i dati sono legati lì.
 // La prova automatica (test/dati/) carica dati vecchi di ogni versione nell'app nuova e fallisce se qualcosa si perde.
+/* (23/12, Cesare) NIENTE GPS: l'app non chiede e non legge mai la posizione del telefono, la stima dagli orari. GEO c'è solo in Simulazione ed è finta. */
+const GEO = window.frSim ? window.frSim.geo : null;
 const FD_SCHEMA = 2, FD_SK = "turno.schema";
 // chiavi con testo semplice (non JSON)
 const FD_TESTO = new Set(["turno.schema", "turno.benv", "turno.guida", "turno.suggerimenti", "turno.riposi", "turno.escludiRiposi", "turno.tortaU", "turno.copiaDa", "turno.ultimaCopia", "turno.chiestoEsatto"]);
@@ -4050,24 +4050,16 @@ const waSalvaImp = v => { try { localStorage.setItem(WA_KEY, JSON.stringify(v));
 // numero con prefisso internazionale; i cellulari italiani (3...) prendono +39 da soli
 function waNum(v){ const s = String(v || "").replace(/[^\d+]/g, ""), d = s[0] === "+" ? s.slice(1) : s.startsWith("00") ? s.slice(2) : /^3\d{8,9}$/.test(s) ? "39" + s : ""; return /^[1-9]\d{7,14}$/.test(d) ? "+" + d : null; }
 const waTreno = a => !!a && tipoN(a.tipo) === "Treno";
-function waTesto(a, ev, pos){ const pa = ev === "partenza", eff = D(pa ? a.inizio : a.fine), pr = pa ? D(a.p_ini) : fineProg(a), luogo = pa ? a.da : a.a, R = [(pa ? "Partenza" : "Arrivo") + " treno" + (a.treno ? " " + a.treno : "")];
+function waTesto(a, ev){ const pa = ev === "partenza", eff = D(pa ? a.inizio : a.fine), pr = pa ? D(a.p_ini) : fineProg(a), luogo = pa ? a.da : a.a, R = [(pa ? "Partenza" : "Arrivo") + " treno" + (a.treno ? " " + a.treno : "")];
   let o = eff ? "alle " + hm(eff) : ""; if (eff && pr && Math.abs(eff - pr) < 12*3600000) { const d = Math.floor(eff/M) - Math.floor(pr/M); o += " (programmata " + hm(pr) + ", " + (d ? (d > 0 ? "+" : "-") + Math.abs(d) + " min" : "in orario") + ")"; if (!pa) o = o.replace("programmata", "programmato"); }
-  R.push([luogo, o].filter(Boolean).join(" ")); const nm = waImp().nome || mkNome(); if (nm) R.push("Macchinista: " + nm); if (pos) R.push(waRigaPos(pos)); return R.filter(Boolean).join("\n"); }
-const waRigaPos = p => "Posizione: https://maps.google.com/?q=" + p.lat.toFixed(5) + "," + p.lon.toFixed(5);
+  R.push([luogo, o].filter(Boolean).join(" ")); const nm = waImp().nome || mkNome(); if (nm) R.push("Macchinista: " + nm); return R.filter(Boolean).join("\n"); }
 let waB = null, waCoda = [];
-function waApri(a, ev){ if (!waTreno(a)) return; waB = {a, ev, pos:null, conPos:null}; waDisegna(); apriDlg($("dWa")); waLeggiPos(waB); }
-function waLeggiPos(B){ // la posizione entra da sola solo se il treno è partito o arrivato da poco
-  const vivo = () => waB === B && $("dWa").open, metti = p => { if (!vivo()) return; B.pos = p; const c = $("waP"); c.disabled = false; $("waPt").textContent = "Aggiungi il link della posizione"; const q = D(B.ev === "partenza" ? B.a.inizio : B.a.fine); if (B.conPos == null) { B.conPos = !!q && Math.abs(new Date() - q) < 15*M; c.checked = B.conPos; waPosRiga(); } };
-  const no = () => { if (vivo() && !B.pos) $("waPt").textContent = "Posizione non disponibile: GPS spento o senza segnale"; };
-  const g = mpGpsViva(); if (g) { metti(mpGeo(g.x, g.y)); return; } if (!navigator.geolocation || MP.gpsNo) { no(); return; }
-  try { navigator.geolocation.getCurrentPosition(p=>metti({lat:p.coords.latitude, lon:p.coords.longitude}), no, {enableHighAccuracy:true, maximumAge:60000, timeout:20000}); } catch(e) { no(); } }
-function waPosRiga(){ const t = $("waT"); if (!t || !waB) return; const v = t.value.split("\n").filter(r=>!/^Posizione: https:\/\/maps\.google\.com\//.test(r)).join("\n").replace(/\s+$/, ""); t.value = v + (waB.conPos && waB.pos ? "\n" + waRigaPos(waB.pos) : ""); }
+function waApri(a, ev){ if (!waTreno(a)) return; waB = {a, ev}; waDisegna(); apriDlg($("dWa")); }
 function waDisegna(){ const B = waB, C = $("dWaC"), W = waImp(); C.textContent = ""; const el = (t, o) => Object.assign(document.createElement(t), o || {});
-  const ev = el("div", {className:"waEv"}); for (const [k, t] of [["partenza", "Partenza"], ["arrivo", "Arrivo"]]) { const b = el("button", {type:"button", className:"sm" + (B.ev === k ? " on" : ""), textContent:t, disabled:!(k === "partenza" ? B.a.inizio : B.a.fine)}); b.setAttribute("aria-pressed", String(B.ev === k)); b.addEventListener("click", ()=>{ if (B.ev === k) return; B.ev = k; B.conPos = null; waDisegna(); waLeggiPos(B); }); ev.append(b); } C.append(ev);
+  const ev = el("div", {className:"waEv"}); for (const [k, t] of [["partenza", "Partenza"], ["arrivo", "Arrivo"]]) { const b = el("button", {type:"button", className:"sm" + (B.ev === k ? " on" : ""), textContent:t, disabled:!(k === "partenza" ? B.a.inizio : B.a.fine)}); b.setAttribute("aria-pressed", String(B.ev === k)); b.addEventListener("click", ()=>{ if (B.ev === k) return; B.ev = k; waDisegna(); }); ev.append(b); } C.append(ev);
   const ls = el("label", {htmlFor:"waD", textContent:"A chi"}), se = el("select", {id:"waD"}); for (const c of W.contatti) se.append(el("option", {value:c.id, textContent:c.nome + " · " + c.num})); se.append(el("option", {value:"", textContent:"Scelgo la chat in WhatsApp"})); se.value = W.contatti.some(c=>c.id === W.ultimo) ? W.ultimo : W.contatti.length ? W.contatti[0].id : ""; C.append(ls, se);
   if (!W.contatti.length) { const p = el("p", {className:"iNota", textContent:"Nessun contatto salvato. "}), b = el("button", {type:"button", className:"lk", textContent:"Aggiungi un contatto"}); b.addEventListener("click", ()=>{ waCoda = []; $("dWa").close(); apriSet("wa"); }); p.append(b); C.append(p); }
-  const ta = el("textarea", {id:"waT", value:waTesto(B.a, B.ev, B.conPos ? B.pos : null)}); C.append(el("label", {htmlFor:"waT", textContent:"Messaggio, puoi cambiarlo"}), ta);
-  const lp = el("label", {className:"waP"}), cp = el("input", {type:"checkbox", id:"waP", disabled:!B.pos, checked:!!B.conPos}); cp.addEventListener("change", ()=>{ B.conPos = cp.checked; waPosRiga(); }); lp.append(cp, el("span", {id:"waPt", textContent:B.pos ? "Aggiungi il link della posizione" : "Cerco la posizione…"})); C.append(lp);
+  const ta = el("textarea", {id:"waT", value:waTesto(B.a, B.ev)}); C.append(el("label", {htmlFor:"waT", textContent:"Messaggio, puoi cambiarlo"}), ta);
   C.append(el("p", {className:"iNota", textContent:frSim ? "Sei in simulazione: puoi provare il messaggio, ma WhatsApp non si apre." : "Si apre WhatsApp col messaggio già scritto: parte solo quando premi Invia lì."})); $("bWaOk").disabled = !!frSim; }
 $("bWaX").addEventListener("click", ()=>$("dWa").close());
 $("bWaOk").addEventListener("click", ()=>{ if (frSim || !waB) return; const W = waImp(), c = W.contatti.find(c=>c.id === $("waD").value), t = $("waT").value.trim(); if (!t) return;
@@ -4375,7 +4367,7 @@ $("dEsp").querySelectorAll("button[data-f]").forEach(b=>b.addEventListener("clic
 if (IN_ART) claude.use("db").then(d=>{ clearTimeout(to); db = d; if (db) { $("save").textContent = "Archivio collegato."; carica($("dd").value); } }).catch(()=>{});
 // ===== (19/12, Cesare) MAPPA FERROVIARIA: rete stilizzata di Italia e Svizzera (dati OpenStreetMap, ODbL), tutta offline. =====
 // Dati in mappa/rete.json (grafo: nodi, archi semplificati, stazioni/fermate/scali) e mappa/contorni.json (terra, laghi).
-// Usi: percorso del turno del giorno (località delle attività unite sulla rete), posizione GPS ad app aperta agganciata alla linea, km del mese.
+// Usi: percorso del turno del giorno (località delle attività unite sulla rete), posizione stimata dagli orari, km del mese.
 var MP = {rete:null, cont:null, carico:null, err:"", giorno:null, vista:null, gps:null, gpsId:null, gpsErr:"", sel:null, perc:new Map(), cerca:""};
 const MP_LUOGHI = "turno.mappa.luoghi"; // località scritte nei turni → stazione scelta a mano
 let mpLuoghi = (()=>{ try { return JSON.parse(localStorage.getItem(MP_LUOGHI)||"{}") || {}; } catch(e) { return {}; } })();
@@ -4696,7 +4688,7 @@ function mpDisegna(){
   for (const s of pref) if (!fermi.has(s)) scrivi(s, C.ink, false, "600 16px " + mpVar("--f-tit"));
   if (metro) { for (const n of nodi) mpCapsula(x, X(n.x), Y(n.y), n.ang, n.n, C); for (const n of nodi) if (n.s) scrivi({x:n.x, y:n.y, nome:n.s.nome}, C.ink, false, "600 16px " + mpVar("--f-tit"), 12); }
   if (MP.sel && !fermi.has(MP.sel)) { const s = MP.sel; x.beginPath(); x.arc(X(s.x), Y(s.y), 6, 0, 7); x.fillStyle = C.acc; x.fill(); scrivi(s, C.acc, true, "600 16px " + mpVar("--f-tit")); }
-  // GPS: punto giallo sulla linea più vicina, cerchio della precisione
+  // posizione: stimata dagli orari = cerchio vuoto; finta della Simulazione = punto giallo sulla linea più vicina
   const vis = (soloL ? [...soloL] : R.S).filter(s=>s.x >= wx0 && s.x <= wx1 && s.y >= wy0 && s.y <= wy1);
   // (19/12, Cesare) gli scali contano come le stazioni: quadratino invece del tondo, nome alle stesse distanze
   const scalo = s => s.t === 2 || s.t === 4, primo = s => s.t === 0 || scalo(s);
@@ -4767,6 +4759,7 @@ function mpGesti(cv){
 }
 function mpTocco(sx, sy){ const cv = $("mpCv"), V = MP.vista, W = cv.clientWidth, H = cv.clientHeight, wx = V.cx + (sx - W/2)/V.s, wy = V.cy - (sy - H/2)/V.s;
   if (MP.poiNuovo) return;
+  if (MP.turno && !MP.dis && mpVis.tiso && !$("mpTisoC").parentNode.hidden && mpTisoTocca(wx, wy, 22/V.s)) return; /* (23/12, Cesare) raggio d'azione dal punto toccato */
   let best = null, bd = 22/V.s; for (const s of MP.rete.S) { const d = Math.hypot(s.x - wx, s.y - wy); if (d < bd) { bd = d; best = s; } }
   if (MP.dis) { const D = MP.dis, tl = D.tool || "perc"; /* (21/12, Cesare) mappa di modifica: strumenti */
     if (tl === "rig") { const g = mpAggancia(wx, wy, 16/V.s); D.rig = D.rig && D.rig.length === 1 ? [D.rig[0], g] : [g]; mpDisTesto(); mpRidisegna(); return; }
@@ -4854,35 +4847,34 @@ function mpBoxTratte(T){ let b = [Infinity, Infinity, -Infinity, -Infinity]; for
   for (const t of T) if (t.pts) for (let i = 0; i < t.pts.length; i += 2) { b[0] = Math.min(b[0], t.pts[i]); b[2] = Math.max(b[2], t.pts[i]); b[1] = Math.min(b[1], t.pts[i+1]); b[3] = Math.max(b[3], t.pts[i+1]); }
   return isFinite(b[0]) ? b : null; }
 
-// --- GPS solo ad app aperta, nella Mappa e nel Turno ---
+// --- posizione finta della Simulazione, nella Mappa e nel Turno (fuori dalla Simulazione GEO non c'è e vale la stima dagli orari) ---
 function mpGpsAvvia(){
-  if (!navigator.geolocation) { MP.gpsErr = "Questo telefono non dà la posizione all'app."; renderMappa(); return; }
-  if (MP.gpsId != null) return; MP.gpsErr = ""; MP.gpsPrimo = true; $("mpGps").classList.add("on");
-  MP.gpsId = navigator.geolocation.watchPosition(p=>{ const c = p.coords, gx = mpX(c.longitude), gy = mpY(c.latitude);
+  if (!GEO || MP.gpsId != null) return; MP.gpsErr = ""; MP.gpsPrimo = true; $("mpGps").classList.add("on");
+  MP.gpsId = GEO.watchPosition(p=>{ const c = p.coords, gx = mpX(c.longitude), gy = mpY(c.latitude);
       MP.gps = {x:gx, y:gy, lat:c.latitude, acc:c.accuracy || 0, ag: MP.rete ? mpVicino(gx, gy, 1500) : null, t:p.timestamp}; mpGpsMoto(MP.gps, c.speed); mpMiniGps();
       MP.gpsErr = ""; if (MP.gpsPrimo) { MP.gpsPrimo = false; const V = MP.vista; if (V) { V.cx = gx; V.cy = gy; V.s = Math.max(V.s, 0.02); } }
       mpGpsTesto(); mpRidisegna(); },
-    e=>{ MP.gpsErr = e.code === 1 ? "Posizione non permessa: consentila a FerroRegistro nelle impostazioni del telefono." : e.code === 3 ? "Segnale GPS assente: la posizione riprende da sola appena torna." : "Posizione non disponibile: il GPS del telefono è spento?"; MP.gps = null; MP.tisoR = null; if (e.code === 1) mpGpsFerma(); mpGpsTesto(); mpRidisegna(); mpMiniGps(); }, /* (22/12) senza segnale resta accesa e riprende da sola; intanto vale la stima dagli orari */
+    e=>{ MP.gpsErr = e.code === 1 ? "Posizione non permessa." : e.code === 3 ? "Segnale GPS assente: la posizione riprende da sola appena torna." : "Posizione non disponibile: il GPS del telefono è spento?"; MP.gps = null; MP.tisoR = null; if (e.code === 1) mpGpsFerma(); mpGpsTesto(); mpRidisegna(); mpMiniGps(); }, /* (22/12) senza segnale resta accesa e riprende da sola; intanto vale la stima dagli orari */
     {enableHighAccuracy:true, maximumAge:10000, timeout:30000});
 }
-function mpGpsFerma(){ if (MP.gpsId != null) { try { navigator.geolocation.clearWatch(MP.gpsId); } catch(e) {} } MP.gpsId = null; if (MP.gps) { MP.gps1 = {x:MP.gps.x, y:MP.gps.y, lat:MP.gps.lat, acc:MP.gps.acc, t:MP.gps.t}; MP.gps = null; } const b = $("mpGps"); if (b) b.classList.remove("on"); }
+function mpGpsFerma(){ if (MP.gpsId != null) { try { GEO.clearWatch(MP.gpsId); } catch(e) {} } MP.gpsId = null; if (MP.gps) { MP.gps1 = {x:MP.gps.x, y:MP.gps.y, lat:MP.gps.lat, acc:MP.gps.acc, t:MP.gps.t}; MP.gps = null; } const b = $("mpGps"); if (b) b.classList.remove("on"); }
 /* (22/12, Cesare) ti stai muovendo? Con la velocità del telefono se c'è, altrimenti da quanto si sposta il punto (fermo = meno di 10 m in 15 secondi) */
 function mpGpsMoto(g, v){ const t = frOraVera(), r = MP.gpsR; if (typeof v === "number" && isFinite(v)) { MP.gpsMov = v > 0.6; MP.gpsR = {x:g.x, y:g.y, t}; return; }
   if (!r) { MP.gpsR = {x:g.x, y:g.y, t}; return; } const d = Math.hypot(g.x - r.x, g.y - r.y)*Math.cos(g.lat*Math.PI/180);
   if (d > Math.max(10, g.acc/2)) { MP.gpsMov = true; MP.gpsR = {x:g.x, y:g.y, t}; } else if (t - r.t > 15000) { MP.gpsMov = false; MP.gpsR = {x:g.x, y:g.y, t}; } }
-/* (22/12, Cesare) GPS A RICHIESTA. La posizione si legge una volta sola quando premi Avanti (o Inizia, Termina, Fuori programma), e di continuo solo se la accendi tu, ad app aperta.
-   Senza GPS si stima dagli orari: lungo il percorso della tratta in corso, secondo il tempo passato. Niente viene salvato, tranne il nome della località quando mancava. */
+/* (22/12, Cesare) In Simulazione la posizione finta si legge una volta quando premi Avanti (o Inizia, Termina, Fuori programma), e di continuo se la accendi.
+   Altrimenti la posizione si stima dagli orari: lungo il percorso della tratta in corso, secondo il tempo passato. Niente viene salvato, tranne il nome della località quando mancava. */
 function mpLungo(pts, f){ let tot = 0; const L = []; for (let i = 2; i < pts.length; i += 2) { const d = Math.hypot(pts[i] - pts[i-2], pts[i+1] - pts[i-1]); L.push(d); tot += d; } let q = Math.max(0, Math.min(1, f))*tot;
   for (let k = 0; k < L.length; k++) { if (q <= L[k] || k === L.length - 1) { const u = L[k] ? Math.min(1, q/L[k]) : 0; return {x:pts[2*k] + (pts[2*k+2] - pts[2*k])*u, y:pts[2*k+1] + (pts[2*k+3] - pts[2*k+1])*u}; } q -= L[k]; } return {x:pts[0], y:pts[1]}; }
 function mpPosStima(k){ if (!MP.rete || !k || mpFonte(k).f !== "s") return null; const seq = mpSeqDi(k), ora = new Date(); let i = seq.findIndex(a=>a.stato === "corso"), p = null; const pt = (n, r) => { const s = n ? mpRisolvi(n, r) || (mpTrova(n) || {}).s : null; return s ? {x:s.x, y:s.y} : null; };
-  if (i >= 0) { const a = seq[i], t = (MP.turno === k && MP.tratte && MP.tratte.length ? MP.tratte : mpTratte(k)).find(t=>t.a.u === a.u);
+  if (i >= 0) { const a = seq[i], t = (MP.turno === k && !$("vR").hidden && MP.tratte && MP.tratte.length ? MP.tratte : mpTratte(k)).find(t=>t.a.u === a.u);
     if (t && t.pts) { const st = stima(a, ora), fatto = st ? st.el - (a.fermo || 0) - (a.fermoDa ? (ora - D(a.fermoDa))/60000 : 0) : 0; if (!st || st.rem == null) return null; p = mpLungo(t.pts, fatto + st.rem > 0 ? fatto/(fatto + st.rem) : 0); } else p = pt(a.da, a.daRif); }
   else { for (i = seq.length - 1; i >= 0 && seq[i].stato !== "fatta"; i--); if (i < 0 || !seq.some(a=>a.stato === "prog")) return null; p = pt(seq[i].a, seq[i].aRif); }
   return p ? {...p, lat:mpLat(p.y), acc:0, ag:null, t:Date.now(), f:"stima"} : null; }
 function mpPosOra(){ if (MP.gps) return MP.gps; if (!MP.turno) return null; const g = MP.gps1, e = g ? Date.now() - g.t : -1; if (g && e >= 0 && e < 120000) return {...g, f:"letta"}; return mpPosStima(MP.turno); }
 function dopoPasso(finita, nuova){ mpGpsUna(finita, nuova); try { waAuto(finita, nuova); } catch(e) { console.warn(e); } } /* finita, nuova = attività chiusa e attività partita (u) */
-function mpGpsUna(finita, nuova){ const d = S && S.data; if (MP.gpsNo || !navigator.geolocation || !d || Math.abs(new Date(dataDi(d) + "T12:00:00") - new Date()) > 2*864e5) return;
-  try { navigator.geolocation.getCurrentPosition(p=>{ const c = p.coords; MP.gps1 = {x:mpX(c.longitude), y:mpY(c.latitude), lat:c.latitude, acc:c.accuracy || 0, t:Date.now()}; mpMiniGps(); mpCarica().then(()=>mpGpsLuogo(d, finita, nuova)).catch(()=>{}); }, e=>{ if (e.code === 1) MP.gpsNo = true; }, {enableHighAccuracy:true, maximumAge:60000, timeout:30000}); } catch(e) {} }
+function mpGpsUna(finita, nuova){ const d = S && S.data; if (!GEO || !d || Math.abs(new Date(dataDi(d) + "T12:00:00") - new Date()) > 2*864e5) return;
+  try { GEO.getCurrentPosition(p=>{ const c = p.coords; MP.gps1 = {x:mpX(c.longitude), y:mpY(c.latitude), lat:c.latitude, acc:c.accuracy || 0, t:Date.now()}; mpMiniGps(); mpCarica().then(()=>mpGpsLuogo(d, finita, nuova)).catch(()=>{}); }, ()=>{}, {enableHighAccuracy:true, maximumAge:60000, timeout:30000}); } catch(e) {} }
 /* dove la località mancava la mette la posizione: arrivo dell'attività appena finita, partenza di quella nuova */
 function mpGpsLuogo(d, fu, nu){ const g = MP.gps1; if (!S || S.data !== d || !g || g.acc > 1500) return; const s = mpLocPref(g.x, g.y); if (!s || Math.hypot(s.x - g.x, s.y - g.y)*Math.cos(g.lat*Math.PI/180) > 2500) return; let n = 0;
   const k = S.seq.findIndex(a=>a.u === fu), f = S.seq[k], b = S.seq.find(a=>a.u === nu); if (f && f.stato === "fatta" && siMuove(f.tipo) && !f.a) { const v = luogoDopo(f); mettiLuogo(f, "a", s.nome); propagaLuogo(k, v); n++; }
@@ -4934,7 +4926,7 @@ function renderMappa(){
   $("mpSt").hidden = true;
   mpTempiAggiorna(); MP.tisoR = null;
   MP.tratte = tu ? mpTratte(tu) : []; const T = MP.tratte; mpColori(T); mpVicine(T);
-  if (!tu) { MP.P = null; MP.ctlN = 0; $("mpFonte").textContent = "Dati " + MP.rete.fonte + " · aggiornati al " + dataIt(MP.rete.data).replace(/^\S+ /, "") + (MP.raggio && MP.base ? " · rete caricata fino a " + MP.raggio + " km di binario da " + MP.base.nome : "") + " · la posizione si usa solo con l'app aperta e non esce dal telefono, tranne se la metti in un messaggio WhatsApp.";
+  if (!tu) { MP.P = null; MP.ctlN = 0; $("mpFonte").textContent = "Dati " + MP.rete.fonte + " · aggiornati al " + dataIt(MP.rete.data).replace(/^\S+ /, "") + (MP.raggio && MP.base ? " · rete caricata fino a " + MP.raggio + " km di binario da " + MP.base.nome : "") + " · la posizione è stimata dagli orari: l'app non usa il GPS.";
     if (!MP.vista) { MP.vista = null; mpRidisegna(); } mpOpzioni(); mpGpsTesto(); mpInfo(); mpRidisegna(); return; }
   const P = mpRaccogli([tu]); MP.P = P;
   if (!MP.vista) { requestAnimationFrame(()=>{ const b = mpBoxTratte(MP.tratte); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } }); }
@@ -4971,7 +4963,7 @@ function renderMappa(){
   cb.textContent = ctl.length + (ctl.length === 1 ? " località da controllare" : " località da controllare");
   for (const {tx, m} of ctl) { const r = document.createElement("div"); r.className = "mpCtlR"; const b = document.createElement("button"); b.type = "button"; b.className = "lk"; b.textContent = tx; b.addEventListener("click", ()=>mpScegli(tx));
     const sm = document.createElement("small"); sm.textContent = m ? "presa come " + m.s.nome + ": tocca per confermare o correggere" : "non trovata sulla mappa" + (MP.raggio ? " (forse oltre i " + MP.raggio + " km di binario dalla base)" : "") + ": tocca per sceglierla"; r.append(b, sm); cl.append(r); }
-  $("mpFonte").textContent = "Dati " + MP.rete.fonte + " · aggiornati al " + dataIt(MP.rete.data).replace(/^\S+ /, "") + (MP.raggio && MP.base ? " · rete caricata fino a " + MP.raggio + " km di binario da " + MP.base.nome : "") + " · la posizione si usa solo con l'app aperta e non esce dal telefono, tranne se la metti in un messaggio WhatsApp.";
+  $("mpFonte").textContent = "Dati " + MP.rete.fonte + " · aggiornati al " + dataIt(MP.rete.data).replace(/^\S+ /, "") + (MP.raggio && MP.base ? " · rete caricata fino a " + MP.raggio + " km di binario da " + MP.base.nome : "") + " · la posizione è stimata dagli orari: l'app non usa il GPS.";
   mpOpzioni(); mpGpsTesto(); mpInfo(); mpRidisegna();
 }
 /* (22/12, Cesare) LINEE PREFERITE ATTRAVERSATE da un treno, trovate da sole: per intero oppure in parte (almeno 2 km in comune) */
@@ -5048,7 +5040,7 @@ function mpCerca(){ const q = $("mpQ").value, L = $("mpQL"); L.textContent = "";
   $("mpPiu").addEventListener("click", ()=>{ MP.vista.s = Math.min(MP_ZMAX, MP.vista.s*2); mpRidisegna(); });
   $("mpMeno").addEventListener("click", ()=>{ MP.vista.s = Math.max(2e-5, MP.vista.s/2); mpRidisegna(); });
   $("mpTut").addEventListener("click", ()=>{ const b = mpBoxTratte(MP.tratte || []); if (b) mpCentra(b, 0.05); else { MP.vista = null; mpRidisegna(); } });
-  $("mpGps").addEventListener("click", ()=>{ if (MP.gpsId != null) { mpGpsFerma(); MP.gps1 = null; MP.gpsErr = ""; MP.tisoR = null; mpGpsTesto(); mpRidisegna(); } else mpGpsAvvia(); });
+  $("mpGps").hidden = !GEO; $("mpGps").addEventListener("click", ()=>{ if (MP.gpsId != null) { mpGpsFerma(); MP.gps1 = null; MP.gpsErr = ""; MP.tisoR = null; mpGpsTesto(); mpRidisegna(); } else mpGpsAvvia(); });
   $("mpTuX").addEventListener("click", ()=>{ location.hash = "turno"; });
   $("tR").addEventListener("click", ()=>{ if (MP.turno) { MP.turno = null; MP.vista = null; MP.sel = null; if (MP.dis) mpDisChiudi(); } if (location.hash === "#mappa") renderMappa(); }); // dalla barra: mappa generale
   $("mpCtl").addEventListener("click", ()=>{ const l = $("mpCtlL"); l.hidden = !l.hidden; $("mpCtl").setAttribute("aria-expanded", String(!l.hidden)); });
@@ -5123,18 +5115,18 @@ function mpVicine(T){ const V = T.filter(t=>t.pts), C = 400, gr = new Map();
         if (Math.hypot(mx - ax - q*dx, my - ay - q*dy) > lim) continue;
         const da = Math.abs(Math.sin(Math.atan2(dy, dx) - ang)); if (da > 0.5) continue; L.push(u); sg.set(u, Math.cos(Math.atan2(dy, dx) - ang) >= 0 ? 1 : -1); }
       L.sort((a, b)=>T.indexOf(a) - T.indexOf(b)); t.vic.push(L); t.vs.push(sg.get(L[0])); } } } // vs: verso rispetto alla prima della lista, così ognuna resta sempre dallo stesso lato
-// (19/12, Cesare) STIMA D'ARRIVO CON IL GPS: nell'Attività in corso (treno, scorta, vettura) il tasto "Stima con la posizione" accende il GPS
+// (19/12, Cesare) STIMA D'ARRIVO CON LA POSIZIONE, dal 23/12 solo in Simulazione: nell'Attività in corso (treno, scorta, vettura) il tasto "Stima con la posizione" accende la posizione finta
 // finché l'app è aperta: la posizione si proietta sul percorso della tratta, i km che mancano / velocità (media reale, o quella
 // tenuta finora, o quella del programmato) danno l'arrivo. Si spegne da solo a schermo spento, a fine attività o col tasto. Niente viene salvato.
 const MPG = {id:null, u:null, fix:null, err:"", perc:new Map()};
 function mpGpsStimaAvvia(a){
-  if (!navigator.geolocation) { MPG.err = "Questo telefono non dà la posizione all'app."; return; }
+  if (!GEO) return;
   if (MPG.id != null) mpGpsStimaFerma(); MPG.u = a.u; MPG.err = ""; if (!MP.rete) mpCarica().catch(()=>{});
-  MPG.id = navigator.geolocation.watchPosition(p=>{ const c = p.coords; MPG.err = ""; MPG.fix = {x:mpX(c.longitude), y:mpY(c.latitude), lat:c.latitude, acc:c.accuracy || 0, t:Date.now()}; mpMiniGps(); try { renderTutto(); } catch(e) {} },
-    e=>{ MPG.err = e.code === 1 ? "Posizione non permessa: consentila a FerroRegistro nelle impostazioni del telefono." : e.code === 3 ? "Segnale GPS assente: la posizione riprende da sola appena torna." : "Posizione non disponibile: il GPS del telefono è spento?"; if (e.code === 1) mpGpsStimaFerma(); try { renderTutto(); } catch(x) {} },
+  MPG.id = GEO.watchPosition(p=>{ const c = p.coords; MPG.err = ""; MPG.fix = {x:mpX(c.longitude), y:mpY(c.latitude), lat:c.latitude, acc:c.accuracy || 0, t:Date.now()}; mpMiniGps(); try { renderTutto(); } catch(e) {} },
+    e=>{ MPG.err = e.code === 1 ? "Posizione non permessa." : e.code === 3 ? "Segnale GPS assente: la posizione riprende da sola appena torna." : "Posizione non disponibile: il GPS del telefono è spento?"; if (e.code === 1) mpGpsStimaFerma(); try { renderTutto(); } catch(x) {} },
     {enableHighAccuracy:true, maximumAge:15000, timeout:60000});
 }
-function mpGpsStimaFerma(){ if (MPG.id != null) { try { navigator.geolocation.clearWatch(MPG.id); } catch(e) {} } MPG.id = null; MPG.fix = null; MPG.u = null; }
+function mpGpsStimaFerma(){ if (MPG.id != null) { try { GEO.clearWatch(MPG.id); } catch(e) {} } MPG.id = null; MPG.fix = null; MPG.u = null; }
 document.addEventListener("visibilitychange", ()=>{ if (document.hidden && MPG.id != null) { mpGpsStimaFerma(); MPG.err = "Posizione spenta a schermo spento: riaccendila quando riapri."; } });
 function mpGpsResto(c, now, vel, dur, el, ferm){
   if (MPG.id == null || MPG.u !== c.u || !MPG.fix || Date.now() - MPG.fix.t > 180000 || !MP || !MP.rete) return null;
@@ -5155,7 +5147,7 @@ function mpGpsTasto(a){ let b = $("bGpsS"), n = $("gpsN");
   if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "sm"; b.id = "bGpsS"; n = document.createElement("p"); n.className = "hint"; n.id = "gpsN"; $("st").after(b, n);
     b.addEventListener("click", ()=>{ const x = S && S.seq && S.seq[sel]; if (!x) return; if (MPG.id != null && MPG.u === x.u) mpGpsStimaFerma(); else mpGpsStimaAvvia(x); renderTutto(); }); }
   if (MPG.u && (!a || a.u === MPG.u) && a && a.stato !== "corso") mpGpsStimaFerma();
-  const ok = a && a.stato === "corso" && ["treno","scorta","vettura"].includes(gruppo(a.tipo)) && a.da && a.a;
+  const ok = GEO && a && a.stato === "corso" && ["treno","scorta","vettura"].includes(gruppo(a.tipo)) && a.da && a.a;
   b.hidden = !ok; n.hidden = !ok || !(MPG.err || (MPG.id != null && MPG.u === a.u));
   if (!ok) return; const on = MPG.id != null && MPG.u === a.u; b.classList.toggle("on", on);
   b.textContent = on ? "Posizione accesa: tocca per spegnere" : "Stima con la posizione";
@@ -5187,12 +5179,12 @@ function mpMini(){ const cv = $("mpMini"); if (!cv) return;
   x.setLineDash([]); const fermi = new Set(); for (const t of T) { fermi.add(t.A.s); fermi.add(t.B.s); }
   for (const s of fermi) { x.beginPath(); x.arc(X(s.x), Y(s.y), 3.5, 0, 7); x.fillStyle = mpVar("--ink"); x.fill(); x.lineWidth = 1.5; x.strokeStyle = mpVar("--bg"); x.stroke(); }
   const f = document.createElement("canvas"); f.width = cv.width; f.height = cv.height; f.getContext("2d").drawImage(cv, 0, 0); mpMiniF = {f, V, W, H, dpr, p:""}; mpMiniGps(); }
-/* (22/12, Cesare) MAPPA PICCOLA: puntino della posizione, solo se il GPS è attivo (acceso da te, oppure appena letto con Avanti). Fuori dal riquadro: puntino vuoto sul bordo, dalla parte giusta. */
+/* (22/12, Cesare) MAPPA PICCOLA: puntino della posizione stimata dagli orari (in Simulazione quella finta, se accesa). Fuori dal riquadro: puntino vuoto sul bordo, dalla parte giusta. */
 let mpMiniF = null;
 function mpGpsViva(){ if (MP.gpsId != null && MP.gps) return MP.gps; const og = Date.now(), ok = (g, n) => g && og - g.t >= 0 && og - g.t < n; return MPG.id != null && ok(MPG.fix, 180000) ? MPG.fix : ok(MP.gps1, 120000) ? MP.gps1 : null; }
-function mpMiniGps(){ const cv = $("mpMini"), F = mpMiniF; if (!cv || cv.hidden || !F || F.f.width !== cv.width) return; const g = mpGpsViva(); let p = null;
+function mpMiniGps(){ const cv = $("mpMini"), F = mpMiniF; if (!cv || cv.hidden || !F || F.f.width !== cv.width) return; const g = mpGpsViva() || (S && S.data ? mpPosStima(S.data) : null); let p = null;
   if (g) { const px = (g.x - F.V.cx)*F.V.s + F.W/2, py = F.H/2 - (g.y - F.V.cy)*F.V.s, qx = Math.max(8, Math.min(F.W - 8, px)), qy = Math.max(8, Math.min(F.H - 8, py)); p = [Math.round(qx*2)/2, Math.round(qy*2)/2, Math.hypot(px - qx, py - qy) > 8]; }
-  const ch = String(p); if (ch === F.p) return; F.p = ch; const x = cv.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(F.f, 0, 0); cv.setAttribute("aria-label", "Apri la mappa turno" + (p ? ". Posizione GPS visibile" : "")); if (!p) return;
+  const ch = String(p); if (ch === F.p) return; F.p = ch; const x = cv.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(F.f, 0, 0); cv.setAttribute("aria-label", "Apri la mappa turno" + (p ? ". Posizione visibile" : "")); if (!p) return;
   x.setTransform(F.dpr, 0, 0, F.dpr, 0, 0); x.setLineDash([]); x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fillStyle = mpVar(p[2] ? "--bg" : "--acc"); x.fill(); x.lineWidth = 2; x.strokeStyle = mpVar(p[2] ? "--acc" : "--bg"); x.stroke(); }
 { const cv = $("mpMini"); if (cv) cv.addEventListener("click", ()=>{ if (!S || !S.data) return; MP.turno = S.data; MP.giorno = S.data; MP.vista = null; MP.sel = null; location.hash = "mappa"; }); } // (20/12, Cesare) la mappa del turno si apre dal Turno
 
@@ -5515,42 +5507,72 @@ function mpBolla(x, px, py, righe, col, C){ x.font = "600 13px " + mpVar("--f-ti
   x.fillStyle = col; x.textAlign = "center"; righe.forEach((r, i)=>x.fillText(r, px, by + 16 + i*16)); x.textAlign = "start"; return h + 6; }
 function mpTurnoEtich(x, X, Y, C, fT){ const off = new Map(), bolla = (p, righe, col) => { const k = Math.round(X(p.x)/4) + "," + Math.round(Y(p.y)/4), o = off.get(k) || 0; off.set(k, o + mpBolla(x, X(p.x), Y(p.y) - o, righe, col, C)); };
   const err = mpVar("--err");
-  if (mpVis.tiso) { const R = MP.tisoR; if (R && !R.err) {
+  if (mpVis.tiso) { const R = MP.tisoR; if (R && R.p) { x.beginPath(); x.arc(X(R.p.x), Y(R.p.y), 8, 0, 7); x.fillStyle = C.ink; x.fill(); x.lineWidth = 3; x.strokeStyle = C.acc; x.stroke(); bolla(R.p, R.p.righe, C.acc); }
+    if (R && !R.err) {
       const ca = mpVar("--c-acc"); x.font = fT; x.lineWidth = 1; x.textAlign = "center";
       for (const c of R.cross) { const tx = c.h + " h", tw = x.measureText(tx).width + 12, bx = X(c.x) - tw/2, by = Y(c.y) - 9; x.beginPath(); if (x.roundRect) x.roundRect(bx, by, tw, 18, 9); else x.rect(bx, by, tw, 18); x.fillStyle = C.bg; x.fill(); x.strokeStyle = ca; x.stroke(); x.fillStyle = ca; x.fillText(tx, bx + tw/2, by + 13.5); }
       x.textAlign = "start";
-      if (R.fm) { const F = R.fm; x.beginPath(); x.arc(X(F.x), Y(F.y), 8, 0, 7); x.fillStyle = err; x.fill(); x.lineWidth = 2; x.strokeStyle = C.bg; x.stroke(); bolla(F, ["Fine max " + mpHM(F.ora)], err);
-        if (F.loc) { const s = F.loc; x.beginPath(); x.arc(X(s.x), Y(s.y), 9, 0, 7); x.lineWidth = 3; x.strokeStyle = err; x.stroke(); bolla(s, ["Non raggiungibile entro la fine max: " + s.nome], err); } } } }
+      if (R.fm) { const F = R.fm; x.beginPath(); x.arc(X(F.x), Y(F.y), 8, 0, 7); x.fillStyle = err; x.fill(); x.lineWidth = 2; x.strokeStyle = C.bg; x.stroke(); const s = F.loc, un = s && Math.hypot(X(s.x) - X(F.x), Y(s.y) - Y(F.y)) < 70; bolla(F, ["Fine max " + mpHM(F.ora), ...(un ? ["Non raggiungibile: " + s.nome] : [])], err);
+        if (s) { x.beginPath(); x.arc(X(s.x), Y(s.y), 9, 0, 7); x.lineWidth = 3; x.strokeStyle = err; x.stroke(); if (!un) bolla(s, ["Non raggiungibile entro la fine max: " + s.nome], err); } } } }
   if (mpVis.pre) for (const p of mpPrestTurno(MP.tratte || [])) bolla(p, p.righe, err);
   if (mpVis.ora) for (const [s, r] of mpOrari(MP.tratte || [])) bolla(s, r, C.ink); }
-// RAGGIO D'AZIONE A TEMPO (Mappa turno): dalla posizione GPS, solo verso la località di fine servizio (le tratte di treno ancora da fare),
-// fasce ogni 60 minuti con i tempi medi delle linee preferite (almeno 5 viaggi nel senso di marcia); dove si supera la fine servizio massima, segno rosso.
-function mpTiso(){ const g = mpPosOra(), h = $("mpTisoH"), dice = t => { if (h) { h.textContent = t || ""; h.hidden = !t; } };
-  if (!MP.turno || !mpVis.tiso) { MP.tisoR = null; return null; }
-  if (!g) { MP.tisoR = {err:MP.gpsId != null ? "Cerco la posizione del telefono…" : "La posizione si stima dagli orari quando il turno è iniziato, oppure accendi il GPS dalla mappa."}; dice(MP.tisoR.err); return MP.tisoR; }
-  const T = (MP.tratte || []).filter(t=>t.g === "treno" && t.pts && t.a.stato !== "fatta"), ch = T.map(t=>t.idx + ":" + t.pts.length).join(",") + "|" + (MP.linP ? MP.linP.ch.length : 0);
-  const P0 = MP.tisoR; if (P0 && P0.ch === ch && P0.gx != null && Math.hypot(P0.gx - g.x, P0.gy - g.y) * Math.cos(g.lat*Math.PI/180) < 1000 && Date.now() - P0.t < 120000) return P0;
-  const R = {ch, gx:g.x, gy:g.y, t:Date.now(), seg:[], cross:[], fm:null};
-  if (!T.length) { R.err = "Nessun treno ancora da fare in questo turno."; MP.tisoR = R; dice(R.err); return R; }
-  let pts = []; for (const t of T) pts = pts.concat(t.pts);
-  const st = mpVicinoPts(pts, g.x, g.y); if (st.d > 1500) { R.err = "Non sei sul percorso dei treni ancora da fare."; MP.tisoR = R; dice(R.err); return R; }
-  pts = pts.slice(2*st.i);
+/* RAGGIO D'AZIONE A TEMPO (Mappa turno). (23/12, Cesare) Si parte da un punto qualsiasi del percorso del turno, scelto toccando la mappa, all'ora in cui ci passi
+   (orari effettivi se ci sono, stimati se l'attività è in corso, altrimenti programmati); senza punto, dalla posizione stimata adesso. Da lì si va verso la fine servizio lungo i treni che restano,
+   soste comprese: un treno non parte prima del suo orario. Fasce ogni 60 minuti con i tempi medi delle linee preferite (almeno 5 viaggi nel senso di marcia); dove si supera la fine servizio massima, segno rosso. */
+function mpProietta(pts, x, y){ let b = null, cum = 0; for (let i = 2; i < pts.length; i += 2) { const ax = pts[i-2], ay = pts[i-1], dx = pts[i] - ax, dy = pts[i+1] - ay, l2 = dx*dx + dy*dy, l = Math.sqrt(l2), u = l2 ? Math.max(0, Math.min(1, ((x - ax)*dx + (y - ay)*dy)/l2)) : 0, px = ax + u*dx, py = ay + u*dy, d = Math.hypot(px - x, py - y);
+    if (!b || d < b.d) b = {d, x:px, y:py, i:i/2 - 1, m:cum + u*l}; cum += l; } if (b) b.f = cum ? b.m/cum : 0; return b; }
+function mpOraPasso(a, f){ const i = D(a.inizio); let t0 = i, t1 = null, come = "effettivo";
+  if (i && a.stato === "fatta" && a.fine) t1 = D(a.fine);
+  else if (i) { const st = stima(a, new Date()); come = "stimato"; t1 = new Date(i.getTime() + (st && st.rem != null ? st.el + st.rem : +a.dur || 0)*60000); }
+  else { t0 = D(a.p_ini); t1 = fineProg(a); come = "programmato"; }
+  return t0 && t1 ? {t:t0.getTime() + f*(t1 - t0), come} : null; }
+/* tocco sul percorso: sceglie il punto. Dove il turno passa più volte, un altro tocco nello stesso posto prende il passaggio dopo */
+function mpTisoTocca(wx, wy, tol){ let C = []; for (const t of MP.tratte || []) if (t.pts && t.pts.length >= 4) { const q = mpProietta(t.pts, wx, wy); if (q.d < tol) C.push({t, q}); } if (!C.length) return false;
+  const dm = Math.min(...C.map(c=>c.q.d)), P = MP.tisoP; C = C.filter(c=>c.q.d <= dm + tol*.4).sort((p, q)=>p.t.idx - q.t.idx);
+  const j = P && P.k === MP.turno && Math.hypot(P.x - wx, P.y - wy) < tol*1.5 ? C.findIndex(c=>c.t.idx === P.idx) : -1, c = j >= 0 ? C[(j + 1) % C.length] : C.find(c=>c.t.a.stato !== "fatta") || C[0];
+  MP.tisoP = {k:MP.turno, idx:c.t.idx, x:c.q.x, y:c.q.y, n:C.length, j:C.indexOf(c) + 1}; MP.tisoR = null; MP.sel = null; MP.selL = null; mpInfo(); mpRidisegna(); return true; }
+/* da dove si parte: {t, q} tratta e punto, idx = posto dell'attività nel turno, T0 = ora */
+function mpTisoDa(){ const T = MP.tratte || [], P = MP.tisoP, ora = Date.now();
+  if (P && P.k === MP.turno) { const t = T.find(t=>t.idx === P.idx && t.pts); if (t) { const q = mpProietta(t.pts, P.x, P.y), o = mpOraPasso(t.a, q.f); return {t, q, idx:t.idx, T0:o && o.t, come:o && o.come, scelto:true, n:P.n, j:P.j}; } MP.tisoP = null; }
+  const g = mpPosOra(); if (!g) return null;
+  if (g.f !== "stima") { let b = null; for (const t of T) if (t.pts && t.a.stato !== "fatta") { const q = mpProietta(t.pts, g.x, g.y); if (!b || q.d < b.q.d) b = {t, q}; } /* solo in Simulazione: posizione finta */
+    return b && b.q.d*Math.cos(g.lat*Math.PI/180) <= 1500 ? {...b, idx:b.t.idx, T0:ora} : {err:"Non sei sul percorso che resta da fare."}; }
+  const seq = mpSeqDi(MP.turno); let i = seq.findIndex(a=>a.stato === "corso"); const t = i >= 0 ? T.find(t=>t.idx === i && t.pts) : null; if (t) return {t, q:mpProietta(t.pts, g.x, g.y), idx:i, T0:ora};
+  let resto = 0; if (i >= 0) { const st = stima(seq[i], new Date()); resto = st && st.rem || 0; } else for (i = seq.length - 1; i > 0 && seq[i].stato !== "fatta"; i--);
+  return {t:null, q:{x:g.x, y:g.y}, idx:i, T0:ora, resto}; }
+function mpTisoDice(t, togli){ const h = $("mpTisoH"); if (!h) return; h.hidden = !t; const k = t + (togli ? "|x" : ""); if (h.dataset.k === k) return; h.dataset.k = k; h.textContent = t || "";
+  if (togli) { const b = document.createElement("button"); b.type = "button"; b.className = "lk"; b.textContent = "Togli il punto"; b.addEventListener("click", ()=>{ MP.tisoP = null; MP.tisoR = null; mpRidisegna(); }); h.append(" ", b); } }
+function mpTiso(){ if (!MP.turno || !mpVis.tiso || $("mpTisoC").parentNode.hidden) { MP.tisoR = null; return null; }
+  const T = MP.tratte || [], P = MP.tisoP && MP.tisoP.k === MP.turno ? MP.tisoP : null, ch = MP.turno + "|" + T.map(t=>t.idx + ":" + (t.pts ? t.pts.length : 0) + t.a.stato).join(",") + "|" + (MP.linP ? MP.linP.ch.length : 0) + "|" + (P ? P.idx + ":" + P.x + "," + P.y : "");
+  const g = P ? null : mpPosOra(), P0 = MP.tisoR; if (P0 && P0.ch === ch && Math.abs(Date.now() - P0.t) < 120000 && (P || (g && P0.gx != null && Math.hypot(P0.gx - g.x, P0.gy - g.y)*Math.cos(g.lat*Math.PI/180) < 1000))) return P0;
+  const R = MP.tisoR = {ch, gx:g ? g.x : null, gy:g ? g.y : null, t:Date.now(), seg:[], cross:[], fm:null, p:null}, da = mpTisoDa();
+  if (!da) { R.err = "Tocca un punto del percorso: il raggio d'azione parte da lì, all'ora in cui ci passi."; mpTisoDice(R.err); return R; }
+  if (da.err) { R.err = da.err; mpTisoDice(da.err + " Tocca un punto del percorso per partire da lì."); return R; }
+  let testa = "Dalla posizione stimata adesso. Tocca un punto del percorso per partire da lì."; if (g && g.f !== "stima") testa = "Dalla posizione di adesso. Tocca un punto del percorso per partire da lì.";
+  if (da.scelto) { const s = mpLocPref(da.q.x, da.q.y), nome = nomeDi(da.t.a); R.p = {x:da.q.x, y:da.q.y, righe:[nome, ...(da.T0 ? [mpHM(new Date(da.T0))] : []), ...(da.n > 1 ? ["passaggio " + da.j + " di " + da.n] : [])]};
+    testa = "Da qui: " + nome + (s ? ", vicino a " + s.nome : "") + (da.T0 ? ", ore " + mpHM(new Date(da.T0)) + " (" + da.come + ")" : "") + "." + (da.n > 1 ? " Qui passi " + da.n + " volte: tocca di nuovo per il passaggio dopo." : ""); }
+  const male = t => { R.err = t; mpTisoDice(testa + " " + t, da.scelto); return R; };
+  if (!da.T0) return male("Questa attività non ha gli orari.");
+  const TR = T.filter(t=>t.g === "treno" && t.pts && t.pts.length >= 4 && (t.idx > da.idx || t === da.t)); if (!TR.length) return male("Da qui a fine servizio non ci sono treni.");
+  const seq = mpSeqDi(MP.turno), min = a => a.stato === "fatta" && a.inizio && a.fine ? (D(a.fine) - D(a.inizio))/60000 : +a.dur || 0, somma = (i, j) => seq.slice(i, j).reduce((s, a)=>s + min(a), 0);
   const G = mpLineeMappa().map(gg=>{ const l = gg.linee[0], cel = new Map(); for (let i = 0; i < gg.pts.length; i += 2) cel.set(Math.floor(gg.pts[i]/MP_CEL) + "," + Math.floor(gg.pts[i+1]/MP_CEL), i/2); return {l, cel, km:gg.km, mA:mpTempiMedia(l, false), mR:mpTempiMedia(l, true)}; }).filter(o=>o.km > 0);
-  const kmT = T.reduce((s, t)=>s + (t.km || 0), 0), durT = T.reduce((s, t)=>s + (+t.a.dur || 0), 0), rf = kmT && durT ? durT/(kmT*1000) : 1/1000; // senza tempi: la media del programmato
-  let tm = 0, nota = 0, prevRov = null;
-  for (let i = 2; i < pts.length; i += 2) { const ax = pts[i-2], ay = pts[i-1], bx = pts[i], by = pts[i+1], m = Math.hypot(bx - ax, by - ay) * Math.cos(mpLat(ay)*Math.PI/180); if (!m) continue;
-    const ca = Math.floor(ax/MP_CEL) + "," + Math.floor(ay/MP_CEL), cb = Math.floor(bx/MP_CEL) + "," + Math.floor(by/MP_CEL); let r = null;
-    for (const o of G) { const ia = o.cel.get(ca), ib = o.cel.get(cb); if (ia == null || ib == null) continue; const rov = ia === ib ? prevRov : ib < ia; prevRov = rov; const med = rov ? o.mR : o.mA; if (med == null) continue; r = med/(o.km*1000); break; }
-    const t0 = tm; tm += m * (r != null ? r : rf); if (r != null) nota++; R.seg.push({ax, ay, bx, by, t0, t1:tm, ok:r != null});
-    for (let hh = Math.floor(t0/60) + 1; hh*60 <= tm; hh++) { const u = (hh*60 - t0)/(tm - t0); R.cross.push({x:ax + (bx - ax)*u, y:ay + (by - ay)*u, h:hh}); } }
-  if (!nota) { R.err = "Sul percorso che resta non ci sono linee preferite con almeno 5 tempi di percorrenza."; MP.tisoR = R; dice(R.err); return R; }
-  // fine servizio massima: dal servizio di oggi, meno le attività che restano dopo l'ultimo treno
-  try { if (S && S.data === MP.turno) { const LM = limiti(); if (LM && LM.fine_max) { const seq = S.seq || [], ul = seq.map(a=>gruppo(a.tipo)).lastIndexOf("treno"), dopo = seq.slice(ul + 1).reduce((s, a)=>s + (a.stato === "fatta" ? 0 : +a.dur || 0), 0);
-        const lim = (LM.fine_max - Date.now())/60000 - dopo;
+  let tm = da.resto || 0, nota = 0, prima = da.idx; if (da.t && da.t.g !== "treno") { const f = mpOraPasso(da.t.a, 1); tm = f ? Math.max(0, (f.t - da.T0)/60000) : 0; }
+  for (const t of TR) { let pts = t.pts, prevRov = null; const rf = t.km && +t.a.dur ? +t.a.dur/(t.km*1000) : 1/1000; /* senza tempi: la media del programmato */
+    if (t === da.t) pts = [da.q.x, da.q.y, ...pts.slice(2*da.q.i + 2)];
+    else { const o = iniDi(t.a), v = tm + somma(prima + 1, t.idx), via = o ? Math.max(v, (o.getTime() - da.T0)/60000) : v; if (Math.floor(via/60) > Math.floor(tm/60)) R.cross.push({x:pts[0], y:pts[1], h:Math.floor(via/60)}); tm = via; } /* sosta */
+    prima = t.idx;
+    for (let i = 2; i < pts.length; i += 2) { const ax = pts[i-2], ay = pts[i-1], bx = pts[i], by = pts[i+1], m = Math.hypot(bx - ax, by - ay) * Math.cos(mpLat(ay)*Math.PI/180); if (!m) continue;
+      const ca = Math.floor(ax/MP_CEL) + "," + Math.floor(ay/MP_CEL), cb = Math.floor(bx/MP_CEL) + "," + Math.floor(by/MP_CEL); let r = null;
+      for (const o of G) { const ia = o.cel.get(ca), ib = o.cel.get(cb); if (ia == null || ib == null) continue; const rov = ia === ib ? prevRov : ib < ia; prevRov = rov; const med = rov ? o.mR : o.mA; if (med == null) continue; r = med/(o.km*1000); break; }
+      const t0 = tm; tm += m * (r != null ? r : rf); if (r != null) nota++; R.seg.push({ax, ay, bx, by, t0, t1:tm, ok:r != null});
+      for (let hh = Math.floor(t0/60) + 1; hh*60 <= tm; hh++) { const u = (hh*60 - t0)/(tm - t0); R.cross.push({x:ax + (bx - ax)*u, y:ay + (by - ay)*u, h:hh}); } } }
+  if (!nota) return male("Sul percorso che resta non ci sono linee preferite con almeno 5 tempi di percorrenza.");
+  /* fine servizio massima, meno le attività dopo l'ultimo treno */
+  try { if (S && S.data === MP.turno) { const LM = limiti(); if (LM && LM.fine_max) { const lim = (LM.fine_max - da.T0)/60000 - somma(prima + 1);
         if (lim < tm) { const sg = R.seg.find(s=>s.t1 >= lim) || R.seg[0]; if (sg) { const u = sg.t1 > sg.t0 ? Math.max(0, Math.min(1, (lim - sg.t0)/(sg.t1 - sg.t0))) : 0, fx = sg.ax + (sg.bx - sg.ax)*u, fy = sg.ay + (sg.by - sg.ay)*u;
             let loc = null; const j = R.seg.indexOf(sg); for (let k = j; k < R.seg.length && !loc; k++) { const s2 = R.seg[k]; for (const s of MP.rete.S) { if (s.poi || (s.t !== 0 && s.t !== 2 && s.t !== 4)) continue; if (Math.abs(s.x - s2.bx) < 300 && Math.abs(s.y - s2.by) < 300 && Math.hypot(s.x - s2.bx, s.y - s2.by) < 300) { loc = s; break; } } }
-            R.fm = {x:fx, y:fy, ora:LM.fine_max, loc}; } } } } } catch(e) {}
-  MP.tisoR = R; dice(g.f === "stima" ? "Calcolato con la posizione stimata dagli orari: col GPS acceso è più preciso." : ""); return R; }
+            R.fm = {x:fx, y:fy, ora:LM.fine_max, loc}; } } } } } catch(e) { console.warn("fine max", e); }
+  mpTisoDice(testa, da.scelto); return R; }
 function mpTisoDisegna(x, X, Y, C){ const R = mpTiso(); if (!R || R.err) return; const col = mpVar("--c-treno");
   x.save(); x.lineCap = "round"; x.lineJoin = "round";
   for (const s of R.seg) { const b = Math.floor(s.t0/60); x.beginPath(); x.moveTo(X(s.ax), Y(s.ay)); x.lineTo(X(s.bx), Y(s.by)); x.lineWidth = 18;
@@ -6014,7 +6036,7 @@ function mpImporta(j){ const o = mpImp(); let n = 0; const nomi = new Set((o.poi
   for (const l of o.linee) for (const nm of [l.da, l.a]) if (!o.pref.includes(nm)) o.pref.push(nm); // le linee vanno tra località preferite
   o.sigle = Object.assign({}, j.sigle && typeof j.sigle === "object" ? j.sigle : {}, o.sigle || {}); // le mie sigle restano
   mpSalvaImpL(o); MP.linP = null; MP.kP = null; MP.pref = new Set(o.pref); mpPoiTutte(); if (MP.rete) mpRicarica(); return n; }
-for (const [id, k] of [["mpBinC", "bin"], ["mpStzC", "staz"], ["mpLunC", "lungo"], ["mpManC", "man"], ["mpCamC", "cam"], ["mpSpoC", "spo"], ["mpPoiC", "poi"], ["mpOraC", "ora"], ["mpPrsC", "pre"], ["mpTisoC", "tiso"]]) { const c = $(id); if (c) c.addEventListener("change", ()=>{ mpVis[k] = c.checked; if (k === "tiso") { MP.tisoR = null; if (!c.checked) $("mpTisoH").hidden = true; } /* (22/12, Cesare) GPS solo a richiesta: senza, la posizione si stima dagli orari */ try { localStorage.setItem(MP_VISK, JSON.stringify(mpVis)); } catch(e) {} if (!c.checked && MP.selL && MP.selL.kind) { MP.selL = null; mpInfo(); } mpRidisegna(); }); }
+for (const [id, k] of [["mpBinC", "bin"], ["mpStzC", "staz"], ["mpLunC", "lungo"], ["mpManC", "man"], ["mpCamC", "cam"], ["mpSpoC", "spo"], ["mpPoiC", "poi"], ["mpOraC", "ora"], ["mpPrsC", "pre"], ["mpTisoC", "tiso"]]) { const c = $(id); if (c) c.addEventListener("change", ()=>{ mpVis[k] = c.checked; if (k === "tiso") { MP.tisoR = null; if (!c.checked) $("mpTisoH").hidden = true; } try { localStorage.setItem(MP_VISK, JSON.stringify(mpVis)); } catch(e) {} if (!c.checked && MP.selL && MP.selL.kind) { MP.selL = null; mpInfo(); } mpRidisegna(); }); }
 { const b = $("mpEdA"); if (b) b.addEventListener("click", mpEdApri); }
 // (20/12, Cesare) IMPOSTAZIONI › LOCOMOTIVE: elenco dei tipi di locomotiva, suggeriti nelle prestazioni delle linee (si salvano col Salva delle impostazioni)
 function mpLocoTutte(B){ return [...new Set([...(B.loco || []), ...(B.linee || []).flatMap(l=>(l.prest || []).flatMap(p=>mpLocoL(p._loco != null ? p._loco : p.loco)))])].filter(Boolean); }
