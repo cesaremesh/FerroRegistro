@@ -27,6 +27,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.notifiche` | `{inizio, anticipo, aperto, copia}` |
 | `turno.messaggi` | (nuovo, 22/12) messaggi WhatsApp per i treni `{auto, nome, contatti:[{id, nome, num}], ultimo?}`: `auto` = il messaggio si apre da solo a partenza e arrivo (base `false`), `nome` = macchinista (si scrive nel Profilo), `num` con prefisso internazionale (`+39…`), `ultimo` = id dell'ultimo contatto usato. Dati personali: escono solo con *Tutti i dati* e con la copia giornaliera, mai con l'accordo o con le spunte |
 | `turno.cassaforte` | (nuovo, 23/12) turni tenuti da parte, vedi sotto |
+| `turno.sonno` | (nuovo, 24/12) scheda Sonno, vedi sotto |
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
 | `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`) |
@@ -53,6 +54,12 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 - Turno: `{id, nome, data, fuso, posto, creato, aggiornato, s, p}`. `id` fisso (`c…`); `posto` 0-4 = carta del mazzo in cui sta (se manca o è doppio, il primo libero); `nome` vuoto = "Turno di <giorno>"; `data` `aaaa-mm-gg`; `creato`/`aggiornato` in UTC (`…Z`), `aggiornato` cambia a ogni modifica; `s` = turno come in `turno.v2.<giorno>`, `p` = programmato come in `turno.prog.<giorno>` (o `null`); `fuso` (`Europe/Rome`) = fuso degli orari senza `Z` dentro `p` e `s`.
 - Turno eliminato: resta `{id, eliminato, aggiornato}` (UTC), così un'altra copia dei dati non lo fa tornare.
 - Esce con *Tutti i dati* e con la copia giornaliera (dentro `altri`), non con le spunte.
+
+## Sonno (`turno.sonno`, 24/12)
+`{versione:1, dal, bisogno, abituali:[…], notti:{…}}`. Manca finché l'utente non preme *Inizia* nella scheda Sonno. Dati personali: escono solo con *Tutti i dati* e con la copia giornaliera (dentro `altri`), mai con le spunte.
+- `dal` = da quando si tiene il conto (UTC); `bisogno` = minuti di sonno al giorno (base 495).
+- `abituali`: orari di sempre `{dal, scritto, fascia, letto, sveglia}`, in ordine di tempo. `letto` e `sveglia` in minuti dalla mezzanotte (`letto` negativo = la sera prima, es. `-60` = 23:00); `fascia` = minuti di rispetto, uguali prima e dopo il turno. Per ogni notte vale l'ultima voce con `dal` prima della fine di quelle ore libere: cambiando gli orari le notti passate restano com'erano. Le modifiche dello stesso giorno (`scritto`) correggono l'ultima voce.
+- `notti`: solo quelle scritte o confermate dall'utente (le altre si ricalcolano dai turni e dagli orari abituali): `"<aaaa-mm-gg>n"` = notte che finisce quel giorno, `"<aaaa-mm-gg>g"` = sonno dopo un turno di notte finito quel giorno, `"<aaaa-mm-gg>T<hh:mm>p"` = ore libere tra due turni senza notte. Valore `{sonni:[{a, b, auto?}], creato, aggiornato}`: `a`/`b` inizio e fine in UTC, `auto: true` = parte ancora compilata dagli orari abituali, `sonni` vuoto = non ha dormito.
 
 ## Simulazione (22/12)
 La Simulazione (ingranaggio) non scrive mai in `localStorage`: legge i dati veri e tiene le modifiche in `sessionStorage` (`fr.sim`), che sparisce uscendo o chiudendo l'app. In quel periodo niente esportazioni, importazioni, copia giornaliera né notifiche (`window.frSim` in `nativo.js`). `fr.sim` non fa parte del formato dati e non va esportata.
