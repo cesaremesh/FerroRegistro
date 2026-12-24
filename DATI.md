@@ -29,6 +29,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.cassaforte` | (nuovo, 23/12) turni tenuti da parte, vedi sotto |
 | `turno.sonno` | (nuovo, 24/12) scheda Sonno, vedi sotto |
 | `turno.base`, `turno.traccia.<codice>` | (nuovo, 24/12) dati base dell'impresa e percorsi dei turni svolti, vedi sotto |
+| `turno.periodi` | (nuovo, 24/12) norme e importi con la data, vedi sotto |
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
 | `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`) |
@@ -58,6 +59,14 @@ Punti, linee, manovre, camminamenti, spostamenti, binari aggiunti e sigle uguali
 - `turno.traccia.<codice>` = punti di un percorso, una volta sola: `[x, y, dx, dy, …]` in decimetri Mercatore (il primo punto, poi le differenze).
 - Turni da fare: con una base nuova seguono nomi, punti e percorsi, mai orari e durate. Se una voce è stata tolta l'attività tiene il percorso di prima e ha `ctl` = `{nome, ok?}` (*Da controllare*; `ok: 1` = salvata così com'è dall'utente).
 - Prima di cambiare la base i valori vecchi vanno in `turno.prima.base.*` (resta l'ultima copia) e, su Android, tutto l'archivio in Documenti/FerroRegistro/ferroregistro_prima_della_base.json. Se qualcosa non va non cambia niente.
+
+## Norme e importi con la data (`turno.periodi`, 24/12)
+`{versione:1, periodi:[{dal, imp, inds}], corretto?}`. Solo un'aggiunta: lo schema resta 2. Ogni turno usa i valori in vigore il giorno in cui inizia; per il riposo tra due turni conta il giorno del secondo; i limiti dell'anno sono quelli al 31/12.
+- Chiave assente = un solo periodo, quello di `turno.impostazioni` e `turno.indennita`. Le due chiavi restano e contengono sempre i valori in vigore **oggi**.
+- `dal` = primo giorno (`aaaa-mm-gg`), `""` per il primo periodo (dall'inizio); in ordine, senza doppi. `imp` e `inds` = valori interi, stessa forma di `turno.impostazioni` e `turno.indennita`. `imp.impresa` è uguale in tutti i periodi.
+- Un cambio vale in avanti (da oggi, o da domani se il turno di oggi è iniziato). Il passato cambia solo se la persona lo sceglie: allora `corretto` = `{quando, fino, prima:[periodi di prima], mesi:[["aaaa-mm", [€ prima, segnalazioni prima], [€ dopo, segnalazioni dopo]]]}` permette di rimettere i giorni prima di `fino` com'erano. Resta l'ultima correzione.
+- Nella base dell'impresa: `norme` = `{periodi:[{dal, imp, inds}]}` (nel file e in `turno.base.el`), **senza** `inds.retribMensile`, `impresa` e date di modifica. Chi aggiorna tiene la sua retribuzione, il suo ruolo (con i suoi moduli) e le ferie e i permessi che aveva corretto. Se una versione cambia valori di prima di oggi, ogni collega vede la differenza e decide.
+- *Tutti i dati*: su un telefono senza turni passati arrivano tutti i periodi; altrimenti i valori più recenti del file valgono da adesso in poi.
 
 ## Cassaforte (`turno.cassaforte`, 23/12)
 `{versione:1, posti:[…]}`, al massimo 5 turni non eliminati. Non sono giorni: nessun conteggio (ore, indennità, notti, riposi) li legge.
