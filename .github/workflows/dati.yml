@@ -21,3 +21,4 @@ jobs:
       - run: node test/dati/prova.mjs
       - run: node test/dati/base.mjs
       - run: node test/dati/norme.mjs
+      - run: node test/dati/linee.mjs
