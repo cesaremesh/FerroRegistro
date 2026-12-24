@@ -1007,6 +1007,51 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 .mpR small.anPo{color:var(--warn)}
 /* il messaggio con Annulla si vede subito, sopra la barra, anche se il Mese è più lungo dello schermo */
 #mAnn{position:sticky;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 8px);z-index:19;background:var(--s2)}
+/* (24/12, Cesare) linea continua del turno: si allarga sugli orari e si stringe al confine tra due attività */
+.seq:not(.mod){--lw:72px}
+.seq.scarti:not(.mod){--lw:102px}
+.seq:not(.mod)>li[data-u],[data-skin=banco] .seq:not(.mod)>li[data-u]{position:relative;margin:0;padding:0 0 0 calc(var(--lw) + 8px);background:none;border:0;border-radius:0;opacity:1}
+[data-skin=banco] .seq:not(.mod)>li[data-u] .it{grid-template-columns:minmax(0,1fr) auto;min-height:96px;padding:4px 0;gap:0}
+.seq:not(.mod)>li[data-u] .it::before{content:"";position:absolute;inset:4px 0;background:var(--s1);border:1px solid var(--line);border-radius:var(--r)}
+.seq:not(.mod)>li.corso .it::before{border-color:var(--acc)}
+.seq:not(.mod)>li[data-u] .nm{position:relative;padding:8px 0 8px 8px}
+.seq:not(.mod)>li[data-u] .dx{position:relative;padding:0 8px 0 4px}
+.seq:not(.mod)>li[data-u] time.col{position:absolute;left:8px;top:0;bottom:0;width:var(--lw);align-items:center}
+.seq.scarti:not(.mod)>li[data-u] time.col{align-items:flex-end;padding-right:7px;box-sizing:border-box}
+.seq:not(.mod)>li[data-u] time.col .pr{color:var(--ink)}
+.linea{position:absolute;left:8px;top:0;width:var(--lw);height:100%;overflow:visible;pointer-events:none}
+.linea .vu{fill:var(--bg)}
+.linea .pi{fill:color-mix(in srgb,var(--ok) 30%,var(--bg))}
+.linea .fr{fill:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.linea .bo{fill:none;stroke:var(--c);stroke-width:2;vector-effect:non-scaling-stroke}
+.seq.scarti:not(.mod)>li[data-u] time.col .sc:not(:empty){background:var(--bg);border-radius:var(--r-s);padding:1px 2px;min-width:0;margin-left:3px}
+.seq.scarti:not(.mod)>li[data-u] time.col span{display:grid;grid-template-columns:auto 38px;align-items:center;justify-items:start}
+/* (24/12, Cesare) pittogramma dell'attività il più grande possibile accanto a nome e località; si riduce sugli schermi stretti */
+.seq:not(.mod)>li[data-u] .nm{align-items:center;padding:4px 0 4px 8px}
+.seq:not(.mod)>li[data-u] .nm .ico{--pw:clamp(44px,calc(38vw - 94px),72px);flex:0 0 var(--pw);width:var(--pw);height:auto;margin:0 8px 0 0}
+.seq:not(.mod)>li[data-u] .nm .ico svg{width:100%;height:auto;display:block}
+.seq:not(.mod)>li[data-u] .nm .tt{line-height:1.25}
+/* (24/12, Cesare) pittogrammi come spie: verde l'attività in corso, gialla solo la prossima, spente le altre (concluse e future) */
+[data-skin=banco] .seq:not(.mod)>li[data-u]:not(.corso,.pross) .nm .ico{color:color-mix(in srgb,var(--mut) 45%,var(--s1))}
+[data-skin=banco] .seq:not(.mod)>li.corso[data-u] .nm .ico{color:var(--ok)}
+.seq:not(.mod)>li[data-u]:not(.corso,.pross) .fari{fill:none}
+/* (24/12, Cesare) telefono in orizzontale: Fuori programma e Avanti diventano una colonna stretta a destra, tutta l'altezza resta al turno */
+@media (orientation:landscape) and (max-height:600px){
+  .dock{left:auto;right:calc(12px + env(safe-area-inset-right));width:128px;bottom:calc(var(--navH) + 8px + env(safe-area-inset-bottom));padding:0;background:none}
+  .dRow{flex-direction:column}
+  .dock .fuori{flex:none}
+  .dock .fuori summary{min-height:44px;box-shadow:none}
+  .dRow button.gAv,.dock button.gAv{flex:none;width:100%;min-height:96px;padding:8px;box-shadow:none}
+  .dock .fBox{left:auto;right:100%;bottom:0;width:min(480px,calc(100vw - 176px));max-width:none;margin:0 8px 0 0;max-height:calc(100vh - var(--navH) - 24px)}
+  .dock .undo,.dock .avv1{position:absolute;right:100%;bottom:0;width:min(420px,calc(100vw - 176px));margin:0 8px 0 0}
+  .dock .avv1{bottom:64px}
+  body.conDock{padding-right:calc(148px + env(safe-area-inset-right));padding-bottom:calc(var(--navH) + 16px + env(safe-area-inset-bottom))}
+}
+/* (24/12, Cesare) estremi della linea: casa in cima e letto in fondo, solo disegno (non sono attività) */
+[data-skin=banco] .seq:not(.mod)>li.capo{margin:0;padding:0 0 0 8px;background:none;border:0;border-radius:0;pointer-events:none}
+.seq>li.capo .linea{position:static;display:block;height:auto}
+.linea .dt{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.linea .bo{stroke-linejoin:round}
 </style>
 <link rel="stylesheet" href="font/font.css">
 <meta name="apple-mobile-web-app-title" content="FerroRegistro"><meta name="application-name" content="FerroRegistro">
@@ -1328,6 +1373,7 @@ const SVG = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" 
 // (Cesare 13/12) Udt On / Udt Off: pantografo che sale verso il filo / scende (filo tratteggiato), freccia della direzione
 const PT_TETTO = '<path stroke-width="1.6" d="M1.5 21h21"/><path stroke-width="1.3" d="M6.5 18.8h7M8 18.8V21M12 18.8V21"/>', PT_FILO = (on) => `<path stroke-width="1.1" d="M1 2.6h22"${on?'':' stroke-dasharray="1.8 1.6"'}/>`, PT_PANT = (yt, yc, xs) => `<path stroke-width="1.4" d="M10 18.8L${10-xs} ${yc}L10 ${yt}L${10+xs} ${yc}z"/><path stroke-width="1.7" d="M5.2 ${yt}h9.6"/><path stroke-width="1.2" d="M5.2 ${yt}q-1.4 0-1.6 1.4M14.8 ${yt}q1.4 0 1.6 1.4"/>`;
 const ICONE = {
+  fronte: SVG('<path stroke-width="1.3" d="M8.2 1.2h7.6M9.6 1.4l2.4 2.4 2.4-2.4"/><path stroke-width="1.7" d="M7.4 3.9h9.2c1 0 1.8.6 2.1 1.5l1.9 6.1v6.3c0 .9-.6 1.5-1.5 1.5H4.9c-.9 0-1.5-.6-1.5-1.5v-6.3l1.9-6.1c.3-.9 1.1-1.5 2.1-1.5z"/><path stroke-width="1.4" d="M7.5 8.4h9l1 3.7h-11z"/><g class="fari" fill="currentColor" stroke-width="1.1"><circle cx="12" cy="6.1" r="1"/><circle cx="7" cy="15.5" r="1.5"/><circle cx="17" cy="15.5" r="1.5"/></g><path stroke-width="1.3" d="M10.4 15.5h3.2M6.6 19.5v1.6M17.4 19.5v1.6"/><path stroke-width="1.5" d="M1.8 22.6h20.4"/>'), // (24/12, Cesare) Treno: locomotiva di fronte, 3 fari
   baule: SVG('<path d="M3.5 11.2V8.6C3.5 6.2 5.4 4.5 8 4.5h8c2.6 0 4.5 1.7 4.5 4.1v2.6z"/><path d="M3.5 11.2h17v7.3c0 .6-.4 1-1 1h-15c-.6 0-1-.4-1-1z"/><path stroke-width="1.3" d="M7.6 4.7v14.8M16.4 4.7v14.8"/><rect x="10.3" y="9.6" width="3.4" height="4" rx=".6" fill="currentColor" stroke-width="1.1"/>'), // (Cesare 13/12) Scorta
   udtOn: SVG(PT_FILO(true) + PT_TETTO + PT_PANT(3.9, 11.4, 4.6) + '<path stroke-width="1.6" d="M20.6 17V7M18.2 9.4l2.4-2.5 2.4 2.5"/>'),
   udtOff: SVG(PT_FILO(false) + PT_TETTO + PT_PANT(12.6, 15.7, 5.4) + '<path stroke-width="1.6" d="M20.6 5v9.6M18.2 12.2l2.4 2.5 2.4-2.5"/>'),
@@ -1343,7 +1389,7 @@ const ICONE = {
   martello: SVG('<path stroke-width="2.8" d="M4.6 19.4l9.6-9.6"/><path d="M13.3 2.9l7.8 7.8-3.2 3.2-7.8-7.8z" fill="currentColor" stroke-width="1.2"/>'),
   auto: SVG('<g transform="matrix(-1 0 0 1 24 0)"><path d="M2.5 16.2v-2.6c0-.8.4-1.4 1.2-1.6l3.6-.9 3.3-3.4c.4-.4.9-.6 1.5-.6h6.4c.8 0 1.4.4 1.7 1.1l1.2 3.2c.1.3.1.6.1.9v3.9z"/><path stroke-width="1.3" d="M8.9 10.9l2.2-2.2c.2-.2.4-.3.7-.3h5.9c.4 0 .7.2.9.6l.9 1.9zM14.8 8.5v2.4"/><path stroke-width="1.3" d="M18.6 7.6h1.4"/><circle cx="7" cy="16.4" r="1.9" fill="currentColor"/><circle cx="17.2" cy="16.4" r="1.9" fill="currentColor"/></g>')
 };
-const iconaDi = a => { const g = gruppo(a.tipo), tn = tipoN(a.tipo); return g==="scorta" ? ICONE.baule : g==="treno" ? ICONE.treno : tn==="Udt On" ? ICONE.udtOn : tn==="Udt Off" ? ICONE.udtOff : a.tipo==="Manovra" ? ICONE.loco : a.tipo==="Briefing" ? ICONE.libroAperto : a.tipo==="Debriefing" ? ICONE.libroChiuso : a.tipo==="Camminamento" ? ICONE.cammina : a.tipo==="Prova freno" ? ICONE.martello : (a.tipo==="Attesa" || a.tipo==="Sosta di servizio") ? ICONE.clessidra : a.tipo==="Accessorie" ? ICONE.chiave : g==="pausa" ? ICONE.pausa : g==="vettura" ? ICONE.vettura : g==="auto" ? ICONE.auto : ""; };
+const iconaDi = a => { const g = gruppo(a.tipo), tn = tipoN(a.tipo); return g==="scorta" ? ICONE.baule : g==="treno" ? ICONE.fronte : tn==="Udt On" ? ICONE.udtOn : tn==="Udt Off" ? ICONE.udtOff : a.tipo==="Manovra" ? ICONE.loco : a.tipo==="Briefing" ? ICONE.libroAperto : a.tipo==="Debriefing" ? ICONE.libroChiuso : a.tipo==="Camminamento" ? ICONE.cammina : a.tipo==="Prova freno" ? ICONE.martello : (a.tipo==="Attesa" || a.tipo==="Sosta di servizio") ? ICONE.clessidra : a.tipo==="Accessorie" ? ICONE.chiave : g==="pausa" ? ICONE.pausa : g==="vettura" ? ICONE.vettura : g==="auto" ? ICONE.auto : ""; };
 const durDef = t => (TIPI.find(x=>x[0]===tipoN(t))||[0,0,15])[2];
 const $ = id => document.getElementById(id);
 const icona = n => { const i = document.createElement("i"); i.className = "fi " + n; i.setAttribute("aria-hidden", "true"); return i; }; // (19/12) icone del sistema grafico
@@ -1840,11 +1886,31 @@ function renderSlitta(){
 // (23/12, Cesare) minuti tra orario programmato ed effettivo (null se uno dei due manca o se sono di giorni diversi)
 const scarto = (ef, pr) => ef && pr && Math.abs(ef - pr) < 12*3600000 ? Math.round((ef - pr)/60000) : null;
 let modifica = false; // i comandi di modifica (+, ✕, Sposta, durata) compaiono solo con "Modifica turno"
+// (24/12, Cesare) un tratto della linea del turno: collo stretto ai confini, largo dove ci sono gli orari. q = parte trascorsa (0-1): il verde scende dall'alto e si ferma a fine attività
+const LN_FR = [[50,6,6],[32,50,18],[80,51,14],[61,36,6],[94,33,4],[7,38,4],[94,69,5],[8,70,5],[62,66,6],[50,92,7],[26,17,6]] // frecce in giù [x, y, mezza larghezza]: più scure del verde, di varie dimensioni
+  .map(([x, y, r])=>`M${x},${y + r} L${x - r},${y} H${x - r*.42} V${y - r} H${x + r*.42} V${y} H${x + r}Z`).join("");
+function lineaDi(a, q){
+  const sx = "42,0 C42,12 2,7 2,27 L2,73 C2,93 42,88 42,100", dx = "58,100 C58,88 98,93 98,73 L98,27 C98,7 58,12 58,0", f = `M${sx} L${dx} Z`, id = "ln" + a.u, h = (100*q).toFixed(1);
+  const t = document.createElement("template"), st = a.stato==="fatta" ? "fatta" : a.stato==="corso" ? "in corso" : "programmata";
+  t.innerHTML = `<svg class="linea" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${st}"><clipPath id="${id}"><path d="${f}"/></clipPath><path class="vu" d="${f}"/>${q > 0 ? `<g clip-path="url(#${id})"><svg width="100" height="${h}" viewBox="0 0 100 ${h}" preserveAspectRatio="none"><rect class="pi" width="100" height="${h}"/><path class="fr" d="${LN_FR}"/></svg></g>` : ""}<path class="bo" d="M${sx} M${dx}"/></svg>`;
+  return t.content.firstChild;
+}
+// (24/12, Cesare) casa in cima e letto in fondo: chiudono la linea, solo disegno (fuori da S.seq, senza data-u). Verde: la casa a turno iniziato, il letto a turno finito
+const CAPI = {
+  casa: [64, "M42,65 V57 H27 V32 H18 L50,5 L63,16 V8 H71 V22.7 L82,32 H73 V57 H58 V65", "M43,27 H57 V41 H43Z M50,27 V41 M43,34 H57"],
+  letto: [74, "M42,-1 V10 C42,25 33,23 33,42 H13 V24 Q13,20 9,20 Q5,20 5,24 V72 H13 V63 H87 V72 H95 V38 Q95,34 91,34 Q87,34 87,38 C86,24 58,30 58,10 V-1", "M13,42 V63 M87,38 V63 M33,42 C33,50 37,53 43,53 H87 M20,42 C14,42 14,28 20,28 H31 C34,28 35,31 34.5,34 M50,28 C50,36 47,41 43,44 M66,32 C67,38 66,42 63,45"]
+};
+function capoDi(k, a, piena){
+  const li = document.createElement("li"), [h, f, d] = CAPI[k];
+  li.className = "capo"; li.setAttribute("aria-hidden", "true"); li.style.setProperty("--c", `var(${GR[gruppo(a.tipo)][1]})`);
+  li.innerHTML = `<svg class="linea" viewBox="0 0 100 ${h}"><path class="${piena ? "pi" : "vu"}" d="${f}"/><path class="bo" d="${f}"/><path class="dt" d="${d}"/></svg>`;
+  return li;
+}
 function renderTurno(){
   const ol = $("seq"); ol.textContent = ""; ol.classList.remove("scarti");
   if (!S.seq.length) { const li=document.createElement("li"); li.className="empty"; li.style.setProperty("--c","var(--line)"); li.textContent = S.assenza ? nomeAss(S.assenza) + ": " + oreMin(Math.round(oreAss(S.assenza)*60)) + " h. Per toglierle tieni premuto il giorno nella scheda Mese." : "Nessuna attività per questo giorno. Aggiungine una qui sotto o carica il turno programmato con Importa file."; ol.append(li); }
   S.seq.forEach((a,i)=>{
-    const li = document.createElement("li"); li.style.setProperty("--c", `var(${GR[gruppo(a.tipo)][1]})`); if (a.stato==="fatta") li.className="done";
+    const li = document.createElement("li"); li.style.setProperty("--c", `var(${GR[gruppo(a.tipo)][1]})`); if (a.stato==="fatta") li.className="done"; else if (a.stato==="corso") li.className="corso"; else if (i === S.seq.findIndex((x,k)=>k > inCorso() && x.stato==="prog")) li.className="pross";
     const it = document.createElement("div"); it.className="it"; it.tabIndex=0; it.setAttribute("aria-label", "Attività "+(i+1)+": tieni premuto per spostarla, Alt + frecce da tastiera");
     const tm = document.createElement("time");
     const ini = a.inizio ? D(a.inizio) : D(a.p_ini), fin = a.fine ? D(a.fine) : (ini && a.dur ? new Date(ini.getTime()+a.dur*60000) : null);
@@ -1855,7 +1921,7 @@ function renderTurno(){
       if (n != null) { i.textContent = (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n) + "'"; i.title = n ? Math.abs(n) + (n === 1 || n === -1 ? " minuto" : " minuti") + (n > 0 ? " di ritardo" : " di anticipo") : "In orario"; ol.classList.add("scarti"); }
       r.append(i); tm.append(r); };
     riga("ef", a.inizio ? D(a.inizio) : null, "Inizio effettivo", D(a.p_ini)); riga("pr", D(a.p_ini), "Inizio programmato"); riga("pr", fineProg(a), "Fine programmata"); riga("ef" + (a.stato==="corso" ? " st" : ""), fE, a.stato==="corso" ? "Fine stimata" : "Fine effettiva", fineProg(a));
-    const nm = document.createElement("div"); nm.className="nm"; const sp = document.createElement("span"); sp.className="ico"; sp.innerHTML = iconaDi(a); const tt = document.createElement("span"); tt.className="tt"; tt.textContent = (i+1)+". "+a.tipo+(a.treno?" "+a.treno:""); const sm = document.createElement("small"); sm.textContent = [a.da && a.a && a.da!==a.a ? a.da+" → "+a.a : a.da, (gruppo(a.tipo)==="treno"||gruppo(a.tipo)==="vettura"||gruppo(a.tipo)==="scorta") && fin ? "arr. "+hm(fin) : (a.dur?a.dur+"'":""), a.note].filter(Boolean).join(" · "); tt.append(sm); nm.append(sp, tt);
+    const nm = document.createElement("div"); nm.className="nm"; const sp = document.createElement("span"); sp.className="ico"; sp.innerHTML = iconaDi(a); const tt = document.createElement("span"); tt.className="tt"; tt.textContent = (i+1)+". "+a.tipo+(a.treno?" "+a.treno:""); const sm = document.createElement("small"); sm.textContent = [a.da && a.a && a.da!==a.a ? a.da+" → "+a.a : a.da, a.dur ? a.dur+"'" : "", a.note].filter(Boolean).join(" · "); tt.append(sm); nm.append(sp, tt);
     const bd = document.createElement("span"); bd.className = "badge" + (a.stato==="corso"?" cor":a.stato==="fatta"?" fat":""); bd.textContent = a.stato==="corso"?"in corso":a.stato==="fatta"?"fatta":"programmata"; bd.title = bd.textContent;
     it.append(tm, nm, bd);
     li.dataset.u = a.u;
@@ -1881,9 +1947,10 @@ function renderTurno(){
     bDel.disabled = a.stato==="corso";
     bDel.addEventListener("click", ()=>{ if (bDel.dataset.ok!=="1") { bDel.dataset.ok="1"; bDel.classList.add("ok"); bDel.textContent="Elimina?"; setTimeout(()=>{ if (bDel.isConnected) { bDel.dataset.ok=""; bDel.classList.remove("ok"); bDel.textContent=""; bDel.append(icona("x")); } }, 4000); return; } S.seq.splice(i,1); salvaB(); renderTutto(); });
     if (modifica) { ops.append(man); if (selDur) ops.append(selDur); ops.append(bApri, bDel); li.append(it, ops); ol.append(varco(i), li); }
-    else { const dx = document.createElement("div"); dx.className = "dx"; bd.remove(); dx.append(bd, bApri); it.append(dx); li.append(it); ol.append(li); } // vista compatta: solo Apri
+    else { const dx = document.createElement("div"); dx.className = "dx"; bd.remove(); dx.append(bApri); it.append(dx); it.prepend(lineaDi(a, a.stato==="fatta" ? 1 : a.stato==="corso" && fE && a.inizio ? Math.min(1, Math.max(0, (Date.now() - D(a.inizio))/Math.max(1, fE - D(a.inizio)))) : 0)); li.append(it); ol.append(li); } // vista compatta: solo Apri
   });
   if (S.seq.length && modifica) ol.append(varco(S.seq.length));
+  else if (S.seq.length) { ol.prepend(capoDi("casa", S.seq[0], S.seq[0].stato!=="prog")); ol.append(capoDi("letto", S.seq.at(-1), S.seq.every(a=>a.stato==="fatta"))); }
   const cv = modifica && vistaCal && voci().some(v=>v.ini); /* senza nessun orario resta la lista */ ol.hidden = cv; $("cal").hidden = !cv; $("calH").hidden = !cv; $("bCal").hidden = true; /* (10/12) in modifica c'è solo il calendario */ $("bCal").textContent = vistaCal ? "Vista lista" : "Vista calendario";
   if (cv) renderCal(); else { $("slitta").hidden = true; }
   $("bAnn").hidden = !modifica; $("bOrig").hidden = !modifica; mostraBozza();
