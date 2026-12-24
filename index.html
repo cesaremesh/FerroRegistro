@@ -804,11 +804,16 @@ button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mpLinD[open] summary::after{-webkit-mask-image:var(--i-su);mask-image:var(--i-su)}
 .mpLinD div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}
 .mpLinD div small{grid-column:2/-1}
+.mpLinD div.mpLinS{cursor:pointer;min-height:44px}
+.mpLinD div.mpLinS:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .mpLinD div .fi{font-size:16px;color:var(--ink)}
+.mpLinD div .fi.bivio{font-size:20px;color:var(--acc)}
+.mpLinA{margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--warn);border-radius:var(--r-s);background:color-mix(in srgb,var(--warn) 12%,transparent);font-size:14px}
 .mpLinD .mpDot{border-radius:50%;align-self:center}
 html{overscroll-behavior-x:none}
-:root{--i-ora:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E");--i-chat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.4-4.2A8.2 8.2 0 1 1 8.6 19z'/%3E%3Cpath d='M8.5 10.5h7M8.5 13.5h4.5'/%3E%3C/svg%3E")}
+:root{--i-bivio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 21V3M7 19C7 13 17 14 17 6M13 9.5L17 5L21 9.5'/%3E%3C/svg%3E");--i-ora:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E");--i-chat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.4-4.2A8.2 8.2 0 1 1 8.6 19z'/%3E%3Cpath d='M8.5 10.5h7M8.5 13.5h4.5'/%3E%3C/svg%3E")}
 .fi.ora{--i:var(--i-ora)}
+.fi.bivio{--i:var(--i-bivio)}
 .fi.chat{--i:var(--i-chat)}
 /* (22/12, Cesare) messaggio WhatsApp per i treni */
 .gWa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px}
@@ -1521,7 +1526,7 @@ const LOCALE = { locale:true, collection: c => ({ doc: d => { const k = (c==="se
   set: v => { localStorage.setItem(k, JSON.stringify(v)); return Promise.resolve(); } }; } }) };
 const IN_ART = !!(window.claude && claude.use); // anteprima web con archivio esterno
 // una attività: {u, tipo, treno, loco, da, a, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog|corso|fatta}
-const daProg = (q) => ({u:uid(), tipo:tipoN(q.tipo), treno:q.treno||"", loco:"", da:q.da||"", a:q.a||"", ...(Array.isArray(q.via) && q.via.length ? {via:q.via.slice()} : {}), ...(q.manRif ? {manRif:q.manRif} : {}), ...(q.daRif ? {daRif:q.daRif} : {}), ...(q.aRif ? {aRif:q.aRif} : {}), ...(q.std ? {std:q.std} : {}), ...(q.cop ? {cop:q.cop} : {}), ...(q.ctl ? {ctl:q.ctl} : {}), p_ini:q.inizio||null, p_fine:q.fine||null, dur:q.durata||durDef(q.tipo), inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:q.nome && q.nome!==q.tipo ? q.nome : "", stato:"prog"});
+const daProg = (q) => ({u:uid(), tipo:tipoN(q.tipo), treno:q.treno||"", loco:"", da:q.da||"", a:q.a||"", ...(Array.isArray(q.via) && q.via.length ? {via:q.via.slice()} : {}), ...(q.lin ? {lin:q.lin} : {}), ...(q.manRif ? {manRif:q.manRif} : {}), ...(q.daRif ? {daRif:q.daRif} : {}), ...(q.aRif ? {aRif:q.aRif} : {}), ...(q.std ? {std:q.std} : {}), ...(q.cop ? {cop:q.cop} : {}), ...(q.ctl ? {ctl:q.ctl} : {}), p_ini:q.inizio||null, p_fine:q.fine||null, dur:q.durata||durDef(q.tipo), inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:q.nome && q.nome!==q.tipo ? q.nome : "", stato:"prog"});
 const vuoto = d => ({id:d, data:d, seq:[], chiuso:false});
 
 const fineProg = a => D(a.p_fine) || (D(a.p_ini) && a.dur ? new Date(D(a.p_ini).getTime() + a.dur*60000) : null);
@@ -1560,7 +1565,7 @@ const rifPunto = n => { try { const p = (mpImp().poi || []).find(p=>p.nome === n
 const mettiLuogo = (a, campo, n) => { a[campo] = n; const g = rifPunto(n), k = campo + "Rif"; if (g) a[k] = g; else delete a[k]; };
 function propagaLuogo(k, vecchio){ const n = S.seq[k] ? luogoDopo(S.seq[k]) : ""; if (!n || n === vecchio) return;
   for (let j = k + 1; j < S.seq.length; j++) { const b = S.seq[j]; if (b.stato === "fatta" || (b.da && b.da !== vecchio)) return;
-    mettiLuogo(b, "da", n); delete b.via; delete b.aria; delete b.manRif; if (!siMuove(b.tipo) && (!b.a || b.a === vecchio)) mettiLuogo(b, "a", n);
+    mettiLuogo(b, "da", n); delete b.via; delete b.lin; delete b.aria; delete b.manRif; if (!siMuove(b.tipo) && (!b.a || b.a === vecchio)) mettiLuogo(b, "a", n);
     if (b.a !== n) return; } }
 // (20/12, Cesare) di base la prima attività del turno parte dalla base operativa (Impostazioni › Linee o benvenuto)
 function baseOp(){ try { return mpImp().base || ""; } catch(e) { return ""; } }
@@ -2435,14 +2440,14 @@ function fuoriProgramma(tipo){
   const rip = c>=0 && $("fRip").checked ? S.seq[c] : null, st0 = rip ? stima(rip, now) : null;
   const resto = rip ? Math.max(1, Math.round(st0 && st0.rem != null ? st0.rem : (+rip.dur || durDef(rip.tipo)))) : 0;
   let k = c>=0 ? c+1 : S.seq.findIndex(x=>x.stato==="prog"); if (k<0) k = S.seq.length;
-  S.seq.forEach(x=>{ delete x.riaperta; });
+  S.seq.forEach(x=>{ delete x.riaperta; }); mpLinFissa(true);
   const vic = c>=0 ? S.seq[c] : (k>0 ? S.seq[k-1] : S.seq[k]);
   const x = nuova(tipo, vic, "dopo"); Object.assign(x, {p_ini:null, p_fine:null, note:"fuori programma"});
   if (rip && siMuove(rip.tipo)) { x.da = ""; x.a = ""; } // interrotta a metà strada: il luogo non si conosce, si scrive a mano
   if (c>=0) { const a = S.seq[c]; if (a.fermoDa) { a.fermo += (now-D(a.fermoDa))/60000; a.fermoDa = null; } a.fine = now.toISOString(); a.stato = "fatta"; }
   x.inizio = now.toISOString(); x.stato = "corso"; S.seq.splice(k, 0, x); sel = k; S.chiuso = false;
   if (rip) { rip.note = rip.note ? rip.note + " · interrotta" : "interrotta";
-    S.seq.splice(k+1, 0, {u:uid(), tipo:rip.tipo, treno:rip.treno||"", loco:rip.loco||"", da:rip.da||"", a:rip.a||"", p_ini:null, p_fine:null, dur:resto, inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:"ripresa", stato:"prog"}); }
+    S.seq.splice(k+1, 0, {u:uid(), tipo:rip.tipo, treno:rip.treno||"", loco:rip.loco||"", da:rip.da||"", a:rip.a||"", ...(rip.lin ? {lin:rip.lin} : {}), p_ini:null, p_fine:null, dur:resto, inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:"ripresa", stato:"prog"}); }
   $("fRip").checked = false;
   annulla = {snap, c, n:k, t:now}; $("fuori").open = false; msg(""); mostraUndo(); salva(); renderTutto(); dopoPasso(c>=0 ? S.seq[c].u : null, x.u);
 }
@@ -2452,10 +2457,10 @@ $("bQ").addEventListener("click", ()=>fuoriProgramma($("qT").value));
 $("bFx").addEventListener("click", ()=>{ $("fuori").open = false; });
 $("fuori").addEventListener("toggle", ()=>{ if (!$("fuori").open) return; const c = S && S.seq ? inCorso() : -1; $("fRip").checked = false; $("fRipL").hidden = c < 0;
   if (c >= 0) { const a = S.seq[c], st = stima(a, adesso()); $("fRipT").textContent = "Interrompi " + nomeDi(a) + " e riprendila dopo" + (st && st.rem != null ? " (restano " + mins(Math.max(1, st.rem)) + ")" : ""); } });
-function avanti(){
-  const {c, n} = passi(); if (c<0 && n<0) return;
+function avanti(e, senza){
+  const {c, n} = passi(); if (c<0 && n<0) return; if (n>=0 && senza !== true && mpLinFerma(n, ok=>avanti(null, !ok))) return; /* (24/12, Cesare) prima si sceglie la linea */
   const snap = JSON.stringify(S.seq), now = adesso(); if (c>=0 && !breveOk(S.seq[c], now, "avanti")) return;
-  S.seq.forEach(x=>{ delete x.riaperta; });
+  S.seq.forEach(x=>{ delete x.riaperta; }); mpLinFissa(true);
   if (c>=0) { const a = S.seq[c]; if (a.fermoDa) { a.fermo += (now-D(a.fermoDa))/60000; a.fermoDa = null; } a.fine = now.toISOString(); a.stato = "fatta"; }
   if (n>=0) { const x = S.seq[n]; x.inizio = now.toISOString(); x.stato = "corso"; if (gruppo(x.tipo)==="auto" && !x.dur) x.dur = durDef(x.tipo); sel = n; }
   S.chiuso = false; msg(""); annulla = {snap, c, n, t: now};
@@ -2515,7 +2520,7 @@ let base = null, baseRif = null, sporco = false;
 function salvaB(){ if (modifica) { sporco = true; mostraBozza(); } else salva(); } // in modifica resta bozza (solo in memoria)
 function salva(auto){ if (S.chiuso && !S.cassa) baPresto(1500); /* (24/12) servizio chiuso: la copia di nomi e percorsi */ // auto = nessuna modifica tua (turno preso dal programmato, impostazioni cambiate): la data dell'ultima modifica resta quella che è
   if (S.cassa) { caSalvaAperto(); return; } // (23/12) turno in cassaforte: si salva lì, mai nei giorni
-  const now = new Date(), c = inCorso(); if (auto !== true) S.aggiornato = now.toISOString(); // (23/12, Cesare) prima di scrivere: sul telefono restava la data del salvataggio precedente
+  if (!modifica) mpLinFissa(); const now = new Date(), c = inCorso(); if (auto !== true) S.aggiornato = now.toISOString(); // (23/12, Cesare) prima di scrivere: sul telefono restava la data del salvataggio precedente
   try { salvaCampi(now, c); } finally { try { localStorage.setItem(KEY(S.data), JSON.stringify(S)); } catch(e) {} } // si scrive comunque, anche se un calcolo non riesce
   if (!db) { $("save").textContent = "Salvataggio: solo su questo telefono (archivio non raggiungibile)."; return; }
   if (db.locale) { $("save").textContent = "Salvato sul telefono alle "+hm(new Date())+"."; return; }
@@ -2535,16 +2540,19 @@ const msg = (t, fatto) => { $("msg").textContent = t || ""; $("msg").classList.t
 const oraSu = (base, v) => { const b = base || new Date(), [h,m] = v.split(":"), n = new Date(b); n.setHours(+h,+m,0,0); if (n - b > 12*3600000) n.setDate(n.getDate()-1); if (b - n > 12*3600000) n.setDate(n.getDate()+1); return n; };
 const adesso = () => { const d = new Date(); d.setSeconds(0,0); return d; };
 
-$("bGo").addEventListener("click", ()=>{
+const iniziaSel = senza => {
+  if (senza !== true && mpLinFerma(sel, ok=>iniziaSel(!ok))) return;
   const a = S.seq[sel], c = inCorso(), now = adesso();
   if (c>=0 && c!==sel && !breveOk(S.seq[c], now, "inizia")) return;
+  mpLinFissa(true);
   if (c>=0 && c!==sel) { const b = S.seq[c]; if (b.fermoDa) { b.fermo += (now-D(b.fermoDa))/60000; b.fermoDa=null; } b.fine = now.toISOString(); b.stato="fatta"; msg(`Una sola attività alla volta: ${b.tipo}${b.treno?" "+b.treno:""} terminata alle ${hm(now)}.`); } else msg("");
   if (S.seq.slice(0,sel).some(x=>x.stato==="prog") ) { /* quelle saltate restano programmate: si possono togliere dalla vista turno */ }
   a.inizio = now.toISOString(); a.stato = "corso"; S.chiuso = false;
   if (gruppo(a.tipo)==="auto" && !a.dur) a.dur = durDef(a.tipo);
   salva(); renderTutto(); dopoPasso(c>=0 && c!==sel ? S.seq[c].u : null, a.u);
-});
-$("bEnd").addEventListener("click", ()=>{ const a = S.seq[sel], now = adesso(); if (!breveOk(a, now, "termina")) return; if (a.fermoDa) { a.fermo += (now-D(a.fermoDa))/60000; a.fermoDa=null; }
+};
+$("bGo").addEventListener("click", ()=>iniziaSel());
+$("bEnd").addEventListener("click", ()=>{ const a = S.seq[sel], now = adesso(); if (!breveOk(a, now, "termina")) return; mpLinFissa(true); if (a.fermoDa) { a.fermo += (now-D(a.fermoDa))/60000; a.fermoDa=null; }
   a.fine = now.toISOString(); a.stato = "fatta"; const n = S.seq.findIndex((x,i)=>i>sel && x.stato==="prog"); if (n>=0) sel = n; msg(""); salva(); renderTutto(); dopoPasso(a.u, null); });
 $("bZero").addEventListener("click", ()=>{ // riporta l'attività a programmata: cancella inizio, fine, soste ed eventi
   const b = $("bZero"); if (b.dataset.ok!=="1") { b.dataset.ok="1"; b.textContent="Azzerare? Tocca ancora"; setTimeout(()=>{ if (b.dataset.ok==="1") { b.dataset.ok=""; b.textContent="Azzera"; } }, 4000); return; }
@@ -2577,10 +2585,10 @@ $("bNext").addEventListener("click", ()=>{ sel++; msg(""); renderTutto(); });
 $("bSave").addEventListener("click", ()=>{
   { const a = S.seq[sel]; if ($("fI").value && $("fF").value) { const b0 = D(a.inizio) || D(a.p_ini) || (PRG && D(PRG.inizio)) || new Date(), i0 = oraSu(b0, $("fI").value), f0 = oraSu(i0, $("fF").value);
     if (f0 >= i0 && !breveOk(Object.assign({}, a, {tipo:$("fT").value, inizio:i0.toISOString()}), f0, "salva")) return; } }
-  const cop0 = baVale(S.seq[sel]) ? S.seq[sel].cop : null, ctl0 = S.seq[sel].ctl, tp0 = S.seq[sel].tipo, is0 = mpRifVal(S.seq[sel].manRif), rf0 = clona({da:S.seq[sel].da, a:S.seq[sel].a, via:S.seq[sel].via, aria:S.seq[sel].aria, daRif:S.seq[sel].daRif, aRif:S.seq[sel].aRif, manRif:S.seq[sel].manRif, std:S.seq[sel].std});
+  const cop0 = baVale(S.seq[sel]) ? S.seq[sel].cop : null, ctl0 = S.seq[sel].ctl, tp0 = S.seq[sel].tipo, is0 = mpRifVal(S.seq[sel].manRif), rf0 = clona({da:S.seq[sel].da, a:S.seq[sel].a, via:S.seq[sel].via, lin:S.seq[sel].lin, aria:S.seq[sel].aria, daRif:S.seq[sel].daRif, aRif:S.seq[sel].aRif, manRif:S.seq[sel].manRif, std:S.seq[sel].std});
   const a = S.seq[sel], g0 = gruppo(a.tipo), fo = (voci().find(x=>x.a===a)||{}).fin; // fine prima della modifica, per l'effetto domino
   if ($("fPr").value) a.presa = $("fPr").value; else delete a.presa;
-  a.tipo = $("fT").value; a.treno = $("fN").value.trim(); a.loco = $("fL").value.trim(); const luoPrima = luogoDopo(a); { const d0 = a.da, a0 = a.a; a.da = $("fDa").value.trim(); a.a = $("fA").value.trim(); if ((a.da !== d0 || a.a !== a0) && a.via) delete a.via;
+  a.tipo = $("fT").value; a.treno = $("fN").value.trim(); a.loco = $("fL").value.trim(); const luoPrima = luogoDopo(a); { const d0 = a.da, a0 = a.a; a.da = $("fDa").value.trim(); a.a = $("fA").value.trim(); if (a.da !== d0 || a.a !== a0) { delete a.via; delete a.lin; }
     try { for (const [n, r] of [["da", "daRif"], ["a", "aRif"]]) { const p = (mpImp().poi || []).find(p=>p.nome === a[n]); if (p) a[r] = {id:p.id, lat:p.lat, lon:p.lon}; else delete a[r]; } } catch(e) {} } /* (20/12, Cesare) Da/A su un tuo punto: l'attività lo segue se lo rinomini o lo sposti */
   { const v = $("rIs") && !$("rIs").hidden ? $("fIs").value : "", k = mpTipoK(a.tipo), l = k && mpKTrova(k, v); if (l && a.da === l.da && a.a === l.a) { if (mpRifVal(a.manRif) !== v) { delete a.via; delete a.aria; } a.manRif = mpKRif(l); delete a.std; } else delete a.manRif; } /* (21/12, Cesare) instradamento, camminamento o spostamento scelto */
   { const v = $("rIs") && !$("rIs").hidden ? $("fIs").value : "", tolto = is0 && !v && ![...$("fIs").options].some(o=>o.value === is0); // (24/12, Cesare) turno svolto, luoghi non toccati: nomi e percorso restano quelli della sua copia
@@ -5046,7 +5054,7 @@ function mpTratte(k){
     const A = rv(da, a.daRif), B = rv(a.a, a.aRif), V = (a.via || []).map(mpTrova), t = {a, idx, g, da, al:a.a, A, B, V, km:null, pts:null, retta:g === "auto" || g === "cam" || !!a.aria};
     if (mk) { if (!A || !B || A.s === B.s) return; t.col = MP_KIND[mk === "man" ? "manovre" : "camminamenti"].col; } // (20/12, Cesare) in linea d'aria solo se chiesto (a.aria)
     if (A && B) { if (t.retta) { t.pts = [A.s.x, A.s.y, B.s.x, B.s.y]; t.km = Math.hypot(B.s.x - A.s.x, B.s.y - A.s.y) * Math.cos(mpLat((A.s.y + B.s.y)/2)*Math.PI/180) / 1000; }
-      else { const p = mpTrattaPunti([A.s, ...V.filter(Boolean).map(v=>v.s), B.s]); if (p) { t.km = p.km; t.pts = p.pts; } else t.noRete = true; } }
+      else { const p = (k && !a.lin && !mpLinVivo(k) ? mpTrattaPunti : st=>mpLinPerc(a, st))([A.s, ...V.filter(Boolean).map(v=>v.s), B.s]); if (p) { t.km = p.km; t.pts = p.pts; } else t.noRete = true; } }
     out.push(t); });
   return out;
 }
@@ -5416,7 +5424,7 @@ function renderMappa(){
       const sm = document.createElement("small");
       if (t.vuota) sm.append("Località non scritte"); else { sm.append(mpLuogo(t.da, t.A)); for (let j = 0; j < (t.a.via || []).length; j++) sm.append(" → ", mpLuogo(t.a.via[j], t.V[j])); sm.append(" → ", mpLuogo(t.al, t.B)); }
       const dz = document.createElement("button"); dz.type = "button"; dz.className = "mpDz"; dz.textContent = t.vuota ? "Disegna sulla mappa" : "Ridisegna sulla mappa"; dz.addEventListener("click", ()=>mpDisInizia(t));
-      tx.append(n, sm); { const ld = mpLineeTratta(t); if (ld) tx.append(ld); } tx.append(dz);
+      tx.append(n, sm); if (mpLinU && mpLinU === t.a.u && t.a.stato === "prog") { const av = document.createElement("p"); av.className = "mpLinA"; av.setAttribute("role", "alert"); av.textContent = "Non è partito: tocca la linea che percorri."; tx.append(av); if (mpLinVai) { mpLinVai = false; setTimeout(()=>r.scrollIntoView({block:"center"}), 60); } } { const ld = mpLineeTratta(t); if (ld) tx.append(ld); } tx.append(dz);
       if (t.g !== "auto" && t.g !== "cam" && (t.noRete || t.a.aria)) { const ar = document.createElement("button"); ar.type = "button"; ar.className = "mpDz"; ar.textContent = t.a.aria ? "Segui i binari" : "Nessun percorso sui binari: vai in linea d'aria";
         ar.addEventListener("click", ()=>{ const v = !t.a.aria; mpAttAgg(MP.giorno, t.idx, o=>{ if (v) o.aria = true; else delete o.aria; }); MP.perc.clear(); renderMappa(); }); tx.append(ar); }
       const km = document.createElement("span"); km.className = "mpKm"; km.textContent = t.km != null ? mpKm(t.km) : t.noRete ? "fuori rete" : "–";
@@ -5438,13 +5446,57 @@ function mpLineeDi(t){ if (!t.pts || t.retta || !["treno", "scorta", "vettura"].
     out.push({g, l:g.linee[0], rov:v ? v.rov : ib < ia, intera:!!v, km:v ? g.km : Math.min(com, g.km), tot:g.km, pct:v ? 1 : Math.min(.99, com/g.km), pos:Math.min(ia, ib)}); }
   return out.sort((p, q)=>q.pct - p.pct || p.pos - q.pos); } /* (22/12, Cesare) dalla più vicina al 100% in giù */
 const mpTendine = new Set(); /* tendine aperte: la pagina si ridisegna da sola */
-function mpLineeTratta(t){ const L = mpLineeDi(t); if (!L.length) return null; const ch = MP.giorno + "#" + t.idx, d = document.createElement("details"), su = document.createElement("summary"); d.className = "mpLinD"; d.open = mpTendine.has(ch);
+function mpLineeTratta(t){ const L = mpLineeDi(t), O = t.A && t.B && t.pts && !t.retta && mpLinTreno(t.a) && t.a.stato !== "fatta" && mpLinVivo(MP.giorno) ? mpLinOpz(t.A.s, t.B.s) : [], cel = O.length ? mpCelle(t.pts, new Set()) : null, ora = O.find(o=>mpLinStesso(o.cel, cel)), scegli = O.length > 1 || (O.length === 1 && !ora);
+  if (scegli) for (const o of O) if (o !== ora) for (const g of o.G) if (!L.some(x=>x.g === g)) { const p = g.pts, n = p.length; L.push({g, l:g.linee[0], rov:mpLinDist(p[0], p[1], t.B.s.x, t.B.s.y) + mpLinDist(p[n-2], p[n-1], t.A.s.x, t.A.s.y) < mpLinDist(p[0], p[1], t.A.s.x, t.A.s.y) + mpLinDist(p[n-2], p[n-1], t.B.s.x, t.B.s.y), intera:false, km:0, tot:g.km}); } /* (24/12, Cesare) anche l'alternativa */
+  if (!L.length) return null; const ch = MP.giorno + "#" + t.idx, d = document.createElement("details"), su = document.createElement("summary"); d.className = "mpLinD"; d.open = mpTendine.has(ch);
   su.textContent = "Linee preferite attraversate (" + L.length + ")"; d.append(su); d.addEventListener("toggle", ()=>{ if (d.open) mpTendine.add(ch); else mpTendine.delete(ch); });
   for (const x of L) { const r = document.createElement("div"), dot = document.createElement("i"), b = document.createElement("span"), sm = document.createElement("small"); dot.className = "mpDot"; dot.style.background = mpColLinea(x.g); b.textContent = x.rov ? x.l.a + " → " + x.l.da : x.l.da + " → " + x.l.a;
     const m = x.intera ? mpTempiMedia(x.l, x.rov) : null; sm.textContent = mpKm(x.km) + " su " + mpKm(x.tot) + (m != null ? " · media " + Math.round(m) + " min" : ""); r.append(dot, b);
     if (x.intera) { const o = icona("ora"), et = t.g === "treno" ? "Percorsa per intero: il tempo si registra" : "Percorsa per intero"; o.removeAttribute("aria-hidden"); o.setAttribute("role", "img"); o.setAttribute("aria-label", et); o.title = et; r.append(o); } /* (22/12, Cesare) orologio = linea al 100% */
+    if (scegli) { const mia = ora && ora.G.includes(x.g), o = mia ? ora : O.find(o=>o !== ora && o.G.includes(x.g)); if (o) { r.classList.add("mpLinS"); r.setAttribute("role", "button"); r.tabIndex = 0; r.setAttribute("aria-label", b.textContent + (mia ? ", linea attraversata: tocca per confermarla" : ", linea alternativa: tocca per passare da qui"));
+      if (!mia && !x.intera) { const v = icona("bivio"); v.classList.add("bivio"); r.append(v); } const fai = ()=>mpLinTocca(t, o); r.addEventListener("click", fai); r.addEventListener("keydown", e=>{ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fai(); } }); } }
     r.append(sm); d.append(r); }
   return d; }
+// (24/12, Cesare) IL TRENO PASSA DALLE LINEE PREFERITE. Se una linea preferita (o più linee in fila) va dalla partenza all'arrivo, il percorso è il suo anche se non è il più corto;
+// se ce ne sono due o più si tocca quella voluta nell'elenco "Linee preferite attraversate" (l'alternativa ha il bivio) e senza scelta il treno non parte.
+// La scelta sta nell'attività: a.lin = {id, k} (id delle linee uniti da +, percorsi uniti da |). Percorso a mano (a.via) e linea d'aria vincono. Un'attività finita senza a.lin resta col calcolo di prima.
+const MP_LINT = 500, mpLinDist = (x1, y1, x2, y2) => Math.hypot(x1 - x2, y1 - y2) * Math.cos(mpLat((y1 + y2)/2)*Math.PI/180);
+const mpLinCopre = (x, y) => { let n = 0; for (const c of y) if (x.has(c)) n++; return y.size ? n/y.size : 0; }; // quanta parte di y sta in x
+const mpLinStesso = (x, y) => mpLinCopre(x, y) >= .95 && mpLinCopre(y, x) >= .95;
+const mpLinRov = pts => { const v = []; for (let i = pts.length - 2; i >= 0; i -= 2) v.push(pts[i], pts[i+1]); return v; };
+let mpLinC = {ch:null, m:new Map()};
+function mpLinOpz(A, B){ // strade fatte di linee preferite da A a B, dalla più corta
+  if (!MP.rete || !A || !B || A === B) return []; const G = mpLineeMappa(); if (!G.length) return []; if (mpLinC.ch !== MP.linP) mpLinC = {ch:MP.linP, m:new Map()};
+  const ch = [A.x, A.y, B.x, B.y].map(Math.round).join(","); if (mpLinC.m.has(ch)) return mpLinC.m.get(ch);
+  const E = G.map(g=>({g, n:g.pts.length})), out = [], fila = (x, y, usate, soste) => { for (const {g, n} of E) { if (usate.some(u=>u.g === g)) continue;
+      for (const rov of [false, true]) { const p = g.pts, s = rov ? [p[n-2], p[n-1]] : [p[0], p[1]], f = rov ? [p[0], p[1]] : [p[n-2], p[n-1]]; if (mpLinDist(x, y, s[0], s[1]) > MP_LINT || soste.some(q=>mpLinDist(q[0], q[1], f[0], f[1]) <= MP_LINT)) continue;
+        const U = [...usate, {g, rov}]; if (mpLinDist(f[0], f[1], B.x, B.y) <= MP_LINT) out.push(U); else if (U.length < 4) fila(f[0], f[1], U, [...soste, f]); } } };
+  fila(A.x, A.y, [], [[A.x, A.y]]);
+  let V = out.map(U=>{ const pts = [], cel = new Set(); let km = 0, doppi = 0; for (const {g, rov} of U) { pts.push(...(rov ? mpLinRov(g.pts) : g.pts)); km += g.km; const c = mpCelle(g.pts, new Set()); for (const z of c) if (cel.has(z)) doppi++; else cel.add(z); }
+    return {id:U.map(u=>u.g.linee[0].id || "").join("+"), k:U.map(u=>u.g.k).join("|"), G:U.map(u=>u.g), pts, km, cel, doppi}; });
+  if (V.some(o=>o.G.length > 1)) { const c = mpPercorso(A, B), min = Math.min(c ? c.km : Infinity, ...V.map(o=>o.km)); V = V.filter(o=>o.G.length === 1 || (o.km <= 1.3*min && o.doppi <= 4)); } // più linee in fila: niente giri larghi né avanti e indietro
+  V.sort((p, q)=>p.G.length - q.G.length || p.km - q.km); const R = []; for (const o of V) if (!R.some(r=>mpLinStesso(r.cel, o.cel))) R.push(o); // stessa strada salvata due volte = una sola
+  R.sort((p, q)=>p.km - q.km); mpLinC.m.set(ch, R); return R; }
+const mpLinTreno = a => { const g = gruppo(a.tipo); return g === "treno" || g === "scorta"; };
+const mpLinScelta = (a, O) => a.lin ? O.find(o=>(a.lin.id && o.id === a.lin.id) || o.k === a.lin.k) || null : null;
+function mpLinUsa(a, A, B){ // la strada preferita che l'attività segue adesso, oppure null
+  if (!mpLinTreno(a) || (a.via || []).length || a.aria || (a.stato === "fatta" && !a.lin)) return null; const O = mpLinOpz(A, B); return mpLinScelta(a, O) || (a.stato === "fatta" ? null : O[0] || null); }
+function mpLinPerc(a, st){ const o = mpLinUsa(a, st[0], st[st.length-1]); return o ? {km:o.km, pts:o.pts} : mpTrattaPunti(st); }
+const mpLinChiave = a => (a.lin ? a.lin.k : a.stato === "fatta" ? "-" : "") + "#" + (MP.linP ? MP.linP.ch : "");
+function mpLinDaA(a, i){ const da = a.da || (i === 0 ? mpImp().base || "" : ""), rv = (n, r) => { const s = r && r.id ? mpRisolvi(n, r) : null; if (s) return s; const m = n ? mpTrova(n) : null; return m && m.s; }; return [rv(da, a.daRif), rv(a.a, a.aRif)]; }
+// giorni in cui la regola vale: da oggi in poi, e il turno di notte cominciato ieri finché ha un'attività in corso. I turni passati restano com'erano
+const mpLinVivo = k => { const g = dataDi(k), o = oggi(); if (g >= o) return true; const [y, m, d] = o.split("-").map(Number), i = new Date(y, m - 1, d - 1, 12); return g === i.getFullYear() + "-" + pad(i.getMonth() + 1) + "-" + pad(i.getDate()) && !!S && S.data === k && !S.cassa && !!S.seq && S.seq.some(a=>a.stato === "corso"); };
+const mpLinVal = o => ({id:o.id, k:o.k});
+function mpLinFissa(fine){ // la strada seguita si scrive nell'attività in corso: resta quella anche a treno finito e se poi cambiano le linee. fine = anche se la scelta tra due non è stata fatta
+  try { if (!MP.rete || !S || !S.seq || S.cassa || !mpLinVivo(S.data)) return; S.seq.forEach((a, i)=>{ if (a.stato !== "corso" || !mpLinTreno(a) || (a.via || []).length || a.aria) return; const O = mpLinOpz(...mpLinDaA(a, i)); if (!O.length || mpLinScelta(a, O)) return; if (O.length === 1 || fine) a.lin = mpLinVal(O[0]); }); } catch(e) { console.warn("linea preferita", e); } }
+const mpLinManca = i => { const a = S.seq[i]; if (!a || gruppo(a.tipo) !== "treno" || (a.via || []).length || a.aria) return false; const O = mpLinOpz(...mpLinDaA(a, i)); return O.length > 1 && !mpLinScelta(a, O); };
+let mpLinAtt = false, mpLinU = null, mpLinVai = false;
+function mpLinFerma(i, riprova){ // prima di far partire il treno i: true = non parte adesso (linea da scegliere, oppure mappa ancora da caricare: poi riprova da solo)
+  const a = S.seq[i]; if (!a || a.stato !== "prog" || gruppo(a.tipo) !== "treno" || (a.via || []).length || a.aria || !mpLineeVere().length) return false;
+  if (!MP.rete) { if (mpLinAtt) return true; mpLinAtt = true; const u = a.u; let t = 0; const poi = ok => { if (!mpLinAtt) return; mpLinAtt = false; clearTimeout(t); if (S && S.seq && S.seq.some(x=>x.u === u && x.stato === "prog")) riprova(ok); }; t = setTimeout(()=>poi(false), 8000); mpCarica().then(()=>poi(true), ()=>poi(false)); return true; }
+  try { if (!mpLinManca(i)) return false; } catch(e) { console.warn("linea preferita", e); return false; }
+  MP.turno = MP.giorno = S.data; MP.sel = null; mpLinU = a.u; mpLinVai = true; mpTendine.add(S.data + "#" + i); if (location.hash === "#mappa") renderMappa(); else { MP.vista = null; location.hash = "mappa"; } return true; }
+function mpLinTocca(t, o){ mpAttAgg(MP.giorno, t.idx, x=>{ x.lin = mpLinVal(o); delete x.via; delete x.aria; delete x.cop; }); if (mpLinU === t.a.u) mpLinU = null; mpTendine.add(MP.giorno + "#" + t.idx); renderMappa(); }
 function mpLuogo(testo, m){ const b = document.createElement("button"); b.type = "button"; b.className = "lk"; b.textContent = m ? m.s.nome : testo + " ?";
   b.title = m ? (m.certo ? "" : "Scelta automatica: tocca per correggere") : "Non trovata: tocca per sceglierla"; b.addEventListener("click", ()=>mpScegli(testo)); return b; }
 // (19/12, Cesare) ITINERARIO DISEGNATO: tocchi partenza, passaggi e arrivo; tra un tocco e l'altro si seguono i binari.
@@ -5482,7 +5534,7 @@ function mpDisSalva(){ const D = MP.dis; if (!D) return; if (D.ed) { const m = D
   if (D.linea) return mpLineaSalva(D); // (20/12) percorso di una linea preferita
   const da = P[0].nome, al = P[P.length-1].nome, via = P.slice(1, -1).map(s=>s.nome), leg = !!D.std && mpFirma(D) === D.std.firma, o0 = mpImp();
   /* (21/12, Cesare) uguale allo standard: l'attività resta collegata; cambiato: tappe e percorso nell'attività, lo standard non cambia */
-  const metti = o => { o.da = da; o.a = al; if (via.length && !leg) o.via = via; else delete o.via;
+  const metti = o => { o.da = da; o.a = al; delete o.lin; if (via.length && !leg) o.via = via; else delete o.via;
     if (leg) { o.manRif = mpKRif(D.std); delete o.aria; delete o.std; if (D.std.min && (!o.dur || +o.dur === durDef(o.tipo))) o.dur = D.std.min; }
     else { if (o.manRif) { delete o.manRif; if (D.std0) o.std = D.std0; } if (D.retta && D.g !== "auto" && D.g !== "cam") o.aria = true; else delete o.aria; }
     for (const [s, r] of [[P[0], "daRif"], [P[P.length-1], "aRif"]]) { const g = s.poi ? mpRifDi(s.nome, o0) : null; if (g) o[r] = g; else delete o[r]; } };
@@ -5553,12 +5605,12 @@ const mpChiaveTratta = a => [a.da, ...(a.via || []), a.a].map(mpNorm).join(">");
 function mpVelStorico(a){
   if (!MP.rete) { mpCarica().catch(()=>{}); return null; }
   if (frOraVera() - mpVelT > 600000) { mpVelCache.clear(); mpVelT = frOraVera(); }
-  const g = gruppo(a.tipo), ch = g + "|" + mpChiaveTratta(a); if (mpVelCache.has(ch)) return mpVelCache.get(ch);
+  const g = gruppo(a.tipo), ch = g + "|" + mpChiaveTratta(a) + "|" + mpLinChiave(a); if (mpVelCache.has(ch)) return mpVelCache.get(ch);
   let ris = null; const A = mpTrova(a.da), B = mpTrova(a.a), V = (a.via || []).map(mpTrova);
-  const p = A && B && !V.some(v=>!v) ? mpTrattaPunti([A.s, ...V.map(v=>v.s), B.s]) : null;
+  const p = A && B && !V.some(v=>!v) ? mpLinPerc(a, [A.s, ...V.map(v=>v.s), B.s]) : null;
   if (p && p.km > 1) { const viaggi = [];
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/^turno\.v2\./.test(k)) continue; let t = null; try { t = JSON.parse(localStorage.getItem(k)); } catch(e) {}
-      for (const x of (t && t.seq) || []) { if (x.u === a.u || x.stato !== "fatta" || !x.inizio || !x.fine || gruppo(x.tipo) !== g || mpChiaveTratta(x) !== mpChiaveTratta(a)) continue;
+      for (const x of (t && t.seq) || []) { if (x.u === a.u || x.stato !== "fatta" || !x.inizio || !x.fine || gruppo(x.tipo) !== g || mpChiaveTratta(x) !== mpChiaveTratta(a) || (x.lin && a.lin && x.lin.k !== a.lin.k)) continue;
         const m = (D(x.fine) - D(x.inizio))/60000 - (x.fermo || 0), v = m > 0 ? p.km / m * 60 : 0; if (v >= 5 && v <= 160) viaggi.push([D(x.inizio), m]); } }
     const ult = viaggi.sort((x, y)=>y[0] - x[0]).slice(0, 10);
     if (ult.length) { const min = ult.reduce((s, x)=>s + x[1], 0) / ult.length; ris = {v: p.km / min * 60, n: ult.length, km: p.km, min}; } }
@@ -5595,8 +5647,8 @@ function mpGpsStimaFerma(){ if (MPG.id != null) { try { GEO.clearWatch(MPG.id); 
 document.addEventListener("visibilitychange", ()=>{ if (document.hidden && MPG.id != null) { mpGpsStimaFerma(); MPG.err = "Posizione spenta a schermo spento: riaccendila quando riapri."; } });
 function mpGpsResto(c, now, vel, dur, el, ferm){
   if (MPG.id == null || MPG.u !== c.u || !MPG.fix || Date.now() - MPG.fix.t > 180000 || !MP || !MP.rete) return null;
-  const ch = mpChiaveTratta(c); let P = MPG.perc.get(ch);
-  if (P === undefined) { const A = mpTrova(c.da), B = mpTrova(c.a), V = (c.via || []).map(mpTrova); P = A && B && !V.some(v=>!v) ? mpTrattaPunti([A.s, ...V.map(v=>v.s), B.s]) : null; MPG.perc.set(ch, P); }
+  const ch = mpChiaveTratta(c) + "|" + mpLinChiave(c); let P = MPG.perc.get(ch);
+  if (P === undefined) { const A = mpTrova(c.da), B = mpTrova(c.a), V = (c.via || []).map(mpTrova); P = A && B && !V.some(v=>!v) ? mpLinPerc(c, [A.s, ...V.map(v=>v.s), B.s]) : null; MPG.perc.set(ch, P); }
   if (!P || P.pts.length < 4) return null;
   const f = MPG.fix, cl = Math.cos(f.lat*Math.PI/180); let best = null, cum = 0, tot = 0;
   for (let i = 2; i < P.pts.length; i += 2) { const ax = P.pts[i-2], ay = P.pts[i-1], dx = P.pts[i] - ax, dy = P.pts[i+1] - ay, l2 = dx*dx + dy*dy, l = Math.sqrt(l2) * cl;
@@ -6060,9 +6112,9 @@ function mpTempiAggiorna(forza){ try { if (!MP.rete || (!forza && frOraVera() - 
 // ARRIVO PREVISTO con i tempi medi delle linee (dopo 5 viaggi): partenza effettiva + medie delle linee del percorso; i pezzi fuori dalle linee con la stessa media al km
 const mpTLCache = new Map();
 function mpTempoLinee(c){ if (!MP.rete || gruppo(c.tipo) !== "treno" || !c.da || !c.a) return null;
-  const ch = mpChiaveTratta(c) + "|" + (MP.linP ? MP.linP.ch : ""); if (mpTLCache.has(ch)) return mpTLCache.get(ch); let ris = null;
+  const ch = mpChiaveTratta(c) + "|" + mpLinChiave(c); if (mpTLCache.has(ch)) return mpTLCache.get(ch); let ris = null;
   try { const A = mpTrova(c.da), B = mpTrova(c.a), V = (c.via || []).map(mpTrova);
-    const p = A && B && !V.some(v=>!v) ? mpTrattaPunti([A.s, ...V.map(v=>v.s), B.s]) : null;
+    const p = A && B && !V.some(v=>!v) ? mpLinPerc(c, [A.s, ...V.map(v=>v.s), B.s]) : null;
     if (p && p.km >= 1) { const cel = mpCelle(p.pts, new Set()); let min = 0, km = 0, manca = false;
       for (const g of mpLineeMappa()) { const v = mpIntera(g, p.pts, cel); if (!v) continue; const m = mpTempiMedia(g.linee[0], v.rov); if (m == null) { manca = true; break; } min += m; km += g.km; }
       if (!manca && km >= .5*p.km) { if (p.km > km) min += (p.km - km) * min/km; ris = {min:Math.max(1, Math.round(min)), vel:{v:p.km/min*60, n:5, km:p.km, min, linee:true}}; } } } catch(e) { ris = null; }
@@ -6534,7 +6586,7 @@ function mpSetLoco(C){ const B = bozzaMap || (bozzaMap = mpImp()); if (!Array.is
 // 2) turno.base = la base in uso (el = le sue voci), quella di prima (prec), le tue versioni sostituite (spente) e, per chi la cura, cura.
 //    Le voci restano in turno.mappa.imp come sempre: sono della base quelle con un id che sta in turno.base.el, le altre sono personali.
 function baTipi(){ return [["poi", "Punto", "punti"], ["linee", "Linea", "linee"], ["manovre", "Manovra", "manovre"], ["camminamenti", "Camminamento", "camminamenti"], ["spostamenti", "Spostamento", "spostamenti"], ["binari", "Binario aggiunto", "binari aggiunti"]]; }
-function baFirma(a){ return JSON.stringify([tipoN(a.tipo), a.da || "", a.a || "", a.via || [], a.aria ? 1 : 0, mpRifVal(a.manRif), a.daRif && a.daRif.id || "", a.aRif && a.aRif.id || ""]); }
+function baFirma(a){ return JSON.stringify([tipoN(a.tipo), a.da || "", a.a || "", a.via || [], a.aria ? 1 : 0, mpRifVal(a.manRif), a.daRif && a.daRif.id || "", a.aRif && a.aRif.id || "", ...(a.lin ? [a.lin.k] : [])]); }
 function baVale(a){ return !!(a && a.cop && a.cop.f === baFirma(a)); }
 function baHash(t){ let h = 0xdeadbeef, g = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h = Math.imul(h ^ c, 2654435761); g = Math.imul(g ^ c, 1597334677); } h = Math.imul(h ^ (h >>> 16), 2246822507) ^ Math.imul(g ^ (g >>> 13), 3266489909); g = Math.imul(g ^ (g >>> 16), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return (4294967296*(2097151 & g) + (h >>> 0)).toString(36); }
 function baTracciaScrivi(pts){ const v = []; let x = 0, y = 0; for (let i = 0; i < pts.length; i += 2) { const px = Math.round(pts[i]*10), py = Math.round(pts[i+1]*10); v.push(px - x, py - y); x = px; y = py; } const t = JSON.stringify(v), h = baHash(t), k = "turno.traccia." + h; if (localStorage.getItem(k) == null) localStorage.setItem(k, t); return h; }
