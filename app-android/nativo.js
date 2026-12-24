@@ -64,6 +64,9 @@
     } catch (e) { console.warn("copia di sicurezza non riuscita", e); }
   }
 
+  // (24/12) copia completa prima di cambiare i dati base: un file a parte, che la copia giornaliera non sovrascrive
+  window.frCopia = async () => { if (!window.frSim) await salvaFile("FerroRegistro/ferroregistro_prima_della_base.json", JSON.stringify(archivio()), "DOCUMENTS"); };
+
   // 4) avvisi a schermo spento: fine servizio massima, deadline dei treni, 6 h di lavoro continuativo
   const CANALE = "turno", PROMEMORIA = "promemoria";
   let pronte = false;

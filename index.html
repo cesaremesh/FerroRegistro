@@ -1114,6 +1114,19 @@ button.snG{display:grid;grid-template-columns:64px 1fr 60px;gap:8px;align-items:
 .snAn{position:fixed;left:16px;right:16px;bottom:calc(var(--navH) + 8px + env(safe-area-inset-bottom));max-width:628px;margin:auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:var(--r-s);padding:4px 12px}
 .snAn[hidden]{display:none}
 @media(max-width:379px){.tabs{gap:4px}.snR{padding:12px}.snSt button{width:40px}.snSt b{font-size:16px}.snI .snSt{width:150px}}
+/* (24/12, Cesare) dati base */
+.baT{margin:32px 0 8px;font:600 14px var(--f-tit);color:var(--acc);text-transform:uppercase}
+.baR{display:flex;flex-direction:column;gap:12px}.baR>*{margin:0}.baR+.baR{margin-top:24px}
+.baP{color:var(--mut);font-size:14px}.baN{font:600 40px/1 var(--f-txt);color:var(--ink)}
+.baV{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:12px;border-top:1px solid var(--line)}
+.baV:first-child{border-top:0;padding-top:0}
+.baV>div{flex:1 1 180px;min-width:0;overflow-wrap:anywhere;font-size:16px;color:var(--ink)}.baV small{display:block;color:var(--mut);font-size:14px}
+.baE{flex:0 0 72px;font:600 14px var(--f-tit);text-transform:uppercase;color:var(--mut)}.baE.n{color:var(--ok)}.baE.m{color:var(--acc)}.baE.t{color:var(--err)}
+.baA{border-left:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:6px;padding:12px;font-size:14px;color:var(--ink)}.baA.w{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.baR>button.sm{align-self:flex-start}.baR>button.go{width:100%;min-height:56px;font-size:20px}.baR>button.lk{align-self:flex-start;min-height:44px}
+.baB{display:flex;gap:8px}
+.baR input{width:100%}
+small.baC{color:var(--warn)}
 </style>
 <link rel="stylesheet" href="font/font.css">
 <meta name="apple-mobile-web-app-title" content="FerroRegistro"><meta name="application-name" content="FerroRegistro">
@@ -1503,7 +1516,7 @@ const LOCALE = { locale:true, collection: c => ({ doc: d => { const k = (c==="se
   set: v => { localStorage.setItem(k, JSON.stringify(v)); return Promise.resolve(); } }; } }) };
 const IN_ART = !!(window.claude && claude.use); // anteprima web con archivio esterno
 // una attività: {u, tipo, treno, loco, da, a, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog|corso|fatta}
-const daProg = (q) => ({u:uid(), tipo:tipoN(q.tipo), treno:q.treno||"", loco:"", da:q.da||"", a:q.a||"", ...(Array.isArray(q.via) && q.via.length ? {via:q.via.slice()} : {}), ...(q.manRif ? {manRif:q.manRif} : {}), ...(q.daRif ? {daRif:q.daRif} : {}), ...(q.aRif ? {aRif:q.aRif} : {}), p_ini:q.inizio||null, p_fine:q.fine||null, dur:q.durata||durDef(q.tipo), inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:q.nome && q.nome!==q.tipo ? q.nome : "", stato:"prog"});
+const daProg = (q) => ({u:uid(), tipo:tipoN(q.tipo), treno:q.treno||"", loco:"", da:q.da||"", a:q.a||"", ...(Array.isArray(q.via) && q.via.length ? {via:q.via.slice()} : {}), ...(q.manRif ? {manRif:q.manRif} : {}), ...(q.daRif ? {daRif:q.daRif} : {}), ...(q.aRif ? {aRif:q.aRif} : {}), ...(q.std ? {std:q.std} : {}), ...(q.cop ? {cop:q.cop} : {}), ...(q.ctl ? {ctl:q.ctl} : {}), p_ini:q.inizio||null, p_fine:q.fine||null, dur:q.durata||durDef(q.tipo), inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:q.nome && q.nome!==q.tipo ? q.nome : "", stato:"prog"});
 const vuoto = d => ({id:d, data:d, seq:[], chiuso:false});
 
 const fineProg = a => D(a.p_fine) || (D(a.p_ini) && a.dur ? new Date(D(a.p_ini).getTime() + a.dur*60000) : null);
@@ -2001,7 +2014,7 @@ function renderTurno(){
       if (n != null) { i.textContent = (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n) + "'"; i.title = n ? Math.abs(n) + (n === 1 || n === -1 ? " minuto" : " minuti") + (n > 0 ? " di ritardo" : " di anticipo") : "In orario"; ol.classList.add("scarti"); }
       r.append(i); tm.append(r); };
     riga("ef", a.inizio ? D(a.inizio) : null, "Inizio effettivo", D(a.p_ini)); riga("pr", D(a.p_ini), "Inizio programmato"); riga("pr", fineProg(a), "Fine programmata"); riga("ef" + (a.stato==="corso" ? " st" : ""), fE, a.stato==="corso" ? "Fine stimata" : "Fine effettiva", fineProg(a));
-    const nm = document.createElement("div"); nm.className="nm"; const sp = document.createElement("span"); sp.className="ico"; sp.innerHTML = iconaDi(a); const tt = document.createElement("span"); tt.className="tt"; tt.textContent = (i+1)+". "+a.tipo+(a.treno?" "+a.treno:""); const sm = document.createElement("small"); sm.textContent = [a.da && a.a && a.da!==a.a ? a.da+" → "+a.a : a.da, a.dur ? a.dur+"'" : "", a.note].filter(Boolean).join(" · "); tt.append(sm); nm.append(sp, tt);
+    const nm = document.createElement("div"); nm.className="nm"; const sp = document.createElement("span"); sp.className="ico"; sp.innerHTML = iconaDi(a); const tt = document.createElement("span"); tt.className="tt"; tt.textContent = (i+1)+". "+a.tipo+(a.treno?" "+a.treno:""); const sm = document.createElement("small"); sm.textContent = [a.da && a.a && a.da!==a.a ? a.da+" → "+a.a : a.da, a.dur ? a.dur+"'" : "", a.note].filter(Boolean).join(" · "); tt.append(sm); if (a.ctl && !a.ctl.ok && a.stato !== "fatta") { const ct = document.createElement("small"); ct.className = "baC"; ct.textContent = "Da controllare: " + a.ctl.nome + " non è più nella base"; tt.append(ct); } nm.append(sp, tt);
     const bd = document.createElement("span"); bd.className = "badge" + (a.stato==="corso"?" cor":a.stato==="fatta"?" fat":""); bd.textContent = a.stato==="corso"?"in corso":a.stato==="fatta"?"fatta":"programmata"; bd.title = bd.textContent;
     it.append(tm, nm, bd);
     li.dataset.u = a.u;
@@ -2440,7 +2453,7 @@ function renderTutto(){
 // "Annulla" torna a com'era prima di entrare, "Turno originale" rimette il programmato iniziale (fatte e in corso restano).
 let base = null, baseRif = null, sporco = false;
 function salvaB(){ if (modifica) { sporco = true; mostraBozza(); } else salva(); } // in modifica resta bozza (solo in memoria)
-function salva(auto){ // auto = nessuna modifica tua (turno preso dal programmato, impostazioni cambiate): la data dell'ultima modifica resta quella che è
+function salva(auto){ if (S.chiuso && !S.cassa) baPresto(1500); /* (24/12) servizio chiuso: la copia di nomi e percorsi */ // auto = nessuna modifica tua (turno preso dal programmato, impostazioni cambiate): la data dell'ultima modifica resta quella che è
   if (S.cassa) { caSalvaAperto(); return; } // (23/12) turno in cassaforte: si salva lì, mai nei giorni
   const now = new Date(), c = inCorso(); if (auto !== true) S.aggiornato = now.toISOString(); // (23/12, Cesare) prima di scrivere: sul telefono restava la data del salvataggio precedente
   try { salvaCampi(now, c); } finally { try { localStorage.setItem(KEY(S.data), JSON.stringify(S)); } catch(e) {} } // si scrive comunque, anche se un calcolo non riesce
@@ -2504,11 +2517,15 @@ $("bNext").addEventListener("click", ()=>{ sel++; msg(""); renderTutto(); });
 $("bSave").addEventListener("click", ()=>{
   { const a = S.seq[sel]; if ($("fI").value && $("fF").value) { const b0 = D(a.inizio) || D(a.p_ini) || (PRG && D(PRG.inizio)) || new Date(), i0 = oraSu(b0, $("fI").value), f0 = oraSu(i0, $("fF").value);
     if (f0 >= i0 && !breveOk(Object.assign({}, a, {tipo:$("fT").value, inizio:i0.toISOString()}), f0, "salva")) return; } }
+  const cop0 = baVale(S.seq[sel]) ? S.seq[sel].cop : null, ctl0 = S.seq[sel].ctl, tp0 = S.seq[sel].tipo, is0 = mpRifVal(S.seq[sel].manRif), rf0 = clona({da:S.seq[sel].da, a:S.seq[sel].a, via:S.seq[sel].via, aria:S.seq[sel].aria, daRif:S.seq[sel].daRif, aRif:S.seq[sel].aRif, manRif:S.seq[sel].manRif, std:S.seq[sel].std});
   const a = S.seq[sel], g0 = gruppo(a.tipo), fo = (voci().find(x=>x.a===a)||{}).fin; // fine prima della modifica, per l'effetto domino
   if ($("fPr").value) a.presa = $("fPr").value; else delete a.presa;
   a.tipo = $("fT").value; a.treno = $("fN").value.trim(); a.loco = $("fL").value.trim(); const luoPrima = luogoDopo(a); { const d0 = a.da, a0 = a.a; a.da = $("fDa").value.trim(); a.a = $("fA").value.trim(); if ((a.da !== d0 || a.a !== a0) && a.via) delete a.via;
     try { for (const [n, r] of [["da", "daRif"], ["a", "aRif"]]) { const p = (mpImp().poi || []).find(p=>p.nome === a[n]); if (p) a[r] = {id:p.id, lat:p.lat, lon:p.lon}; else delete a[r]; } } catch(e) {} } /* (20/12, Cesare) Da/A su un tuo punto: l'attività lo segue se lo rinomini o lo sposti */
   { const v = $("rIs") && !$("rIs").hidden ? $("fIs").value : "", k = mpTipoK(a.tipo), l = k && mpKTrova(k, v); if (l && a.da === l.da && a.a === l.a) { if (mpRifVal(a.manRif) !== v) { delete a.via; delete a.aria; } a.manRif = mpKRif(l); delete a.std; } else delete a.manRif; } /* (21/12, Cesare) instradamento, camminamento o spostamento scelto */
+  { const v = $("rIs") && !$("rIs").hidden ? $("fIs").value : "", tolto = is0 && !v && ![...$("fIs").options].some(o=>o.value === is0); // (24/12, Cesare) turno svolto, luoghi non toccati: nomi e percorso restano quelli della sua copia
+    if (cop0 && a.tipo === tp0 && a.da === (rf0.da || "") && a.a === (rf0.a || "") && (v === is0 || tolto)) for (const c in rf0) { if (rf0[c] == null) { if (c !== "da" && c !== "a") delete a[c]; } else a[c] = rf0[c]; }
+    if (ctl0) { if (baVale(a)) a.ctl = {...ctl0, ok:1}; else delete a.ctl; } }
   propagaLuogo(sel, luoPrima); /* (22/12, Cesare) l'attività dopo parte da dove finisce questa */
   a.note = $("fNo").value.trim(); /* (21/12) la nota si salva di nuovo: un commento l'aveva inghiottita nella v1.0.220 */
   a.dur = +$("fD").value || 0;
@@ -2606,7 +2623,7 @@ function apriSet(pag){
   F.append(bA, bS); disegnaSet(); apriDlg($("dSet"));
 }
 let bozzaNot = null; // (19/12) notifiche nuove
-const setSu = p => p === "root" ? null : p === "norm" || p === "retr" || p === "notif" || p === "mappa" || p === "loc" || p === "loco" || p === "man" || p === "cam" || p === "spo" || p === "esp" || p === "impm" || p === "sim" || p === "wa" ? "root" : p.startsWith("n:") ? "norm" : "retr";
+const setSu = p => p === "root" ? null : p === "norm" || p === "retr" || p === "notif" || p === "mappa" || p === "loc" || p === "loco" || p === "man" || p === "cam" || p === "spo" || p === "esp" || p === "impm" || p === "sim" || p === "wa" || p === "base" ? "root" : p.startsWith("n:") ? "norm" : "retr";
 function vaiSet(p){ setPag = p; setErr = ""; setInfo = ""; disegnaSet(); $("dSet").scrollTop = 0; }
 $("bSetB").addEventListener("click", ()=>{ const u = setSu(setPag); if (u) vaiSet(u); });
 function setMenu(C, voci){ const m = document.createElement("div"); m.className = "sMenu";
@@ -2614,9 +2631,9 @@ function setMenu(C, voci){ const m = document.createElement("div"); m.className 
     const sm = document.createElement("small"); sm.textContent = sub; sp.append(sm); b.append(sp); b.addEventListener("click", ()=>vaiSet(k)); m.append(b); });
   C.append(m); return m; }
 function disegnaSet(){
-  const C = $("dSetC"), p = setPag; C.innerHTML = ""; $("bSetB").hidden = p === "root"; $("dSetF").hidden = p === "esp" || p === "impm" || p === "sim";
+  const C = $("dSetC"), p = setPag; C.innerHTML = ""; $("bSetB").hidden = p === "root"; $("dSetF").hidden = p === "base" || p === "esp" || p === "impm" || p === "sim";
   let tit = "Impostazioni", path = "";
-  if (p === "norm") tit = "Normativa"; else if (p === "retr") tit = "Retributiva"; else if (p === "notif") tit = "Notifiche"; else if (p === "wa") tit = "Messaggi WhatsApp"; else if (p === "mappa") tit = "Linee"; else if (p === "loc") tit = "Località"; else if (p === "loco") tit = "Locomotive"; else if (p === "man") tit = "Manovre"; else if (p === "cam") tit = "Camminamenti"; else if (p === "spo") tit = "Spostamenti"; else if (p === "esp") tit = "Esporta"; else if (p === "sim") tit = "Simulazione"; else if (p === "impm") tit = "Importa punti e percorsi";
+  if (p === "norm") tit = "Normativa"; else if (p === "retr") tit = "Retributiva"; else if (p === "notif") tit = "Notifiche"; else if (p === "wa") tit = "Messaggi WhatsApp"; else if (p === "mappa") tit = "Linee"; else if (p === "loc") tit = "Località"; else if (p === "loco") tit = "Locomotive"; else if (p === "man") tit = "Manovre"; else if (p === "cam") tit = "Camminamenti"; else if (p === "spo") tit = "Spostamenti"; else if (p === "base") tit = "Dati base"; else if (p === "esp") tit = "Esporta"; else if (p === "sim") tit = "Simulazione"; else if (p === "impm") tit = "Importa punti e percorsi";
   else if (p.startsWith("n:")) { tit = (SET_NORM.find(x=>x[0]===p.slice(2))||[0,""])[1]; path = "Normativa"; }
   else if (p.startsWith("r:")) { tit = (SET_IND[+p.slice(2)]||[""])[0]; path = "Retributiva"; }
   $("dSetT").textContent = tit;
@@ -2633,6 +2650,7 @@ function disegnaSet(){
   else if (p === "wa") setWa(C);
   else if (p === "mappa" || p === "loc") setMappa(C);
   else if (p === "loco") mpSetLoco(C);
+  else if (p === "base") setBase(C);
   else if (p === "esp") mpSetEsp(C);
   else if (p === "sim") setSim(C);
   else if (p === "impm") mpSetImpm(C);
@@ -2665,7 +2683,7 @@ function setRoot(C){
   const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa accordo"; bi.addEventListener("click", ()=>scegliFile());
   if (crOk()) { const bc = document.createElement("button"); bc.type = "button"; bc.className = "sm"; bc.textContent = "Crea"; bc.addEventListener("click", ()=>{ $("dSet").close(); location.hash = "crea"; }); ea.append(bc, bi, be); } else ea.append(be, bi); box.append(ea); C.append(box);
   // (14/12 sera, Cesare) Normativa e Retributiva sotto la scelta degli accordi
-  setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["wa", "Messaggi WhatsApp", "Partenza e arrivo dei treni: contatti e avviso automatico"], ["loc", "Località", "Base operativa, raggio d'azione, località preferite e sigle"], ["mappa", "Linee", "Linee preferite: percorso, prestazioni, tempi di percorrenza"], ["loco", "Locomotive", "Tipi di locomotiva per le prestazioni delle linee"], ["man", "Manovre", "Instradamenti di manovra negli scali, tra segnali bassi e punti"], ["cam", "Camminamenti", "Percorsi a piedi tra due punti, in linea retta"], ["spo", "Spostamenti", "Auto, traghetto o autozug tra due punti, con la durata in minuti"], ["sim", "Simulazione", "Prova un turno con l'orologio e il GPS finti, senza toccare i tuoi dati"]]);
+  setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["wa", "Messaggi WhatsApp", "Partenza e arrivo dei treni: contatti e avviso automatico"], ["base", "Dati base", "Stessi punti e percorsi per tutta l'impresa: versione, aggiornamenti, proposte"], ["loc", "Località", "Base operativa, raggio d'azione, località preferite e sigle"], ["mappa", "Linee", "Linee preferite: percorso, prestazioni, tempi di percorrenza"], ["loco", "Locomotive", "Tipi di locomotiva per le prestazioni delle linee"], ["man", "Manovre", "Instradamenti di manovra negli scali, tra segnali bassi e punti"], ["cam", "Camminamenti", "Percorsi a piedi tra due punti, in linea retta"], ["spo", "Spostamenti", "Auto, traghetto o autozug tra due punti, con la durata in minuti"], ["sim", "Simulazione", "Prova un turno con l'orologio e il GPS finti, senza toccare i tuoi dati"]]);
   { const bx = document.createElement("div"); bx.className = "sI"; const h = document.createElement("h3"); h.textContent = "Esporta e importa"; const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli cosa mettere nel file: turni, impostazioni, la mappa intera o solo i punti e i percorsi di una località, da passare a un collega o a un altro telefono. Importando non si cancella niente: si aggiunge o si aggiorna.";
     const az = document.createElement("div"); az.className = "btns"; const be = document.createElement("button"); be.type = "button"; be.className = "sm"; be.textContent = "Scegli cosa esportare"; be.addEventListener("click", ()=>vaiSet("esp"));
     const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa punti e percorsi"; bi.addEventListener("click", ()=>scegliFile()); az.append(be, bi); bx.append(h, n, az); C.append(bx); } // (20/12, Cesare)
@@ -2965,7 +2983,7 @@ function suggerisci(vista){ const t = $("tip"); let on = false; try { on = local
   $("tipT").textContent = x[2]; t.dataset.id = x[0]; t.hidden = false; if (t.parentNode !== sez || sez.firstElementChild !== t) sez.prepend(t); }
 $("tipX").addEventListener("click", ()=>{ const t = $("tip"), v = visti(); v.add(t.dataset.id); try { localStorage.setItem("turno.suggerimenti", [...v].join(",")); } catch(e) {} t.hidden = true;
   const vista = location.hash === "#mese" ? "M" : location.hash === "#anno" ? "Y" : location.hash === "#turno" || !location.hash ? "T" : ""; if (vista) suggerisci(vista); });
-if (!IN_ART && vuotaApp() && !/^#(mercato|mk=)/.test(location.hash)) setTimeout(()=>{ // (19/12) chi apre un link FerroMercato vede subito la richiesta
+if (!IN_ART && vuotaApp() && !sessionStorage.getItem("fr.base") && !/^#(mercato|mk=)/.test(location.hash)) setTimeout(()=>{ // (19/12) chi apre un link FerroMercato vede subito la richiesta
    if (location.hash && location.hash !== "#turno") location.hash = ""; apriBenv(); }, 400);
 $("bSetX").addEventListener("click", ()=>$("dSet").close());
 
@@ -3375,6 +3393,7 @@ function datiPer(d, da, dk, programmato){
   s.id = dk; s.data = dk; if (p) { p.data = dk; delete p.turno; }
   if (programmato) { s.seq = (s.seq||[]).map(a=>Object.assign({}, a, {u:uid(), p_ini:a.p_ini || a.inizio || null, p_fine:a.p_fine || a.fine || null, inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], stato:"prog"}));
     s.chiuso = false; s.svuotato = false; ["attivita","cur","limiti","deadline","primaAssenza","assenza","aggiornato"].forEach(c=>delete s[c]); s.orig = s.seq.length ? clona(s.seq) : undefined; if (!s.orig) delete s.orig; }
+  if (programmato || dataDi(dk) >= oggi()) { baSenzaCopia(s.seq); baSenzaCopia(s.orig); baSenzaCopia(p && p.attivita); }
   return {s, p}; }
 function scriviG(k, d){ // d = {s, p}; d null = giorno (o 2° turno) vuoto
   const s = d ? (d.s || vuoto(k)) : Object.assign(vuoto(k), {svuotato:true}), p = d ? d.p : null; s.aggiornato = new Date().toISOString();
@@ -3823,7 +3842,7 @@ function anTurno(R, s, p, poi){
   R.turni++; const PR = anProg(s, p), pr = a => PR.get(a) || null, conP = A.some(pr); if (!conP) R.senza++;
   const voce = (mappa, ch, dati) => mappa.get(ch) || (mappa.set(ch, Object.assign({min:0, T:new Map()}, dati)), mappa.get(ch));
   const segna = (v, m) => { v.min += Math.max(0, m); v.T.set(R.turni, (v.T.get(R.turni) || 0) + Math.max(0, m)); }; // un turno = un caso: un solo turno storto non deve sembrare un'abitudine
-  let qui = ""; const posti = new Map(A.map(a=>{ const g = gruppo(a.tipo), da = anLuogo(a.da, a.daRif, poi) || qui, arr = anLuogo(a.a, a.aRif, poi); if (arr || da) qui = arr || da;
+  let qui = ""; const posti = new Map(A.map(a=>{ const g = gruppo(a.tipo), cl = baVale(a) && a.cop.l, da = (cl ? cl[0] : anLuogo(a.da, a.daRif, poi)) || qui, arr = cl ? cl[1] : anLuogo(a.a, a.aRif, poi); if (arr || da) qui = arr || da;
     return [a, siMuove(a.tipo) && !(da && mpNorm(da) === mpNorm(arr)) ? {g, tratta:true, nome:da && arr ? da + " → " + arr : "Tratta non scritta", ch:da && arr ? mpNorm(da) + ">" + mpNorm(arr) : "?"} : {g, nome:da || "Località non scritta", ch:da ? mpNorm(da) : "?"}]; }));
   const fascia = (t, m) => { const h = Math.floor(t.getHours()/4)*4; segna(voce(R.ore, h, {h, nome:pad(h) + "-" + pad(h + 4)}), m); };
   const attesa = (nome, q, tot, rit) => { const v = voce(R.att, nome + "|" + q.ch, {nome, dove:q.nome, tot:0, g:"attesa"}); v.tot += tot; R.attTot += tot; segna(v, rit); if (rit > 0) R.natoAtt += rit; };
@@ -4508,6 +4527,7 @@ function importaFile(f){ if (simBlocca()) return; const nome = "\"" + (f.name ||
     try { j = JSON.parse(t.replace(/^\uFEFF/, "")); } catch(e) { throw errImp(nome + " non è un file JSON, oppure è arrivato incompleto: scaricalo di nuovo."); }
     if (!j || typeof j !== "object") throw errImp(nome + " non contiene turni né dati di FerroRegistro.");
     const dest = db || LOCALE, ops = []; let nt = 0, ns = 0, saltati = 0;
+    if (j.app === "ferroregistro-base" || j.app === "ferroregistro-proposta") { msg(""); baApri(j); return; } // (24/12, Cesare) base dell'impresa
     if (j.app === "ferroregistro-mappa") { msg(""); mpImpChiedi(j); return; } // (21/12, Cesare) prima si vede cosa entra
     if (j && j.app === "ferroregistro-accordo" && j.valori) { // (13/12 sera) accordo di un collega: sostituisce importi e regole, non la retribuzione
       const v = {}; Object.entries(j.valori).forEach(([k, x])=>{ if (!PERSONALI.includes(k)) v[k] = x; });
@@ -4540,8 +4560,10 @@ function importaFile(f){ if (simBlocca()) return; const nome = "\"" + (f.name ||
     if (ii) { if (!INDS.aggiornato || (ii.aggiornato && ii.aggiornato > INDS.aggiornato)) { INDS = ii; try { localStorage.setItem(INDS_KEY, JSON.stringify(INDS)); } catch(e) {} ni = 1; } else saltati++; }
     if (Array.isArray(j.rfr)) j.rfr.forEach(x=>{ if (Array.isArray(x) && x.length === 2 && !RFR.some(z=>z[0]===x[0] && z[1]===x[1])) { RFR = RFR.filter(z=>z[0]!==x[0] && z[1]!==x[1]); RFR.push([String(x[0]), String(x[1])]); ni = 1; } });
     rfrSalva();
+    if (j.tracce && typeof j.tracce === "object") Object.entries(j.tracce).forEach(([k, v])=>{ if (/^[a-z0-9]+$/.test(k) && Array.isArray(v) && localStorage.getItem("turno.traccia." + k) == null) localStorage.setItem("turno.traccia." + k, JSON.stringify(v)); }); // (24/12) percorsi dei turni svolti
+    const haMappa = localStorage.getItem(MP_IMPK) != null;
     let na = 0; if (j.altri && typeof j.altri === "object") { Object.entries(j.altri).forEach(([k, v])=>{ // (20/12) mappa, FerroMercato, appunti...: solo se qui mancano
-      if (!fdNostra(k) || k === FD_SK || typeof v !== "string" || /^turno\.(v2|prog)\./.test(k) || [IMP_KEY, INDS_KEY, RFR_KEY].includes(k) || localStorage.getItem(k) != null) return;
+      if (!fdNostra(k) || k === FD_SK || typeof v !== "string" || /^turno\.(v2|prog)\./.test(k) || (k === "turno.base" && haMappa) || [IMP_KEY, INDS_KEY, RFR_KEY].includes(k) || localStorage.getItem(k) != null) return;
       try { localStorage.setItem(k, v); na++; } catch(e) {} }); if (na) try { fdMigra(0); } catch(e) {} }
     const jm = j.mappa && j.mappa.app === "ferroregistro-mappa" ? j.mappa : null; /* (21/12, Cesare) file con la mappa dentro (pagina Esporta) */
     if (!nt && !ns && !ni && !na && !saltati) { if (jm) { msg(""); mpImpChiedi(jm); return; } throw errImp(nome + " non contiene turni né dati di FerroRegistro."); }
@@ -4557,9 +4579,9 @@ window.frImporta = (nome, testo) => { if ($("dSet").open) $("dSet").close(); ret
 // (13/12, Cesare) ESPORTA: il tasto chiede cosa esportare. Del turno del giorno scelto: PDF, Excel o JSON; oppure tutti i dati (come prima).
 // PDF ed Excel si generano qui sul telefono, senza librerie esterne e senza rete.
 const simBlocca = () => { if (!frSim) return false; setTimeout(()=>msg("Sei in simulazione: per esportare, importare o condividere esci prima dalla simulazione."), 0); return true; };
-function condividi(nome, blob, tipo){ if (simBlocca()) return;
+function condividi(nome, blob, tipo, testo){ if (simBlocca()) return; // testo = messaggio che accompagna il file
   const file = new File([blob], nome, {type:tipo});
-  if (navigator.canShare && navigator.canShare({files:[file]})) { navigator.share({files:[file], title:nome}).catch(()=>{}); return; }
+  if (navigator.canShare && navigator.canShare({files:[file]})) { navigator.share({files:[file], title:nome, ...(testo ? {text:testo} : {})}).catch(()=>{}); return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
 }
 const dataIt = d => { const [y, m, g] = dataDi(d).split("-").map(Number); return GIORNI[new Date(y, m-1, g).getDay()] + " " + pad(g) + "/" + pad(m) + "/" + y + (nTurno(d) === 2 ? " (2° turno)" : ""); };
@@ -4737,7 +4759,7 @@ function esporta(f){
   if (!S || !S.seq.length) { msg("Nessuna attività nel turno del " + dataIt(S.data) + ": niente da esportare."); return; }
   const base = "turno_" + S.data.replace("~", "_");
   try {
-    if (f === "json") { const out = {app:"dashboard-attivita", versione:1, esportato:new Date().toISOString(), servizi:{[S.cassa ? dataDi(S.data) : S.data]: S.cassa ? caPulito(S, dataDi(S.data)) : JSON.parse(JSON.stringify(S))}, turni: PRG ? {[S.cassa ? dataDi(S.data) : S.data]:PRG} : {}};
+    if (f === "json") { const out = {app:"dashboard-attivita", versione:1, esportato:new Date().toISOString(), servizi:{[S.cassa ? dataDi(S.data) : S.data]: S.cassa ? caPulito(S, dataDi(S.data)) : JSON.parse(JSON.stringify(S))}, turni: PRG ? {[S.cassa ? dataDi(S.data) : S.data]:PRG} : {}}; { const tr = baTracceDi([S, PRG]); if (Object.keys(tr).length) out.tracce = tr; }
       condividi(base + ".json", new Blob([JSON.stringify(out, null, 1)], {type:"application/json"}), "application/json"); }
     else if (f === "pdf") condividi(base + ".pdf", new Blob([pdfTurno()], {type:"application/pdf"}), "application/pdf");
     else if (f === "xlsx") { const t = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; condividi(base + ".xlsx", new Blob([xlsxTurno()], {type:t}), t); }
@@ -4771,6 +4793,7 @@ const mpJ = u => fetch(u).then(r=>{ if (!r.ok) throw new Error(u); return r.json
 function mpIndice(){ if (!MP.indice) MP.indice = mpJ("mappa/indice.json").then(I=>{ MP.tutte = I.stazioni.map(s=>({nome:s[0], t:s[3], alias:s[4] ? s[4].split("|") : [], k:mpNorm(s[0]), ka:(s[4] ? s[4].split("|") : []).map(mpNorm), q:[s[1], s[2]]})); mpPoiTutte(); return I; }).catch(e=>{ MP.indice = null; throw e; }); return MP.indice; }
 function mpCarica(){
   if (MP.carico) return MP.carico;
+  baPresto(2500); // (24/12) mappa in arrivo: anche le copie dei turni svolti
   MP.carico = Promise.all([mpIndice(), mpJ("mappa/contorni.json").catch(()=>null)]).then(([I, C])=>{
     const imp = mpImp(), q = I.q, cella = Math.round(I.passo/q), b = imp.base ? I.stazioni.find(s=>s[0] === imp.base) || mpPoiQ(imp.base, I.q) : null, rag = b && imp.raggio > 0 ? imp.raggio*1000 : 0;
     const kx = 111320*q*Math.cos((b ? b[2] : 45)*q*Math.PI/180), ky = 110950*q, dist = (x, y) => Math.hypot((x - b[1])*kx, (y - b[2])*ky);
@@ -4957,6 +4980,7 @@ function mpTrattaPunti(st){ // percorso lungo i binari che tocca le stazioni nel
 function mpTratte(k){
   const out = [];
   mpSeqDi(k).forEach((a, idx)=>{ const mk = a.tipo === "Manovra" ? "man" : a.tipo === "Camminamento" ? "cam" : null, g = mk || gruppo(a.tipo); if (!MP_GR[g] && !mk) return; // (20/12, Cesare) manovre e camminamenti solo se le località sono sulla mappa
+    if (baUsa(a, k)) { out.push(baTratta(a, idx, g)); return; } // (24/12, Cesare) turno svolto: la sua copia, non i dati di adesso
     const da = a.da || (idx === 0 ? mpImp().base || "" : ""); // (20/12, Cesare) la prima attività del turno parte dalla base operativa
     const sk = mpTipoK(a.tipo); if (sk && a.manRif && a.manRif.id) { const gk = mpKMappa(sk).find(x=>x.l.id === a.manRif.id); if (gk) { const inv = sk === "spostamenti" && a.manRif.inv, kl = inv ? mpInv(gk.l) : gk.l, sa = mpRisolvi(kl.da, kl.daRif), sb = mpRisolvi(kl.a, kl.aRif); let pts = gk.pts; if (inv) { pts = []; for (let i = gk.pts.length - 2; i >= 0; i -= 2) pts.push(gk.pts[i], gk.pts[i+1]); }
       if (sa && sb) { out.push({a, idx, g, da:kl.da, al:kl.a, A:{s:sa, certo:true}, B:{s:sb, certo:true}, V:[], km:gk.km, pts, retta:gk.aria, col:kl.col || MP_KIND[sk].col, ist:mpNomeK(kl)}); return; } } } /* (21/12, Cesare) instradamento scelto: il suo percorso */
@@ -5371,6 +5395,7 @@ function mpLuogo(testo, m){ const b = document.createElement("button"); b.type =
 // Fatto → Da, A e i passaggi (a.via, nomi esatti della mappa) vanno nell'attività, sul turno salvato o sul programmato.
 function mpDisInizia(t){ $("mpDbP").hidden = true; const a = t.a, kind = mpTipoK(a.tipo), sd = mpStdAtt(a), r0 = t.g === "auto" || t.g === "cam"; /* (21/12, Cesare) navigatore: cambia solo l'attività di questo turno */
   let punti = t.A && t.B && !t.vuota ? [t.A.s, ...(t.V || []).filter(Boolean).map(v=>v.s), t.B.s] : [], retta = r0 || !!a.aria, std = null;
+  punti = punti.map(baViva);
   if (sd) { const P = mpStdPunti(sd.l); if (P) { punti = P; retta = r0 || kind !== "manovre" || !!sd.l.aria; std = {kind:sd.kind, ...mpKRif(sd.l), nome:mpNomeK(sd.l), min:sd.l.min}; } }
   MP.dis = {k:MP.giorno, idx:t.idx, g:t.g, kind, att:true, retta, std, std0:sd ? mpNomeK(sd.l) : null, nome:"Ridisegna · " + a.tipo + (a.treno ? " " + a.treno : ""), punti, agg:[], perc:null, st:[], rs:[]};
   MP.sel = null; MP.selL = null; MP.selB = null; MP.poiNuovo = null; mpInfo(); mpOpzioni(); $("mpDb").hidden = false; if (punti.length >= 2) mpDisCalcola(); if (std) std.firma = mpFirma(MP.dis); mpDisTesto();
@@ -5414,7 +5439,7 @@ function mpScegli(testo){ mpLuogoSel = testo; $("mpDT").textContent = "“" + te
 function mpLista(){ const L = $("mpDL"); L.textContent = ""; const c = mpCandidati($("mpDQ").value, 12);
   if (!c.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Nessuna stazione con questo nome: prova a scriverlo diverso."; L.append(p); }
   for (const s of c) { const b = document.createElement("button"); b.type = "button"; const sm = document.createElement("small"); sm.textContent = MP_TIPO[s.t]; b.append(s.nome, sm);
-    b.addEventListener("click", ()=>{ mpLuoghi[mpNorm(mpLuogoSel)] = s.nome; mpSalvaLuoghi(); MP.perc.clear(); $("dMp").close(); renderMappa(); MP.vista = null; requestAnimationFrame(()=>{ const bx = mpBoxTratte(MP.tratte); if (bx) mpCentra(bx, 0.05); }); }); L.append(b); }
+    b.addEventListener("click", ()=>{ mpLuoghi[mpNorm(mpLuogoSel)] = s.nome; mpSalvaLuoghi(); baRifai(mpLuogoSel); baPresto(1500); MP.perc.clear(); $("dMp").close(); renderMappa(); MP.vista = null; requestAnimationFrame(()=>{ const bx = mpBoxTratte(MP.tratte); if (bx) mpCentra(bx, 0.05); }); }); L.append(b); }
   const k = mpNorm(mpLuogoSel); $("mpDX").hidden = mpLuoghi[k] == null; }
 function mpCerca(){ const q = $("mpQ").value, L = $("mpQL"); L.textContent = ""; if (!q.trim() || !MP.rete) { L.hidden = true; return; } L.hidden = false;
   for (const s of mpCandidati(q, 6)) { const b = document.createElement("button"); b.type = "button"; const sm = document.createElement("small"); sm.textContent = MP_TIPO[s.t]; b.append(s.nome, sm);
@@ -5696,7 +5721,7 @@ function mpSetLinee(C, B){
     const ab = document.createElement("div"); ab.className = "mpLinB"; const ag = document.createElement("button"); ag.type = "button"; ag.className = "sm"; ag.textContent = "Aggiungi " + pn.toLowerCase();
     ag.addEventListener("click", ()=>{ (l[campo] || (l[campo] = [])).push({loco:["Tutte"], t:2500}); disegnaSet(); }); ab.append(ag); box.append(ab);
     const TT = (rov ? l.tempiR : l.tempi) || [], tp = document.createElement("p"); tp.className = "hint"; const tm = mpTempiMedia(l, rov);
-    tp.textContent = TT.length ? "Ultimi tempi: " + TT.map(e=>e.d.slice(8, 10) + "/" + e.d.slice(5, 7) + " " + e.min + " min" + (e.fuori ? " (fuori media)" : "")).join(" · ") + (tm != null ? " · media " + Math.round(tm) + " min" : " · la media conta da 5 viaggi") : "Tempi di percorrenza: ancora nessun viaggio sulla linea intera.";
+    tp.textContent = TT.length ? "Ultimi tempi: " + TT.map(e=>e.d.slice(8, 10) + "/" + e.d.slice(5, 7) + " " + e.min + " min" + (e.fuori ? " (fuori media)" : "")).join(" · ") + (tm != null ? " · media " + Math.round(tm) + " min" : " · la media conta da 5 viaggi") : "Tempi di percorrenza: ancora nessun viaggio sulla linea intera" + (tm != null ? ". Media della base: " + Math.round(tm) + " min." : ".");
     box.append(tp); }
     { const trp = document.createElement("p"); trp.className = "hint"; trp.textContent = pn + ": " + (l.tr ? "tratto " + l.tr.da + " – " + l.tr.a : "tutta la linea") + ". Il tratto si segna in Disegna il percorso."; box.append(trp); }
     const cr = document.createElement("div"); cr.className = "mpLinCol"; const ce = document.createElement("span"); ce.className = "u"; ce.textContent = "Colore"; cr.append(ce);
@@ -5863,7 +5888,7 @@ function mpTempiValuta(T){ const E = (T || []).filter(t=>t && t.d && t.min > 0).
   if (B.length + F.length >= 5) while (B.length > 1) { const m = mpMediaDi(B), x = B.reduce((p, q)=>Math.abs(q.min - m) > Math.abs(p.min - m) ? q : p); if (Math.abs(x.min - m) <= MP_SCARTO*m) break; x.fuori = true; F.push(x); B = B.filter(t=>t !== x); }
   return [...B, ...F.sort((p, q)=>q.d.localeCompare(p.d)).slice(0, 5)].sort((p, q)=>q.d.localeCompare(p.d)); }
 function mpTempiAgg(T, e){ const B = (T || []).filter(t=>!t.fuori); if ((T || []).length >= 5 && B.length) { const m = mpMediaDi(B); if (Math.abs(e.min - m) > MP_SCARTO*m) e.fuori = true; } return mpTempiValuta([...(T || []), e]); } /* il viaggio nuovo si confronta con la media di prima */
-function mpTempiMedia(l, rov){ const T = (rov ? l.tempiR : l.tempi) || [], B = T.filter(t=>!t.fuori); return T.length >= 5 && B.length ? mpMediaDi(B) : null; }
+function mpTempiMedia(l, rov){ const T = (rov ? l.tempiR : l.tempi) || [], B = T.filter(t=>!t.fuori); return T.length >= 5 && B.length ? mpMediaDi(B) : (rov ? l.medR : l.med) || null; } // med, medR = tempo medio arrivato con la base, finché non hai i tuoi 5 viaggi
 function mpVicinoPts(pts, x, y){ let bi = -1, bd = Infinity; for (let i = 0; i < pts.length; i += 2) { const d = Math.hypot(pts[i] - x, pts[i+1] - y); if (d < bd) { bd = d; bi = i/2; } } return {i:bi, d:bd * Math.cos(mpLat(y)*Math.PI/180)}; }
 // la linea è percorsa per intero (da un estremo all'altro, tutte le celle da 500 m tranne piccole differenze di disegno): {rov} = verso a → da
 function mpIntera(g, pts, cel){ const cs = [...mpCelle(g.pts, new Set())]; if (!cs.length) return null; let s = 0; for (const c of cs) if (cel.has(c)) s++; if (s < .95*cs.length) return null;
@@ -6035,7 +6060,7 @@ function mpCapsula(x, cx, cy, ang, n, C){ const len = (n - 1)*6 + 14, w = 14; x.
 
 /* MAPPA TURNO: spostamenti, manovre e camminamenti salvati solo se li usa il turno (stessi estremi, in un senso o nell'altro, o instradamento scelto) */
 function mpKTurno(kind){ const v = mpKMappa(kind); if (!MP.turno) return v; const cp = new Set(), ids = new Set();
-  for (const t of MP.tratte || []) { if (t.a && t.a.manRif && t.a.manRif.id) ids.add(t.a.manRif.id); if (t.A && t.B) { cp.add(t.A.s.nome + ">" + t.B.s.nome); cp.add(t.B.s.nome + ">" + t.A.s.nome); } }
+  for (const t of MP.tratte || []) { if (t.fermo) continue; if (t.a && t.a.manRif && t.a.manRif.id) ids.add(t.a.manRif.id); if (t.A && t.B) { cp.add(t.A.s.nome + ">" + t.B.s.nome); cp.add(t.B.s.nome + ">" + t.A.s.nome); } }
   return v.filter(g=>{ if (g.l.id && ids.has(g.l.id)) return true; const a = mpRisolvi(g.l.da, g.l.daRif), b = mpRisolvi(g.l.a, g.l.aRif); return !!(a && b && cp.has(a.nome + ">" + b.nome)); }); }
 
 /* INSTRADAMENTO nell'attività Manovra: l'elenco di quelli salvati per la località dell'attività */
@@ -6140,6 +6165,7 @@ function mpEspFai(){ const E = MP_ESP, {d, ks} = mpEspConta(E);
   if (!E.turni && !E.imp && d) { condividi("ferroregistro_mappa" + (E.loc ? "_" + mpNorm(E.loc).replace(/\W+/g, "_") : "") + ".json", new Blob([JSON.stringify(d, null, 1)], {type:"application/json"}), "application/json"); msg("Mappa esportata. Si carica con Importa file (ingranaggio)."); return; }
   const out = {app:"dashboard-attivita", formato:"ferroregistro", versione:1, schema:FD_SCHEMA, esportato:new Date().toISOString(), servizi:{}, turni:{}};
   if (E.turni) for (const k of ks) { for (const [p, dest] of [["turno.v2.", out.servizi], ["turno.prog.", out.turni]]) { const v = localStorage.getItem(p + k); if (v != null) try { dest[k] = JSON.parse(v); } catch(e) {} } }
+  { const tr = baTracceDi([...Object.values(out.servizi), ...Object.values(out.turni)]); if (Object.keys(tr).length) out.tracce = tr; }
   if (E.imp) { out.impostazioni = IMP; out.indennita = INDS; out.rfr = RFR; }
   if (d) out.mappa = d;
   condividi("ferroregistro_" + oggi() + ".json", new Blob([JSON.stringify(out)], {type:"application/json"}), "application/json"); msg("File esportato: si carica con Importa file (ingranaggio)."); }
@@ -6445,6 +6471,186 @@ function mpSetLoco(C){ const B = bozzaMap || (bozzaMap = mpImp()); if (!Array.is
   const metti = () => { const v = ai.value.trim(); if (!v) return; if (mpLocoTutte(B).some(y=>y.toLowerCase() === v.toLowerCase())) { setErr = v + " c'è già."; disegnaSet(); return; } setErr = ""; B.loco.push(v); disegnaSet(); setTimeout(()=>{ const i = $("sMp_loco"); if (i) i.focus(); }, 0); };
   ab.addEventListener("click", metti); ai.addEventListener("keydown", e=>{ if (e.key === "Enter") { e.preventDefault(); metti(); } });
   ar.append(ai, ab); box.append(ar); C.append(box); }
+// ===== (24/12, Cesare) DATI BASE DELL'IMPRESA: stessi punti e percorsi per tutti, con un file di versione numerata; formato in DATI.md =====
+// 1) TURNI SVOLTI: ogni attività conserva la sua copia (a.cop) di nomi, coordinate, percorso, km e località. Mappa turno, km, Analisi e tempi leggono la copia:
+//    rinominare, spostare, ridisegnare o eliminare qualcosa dopo non li cambia. Vale finché l'attività stessa non viene modificata (cop.f = firma dei suoi campi).
+//    I punti del percorso stanno una volta sola in turno.traccia.<codice> (decimetri, il primo punto e poi le differenze).
+// 2) turno.base = la base in uso (el = le sue voci), quella di prima (prec), le tue versioni sostituite (spente) e, per chi la cura, cura.
+//    Le voci restano in turno.mappa.imp come sempre: sono della base quelle con un id che sta in turno.base.el, le altre sono personali.
+function baTipi(){ return [["poi", "Punto", "punti"], ["linee", "Linea", "linee"], ["manovre", "Manovra", "manovre"], ["camminamenti", "Camminamento", "camminamenti"], ["spostamenti", "Spostamento", "spostamenti"], ["binari", "Binario aggiunto", "binari aggiunti"]]; }
+function baFirma(a){ return JSON.stringify([tipoN(a.tipo), a.da || "", a.a || "", a.via || [], a.aria ? 1 : 0, mpRifVal(a.manRif), a.daRif && a.daRif.id || "", a.aRif && a.aRif.id || ""]); }
+function baVale(a){ return !!(a && a.cop && a.cop.f === baFirma(a)); }
+function baHash(t){ let h = 0xdeadbeef, g = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h = Math.imul(h ^ c, 2654435761); g = Math.imul(g ^ c, 1597334677); } h = Math.imul(h ^ (h >>> 16), 2246822507) ^ Math.imul(g ^ (g >>> 13), 3266489909); g = Math.imul(g ^ (g >>> 16), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return (4294967296*(2097151 & g) + (h >>> 0)).toString(36); }
+function baTracciaScrivi(pts){ const v = []; let x = 0, y = 0; for (let i = 0; i < pts.length; i += 2) { const px = Math.round(pts[i]*10), py = Math.round(pts[i+1]*10); v.push(px - x, py - y); x = px; y = py; } const t = JSON.stringify(v), h = baHash(t), k = "turno.traccia." + h; if (localStorage.getItem(k) == null) localStorage.setItem(k, t); return h; }
+function baTraccia(h){ const M = MP.baT || (MP.baT = new Map()); if (M.has(h)) return M.get(h); const v = fdLeggi("turno.traccia." + h); let r = null; if (Array.isArray(v) && v.length >= 2 && v.every(n=>typeof n === "number")) { r = []; let x = 0, y = 0; for (let i = 0; i < v.length; i += 2) { x += v[i]; y += v[i+1]; r.push(x/10, y/10); } } M.set(h, r); return r; }
+// località di una copia: quella viva se è rimasta uguale, altrimenti una di sola lettura com'era allora
+function baStaz(c){ if (!c) return null; const [nome, x, y, t, pid] = c, R = MP.rete; if (R) { const s = R.S.find(s=>s.nome === nome && Math.hypot(s.x - x, s.y - y) < 2); if (s) return s; }
+  const M = MP.baS || (MP.baS = new Map()), k = [nome, x, y, t].join("|"); if (!M.has(k)) M.set(k, {i:"cop" + M.size, nome, x, y, t, alias:[], k:mpNorm(nome), ka:[], poi:!!pid, pid:pid || undefined, cop:true}); return M.get(k); }
+function baViva(s){ if (!s || !s.cop || !MP.rete) return s; const v = (s.pid && MP.rete.S.find(x=>x.pid === s.pid)) || MP.rete.S.find(x=>x.nome === s.nome); if (v) return v; let b = null, bd = 300; for (const x of MP.rete.S) { const d = Math.hypot(x.x - s.x, x.y - s.y); if (d < bd) { bd = d; b = x; } } return b || s; } // per ridisegnare un turno svolto servono i punti di adesso
+function baTratta(a, idx, g){ const c = a.cop.t, m = v => v ? {s:baStaz(v), certo:v[5] !== 0} : null; let pts = c.p ? baTraccia(c.p) : null; const A = m(c.A), B = m(c.B); if (!pts && c.retta) pts = [A.s.x, A.s.y, B.s.x, B.s.y];
+  return {a, idx, g, da:c.da, al:c.al, A, B, V:(c.V || []).map(m), km:c.km, pts, retta:!!c.retta, fermo:true, ...(c.col ? {col:c.col} : {}), ...(c.ist ? {ist:c.ist} : {}), ...(c.no ? {noRete:true} : {})}; }
+// la copia si usa per i giorni passati e per oggi; in un turno futuro solo se una sua voce è stata tolta dalla base (a.ctl)
+function baUsa(a, k){ return !!(baVale(a) && a.cop.t && (dataDi(k) <= oggi() || a.ctl)); }
+function baCopia(a, t, poi){ const n = {f:baFirma(a), l:[anLuogo(a.da, a.daRif, poi), anLuogo(a.a, a.aRif, poi)]};
+  if (t && t.A && t.B && (t.pts || t.noRete)) { const st = m => m && m.s ? [m.s.nome, Math.round(m.s.x*10)/10, Math.round(m.s.y*10)/10, m.s.t, m.s.pid || 0, m.certo ? 1 : 0] : null;
+    n.t = {da:t.da, al:t.al, A:st(t.A), B:st(t.B), km:t.km == null ? null : Math.round(t.km*1000)/1000}; if (t.V && t.V.some(Boolean)) n.t.V = t.V.map(st); if (t.pts) n.t.p = baTracciaScrivi(t.pts); if (t.retta) n.t.retta = 1; if (t.col) n.t.col = t.col; if (t.ist) n.t.ist = t.ist; if (t.noRete) n.t.no = 1; }
+  else if (MP_GR[gruppo(a.tipo)] || mpTipoK(a.tipo)) n.manca = 1; // non trovata sulla mappa: si riprova la prossima volta che la mappa è caricata
+  return n; }
+function baGiorni(){ const v = new Set(); for (let i = 0; i < localStorage.length; i++) { const m = /^turno\.(?:v2|prog)\.(\d{4}-\d\d-\d\d(?:~2)?)$/.exec(localStorage.key(i) || ""); if (m) v.add(m[1]); } return [...v].sort(); }
+function baIniziato(s){ return !!(s && s.seq && s.seq.some(a=>a.stato !== "prog")); }
+function baVecchio(k, tutti){ const g = dataDi(k), o = oggi(); if (g < o) return true; if (g > o) return false; const s = giornoDati(k).s; return tutti ? baIniziato(s) : !!(s && s.seq && s.seq.length && (s.chiuso || s.seq.every(a=>a.stato === "fatta"))); }
+function baAperto(k){ return !!(S && S.data === k && !S.cassa); }
+// attività di un giorno che non hanno ancora la copia: {d, L, f} = dato da salvare, attività, "s" o "p"
+function baDaCopiare(k, riprova){ let {s, p} = giornoDati(k); if (baAperto(k) && localStorage.getItem(KEY(k)) == null) s = null; /* giorno aperto ma solo programmato: non si crea un effettivo */ if (s && (s.assenza || s.svuotato)) return null; const f = s && s.seq && s.seq.length ? "s" : "p", d = f === "s" ? s : p, L = d && (f === "s" ? d.seq : d.attivita) || [], A = f === "s" ? L : L.map(daProg);
+  return A.some(a=>!baVale(a) || (riprova && a.cop.manca)) ? {d, L, A, f} : null; }
+function baCopiaGiorno(k){ const F = baDaCopiare(k, true); if (!F) return 0; if (F.f === "s" && baAperto(k) && modifica) return 0; // bozza aperta: dopo il Salva
+  const T = new Map(mpTratte(k).map(t=>[t.idx, t])), poi = mpImp().poi || []; let n = 0;
+  F.A.forEach((a, i)=>{ if (baVale(a) && !a.cop.manca) return; const c = baCopia(a, T.get(i), poi); if (baVale(a) && c.manca) return; F.L[i].cop = c; if (F.f === "p" && baAperto(k) && S.seq[i] && baFirma(S.seq[i]) === c.f) S.seq[i].cop = c; n++; });
+  if (n) localStorage.setItem((F.f === "s" ? KEY : KEYP)(k), JSON.stringify(F.d)); // solo un'aggiunta: aggiornato non cambia, il turno è lo stesso
+  return n; }
+// dà la copia a tutti i turni svolti che non ce l'hanno (la prima volta tutti quelli già sul telefono); tutti = anche il turno in corso, prima di cambiare la base
+function baCongela(tutti){ return baCongelaFa(tutti); }
+async function baCongelaFa(tutti){ if (window.frSim || IN_ART) return 0; const ks = baGiorni().filter(k=>baVecchio(k, tutti)); if (!MP.rete && !ks.some(k=>baDaCopiare(k))) return 0; await mpCarica(); let n = 0, i = 0;
+  for (const k of ks) { n += baCopiaGiorno(k); if (++i % 8 === 0) await new Promise(r=>setTimeout(r)); } return n; }
+var baOra = 0, baTimer = 0;
+function baPresto(ms){ clearTimeout(baTimer); baTimer = setTimeout(()=>{ baCongela().catch(e=>console.warn("copia dei turni svolti", e)); }, ms); }
+// la stazione scelta a mano per un nome scritto nei turni vale per tutti i giorni: le copie con quel nome si rifanno
+function baRifai(testo){ const n = mpNorm(testo); for (const k of baGiorni()) { const F = giornoDati(k), t = (d, L, key) => { let c = false; for (const a of L || []) if (a.cop && a.cop.t && ((!a.daRif && mpNorm(a.da) === n) || (!a.aRif && mpNorm(a.a) === n) || (a.via || []).some(v=>mpNorm(v) === n))) { delete a.cop; c = true; } if (c) try { localStorage.setItem(key, JSON.stringify(d)); } catch(e) {} }; if (F.s) t(F.s, F.s.seq, KEY(k)); if (F.p) t(F.p, F.p.attivita, KEYP(k)); } }
+function baSenzaCopia(L){ (L || []).forEach(a=>{ if (a) { delete a.cop; delete a.ctl; } }); } // turno copiato o spostato su un giorno da fare: segue la base
+function baTracceDi(giorni){ const o = {}; for (const d of giorni) for (const a of d && (d.seq || d.attivita) || []) { const h = a.cop && a.cop.t && a.cop.t.p, v = h && !o[h] ? fdLeggi("turno.traccia." + h) : null; if (v) o[h] = v; } return o; }
+
+// --- la base ---
+function baLeggi(){ const b = fdLeggi("turno.base"); return b && typeof b === "object" && !Array.isArray(b) && b.el ? b : null; }
+function baVuoto(){ return {poi:[], linee:[], manovre:[], camminamenti:[], spostamenti:[], binari:[], sigle:{}}; }
+function baNome(k, x){ return k === "poi" ? x.nome : k === "linee" ? mpNomeLinea(x) : k === "binari" ? "Binario aggiunto" : mpNomeK(x); }
+// due voci sono uguali se dicono la stessa cosa: non contano dati personali, valori calcolati e il nome di un punto già riconosciuto dal codice
+function baConfronta(k, x, y, remap, rin){ const via = new Set(["id", "x", "y", "ult", "tempi", "tempiR", "med", "medR", "unita", "daRif", "aRif"]);
+  const f = (o, mio) => { const r = {}; for (const c of Object.keys(o).sort()) { if (via.has(c) || c[0] === "_") continue; let v = o[c]; if (v == null || v === "" || v === false || (Array.isArray(v) && !v.length)) continue;
+      if ((c === "da" || c === "a") && k !== "poi") { const q = o[c + "Rif"]; v = q && q.id ? "#" + (mio && remap && remap[q.id] || q.id) : mio && rin && rin[v] || v; }
+      else if (c === "via") v = v.map(n=>mio && rin && rin[n] || n); else if (c === "vn") v = mio && rin && rin[v] || v; else if (c === "lat" || c === "lon") v = Math.round(v*1e5); else if (c === "tr") v = [mio && rin && rin[v.da] || v.da, mio && rin && rin[v.a] || v.a]; r[c] = v; } return r; };
+  const a = f(x, true), b = f(y, false), out = []; for (const c of new Set([...Object.keys(a), ...Object.keys(b)])) { if (["loc", "locDa", "locA", "naz", "col", "mezzo"].includes(c) && (a[c] == null || b[c] == null)) continue; if (JSON.stringify(a[c]) !== JSON.stringify(b[c])) out.push(c); } return out; }
+// stessa cosa creata due volte su telefoni diversi (codici diversi)
+function baStesso(k, x, y, remap, rin){ if (k === "poi") { const d = Math.hypot(x.x - y.x, x.y - y.y); return (mpNorm(x.nome) === mpNorm(y.nome) && d < 700) || (x.t === y.t && d < 15); }
+  if (k === "binari") return JSON.stringify(x.pts) === JSON.stringify(y.pts); const n = v => rin[v] || v, q = {da:n(x.da), a:n(x.a), via:(x.via || []).map(n)};
+  if (k === "linee") return mpChiaveGruppo(q) === mpChiaveGruppo(y); return q.da === y.da && q.a === y.a && ((x.nome || "") === (y.nome || "") || JSON.stringify(q.via) === JSON.stringify(y.via || [])); }
+// voci della mappa pronte per il file: senza ultima percorrenza né viaggi; delle linee esce solo il tempo medio
+function baPulita(k, x, o){ const c = clona(x); for (const v of ["ult", "tempi", "tempiR", "unita", "med", "medR"]) delete c[v]; for (const v of Object.keys(c)) if (v[0] === "_") delete c[v];
+  if (k === "linee") for (const [n, r] of [["med", false], ["medR", true]]) { const m = mpTempiMedia(x, r); if (m != null) c[n] = Math.round(m); }
+  if (k === "poi") { if (!c.loc) { const l = mpPoiLoc(c); if (l) c.loc = l; } if (c.lat == null) Object.assign(c, mpGeo(c.x, c.y)); }
+  for (const r of ["daRif", "aRif"]) if (c[r] && c[r].id) { const p = (o.poi || []).find(p=>p.id === c[r].id); if (p) c[r] = {id:p.id, lat:p.lat, lon:p.lon}; } return c; }
+function baUsati(el){ const n = new Set(), ids = new Set(); for (const k of ["linee", "manovre", "camminamenti", "spostamenti"]) for (const l of el[k] || []) { for (const v of [l.da, l.a, ...(l.via || []), ...(l.tr ? [l.tr.da, l.tr.a] : [])]) n.add(v); for (const r of [l.daRif, l.aRif]) if (r && r.id) ids.add(r.id); } return p => n.has(p.nome) || ids.has(p.id); }
+function baEl(o, fuori){ const el = baVuoto(), f = new Set(fuori || []); for (const [k] of baTipi().slice(1)) el[k] = (k === "linee" ? mpLineeVere(o) : o[k] || []).filter(x=>x && x.id && !f.has(x.id)).map(x=>baPulita(k, x, o));
+  const u = baUsati(el); el.poi = (o.poi || []).filter(p=>p && p.id && (!f.has(p.id) || u(p))).map(p=>baPulita("poi", p, o)); el.sigle = clona(o.sigle || {}); return el; }
+function baDiff(A, B){ const out = [], min = v => v ? v + " min" : "senza durata"; for (const [k, t] of baTipi()) { const M = new Map((A[k] || []).map(x=>[x.id, x]));
+    for (const y of B[k] || []) { const x = M.get(y.id); M.delete(y.id); if (!x) { out.push({s:"n", k, id:y.id, t, x:baNome(k, y) + (y.min ? ", " + min(y.min) : "")}); continue; } const d = baConfronta(k, x, y); if (!d.length) continue;
+      const na = baNome(k, x), nb = baNome(k, y), r = []; if (d.includes("lat") || d.includes("lon")) r.push("spostato di " + Math.max(1, Math.round(Math.hypot(x.x - y.x, x.y - y.y)*Math.cos(mpLat(y.y)*Math.PI/180))) + " m"); if (d.some(c=>["da", "a", "via", "aria", "pts"].includes(c))) r.push("percorso nuovo"); if (d.includes("min")) r.push("da " + min(x.min) + " a " + min(y.min)); if (d.some(c=>/^prest|^tr$/.test(c))) r.push("prestazioni nuove"); if (!r.length && na === nb) r.push("dettagli aggiornati");
+      out.push({s:"m", k, id:y.id, t, x:(na !== nb ? na + " diventa " + nb : nb) + (r.length ? ": " + r.join(", ") : "")}); }
+    for (const x of M.values()) out.push({s:"t", k, id:x.id, t, x:baNome(k, x)}); }
+  const a = A.sigle || {}, b = B.sigle || {}; for (const n of new Set([...Object.keys(a), ...Object.keys(b)])) if (a[n] !== b[n]) out.push({s:!a[n] ? "n" : !b[n] ? "t" : "m", k:"sigle", id:n, t:"Sigla", x:n + (a[n] && b[n] ? ": da " + a[n] + " a " + b[n] : ": " + (b[n] || a[n]))}); return out; }
+// che cosa diventano le voci del telefono con la base el; non scrive niente
+function baPiano(el, o0, B){ const o = clona(o0), vec = B ? B.el : baVuoto(), remap = {}, rin = {}, tolti = new Map(), spente = [], c = {uguali:0, diverse:0, mie:0, nuove:0, tolte:0}, quando = new Date().toISOString(), mieId = {};
+  for (const [k] of baTipi()) { const N = el[k] || [], L = o[k] || [], usati = new Set(), out = [], V = new Map((vec[k] || []).map(x=>[x.id, x])), mieIds = new Set(L.map(x=>x && x.id));
+    for (const x of L) { if (!x || (k === "linee" && x.unita)) { out.push(x); continue; } let n = N.find(y=>y.id === x.id); if (!n && !V.has(x.id)) n = N.find(y=>!usati.has(y.id) && !mieIds.has(y.id) && baStesso(k, x, y, remap, rin));
+      const v = V.get(x.id);
+      if (n && !usati.has(n.id)) { usati.add(n.id); if (x.id && x.id !== n.id) remap[x.id] = n.id; if (k === "poi" && x.nome !== n.nome) rin[x.nome] = n.nome;
+        if (!baConfronta(k, x, n, remap, rin).length) c.uguali++; else { c.diverse++; if (!v || baConfronta(k, x, v).length) spente.push({k, el:clona(x), quando}); }
+        const y = clona(n); if (k === "linee") { const rov = !x.id || x.id !== n.id ? mpChiaveLinea({da:rin[x.da] || x.da, a:rin[x.a] || x.a, via:(x.via || []).map(z=>rin[z] || z)}) !== mpChiaveLinea(n) : x.da !== n.da && x.da === n.a; if (x.ult) y.ult = x.ult; const [p, q] = rov ? [x.tempiR, x.tempi] : [x.tempi, x.tempiR]; if (p) y.tempi = p; if (q) y.tempiR = q; } out.push(y); }
+      else if (v && !(k === "poi" && x.nome === o0.base)) { tolti.set(x.id, x); c.tolte++; if (baConfronta(k, x, v).length) spente.push({k, el:clona(x), quando}); } // la tua base operativa non sparisce mai
+      else { c.mie++; out.push(x); } }
+    for (const y of N) if (!usati.has(y.id)) { out.push(clona(y)); c.nuove++; } o[k] = out; }
+  const nId = new Set((el.poi || []).map(p=>p.id)), nNo = new Set((el.poi || []).map(p=>p.nome)); for (const p of o.poi) if (p && !nId.has(p.id) && nNo.has(p.nome)) { const v = p.nome; let n = v + " (mio)", i = 2; while (o.poi.some(q=>q.nome === n)) n = v + " (mio " + i++ + ")"; p.nome = n; mieId[p.id] = n; } // due punti diversi con lo stesso nome: il tuo si riconosce
+  const P = new Map(o.poi.filter(Boolean).map(p=>[p.id, p])), nome = n => rin[n] || n;
+  const punto = (l, d) => { const r = l[d + "Rif"]; if (r && r.id) { const p = P.get(remap[r.id] || r.id); if (p) { l[d] = p.nome; l[d + "Rif"] = {id:p.id, lat:p.lat, lon:p.lon}; } } else if (l[d]) l[d] = nome(l[d]); };
+  for (const k of ["linee", "manovre", "camminamenti", "spostamenti"]) { const N = new Set((el[k] || []).map(x=>x.id)); for (const l of o[k]) { if (!l || N.has(l.id)) continue; punto(l, "da"); punto(l, "a"); if (l.via) l.via = l.via.map(nome); if (l.vn) l.vn = nome(l.vn); if (l.tr) { punto(l.tr, "da"); punto(l.tr, "a"); } } }
+  o.base = nome(o.base || ""); o.pref = [...new Set((o.pref || []).map(nome))]; for (const l of el.linee || []) for (const n of [l.da, l.a]) if (!o.pref.includes(n)) o.pref.push(n);
+  o.sigle = clona(o.sigle || {}); for (const n in vec.sigle || {}) if (!(el.sigle || {})[n] && o.sigle[n] === vec.sigle[n]) delete o.sigle[n]; Object.assign(o.sigle, el.sigle || {});
+  return {o, o0, remap, rin, tolti, spente, c, P, punto, nome}; }
+// un'attività da fare con la base nuova: seguono nomi e percorsi, mai gli orari. Voce tolta: resta il percorso di prima e "Da controllare" (a.ctl)
+function baAttivita(a, G, t){ const c = clona(a), giaC = c.ctl; if (giaC && baVale(c)) { return c; } delete c.cop; delete c.ctl; const k = mpTipoK(c.tipo), man = []; let ctl = null;
+  if (k && c.manRif && c.manRif.id) { const v0 = (G.o0[k] || []).find(l=>l && l.id === c.manRif.id), id = G.remap[c.manRif.id] || c.manRif.id, l = (G.o[k] || []).find(l=>l && l.id === id);
+    if (l) { const w = c.manRif.inv ? mpInv(l) : l; c.manRif = {...c.manRif, id}; for (const d of ["da", "a"]) { c[d] = w[d]; const r = w[d + "Rif"]; if (r && r.id) c[d + "Rif"] = clona(r); else delete c[d + "Rif"]; } delete c.std; return c; }
+    if (v0) { ctl = baNome(k, v0); delete c.manRif; c.std = ctl; const w = a.manRif.inv ? mpInv(v0) : v0; if ((w.via || []).length) c.via = w.via.slice(); if (k === "manovre" && v0.aria) c.aria = true; } }
+  for (const d of ["da", "a"]) { const r = c[d + "Rif"]; if (r && r.id && !G.P.get(G.remap[r.id] || r.id) && G.tolti.has(r.id)) { ctl = ctl || G.tolti.get(r.id).nome; continue; } G.punto(c, d); }
+  if (c.via) { const T = new Set([...G.tolti.values()].filter(x=>x.nome).map(x=>x.nome)), q = c.via.find(v=>T.has(v) && ![...G.P.values()].some(p=>p.nome === v)); if (q && !ctl) ctl = q; c.via = c.via.map(G.nome); }
+  if (ctl) { c.ctl = {nome:ctl}; if (t) c.cop = baCopia(c, t, G.o0.poi || []); } return c; }
+// applica la base: prima la copia ai turni svolti e in corso, poi le voci, poi i turni da fare. O tutto o niente.
+function baApplica(el, inf){ return baApplicaFa(el, inf); }
+async function baApplicaFa(el, inf){ if (window.frSim) throw new Error("simulazione"); if (S && !S.cassa && !modifica && S.seq.length) salva(true); await baCongela(true); if (window.frCopia) try { await Promise.race([window.frCopia(), new Promise(r=>setTimeout(r, 15000))]); } catch(e) {} // copia completa in Documenti (app Android)
+  const B = baLeggi(), o0 = mpImp(), G = baPiano(el, o0, B), W = new Map(), da = [];
+  for (const k of baGiorni()) { if (baVecchio(k, true)) continue; const T = new Map(mpTratte(k).map(t=>[t.idx, t])), s = fdLeggi(KEY(k)), p = fdLeggi(KEYP(k)); let n = 0;
+    if (s && s.seq && s.seq.length) { const v = JSON.stringify(s); s.seq = s.seq.map((a, i)=>baAttivita(a, G, T.get(i))); if (Array.isArray(s.orig)) s.orig = s.orig.map(a=>baAttivita(a, G)); n = s.seq.filter(a=>a.ctl).length; const w = JSON.stringify(s); if (w !== v) W.set(KEY(k), w); }
+    if (p && p.attivita) { const v = JSON.stringify(p), solo = !(s && s.seq && s.seq.length); p.attivita = p.attivita.map((a, i)=>baAttivita(a, G, solo ? T.get(i) : null)); if (solo && !(s && (s.assenza || s.svuotato))) n = p.attivita.filter(a=>a.ctl).length; const w = JSON.stringify(p); if (w !== v) W.set(KEYP(k), w); }
+    if (n) da.push(k); }
+  { const C = fdLeggi("turno.cassaforte"); if (C && Array.isArray(C.posti)) { const v = JSON.stringify(C); for (const x of C.posti) if (x && !x.eliminato && !baIniziato(x.s)) { if (x.s && x.s.seq) x.s.seq = x.s.seq.map(a=>baAttivita(a, G)); if (x.s && Array.isArray(x.s.orig)) x.s.orig = x.s.orig.map(a=>baAttivita(a, G)); if (x.p && x.p.attivita) x.p.attivita = x.p.attivita.map(a=>baAttivita(a, G)); } const w = JSON.stringify(C); if (w !== v) W.set("turno.cassaforte", w); } }
+  const c = G.o; W.set(MP_IMPK, JSON.stringify(Object.assign({}, c, {base:c.base || "", raggio:+c.raggio || 0})));
+  const nb = Object.assign({}, B || {}, {versione:1, id:inf.id, nome:inf.nome, v:inf.v, data:inf.data, el:clona(el), spente:[...G.spente, ...(B && B.spente || [])].slice(0, 60)}); if (inf.prec !== undefined) nb.prec = inf.prec; if (B && B.cura && B.id !== inf.id) delete nb.cura; W.set("turno.base", JSON.stringify(nb));
+  const prima = new Map([...W.keys()].map(k=>[k, localStorage.getItem(k)])), vecchie = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("turno.prima.base.")) vecchie.push(k); } const vp = vecchie.map(k=>[k, localStorage.getItem(k)]);
+  try { vecchie.forEach(k=>localStorage.removeItem(k)); prima.forEach((v, k)=>{ if (v != null && k !== "turno.base") localStorage.setItem("turno.prima.base." + k.slice(6), v); }); W.forEach((v, k)=>localStorage.setItem(k, v)); }
+  catch(e) { prima.forEach((v, k)=>{ localStorage.removeItem("turno.prima.base." + k.slice(6)); if (v == null) localStorage.removeItem(k); else try { localStorage.setItem(k, v); } catch(_) {} }); vp.forEach(([k, v])=>{ try { localStorage.setItem(k, v); } catch(_) {} }); throw e; }
+  return {c:G.c, da}; }
+function baRiparti(testo){ try { sessionStorage.setItem("fr.base", testo); } catch(e) {} version++; location.reload(); } // si riparte da dati puliti: nessuna copia vecchia in memoria può riscrivere i turni
+function baDaCtl(){ return baGiorni().filter(k=>dataDi(k) >= oggi()).filter(k=>{ const {s, p} = giornoDati(k); if (s && (s.assenza || s.svuotato)) return false; return (s && s.seq && s.seq.length ? s.seq : p && p.attivita || []).some(a=>a.ctl && !a.ctl.ok && a.stato !== "fatta"); }); }
+
+// --- pagina Dati base (ingranaggio) ---
+var baPend = null, baTutto = false;
+function baApri(j){ if (!j || typeof j !== "object") return; const B = baLeggi();
+  const dice = t => { if ($("dSet").open) { vaiSet("base"); setErr = t; disegnaSet(); } else msg(t); };
+  if (j.schema > FD_SCHEMA) return dice("Questo file è di una versione più nuova di FerroRegistro: aggiorna prima l'app.");
+  if (!j.id || !(j.v > 0) && j.app === "ferroregistro-base") return dice("Il file della base è incompleto: fattelo rimandare.");
+  if (j.app === "ferroregistro-proposta") { if (!B || !B.cura || B.id !== j.base) return dice("Questa è una proposta per chi cura la base: qui non serve."); const el = baSano(j); if (!(B.cura.proposte || []).some(p=>p.id === j.id)) { B.cura.proposte = (B.cura.proposte || []).concat({id:String(j.id), da:String(j.da || "").slice(0, 60), data:String(j.data || ""), el}); if (!baSalvaB(B)) return; } baPend = null; if ($("dSet").open) vaiSet("base"); else apriSet("base"); return; }
+  if (B && B.id === j.id && B.cura) return dice("È la base che curi tu: qui è già aggiornata.");
+  if (B && B.id === j.id && j.v < B.v) return dice("Hai già la versione " + B.v + ", più nuova di quella del file (" + j.v + ").");
+  if (B && B.id === j.id && j.v === B.v) return dice("Hai già la versione " + B.v + ".");
+  baPend = {id:String(j.id), nome:String(j.nome || "").slice(0, 60), v:Math.floor(+j.v), data:String(j.data || ""), el:baSano(j)}; if ($("dSet").open) vaiSet("base"); else apriSet("base"); }
+// dal file si prendono solo voci complete, senza dati personali di chi l'ha mandato
+function baSano(j){ const el = baVuoto(); for (const [k] of baTipi()) el[k] = (Array.isArray(j[k]) ? j[k] : []).filter(x=>x && typeof x === "object" && x.id && (k === "poi" ? x.nome && isFinite(x.lat) && isFinite(x.lon) && x.lat != null && x.lon != null : k === "binari" ? Array.isArray(x.pts) && x.pts.length >= 2 : x.da && x.a)).map(x=>{ const c = clona(x); for (const v of ["ult", "tempi", "tempiR", "unita"]) delete c[v]; if (k === "poi") { c.x = Math.round(mpX(c.lon)); c.y = Math.round(mpY(c.lat)); } return c; });
+  if (j.sigle && typeof j.sigle === "object") for (const n in j.sigle) if (typeof j.sigle[n] === "string") el.sigle[n] = j.sigle[n].slice(0, 6); return el; }
+function baSalvaB(B){ try { localStorage.setItem("turno.base", JSON.stringify(B)); return true; } catch(e) { setErr = "Memoria dell'app piena: non salvato."; disegnaSet(); return false; } }
+function baData(d){ return d ? dataIt(kDi(new Date(d))).replace(/^\S+ /, "") : ""; }
+function baFile(B){ return Object.assign({app:"ferroregistro-base", schema:FD_SCHEMA, id:B.id, nome:B.nome, v:B.v, data:B.data}, B.el); }
+function baManda(B){ const n = "ferroregistro_base_v" + B.v + ".json"; condividi(n, new File([JSON.stringify(baFile(B))], n, {type:"application/json"}), "application/json", "FerroRegistro, base di " + B.nome + "\nVersione " + B.v + " del " + baData(B.data) + "\nApri il file con FerroRegistro e tocca Aggiorna."); }
+function baProponi(k, x){ const B = baLeggi(), o = mpImp(), el = baVuoto(); el[k] = [baPulita(k, x, o)]; const u = baUsati(el), inB = new Set(B.el.poi.map(p=>p.id)); if (k !== "poi") el.poi = (o.poi || []).filter(p=>u(p) && !inB.has(p.id)).map(p=>baPulita("poi", p, o));
+  const n = "ferroregistro_proposta_" + mpNorm(baNome(k, x)).replace(/\W+/g, "_").slice(0, 40) + ".json", j = Object.assign({app:"ferroregistro-proposta", schema:FD_SCHEMA, id:fdId("q"), base:B.id, da:waImp().nome || "", data:new Date().toISOString()}, el); delete j.sigle; condividi(n, new File([JSON.stringify(j)], n, {type:"application/json"}), "application/json", "Proposta per la base di " + B.nome + ": " + baNome(k, x)); }
+function baAccetta(p){ const o = mpImp(), G = baPiano(p.el, o, {el:baVuoto()}); // come un aggiornamento senza cancellazioni
+  mpSalvaImpL(G.o); mpRicarica(); mpPoiTutte(); MP.linP = null; MP.kP = null; MP.pref = new Set(G.o.pref); bozzaMap = mpImp(); }
+function setBase(C){ const B = baLeggi(), E = (t, p, ...f) => { const e = Object.assign(document.createElement(t), p || {}); e.append(...f.filter(x=>x != null)); return e; };
+  const riq = (...f) => { const b = E("div", {className:"sI baR"}, ...f); C.append(b); return b; }, tit = t => C.append(E("h3", {className:"baT", textContent:t})), nota = t => E("p", {className:"iNota", textContent:t});
+  const tasto = (t, fn, cl) => { const b = E("button", {type:"button", className:cl || "sm", textContent:t}); b.addEventListener("click", ()=>{ if (!simBlocca()) fn(b); else { setErr = "Sei in simulazione: esci prima dalla simulazione."; disegnaSet(); } }); return b; };
+  const riga = (t, s, ...b) => E("div", {className:"baV"}, E("div", {}, t, s ? E("small", {textContent:s}) : null), b.length > 1 ? E("span", {className:"baB"}, ...b) : b[0]), avviso = (t, cl) => E("div", {className:"baA " + (cl || ""), role:"status"}, t);
+  const elenco = (L, box) => { const N = {n:"Nuovo", m:"Cambiato", t:"Tolto"}, max = baTutto ? L.length : 12; for (const d of L.slice(0, max)) box.append(E("div", {className:"baV"}, E("span", {className:"baE " + d.s, textContent:N[d.s]}), E("div", {}, d.x, E("small", {textContent:d.t})), d.b || null)); if (L.length > max) box.append(tasto("Mostra tutte le " + L.length + " voci", ()=>{ baTutto = true; disegnaSet(); }, "lk")); };
+  if (!MP.rete) { C.append(nota("Carico la mappa…")); mpCarica().then(()=>{ if (setPag === "base") disegnaSet(); }).catch(()=>{ C.append(nota("Mappa non disponibile: riprova con la rete.")); }); return; }
+  const o = mpImp(), applica = (b, el, inf, testo) => { b.disabled = true; b.textContent = "Aggiorno…"; if (modifica) { b.disabled = false; setErr = "Hai una modifica del turno aperta: salvala o annullala, poi riprova."; disegnaSet(); return; }
+    baApplica(el, inf).then(r=>baRiparti(testo(r))).catch(e=>{ console.warn("base", e); setErr = e && e.name === "QuotaExceededError" ? "Memoria dell'app piena: non è cambiato niente. Esporta una copia dei dati prima di liberare spazio." : "Aggiornamento non riuscito: non è cambiato niente (" + (e && e.message || "errore") + ")."; disegnaSet(); }); };
+  if (baPend) { const Q = baPend, altra = B && B.id !== Q.id, G = baPiano(Q.el, o, B);
+    riq(E("small", {className:"baP", textContent:"Base di " + (Q.nome || "impresa")}), E("div", {className:"baN", textContent:"Versione " + Q.v}), E("small", {className:"baP", textContent:"Preparata il " + baData(Q.data) + (B && !altra ? ". Tu hai la versione " + B.v : "")}), altra ? avviso("È una base diversa da quella che usi (" + B.nome + ", versione " + B.v + "): la sostituisce." + (B.cura ? " Non curerai più la tua." : ""), "w") : null);
+    if (B) { tit("Cosa cambia"); const L = baDiff(B.el, Q.el); elenco(L, riq(L.length ? null : nota("Le voci sono le stesse di prima."))); }
+    else { tit("I dati che hai già"); riq(...[[G.c.uguali, "uguali alla base", "Diventano comuni"], [G.c.diverse, "diverse dalla base", "Vale la base. La tua versione resta da parte"], [G.c.mie, "solo sul tuo telefono", "Restano tue finché non le togli"], [G.c.nuove, "nuove", "Arrivano con la base"]].filter(x=>x[0]).map(([n, a, b])=>riga(n + " " + a, b))); }
+    const go = tasto("Aggiorna", b=>applica(b, Q.el, {id:Q.id, nome:Q.nome, v:Q.v, data:Q.data, prec:B && !altra ? {v:B.v, data:B.data, el:B.el} : null}, r=>"Base aggiornata alla versione " + Q.v + ". I turni già svolti non sono cambiati." + (r.da.length ? " Da controllare: " + r.da.length + (r.da.length === 1 ? " turno." : " turni.") : "")), "go");
+    riq(avviso("I turni già svolti non cambiano. Un turno in corso resta com'è fino alla fine. Quelli da fare seguono nomi e percorsi nuovi, con gli stessi orari."), go, tasto("Non ora", ()=>{ baPend = null; vaiSet("base"); }, "lk")); return; }
+  if (!B) { riq(E("h3", {textContent:"Stessi dati per tutta l'impresa"}), nota("Una persona cura punti, linee, manovre, camminamenti e spostamenti e manda la versione nuova nel gruppo. Gli altri aprono il file e hanno gli stessi dati. Le voci aggiunte da te restano tue."), tasto("Apri il file della base", ()=>scegliFile(), "go"));
+    const i = E("input", {id:"baNome", maxLength:60, autocomplete:"off", placeholder:"Nome dell'impresa", value:IMP.impresa || ""}); i.setAttribute("aria-label", "Nome dell'impresa");
+    tit("Cura tu la base"); riq(nota("Solo una persona per impresa: le voci che hai adesso diventano la versione 1."), i, tasto("Inizia a curarla", ()=>{ const n = i.value.trim(); if (!n) { setErr = "Scrivi il nome dell'impresa."; disegnaSet(); return; } if (baSalvaB({versione:1, id:fdId("b"), nome:n, v:0, data:"", el:baVuoto(), prec:null, spente:[], cura:{fuori:[], proposte:[]}})) { baTutto = false; vaiSet("base"); } })); return; }
+  // --- versione in uso ---
+  { const ks = baDaCtl(), b = riq(E("small", {className:"baP", textContent:"Base di " + B.nome}), E("div", {className:"baN", textContent:B.v ? "Versione " + B.v : "Da preparare"}), B.v ? E("small", {className:"baP", textContent:"Preparata il " + baData(B.data) + (B.cura ? ". La curi tu" : "")}) : null);
+    for (const k of ks) b.append(E("div", {className:"baA w"}, "Da controllare: turno di " + giornoIt(k) + ". ", tasto("Apri il turno", ()=>{ $("dSet").close(); carica(k); location.hash = "turno"; }, "lk")));
+    if (!B.cura) { const az = E("div", {className:"btns"}, tasto("Apri un aggiornamento", ()=>scegliFile())); if (B.prec) az.append(tasto("Torna alla versione " + B.prec.v, b=>{ if (!doppio(b, "Tocca ancora: versione " + B.prec.v)) return; applica(b, B.prec.el, {id:B.id, nome:B.nome, v:B.prec.v, data:B.prec.data, prec:null}, ()=>"Sei tornato alla versione " + B.prec.v + ". I turni già svolti non sono cambiati."); })); b.append(az); } }
+  if (B.cura) { const Z = B.cura, P = Z.proposte || [], el = baEl(o, Z.fuori), L = baDiff(B.el, el), us = baUsati(el);
+    if (P.length) { tit("Proposte ricevute"); const b = riq(); for (const p of P) { const v = baDiff(baVuoto(), p.el), via = () => { B.cura.proposte = P.filter(x=>x !== p); return baSalvaB(B); }; b.append(riga(v.map(x=>x.x).join(", "), p.da ? "Da " + p.da : "Senza nome", tasto("Accetta", ()=>{ if (!via()) return; baAccetta(p); disegnaSet(); }), tasto("Rifiuta", ()=>{ if (via()) disegnaSet(); }))); } }
+    tit(B.v ? "Dalla versione " + B.v + " hai cambiato" : "Voci della versione 1"); const b = riq(); for (const d of L) if (d.s === "n" && d.k !== "sigle" && !(d.k === "poi" && us(el.poi.find(p=>p.id === d.id)))) d.b = tasto("Tieni per te", ()=>{ Z.fuori = [...new Set([...(Z.fuori || []), d.id])]; if (baSalvaB(B)) disegnaSet(); });
+    if (L.length) { elenco(L, b); b.append(tasto("Prepara la versione " + (B.v + 1), ()=>{ const N = Object.assign({}, B, {prec:B.v ? {v:B.v, data:B.data, el:B.el} : null, v:B.v + 1, data:new Date().toISOString(), el}); if (!baSalvaB(N)) return; baTutto = false; baManda(N); vaiSet("base"); setInfo = "Versione " + N.v + " pronta: mandala nel gruppo."; disegnaSet(); }, "go")); }
+    else b.append(nota(B.v ? "Niente di nuovo: tutti possono avere gli stessi dati con la versione " + B.v + "." : "Non hai ancora punti né percorsi: aggiungili nella Mappa.")); if (B.v) b.append(tasto("Manda di nuovo la versione " + B.v, ()=>baManda(B)));
+    const F = (Z.fuori || []).map(id=>{ for (const [k, t] of baTipi()) { const x = (o[k] || []).find(x=>x && x.id === id); if (x) return [k, t, x]; } return null; }).filter(Boolean); if (F.length) { tit("Tenute per te"); const q = riq(); for (const [k, t, x] of F) q.append(riga(baNome(k, x), t, tasto("Metti nella base", ()=>{ Z.fuori = Z.fuori.filter(i=>i !== x.id); if (baSalvaB(B)) disegnaSet(); }))); }
+    tit("Non entra mai nel file"); riq(nota("Turni, sonno, contatti, la tua base operativa, i tuoi viaggi con le date di ultima percorrenza e gli importi dell'accordo. Delle linee esce solo il tempo medio.")); return; }
+  // --- telefono di un collega ---
+  const mod = baDiff(B.el, Object.assign(baEl(o), {sigle:B.el.sigle})).filter(d=>d.s !== "n");
+  if (mod.length) { tit("Cambiate da te"); const b = riq(nota("Sul tuo telefono queste voci della base sono diverse da quelle degli altri. Al prossimo aggiornamento torna la base.")); for (const d of mod) if (d.s === "m") d.b = tasto("Proponi", ()=>baProponi(d.k, (o[d.k] || []).find(x=>x.id === d.id))); elenco(mod, b); b.append(tasto("Riporta alla base", x=>applica(x, B.el, {id:B.id, nome:B.nome, v:B.v, data:B.data}, ()=>"Voci riportate alla versione " + B.v + "."))); }
+  tit("Solo tue"); { const b = riq(); let n = 0; for (const [k, t] of baTipi()) { const ids = new Set((B.el[k] || []).map(x=>x.id)); for (const x of k === "linee" ? mpLineeVere(o) : o[k] || []) if (x && x.id && !ids.has(x.id)) { n++; b.append(riga(baNome(k, x), t, tasto("Proponi", ()=>baProponi(k, x)), tasto("Togli", q=>{ if (!doppio(q, "Tocca ancora")) return; const z = mpImp(); z[k] = z[k].filter(y=>!(y && y.id === x.id)); mpSalvaImpL(z); mpRicarica(); mpPoiTutte(); MP.linP = null; MP.kP = null; bozzaMap = mpImp(); disegnaSet(); }))); } }
+    if (!n) b.append(nota("Nessuna. Quello che aggiungi nella Mappa resta tuo: nessun aggiornamento lo tocca.")); }
+  if ((B.spente || []).length) { tit("Sostituite dalla base"); const b = riq(nota("Le tue versioni di prima, tenute da parte.")); B.spente.forEach((x, i)=>{ const via = () => { B.spente = B.spente.filter((_, j)=>j !== i); return baSalvaB(B); }; b.append(riga(baNome(x.k, x.el), "Da parte dal " + baData(x.quando),
+      tasto("Riprendi", ()=>{ const z = mpImp(), c = clona(x.el), nomi = new Set((z.poi || []).map(p=>p.nome)); c.id = fdId(x.k[0]); if (x.k === "poi") { let n = c.nome; if (nomi.has(n)) n += " (mio)"; let q = 2; while (nomi.has(n)) n = c.nome + " (mio " + q++ + ")"; c.nome = n; } else if (x.k !== "linee" && x.k !== "binari") c.nome = baNome(x.k, x.el) + " (mio)"; z[x.k] = (z[x.k] || []).concat(c); mpSalvaImpL(z); via(); mpRicarica(); mpPoiTutte(); MP.linP = null; MP.kP = null; bozzaMap = mpImp(); disegnaSet(); }), tasto("Togli", ()=>{ if (via()) disegnaSet(); }))); }); } }
+// all'avvio: esito di un aggiornamento appena fatto, poi le copie dei turni svolti
+setTimeout(()=>{ let t = null; try { t = sessionStorage.getItem("fr.base"); sessionStorage.removeItem("fr.base"); } catch(e) {} if (t) { apriSet("base"); setInfo = t; disegnaSet(); } baPresto(t ? 200 : 4000); }, 0);
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && Date.now() - baOra > 36e5) { baOra = Date.now(); baPresto(3000); } });
 }
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
