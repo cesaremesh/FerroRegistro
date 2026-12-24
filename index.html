@@ -172,8 +172,7 @@ button.gAv{width:100%;min-height:64px;font-size:20px;line-height:1.15;display:bl
 button.gAv small{display:block;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;opacity:.85;margin-top:2px}
 button.gAv.pronto{animation:pulsa 1.6s ease-in-out infinite}
 @keyframes pulsa{50%{box-shadow:0 0 26px rgba(62,224,138,.95),0 2px 0 #02331a}}
-button.gInd{margin-top:8px;min-height:36px;font-size:14px;padding:0 12px}
-#bOrig.ok,button.gInd.ok{background:var(--red);color:#fff;border-color:var(--red)}
+#bOrig.ok{background:var(--red);color:#fff;border-color:var(--red)}
 .guida{position:relative}
 .gInfo{align-items:center;gap:12px;padding-right:120px}
 .fuori summary{position:absolute;top:8px;right:8px;cursor:pointer;color:var(--amb,var(--yel));font-size:13px;font-weight:600;border:1px solid var(--line);padding:8px 12px;list-style:none}
@@ -1053,6 +1052,37 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
   .dock .avv1{bottom:64px}
   body.conDock{padding-right:calc(148px + env(safe-area-inset-right));padding-bottom:calc(var(--navH) + 16px + env(safe-area-inset-bottom))}
 }
+/* (24/12, Cesare) turno iniziato: Fuori programma, Indietro, Pausa e Avanti allineati su una sola riga; Indietro, Pausa e Avanti formano un blocco unico (isola) */
+.isola{flex:1;min-width:0;display:flex}
+.dock .tre .isola{background:var(--s2);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 -4px 16px rgba(0,0,0,.6)}
+.dock .tre .isola button{border:0;border-radius:0;box-shadow:none}
+.dock .tre .isola button.gLato{background:transparent}
+.dock .tre .isola button.gLato:active{background:var(--line)}
+.dock .tre .isola #bPa{border-left:1px solid var(--line)}
+.dock .tre .isola #bPa:disabled{background:var(--ink);color:var(--bg);opacity:1} /* acceso in bianco finché l'attesa o la pausa è in corso */
+.dock .tre .isola #bInd{border-radius:11px 0 0 11px}
+.dock .tre .isola button.gAv{border-radius:0 11px 11px 0}
+.dock .tre.fine .isola #bInd{border-radius:11px}
+.dock .tre .fuori{flex:0 0 76px}
+.dock .fuori summary{flex-direction:column;gap:4px}
+.dock .tre .fuori summary{font-size:13px;padding:4px;letter-spacing:.02em;flex-direction:column;gap:4px}
+.dock button.gLato{flex:0 0 60px;min-width:0;min-height:72px;padding:4px;font-size:13px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.dock button.gLato[hidden]{display:none}
+.gLato svg{display:block;width:auto;height:32px;max-width:100%;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round} /* 21:44 Cesare: come sui walkman, senza scritte; 21:46 un poco più piccoli */
+.dock .tre.fine button.gLato{flex:1}
+.dock .tre button.gAv{padding:4px 8px}
+@media (orientation:landscape) and (max-height:600px){ /* in orizzontale: i quattro tasti in una sola colonna */
+  .dock .tre .fuori,.dock .tre button.gLato,.dock .tre.fine button.gLato{flex:none;width:100%}
+  .dock .tre .fuori summary,.dock .tre button.gLato{flex-direction:row;min-height:44px;gap:8px}
+  .dock .tre .fuori summary{gap:4px}
+  .dock .fuori summary{flex-direction:row}
+  .isola{flex:none;width:100%;flex-direction:column}
+  .gLato svg{height:27px}
+  .dock .tre .isola #bPa{border-left:0;border-top:1px solid var(--line)}
+  .dock .tre .isola #bInd{border-radius:11px 11px 0 0}
+  .dock .tre .isola button.gAv{border-radius:0 0 11px 11px}
+  .dock .tre.fine .isola #bInd{border-radius:11px}
+}
 /* (24/12, Cesare) estremi della linea: casa in cima e letto in fondo, solo disegno (non sono attività) */
 [data-skin=banco] .seq:not(.mod)>li.capo{margin:0;padding:0 0 0 8px;background:none;border:0;border-radius:0;pointer-events:none}
 .seq>li.capo .linea{position:static;display:block;height:auto}
@@ -1162,7 +1192,7 @@ small.baC{color:var(--warn)}
 <canvas id="mpMini" hidden role="button" tabindex="0" aria-label="Apri la mappa turno"></canvas><div class="lim" id="lim"></div>
 <p class="msg" id="msg"></p>
 <div class="guida" id="guida" hidden aria-live="polite">
-  <details class="fuori" id="fuori"><summary>Fuori<br>programma <i class="fi su" aria-hidden="true"></i></summary>
+  <details class="fuori" id="fuori"><summary><span>Fuori<br>programma</span> <i class="fi su" aria-hidden="true"></i></summary>
     <div class="fBox"><div class="fT">Inizia ora un'attività non prevista:</div><label class="fRip" id="fRipL" hidden><input type="checkbox" id="fRip"><span id="fRipT"></span></label><div class="qk" id="qk"></div>
     <div class="qa"><select id="qT" aria-label="Altro tipo di attività"></select><button class="sm go" id="bQ">Inizia ora</button></div>
     <button class="sm fX" type="button" id="bFx">Chiudi</button></div></details>
@@ -1172,8 +1202,9 @@ small.baC{color:var(--warn)}
   <div class="gMP" id="gLim"></div>
   <div class="gMP" id="gMP"></div>
   <div class="gBar" aria-hidden="true"><div id="gFill"></div></div>
+  <button type="button" class="gLato" id="bInd" hidden><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M11.5 2v16L1.5 10zM22.5 2v16L12.5 10z"/></svg></button>
+  <button type="button" class="gLato" id="bPa" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2h4.5v16H3zM12.5 2H17v16h-4.5z"/></svg></button>
   <button class="go gAv" id="bAv"></button>
-  <button class="sm gInd" id="bInd" hidden>Indietro</button>
   <button type="button" class="sm gWa" id="bWa" hidden><i class="fi chat" aria-hidden="true"></i><span></span></button>
   <div class="avv1" id="avv1" hidden role="alert"></div>
   <div class="undo" id="undo" hidden><span id="uT"></span><span class="uB"><button class="sm" data-d="-5">−5'</button><button class="sm" data-d="-1">−1'</button><button class="sm" data-d="1">+1'</button><button class="sm" id="bUn">Annulla</button></span></div>
@@ -1183,7 +1214,7 @@ small.baC{color:var(--warn)}
 <div class="tip" id="tip" hidden role="note"><span id="tipT"></span><button type="button" class="sm" id="tipX">Ho capito</button></div>
 <div class="dock" id="dock" hidden><div class="dIn" id="dIn"></div></div>
 <script>(function(){ const d = document.getElementById("dIn"), r = document.createElement("div"); r.className = "dRow"; // (12/12, Cesare) Fuori programma accanto ad Avanti
-  r.append(document.getElementById("fuori"), document.getElementById("bAv")); d.append(document.getElementById("avv1"), document.getElementById("undo"), r); })();</script>
+  const is = document.createElement("div"); is.className = "isola"; is.append(...["bInd", "bPa", "bAv"].map(x=>document.getElementById(x))); r.append(document.getElementById("fuori"), is); d.append(document.getElementById("avv1"), document.getElementById("undo"), r); })();</script>
 
 <section id="vM" hidden>
   <div class="mNav"><button type="button" class="sm" id="mPrev" aria-label="Mese precedente"><i class="fi sx" aria-hidden="true"></i></button><h2 id="mTit"></h2><button type="button" class="sm" id="mNext" aria-label="Mese successivo"><i class="fi dx" aria-hidden="true"></i></button></div>
@@ -2164,12 +2195,13 @@ function renderGuida(){
   if (a && nx) { b.append("Avanti", icona("dx")); l2.textContent = "fine " + a.tipo + ", inizia " + nomeDi(nx); }
   else if (a) { b.append("Termina", icona("dx")); l2.textContent = nomeDi(a) + " è l'ultima attività"; }
   else if (nx) { b.append("Inizia", icona("dx")); l2.textContent = nomeDi(nx); }
-  const ind = puoIndietro(), bi = $("bInd"); bi.hidden = !ind; if (bi.dataset.ok!=="1") bi.textContent = ind ? "Indietro: riapri " + nomeDi(S.seq[ind.p]) : "";
+  const ind = puoIndietro(), bi = $("bInd"), bp = $("bPa"), dr = b.closest(".dRow"); dr.classList.toggle("tre", !!ind); dr.classList.toggle("fine", !!ind && b.hidden); bi.hidden = !ind; bp.hidden = !ind || b.hidden;
+  if (ind) { const ap = ind.c >= 0 ? S.seq[ind.c] : null; bi.setAttribute("aria-label", "Indietro: " + (ap ? (aggiunta(ap) ? "togli " : "azzera ") + nomeDi(ap) : "") + (ind.p >= 0 ? (ap ? " e riapri " : "riapri ") + nomeDi(S.seq[ind.p]) : ", turno da iniziare"));
+    bp.disabled = !!(a && (a.tipo === "Attesa" || a.tipo === "Pausa")); bp.setAttribute("aria-pressed", String(bp.disabled)); bp.setAttribute("aria-label", bp.disabled ? a.tipo + " in corso: finisce con Avanti" : "Pausa: inserisci un'attesa adesso"); }
   waTasto();
   b.append(l2); b.classList.toggle("pronto", !!(a && s && s.eta && now >= s.eta && !a.fermoDa));
 }
-// "Indietro" (Cesare 10/12): un solo passo. Riapre l'ultima attività fatta (ne cancella la fine, l'inizio resta) e riporta a programmata quella partita dopo.
-// Dopo un passo indietro il tasto sparisce fino al prossimo "Avanti": tornare più indietro sovrascriverebbe gli orari effettivi.
+// "Indietro" (Cesare 24/12): azzera l'attività in corso e riapre la precedente, un passo per tocco fino all'inizio del turno. Annulla rifà i passi uno alla volta.
 
 // ===== Vista Indennità (Cesare 10/12): solo lettura, barre orizzontali in €. Importi e regole dal foglio Indennità del registro (IPOTESI).
 // (13/12 sera, Cesare) L: importi e soglie impostabili (Impostazioni della scheda Indennità), predefiniti dal CCNL 22/05/2025 (art. 74-77, 81).
@@ -2413,24 +2445,24 @@ function continuo(now){
   if (inCorso() < 0 && !S.seq.some(a=>a.stato==="prog")) return null; // turno finito
   return da ? {da, limite: new Date(da.getTime() + 6*3600000)} : null;
 }
-function puoIndietro(){
+const aggiunta = a => !!a.fp || !a.p_ini && /^fuori programma/.test(a.note || ""); // messa durante il turno (Pausa, Fuori programma): con Indietro sparisce
+function puoIndietro(){ // null = turno non iniziato; p = attività da riaprire (-1: si torna all'inizio del turno)
   const c = inCorso(); let p = -1;
   for (let i = (c>=0 ? c : S.seq.length) - 1; i >= 0; i--) if (S.seq[i].stato==="fatta") { p = i; break; }
-  if (p<0) return null; const a = c>=0 ? S.seq[c] : null;
-  if (a && a.riaperta) return null; if (!a && S.seq[p].riaperta) return null;
-  if (a && S.seq[p].fine !== a.inizio) return null; // solo se la corrente è partita alla fine della precedente
-  return {p, c};
+  return c<0 && p<0 ? null : {p, c};
 }
 function indietro(){
-  const r = puoIndietro(); if (!r) return; const b = $("bInd");
-  if (b.dataset.ok!=="1") { b.dataset.ok="1"; b.classList.add("ok"); b.textContent = "Riaprire " + nomeDi(S.seq[r.p]) + "? Tocca ancora"; setTimeout(()=>{ if (b.dataset.ok==="1") { b.dataset.ok=""; b.classList.remove("ok"); renderGuida(); } }, 4000); return; }
-  b.dataset.ok=""; b.classList.remove("ok");
-  if (r.c>=0) Object.assign(S.seq[r.c], {inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], stato:"prog"});
-  const p = S.seq[r.p]; p.fine = null; p.stato = "corso"; p.riaperta = true; sel = r.p; S.chiuso = false;
-  annulla = null; clearTimeout(tUndo); $("undo").hidden = true;
-  msg(nomeDi(p) + " riaperta: è di nuovo in corso dalle " + hm(D(p.inizio)) + "."); salva(); renderTutto();
+  const r = puoIndietro(); if (!r) return; const snap = JSON.stringify(S.seq), chiuso = S.chiuso, x = r.c>=0 ? S.seq[r.c] : null, p = r.p>=0 ? S.seq[r.p] : null;
+  if (x && aggiunta(x)) { const d = S.seq[r.c+1], rip = p && d && d.stato==="prog" && d.note==="ripresa" && d.tipo===p.tipo && /(^| · )interrotta$/.test(p.note || "");
+    S.seq.splice(r.c, rip ? 2 : 1); if (rip) p.note = p.note.replace(/(^| · )interrotta$/, ""); } // l'attività interrotta torna intera
+  else if (x) Object.assign(x, {inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], stato:"prog"});
+  if (p) { p.fine = null; p.stato = "corso"; } sel = p ? r.p : 0; S.chiuso = false; $("avv1").hidden = true;
+  annulla = {snap, chiuso, ind:p ? nomeDi(p) + " di nuovo in corso dalle " + hm(D(p.inizio)) : "Turno riportato all'inizio", prima:annulla && annulla.ind ? annulla : null};
+  msg(""); mostraUndo(); salva(); renderTutto();
 }
 $("bInd").addEventListener("click", indietro);
+$("bPa").addEventListener("click", ()=>{ $("fRip").checked = false; fuoriProgramma("Attesa"); }); // (24/12, Cesare) Pausa = un'attesa che parte adesso
+for (const x of ["bInd", "bPa", "bAv"]) $(x).addEventListener("click", ()=>{ try { navigator.vibrate && navigator.vibrate(30); } catch(e) {} }); // (24/12, Cesare) vibrazione breve al tocco
 // fuori programma (Cesare 10/12): con un tocco chiude quella in corso adesso e fa partire una nuova attività non programmata, messa subito dopo.
 // Le attività programmate restano in coda e riprendono con "Avanti".
 const RAPIDE = ["Attesa","Pausa","Manovra","Accessorie","Camminamento","Prova freno"];
@@ -2442,7 +2474,7 @@ function fuoriProgramma(tipo){
   let k = c>=0 ? c+1 : S.seq.findIndex(x=>x.stato==="prog"); if (k<0) k = S.seq.length;
   S.seq.forEach(x=>{ delete x.riaperta; }); mpLinFissa(true);
   const vic = c>=0 ? S.seq[c] : (k>0 ? S.seq[k-1] : S.seq[k]);
-  const x = nuova(tipo, vic, "dopo"); Object.assign(x, {p_ini:null, p_fine:null, note:"fuori programma"});
+  const x = nuova(tipo, vic, "dopo"); Object.assign(x, {p_ini:null, p_fine:null, note:"fuori programma", fp:true});
   if (rip && siMuove(rip.tipo)) { x.da = ""; x.a = ""; } // interrotta a metà strada: il luogo non si conosce, si scrive a mano
   if (c>=0) { const a = S.seq[c]; if (a.fermoDa) { a.fermo += (now-D(a.fermoDa))/60000; a.fermoDa = null; } a.fine = now.toISOString(); a.stato = "fatta"; }
   x.inizio = now.toISOString(); x.stato = "corso"; S.seq.splice(k, 0, x); sel = k; S.chiuso = false;
@@ -2466,9 +2498,9 @@ function avanti(e, senza){
   S.chiuso = false; msg(""); annulla = {snap, c, n, t: now};
   mostraUndo(); salva(); renderTutto(); dopoPasso(c>=0 ? S.seq[c].u : null, n>=0 ? S.seq[n].u : null); /* (22/12, Cesare) posizione letta una volta */
 }
-function testoUndo(){ const {c, n, t} = annulla; $("uT").textContent = (c>=0 ? "Fine " + S.seq[c].tipo : "Inizio " + S.seq[n].tipo) + " alle " + hm(t) + (c>=0 && n>=0 ? " (e inizio della successiva)" : ""); }
+function testoUndo(){ const {c, n, t, ind} = annulla; $("undo").querySelectorAll("button[data-d]").forEach(b=>{ b.hidden = !!ind; }); if (ind) { $("uT").textContent = ind; return; } $("uT").textContent = (c>=0 ? "Fine " + S.seq[c].tipo : "Inizio " + S.seq[n].tipo) + " alle " + hm(t) + (c>=0 && n>=0 ? " (e inizio della successiva)" : ""); }
 function mostraUndo(){ testoUndo(); $("undo").hidden = false; clearTimeout(tUndo); tUndo = setTimeout(()=>{ $("undo").hidden = true; annulla = null; }, 45000); }
-function sposta1(d){ // corregge di d minuti l'orario del passaggio (fine della precedente e inizio della successiva insieme)
+function sposta1(d){ if (annulla && annulla.ind) return; // corregge di d minuti l'orario del passaggio (fine della precedente e inizio della successiva insieme)
   if (!annulla) return; const {c, n} = annulla, t = new Date(annulla.t.getTime() + d*60000);
   const min = c>=0 && S.seq[c].inizio ? D(S.seq[c].inizio).getTime() + 60000 : -Infinity, max = adesso().getTime();
   if (t.getTime() < min || t.getTime() > max) { msg(t.getTime() > max ? "Non si può andare oltre l'ora attuale." : "Non si può andare prima dell'inizio dell'attività."); return; }
@@ -2477,7 +2509,7 @@ function sposta1(d){ // corregge di d minuti l'orario del passaggio (fine della 
 }
 $("bAv").addEventListener("click", avanti);
 $("undo").querySelectorAll("button[data-d]").forEach(b=>b.addEventListener("click", ()=>sposta1(+b.dataset.d)));
-$("bUn").addEventListener("click", ()=>{ if (!annulla) return; S.seq = JSON.parse(annulla.snap); annulla = null; clearTimeout(tUndo); $("undo").hidden = true; msg("Annullato."); salva(); renderTutto(); });
+$("bUn").addEventListener("click", ()=>{ if (!annulla) return; const u = annulla; S.seq = JSON.parse(u.snap); if (u.ind) S.chiuso = u.chiuso; annulla = u.prima || null; clearTimeout(tUndo); $("undo").hidden = true; if (annulla) mostraUndo(); msg("Annullato."); salva(); renderTutto(); });
 
 let vistaPrima = null;
 function renderTutto(){ perOggi();
@@ -3034,7 +3066,7 @@ $("mEsX").addEventListener("click", e=>{ const b = e.currentTarget; if (!doppio(
 const SUGG = [["mese", "M", "Tieni premuto un giorno per inserire, copiare, incollare o eliminare un turno. Tienilo premuto e trascinalo per spostarlo su un altro giorno, in cassaforte o su FerroMercato."],
   ["meseRosso", "M", "Sotto il Mese trovi i giorni che non rispettano una regola del CCNL tra più giorni (riposi, RFR, notti): tocca il giorno per leggere quale. I colori sono spiegati nella Legenda."],
   ["turno", "T", "Modifica turno apre il calendario del giorno: aggiungi le attività e trascinale per cambiare gli orari. Doppio tocco su un giorno del Mese apre il suo turno."],
-  ["guida", "G", "In servizio usa il tasto grande in basso: Inizia, poi Avanti chiude l'attività in corso e fa partire la prossima. Fuori programma serve per quelle non previste."],
+  ["guida", "G", "In servizio usa il tasto grande in basso: Inizia, poi Avanti chiude l'attività in corso e fa partire la prossima. A turno iniziato trovi anche Indietro, che azzera l'attività in corso e riapre la precedente, e Pausa, che inserisce un'attesa. Fuori programma serve per le altre attività non previste."],
   ["anno", "Y", "Qui vedi ore, notti e riposi settimanali dell'anno. Tocca un mese per aprirlo; tieni premuto il tasto Anno per le indennità."]];
 const visti = () => { try { return new Set((localStorage.getItem("turno.suggerimenti")||"").split(",").filter(Boolean)); } catch(e) { return new Set(); } };
 function suggerisci(vista){ const t = $("tip"); let on = false; try { on = localStorage.getItem("turno.guida") === "1"; } catch(e) {}
