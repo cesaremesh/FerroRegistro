@@ -96,6 +96,7 @@ button[disabled]{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 .hint{margin:8px 0 0}
 .msg{font-size:14px;margin-top:8px;min-height:1.2em;color:var(--red)}
+.msg.fatto{color:var(--ink)}
 .empty{padding:16px;text-align:center;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){
   .fill{transition:none}
@@ -2457,7 +2458,7 @@ function salvaCampi(now, c){
   S.limiti = lm ? {d1:lm.d1, d6:lm.d6, fine_max:lm.fine_max.toISOString(), senza_avviso:lm.senza_avviso.toISOString(), avviso:lm.avviso.toISOString()} : null;
   S.deadline = deadline().map(d=>({treno:d.treno, tipo:d.tipo, stazione:d.stazione, entro:d.entro.toISOString(), dubbio:d.dubbio, effettivo: d.eff ? d.eff.toISOString() : null})); // per le skill
 }
-const msg = t => { $("msg").textContent = t || ""; };
+const msg = (t, fatto) => { $("msg").textContent = t || ""; $("msg").classList.toggle("fatto", !!fatto); }; // fatto = è andato tutto bene: non in rosso
 const oraSu = (base, v) => { const b = base || new Date(), [h,m] = v.split(":"), n = new Date(b); n.setHours(+h,+m,0,0); if (n - b > 12*3600000) n.setDate(n.getDate()-1); if (b - n > 12*3600000) n.setDate(n.getDate()+1); return n; };
 const adesso = () => { const d = new Date(); d.setSeconds(0,0); return d; };
 
@@ -4523,10 +4524,16 @@ function importaFile(f){ if (simBlocca()) return; const nome = "\"" + (f.name ||
     // (14/12) due turni programmati con la stessa data (o "turno": 2): il secondo va nel 2° turno del giorno (data~2)
     turni.forEach((x, i)=>{ if (x && x.data && x.attivita && !/~2$/.test(x.data) && (x.turno === 2 || turni.slice(0, i).some(z=>z && z.data === x.data && z.turno !== 2))) turni[i] = x = Object.assign({}, x, {data: id2(x.data)}); });
     turni.forEach(x=>{ if (x && x.data && x.attivita) { nt++; gg.push(x.data); ops.push(dest.collection("turni").doc(x.data).set(x)); if (dest !== LOCALE) LOCALE.collection("turni").doc(x.data).set(x); } });
-    Object.entries(j.servizi||{}).forEach(([d, v])=>{ if (!v || !v.seq) return;
+    // (24/12, Cesare) "se voglio reinserirli li deve mettere e basta": un turno importato torna anche sul giorno da cui era stato eliminato (svuotato).
+    // Restano com'erano ferie, mutua e altre assenze, i giorni ceduti con FerroMercato e quelli che il file stesso (copia di sicurezza) dà per eliminati.
+    const leggiS = d => { try { return JSON.parse(localStorage.getItem(KEY(d))||"null"); } catch(e) { return null; } }, sv = j.servizi || {}, tornati = new Set(); let fermi = 0;
+    gg.forEach(d=>{ const s = leggiS(d) || giornoDati(d).s, s1 = leggiS(dataDi(d)), v = sv[d]; if (s1 && s1.assenza) { fermi++; return; } if (!s || !s.svuotato || v && (v.svuotato || v.assenza)) return; if (s.scambio) { fermi++; return; }
+      const n = Object.assign(vuoto(d), s.note ? {note:s.note} : {}, {aggiornato:new Date().toISOString()}); tornati.add(d); localStorage.setItem(KEY(d), JSON.stringify(n)); if (!dest.locale) ops.push(dest.collection("servizi").doc(d).set(n)); });
+    Object.entries(sv).forEach(([d, v])=>{ if (!v || !v.seq || tornati.has(d) && !v.seq.length) return;
       let att = null; try { att = JSON.parse(localStorage.getItem(KEY(d))||"null"); } catch(e) {}
-      if (att && att.aggiornato && v.aggiornato && att.aggiornato > v.aggiornato) { saltati++; return; } // non sovrascrivo un giorno più recente
+      if (att && att.aggiornato && v.aggiornato && att.aggiornato > v.aggiornato && !tornati.has(d) && !(att.svuotato && !att.assenza && !att.scambio && v.seq.length)) { saltati++; return; } // non sovrascrivo un giorno più recente
       ns++; localStorage.setItem(KEY(d), JSON.stringify(v)); if (!dest.locale) ops.push(dest.collection("servizi").doc(d).set(v)); });
+    [...gg, ...Object.keys(sv)].forEach(d=>{ delete MD[d]; meseCar.delete(d.slice(0,7)); }); // la copia in memoria di un giorno appena eliminato non deve coprire quello importato
     let ni = 0; const imp = impNorm(j.impostazioni); // (12/12) impostazioni: si prende il file solo se è più recente di quelle del telefono
     if (imp) { if (!IMP.aggiornato || (imp.aggiornato && imp.aggiornato > IMP.aggiornato)) { const ts = imp.aggiornato; impSalva(imp); IMP.aggiornato = ts; try { localStorage.setItem(IMP_KEY, JSON.stringify(IMP)); } catch(e) {} ni = 1; } else saltati++; }
     const ii = indsNorm(j.indennita); // (13/12 sera) impostazioni indennità: si prende il file solo se è più recente
@@ -4538,8 +4545,10 @@ function importaFile(f){ if (simBlocca()) return; const nome = "\"" + (f.name ||
       try { localStorage.setItem(k, v); na++; } catch(e) {} }); if (na) try { fdMigra(0); } catch(e) {} }
     const jm = j.mappa && j.mappa.app === "ferroregistro-mappa" ? j.mappa : null; /* (21/12, Cesare) file con la mappa dentro (pagina Esporta) */
     if (!nt && !ns && !ni && !na && !saltati) { if (jm) { msg(""); mpImpChiedi(jm); return; } throw errImp(nome + " non contiene turni né dati di FerroRegistro."); }
-    return Promise.all(ops).then(()=>{ if (jm) mpImpChiedi(jm); const mm = mesiImp(gg); if (mm.length && !jm) { meseInd = false; meseV = mm[mm.length - 1]; if (location.hash !== "#mese") { window.addEventListener("hashchange", ()=>msg(esito), {once:true}); location.hash = "mese"; } } // il cambio scheda svuota il messaggio: si rimette
-      const esito = "Importati da " + nome + ": " + nt + " turni programmati" + (mm.length ? " (" + (mm.length > 2 ? "da " + meseIt(mm[0]) + " a " + meseIt(mm[mm.length - 1]) : mm.map(meseIt).join(" e ")) + ")" : "") + ", " + ns + " giorni effettivi" + (ni ? ", impostazioni" : "") + (na ? ", " + na + " altri dati (mappa, appunti...): l'app si riavvia" : "") + (saltati ? " (" + saltati + " lasciati com'erano perché più recenti qui)" : "") + "."; msg(esito); meseCache.mese = null; carica($("dd").value); if (na) setTimeout(()=>location.reload(), 2500); });
+    return Promise.all(ops).then(()=>{ if (jm) mpImpChiedi(jm); const mm = mesiImp(gg); if (mm.length && !jm) { meseInd = false; meseV = mm[mm.length - 1]; if (location.hash !== "#mese") { window.addEventListener("hashchange", ()=>msg(esito, true), {once:true}); location.hash = "mese"; } } // il cambio scheda svuota il messaggio: si rimette
+      const cose = []; if (nt) cose.push(nt + (nt === 1 ? " turno" : " turni") + (!mm.length ? "" : mm.length > 2 ? " da " + meseIt(mm[0]) + " a " + meseIt(mm[mm.length - 1]) : " di " + mm.map(meseIt).join(" e ")));
+      if (ns) cose.push(ns + (ns === 1 ? " giorno già svolto o modificato" : " giorni già svolti o modificati")); if (ni) cose.push("impostazioni"); if (na) cose.push(na + " altri dati (mappa, appunti...): l'app si riavvia");
+      const esito = (cose.length ? "Importati da " + nome + ": " + cose.join(", ") : "Da " + nome + " non c'era niente di nuovo da importare") + (fermi ? ". " + (fermi === 1 ? "Un giorno resta com'era" : fermi + " giorni restano com'erano") + ": assenza o scambio" : "") + (saltati ? " (" + saltati + " lasciati com'erano perché più recenti qui)" : "") + "."; msg(esito, true); meseCache.mese = null; carica($("dd").value); if (na) setTimeout(()=>location.reload(), 2500); });
   }).catch(e=>{ console.warn("importa", e); const piena = e && (e.name === "QuotaExceededError" || e.code === 22);
     msg(e && e.imp ? e.message : piena ? "Memoria dell'app piena: " + nome + " non è stato importato tutto. Esporta una copia dei dati prima di liberare spazio." : "Non riesco a importare " + nome + ": il contenuto non è quello di un file di FerroRegistro (" + (e && e.message || "errore") + ")."); });
 }
