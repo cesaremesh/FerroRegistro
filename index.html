@@ -2175,17 +2175,20 @@ const INDS_BASE = () => ({versione:1, accordo:"CCNL", retribMensile:0, divOra:16
   festivi:["01/01","06/01","Pasquetta","25/04","01/05","02/06","29/06","15/08","01/11","08/12","25/12","26/12"],
   turno:2.45, ticket:10, trasferta:42.50, sogliaTrasf:12, forfait:16, sogliaForf:4, pasto:15,
   arSenza:1.60, arCon:2.60, arNotte:1.00, sogliaAR:3, arConfSenza:2.00, arConfCon:3.20, arConfNotte:1.60, oreAssenza:7.6});
-// (13/12 sera, Cesare) ACCORDI AZIENDALI: il CCNL è la base; un accordo cambia solo alcuni importi o regole e si scambia tra colleghi come file.
+// (13/12 sera, Cesare) ACCORDI AZIENDALI: il CCNL è la base; un accordo cambia solo alcuni importi o regole. (24/12) Tra colleghi passa con i Dati base; i vecchi file accordo si aprono ancora con Importa file.
 // Applicare un accordo non tocca la retribuzione (voce personale). I preset riportano gli importi pagati oggi da cedolino (13/12).
 // La base per straordinario e festivo è una sola per tutti: chi la scrive sa cosa metterci (Cesare 13/12 sera, niente opzione superminimo).
 const PERSONALI = ["retribMensile"];
 const ACCORDI = {
   CCNL: {nome:"CCNL nazionale (nessun accordo)", v:{}},
-  BLS:  {nome:"BLS Cargo", v:{domenicale:25, trasferta:42.50, sogliaTrasf:0}} // domenicale 25 €; trasferta 42,50 € per ogni giorno fuori sede
+  Ossola: {nome:"Ossola", v:{domenicale:25, trasferta:42.50, sogliaTrasf:0}} // domenicale 25 €; trasferta 42,50 € per ogni giorno fuori sede
 };
 function conAccordo(base, nome, v){ const o = INDS_BASE(); Object.assign(o, v||{}); PERSONALI.forEach(k=>{ o[k] = base[k] || 0; }); o.accordo = nome; return o; }
+// (24/12, Cesare) l'accordo pronto ha cambiato nome: chi l'aveva scelto lo ritrova come "Ossola", con gli stessi importi (impronte dei nomi di prima)
+const ACC_PRIMA = [193487398, 2045790002, 254382290, 2600547142];
+function accNome(s){ let n = 5381; for (const c of s.toLowerCase().replace(/[^a-z0-9]/g, "")) n = (n*33 + c.charCodeAt(0)) >>> 0; return ACC_PRIMA.includes(n) ? "Ossola" : s; }
 function indsNorm(j){ if (!j || typeof j !== "object") return null; const o = INDS_BASE();
-  if (typeof j.accordo === "string" && j.accordo.trim()) o.accordo = j.accordo.trim().slice(0,40);
+  if (typeof j.accordo === "string" && j.accordo.trim()) o.accordo = accNome(j.accordo.trim().slice(0,40));
   for (const k of Object.keys(o)) { if (k === "versione" || k === "accordo") continue;
     if (k === "festivi") { if (Array.isArray(j.festivi)) o.festivi = j.festivi.map(String); }
     else if (typeof j[k] === "number" && isFinite(j[k]) && j[k] >= 0) o[k] = j[k]; }
@@ -2655,7 +2658,7 @@ const doppio = (b, t) => { // conferma col secondo tocco entro 4 s (niente fines
   if (b.dataset.arm) return true; const t0 = b.textContent; b.dataset.arm = "1"; b.textContent = t;
   setTimeout(()=>{ delete b.dataset.arm; b.textContent = t0; }, 4000); return false; };
 // (14/12, Cesare) IMPOSTAZIONI UNIFICATE: un solo ingranaggio (barra in basso), su ogni scheda lo stesso pannello, fatto come il menu di un browser.
-// Due macrogruppi, Normativa e Retributiva, con i sottogruppi nell'ordine del CCNL. L'accordo aziendale le esporta e le importa insieme.
+// Due macrogruppi, Normativa e Retributiva, con i sottogruppi nell'ordine del CCNL. Ai colleghi passano insieme con i Dati base.
 // Le modifiche restano bozza (bozzaImp, bozzaInd) finché non si tocca Salva, che salva tutto insieme.
 let setPag = "root", setErr = "", setInfo = "";
 const SET_NORM = [
@@ -2724,10 +2727,10 @@ function disegnaSet(){
 }
 const disegnaSetTurno = e => { setErr = e || ""; disegnaSet(); }, disegnaSetInd = disegnaSetTurno; // ridisegna la pagina aperta
 function setRoot(C){
-  // accordo aziendale: normativa e retributiva insieme (Cesare 14/12: "Importa accordo" accanto a "Esporta per i colleghi")
+  // accordo aziendale: nome e importi di partenza (24/12, Cesare: ai colleghi passa solo con i Dati base)
   const box = document.createElement("div"); box.className = "sAcc sI";
   const h = document.createElement("h3"); h.textContent = "Accordo aziendale"; box.append(h);
-  const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Un accordo porta insieme normativa e retributiva e si scambia con i colleghi come file. Ruolo e retribuzione restano i tuoi."; box.append(n);
+  const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Il nome e gli importi da cui parti. Per avere le stesse norme e gli stessi importi dei colleghi usa Dati base, qui sotto: ruolo e retribuzione restano i tuoi."; box.append(n);
   const ra = document.createElement("div"); ra.className = "r tx"; const la = document.createElement("label"); la.htmlFor = "sI_acc"; la.textContent = "Importi di partenza";
   const sa = document.createElement("small"); sa.textContent = "Carica gli importi del CCNL o di un accordo già pronto"; la.append(sa);
   const se = document.createElement("select"); se.id = "sI_acc"; const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Attuale: " + (bozzaInd.accordo || "CCNL"); se.append(o0);
@@ -2737,10 +2740,8 @@ function setRoot(C){
   const rn = document.createElement("div"); rn.className = "r tx"; const ln = document.createElement("label"); ln.htmlFor = "sI_accN"; ln.textContent = "Nome dell'accordo";
   const inn = document.createElement("input"); inn.id = "sI_accN"; inn.type = "text"; inn.maxLength = 40; inn.value = bozzaInd._accordo != null ? bozzaInd._accordo : bozzaInd.accordo || ""; inn.addEventListener("input", ()=>{ bozzaInd._accordo = inn.value; });
   rn.append(ln, inn); box.append(rn);
-  const ea = document.createElement("div"); ea.className = "btns";
-  const be = document.createElement("button"); be.type = "button"; be.className = "sm"; be.textContent = "Esporta per i colleghi"; be.addEventListener("click", esportaAccordo);
-  const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa accordo"; bi.addEventListener("click", ()=>scegliFile());
-  if (crOk()) { const bc = document.createElement("button"); bc.type = "button"; bc.className = "sm"; bc.textContent = "Crea"; bc.addEventListener("click", ()=>{ $("dSet").close(); location.hash = "crea"; }); ea.append(bc, bi, be); } else ea.append(be, bi); box.append(ea); C.append(box);
+  if (crOk()) { const ea = document.createElement("div"); ea.className = "btns"; const bc = document.createElement("button"); bc.type = "button"; bc.className = "sm"; bc.textContent = "Crea"; bc.addEventListener("click", ()=>{ $("dSet").close(); location.hash = "crea"; }); ea.append(bc); box.append(ea); }
+  C.append(box);
   // (14/12 sera, Cesare) Normativa e Retributiva sotto la scelta degli accordi
   setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["per", "Valori nel tempo", "Da quando valgono norme e importi, valori vecchi da aggiungere, correzioni del passato"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["wa", "Messaggi WhatsApp", "Partenza e arrivo dei treni: contatti e avviso automatico"], ["base", "Dati base", "Stessi punti, percorsi, norme e importi per tutta l'impresa: versione, aggiornamenti, proposte"], ["loc", "Località", "Base operativa, raggio d'azione, località preferite e sigle"], ["mappa", "Linee", "Linee preferite: percorso, prestazioni, tempi di percorrenza"], ["loco", "Locomotive", "Tipi di locomotiva per le prestazioni delle linee"], ["man", "Manovre", "Instradamenti di manovra negli scali, tra segnali bassi e punti"], ["cam", "Camminamenti", "Percorsi a piedi tra due punti, in linea retta"], ["spo", "Spostamenti", "Auto, traghetto o autozug tra due punti, con la durata in minuti"], ["sim", "Simulazione", "Prova un turno con l'orologio e il GPS finti, senza toccare i tuoi dati"]]);
   { const bx = document.createElement("div"); bx.className = "sI"; const h = document.createElement("h3"); h.textContent = "Esporta e importa"; const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli cosa mettere nel file: turni, impostazioni, la mappa intera o solo i punti e i percorsi di una località, da passare a un collega o a un altro telefono. Importando non si cancella niente: si aggiunge o si aggiorna.";
@@ -2936,24 +2937,16 @@ const SET_IND = [
   ["Turno e ticket (art. 81)", [["turno","Indennità di turno","€/g","Per giornata di presenza (art. 81 b)"], ["ticket","Ticket","€/turno"]]],
   ["Ferie, mutua e permessi", [["oreAssenza","Ore per giorno","h","38/5 = 7,6 h (permesso ex festività: 7h36' su 5 giorni, 6h20' su 6)"]]]];
 const numIt = v => String(Math.round(v*100)/100).replace(".", ",");
-function esportaAccordo(){ // solo importi e regole: niente retribuzione
-  const v = {}; Object.entries(INDS).forEach(([k, x])=>{ if (!PERSONALI.includes(k) && !["versione","aggiornato","accordo"].includes(k)) v[k] = x; });
-  const nome = INDS.accordo || "accordo", f = "accordo_" + nome.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + ".json";
-  // (14/12, Cesare) l'accordo porta anche la normativa: contratto, riposi, notti e moduli (i moduli valgono per lo stesso ruolo)
-  const normativa = {sezione:IMP.sezione, ruolo:IMP.ruolo, impresa:IMP.impresa, rsOre:IMP.rsOre, rsAnno:IMP.rsAnno, nottiAnno:IMP.nottiAnno, giorni:IMP.giorni, predefinito:IMP.predefinito, equipaggi:IMP.equipaggi};
-  condividi(f, new Blob([JSON.stringify({app:"ferroregistro-accordo", versione:2, nome, valori:v, normativa}, null, 1)], {type:"application/json"}), "application/json");
-  msg("Accordo esportato con le impostazioni salvate (non quelle ancora da salvare). Il collega lo carica con Importa accordo (ingranaggio).");
-}
 $("bSet").addEventListener("click", ()=>apriSet());
 // (13/12 sera, Cesare) primo avvio di un collega: nessuna impostazione e nessun turno sul telefono = si apre il profilo.
 // Chiuso senza salvare: restano i valori predefiniti (merci, MEC3), salvati per non richiederlo a ogni apertura.
 $("dSet").addEventListener("close", ()=>{ if (!benvenuto) return; benvenuto = false; if (!localStorage.getItem(IMP_KEY)) impSalva(IMP); });
 // (17/12, Cesare: "Sì mi va bene così") PRIMO AVVIO GUIDATO: parte solo con l'app vuota (niente impostazioni né turni) e si riapre dall'ingranaggio.
-// 1 profilo (impresa, contratto, ruolo) -> 2 accordo aziendale (file di un collega o valori CCNL) -> 3 come inserire i turni (a mano, file, vuoto, esempio).
+// 1 profilo (impresa, contratto, ruolo) -> 2 base dell'impresa (file nel gruppo o valori CCNL) -> 3 come inserire i turni (a mano, file, vuoto, esempio).
 // Dopo il benvenuto compaiono una volta sola alcuni suggerimenti (turno.guida = "1", già visti in turno.suggerimenti).
 let BEN = null;
 const vuotaApp = () => { try { return !frSim && !localStorage.getItem(IMP_KEY) && !Object.keys(localStorage).some(k=>k.startsWith("turno.v2.") || k.startsWith("turno.prog.")); } catch(e) { return false; } };
-function apriBenv(){ BEN = {p:0, sez:IMP.sezione, ruolo:IMP.ruolo, impresa:IMP.impresa || "", base:baseOp()}; disegnaBenv(); apriDlg($("dBen")); }
+function apriBenv(p, info){ BEN = {p:p || 0, info, sez:IMP.sezione, ruolo:IMP.ruolo, impresa:IMP.impresa || "", base:baseOp()}; disegnaBenv(); apriDlg($("dBen")); }
 function benvSalvaProfilo(){ const cambia = BEN.sez !== IMP.sezione || BEN.ruolo !== IMP.ruolo;
   const n = impNorm(Object.assign({}, IMP, {sezione:BEN.sez, ruolo:BEN.ruolo, impresa:BEN.impresa}, cambia ? {equipaggi:moduliSez(BEN.sez, BEN.ruolo), predefinito:null, giorni:giorniSez(BEN.sez, BEN.ruolo)} : {}));
   if (n) impSalva(n);
@@ -2963,7 +2956,7 @@ function fineBenv(vai){ try { localStorage.setItem("turno.benv", "fatto"); local
   if (!localStorage.getItem(IMP_KEY)) impSalva(IMP); BEN = null; $("dBen").close(); if (vai) { if (location.hash === "#" + vai) renderTutto(); else location.hash = vai; } else renderTutto(); }
 function disegnaBenv(){
   const C = $("dBenC"), F = $("dBenF"), p = BEN.p; C.textContent = ""; F.textContent = "";
-  const tit = ["Benvenuto in FerroRegistro", "Accordo aziendale", "I tuoi turni"][p]; $("dBenT").textContent = tit; $("bBenP").textContent = (p + 1) + " di 3"; $("bBenB").hidden = p === 0;
+  const tit = ["Benvenuto in FerroRegistro", "La base della tua impresa", "I tuoi turni"][p]; $("dBenT").textContent = tit; $("bBenP").textContent = (p + 1) + " di 3"; $("bBenB").hidden = p === 0;
   const par = (t, cl) => { const e = document.createElement("p"); e.className = cl || "bIntro"; e.textContent = t; C.append(e); return e; };
   const voci = () => { const L = document.createElement("div"); L.className = "espL"; C.append(L); return (t, sub, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; const sm = document.createElement("small"); sm.textContent = sub; b.append(sm); b.addEventListener("click", fn); L.append(b); }; };
   const bott = (t, fn, go) => { const b = document.createElement("button"); b.type = "button"; if (go) b.className = "go"; b.textContent = t; b.addEventListener("click", fn); F.append(b); };
@@ -2983,12 +2976,13 @@ function disegnaBenv(){
     C.append(pf);
     bott("Salta", ()=>{ benvSalvaProfilo(); fineBenv(); }); bott("Avanti", ()=>{ benvSalvaProfilo(); BEN.p = 1; disegnaBenv(); }, true);
   } else if (p === 1) {
-    par("Se la tua impresa ha un accordo aziendale (importi diversi dal CCNL, indennità, deroghe), un collega che usa FerroRegistro te lo può passare come file.");
+    par("Se nella tua impresa qualcuno cura i dati base, dal suo file prendi in una volta punti, percorsi, norme e importi: gli stessi dei colleghi.");
     const v = voci();
-    v("Importa l'accordo di un collega", "Scegli il file .json che ti ha mandato (Esporta per i colleghi, dall'ingranaggio)", ()=>{ scegliFile(); BEN.p = 2; disegnaBenv(); });
+    v("Apri il file della base della tua impresa", "Il file .json mandato nel gruppo o da un collega. Lo puoi aprire anche dopo, da Impostazioni › Dati base", ()=>{ scegliFile(); BEN.p = 2; disegnaBenv(); });
     v("Tengo i valori del CCNL", "Importi e limiti del contratto nazionale. Li correggi quando vuoi da Impostazioni › Retributiva", ()=>{ BEN.p = 2; disegnaBenv(); });
-    par("Attuale: " + (INDS.accordo || "CCNL") + ".", "iNota");
+    par("Importi attuali: " + (INDS.accordo || "CCNL") + ".", "iNota");
   } else {
+    if (BEN.info) par(BEN.info, "iNota benv").setAttribute("role", "status");
     par("Come vuoi inserire i turni? Puoi cambiare strada quando vuoi.");
     const v = voci();
     v("Li scrivo a mano nel Mese", "Tieni premuto un giorno e scegli Inserisci turno. Per i turni che si ripetono usa Copia turno e Incolla turno", ()=>fineBenv("mese"));
@@ -4593,7 +4587,7 @@ function importaFile(f){ if (simBlocca()) return; const nome = "\"" + (f.name ||
     const dest = db || LOCALE, ops = [], perP = perTurni().length > 0; let nt = 0, ns = 0, saltati = 0;
     if (j.app === "ferroregistro-base" || j.app === "ferroregistro-proposta") { msg(""); baApri(j); return; } // (24/12, Cesare) base dell'impresa
     if (j.app === "ferroregistro-mappa") { msg(""); mpImpChiedi(j); return; } // (21/12, Cesare) prima si vede cosa entra
-    if (j && j.app === "ferroregistro-accordo" && j.valori) { // (13/12 sera) accordo di un collega: sostituisce importi e regole, non la retribuzione
+    if (j && j.app === "ferroregistro-accordo" && j.valori) { // (13/12 sera) file accordo di prima del 24/12: sostituisce importi e regole, non la retribuzione
       const v = {}; Object.entries(j.valori).forEach(([k, x])=>{ if (!PERSONALI.includes(k)) v[k] = x; });
       const n = indsNorm(conAccordo(INDS, String(j.nome||"Accordo importato"), v)); if (!n) throw new Error("accordo");
       let ni = null; const jn = j.normativa;
@@ -6582,7 +6576,8 @@ function baSenzaCopia(L){ (L || []).forEach(a=>{ if (a) { delete a.cop; delete a
 function baTracceDi(giorni){ const o = {}; for (const d of giorni) for (const a of d && (d.seq || d.attivita) || []) { const h = a.cop && a.cop.t && a.cop.t.p, v = h && !o[h] ? fdLeggi("turno.traccia." + h) : null; if (v) o[h] = v; } return o; }
 
 // --- la base ---
-function baLeggi(){ const b = fdLeggi("turno.base"); return b && typeof b === "object" && !Array.isArray(b) && b.el ? b : null; }
+function baLeggi(){ const b = fdLeggi("turno.base"); return b && typeof b === "object" && !Array.isArray(b) && b.el ? (baNomiAcc(b.el), baNomiAcc(b.prec && b.prec.el), b) : null; }
+function baNomiAcc(el){ for (const p of el && el.norme && el.norme.periodi || []) if (p && p.inds && typeof p.inds.accordo === "string") p.inds.accordo = accNome(p.inds.accordo); }
 function baVuoto(){ return {poi:[], linee:[], manovre:[], camminamenti:[], spostamenti:[], binari:[], sigle:{}}; }
 function baNome(k, x){ return k === "poi" ? x.nome : k === "linee" ? mpNomeLinea(x) : k === "binari" ? "Binario aggiunto" : mpNomeK(x); }
 // due voci sono uguali se dicono la stessa cosa: non contano dati personali, valori calcolati e il nome di un punto già riconosciuto dal codice
@@ -6652,7 +6647,7 @@ async function baApplicaFa(el, inf){ if (window.frSim) throw new Error("simulazi
   try { vecchie.forEach(k=>localStorage.removeItem(k)); prima.forEach((v, k)=>{ if (v != null && k !== "turno.base") localStorage.setItem("turno.prima.base." + k.slice(6), v); }); W.forEach((v, k)=>localStorage.setItem(k, v)); }
   catch(e) { prima.forEach((v, k)=>{ localStorage.removeItem("turno.prima.base." + k.slice(6)); if (v == null) localStorage.removeItem(k); else try { localStorage.setItem(k, v); } catch(_) {} }); vp.forEach(([k, v])=>{ try { localStorage.setItem(k, v); } catch(_) {} }); throw e; }
   return {c:G.c, da}; }
-function baRiparti(testo){ try { sessionStorage.setItem("fr.base", testo); } catch(e) {} version++; location.reload(); } // si riparte da dati puliti: nessuna copia vecchia in memoria può riscrivere i turni
+function baRiparti(testo){ try { sessionStorage.setItem("fr.base", testo); if (BEN && $("dBen").open) sessionStorage.setItem("fr.benv", "1"); } catch(e) {} version++; location.reload(); } // si riparte da dati puliti: nessuna copia vecchia in memoria può riscrivere i turni
 function baDaCtl(){ return baGiorni().filter(k=>dataDi(k) >= oggi()).filter(k=>{ const {s, p} = giornoDati(k); if (s && (s.assenza || s.svuotato)) return false; return (s && s.seq && s.seq.length ? s.seq : p && p.attivita || []).some(a=>a.ctl && !a.ctl.ok && a.stato !== "fatta"); }); }
 
 // --- pagina Dati base (ingranaggio) ---
@@ -6715,7 +6710,7 @@ function setBase(C){ const B = baLeggi(), E = (t, p, ...f) => { const e = Object
   if ((B.spente || []).length) { tit("Sostituite dalla base"); const b = riq(nota("Le tue versioni di prima, tenute da parte.")); B.spente.forEach((x, i)=>{ const via = () => { B.spente = B.spente.filter((_, j)=>j !== i); return baSalvaB(B); }; b.append(riga(baNome(x.k, x.el), "Da parte dal " + baData(x.quando),
       tasto("Riprendi", ()=>{ const z = mpImp(), c = clona(x.el), nomi = new Set((z.poi || []).map(p=>p.nome)); c.id = fdId(x.k[0]); if (x.k === "poi") { let n = c.nome; if (nomi.has(n)) n += " (mio)"; let q = 2; while (nomi.has(n)) n = c.nome + " (mio " + q++ + ")"; c.nome = n; } else if (x.k !== "linee" && x.k !== "binari") c.nome = baNome(x.k, x.el) + " (mio)"; z[x.k] = (z[x.k] || []).concat(c); mpSalvaImpL(z); via(); mpRicarica(); mpPoiTutte(); MP.linP = null; MP.kP = null; bozzaMap = mpImp(); disegnaSet(); }), tasto("Togli", ()=>{ if (via()) disegnaSet(); }))); }); } }
 // all'avvio: esito di un aggiornamento appena fatto, poi le copie dei turni svolti
-setTimeout(()=>{ let t = null; try { t = sessionStorage.getItem("fr.base"); sessionStorage.removeItem("fr.base"); } catch(e) {} if (t) { apriSet("base"); setInfo = t; disegnaSet(); } baPresto(t ? 200 : 4000); }, 0);
+setTimeout(()=>{ let t = null, be = null; try { t = sessionStorage.getItem("fr.base"); be = sessionStorage.getItem("fr.benv"); sessionStorage.removeItem("fr.base"); sessionStorage.removeItem("fr.benv"); } catch(e) {} if (t && be) apriBenv(2, t); else if (t) { apriSet("base"); setInfo = t; disegnaSet(); } baPresto(t ? 200 : 4000); }, 0);
 document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && Date.now() - baOra > 36e5) { baOra = Date.now(); baPresto(3000); } });
 
 // ===== (24/12, Cesare) NORME E IMPORTI: da quando vale un cambio, valori nel tempo, base dell'impresa =====
