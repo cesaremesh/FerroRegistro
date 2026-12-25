@@ -40,9 +40,18 @@ const tratti = [...new Set(punti.slice(0, 18).flatMap(p => [p[0].slice(0, 7), p[
 ok(!tratti.some(t => dati.includes(t)) && !/latitude|accuracy/.test(dati), "nessuna posizione nella memoria salvata della pagina");
 const log = adb("logcat", "-d"); const righe = log.split("\n").filter(r => new RegExp("\\b(" + tratti.map(t => t.replace(".", "\\.")).join("|") + ")").test(r) && !/gnss|gps_|Goldfish|emu/i.test(r)); ok(!righe.length, "nessuna posizione nei registri del telefono", righe.slice(0, 3).map(r => r.slice(0, 200)));
 let file = ""; for (const t of [punti[3][1].slice(0, 7), punti[12][1].slice(0, 7)]) file += sh(`run-as ${APP} grep -rlF '${t}' /data/data/${APP}/app_webview /data/data/${APP}/files /data/data/${APP}/shared_prefs /data/data/${APP}/databases 2>/dev/null || true`); ok(!file.trim(), "nessuna posizione nei file dell'app", file.trim());
+// i viaggi registrati: nel file escluso dal backup, non in localStorage, e ci sono ancora dopo un riavvio
+const V = await js(`(() => { pvAggiungi("8_45.prova-uno>8_45.prova-due", 12, "giorno", 12); return pvTempi().viaggi.at(-1).id; })()`); await dormi(10000);
+ok(await js("localStorage.getItem('turno.tempi') === null") && sh(`run-as ${APP} cat no_backup/tempi.json`).includes(V), "i viaggi stanno solo nel file fuori dal backup");
 // "Spegni" nella notifica e fine treno
 await js("(() => { localStorage.setItem('turno.previsioni', '0'); frPrevSpente(); return true; })()"); await dormi(3000); ok(!servizio(), "spegnendo le previsioni il GPS si spegne"); ok(await js("PV.s === null && PV.C === null"), "e la posizione sparisce dalla memoria");
 await js("(() => { localStorage.setItem('turno.previsioni', '1'); frPrevSpente(); return true; })()"); await dormi(4000); ok(servizio(), "riattivandole si riaccende");
 await js("document.querySelector('#bAv') ? (document.querySelector('#bAv').click(), true) : false"); await dormi(4000); ok(!servizio(), "a fine treno (tasto Avanti) il GPS si spegne da solo", await js("(document.querySelector('#pvN') || {}).textContent"));
+sh("am force-stop " + APP); await dormi(1000); sh("am start -n " + APP + "/.MainActivity"); await collega();
+ok(await finche(`typeof pvPronto !== 'undefined' && !!PV_DEP && pvTempi().viaggi.some(v => v.id === '${V}')`, 30), "dopo un riavvio i viaggi ci sono ancora");
+// il backup di Android, fatto davvero con il deposito di prova del telefono simulato
+adb("root"); await dormi(4000); adb("wait-for-device"); const TR = "com.android.localtransport/.LocalTransport"; sh("bmgr enable true; bmgr transport " + TR + "; settings put secure backup_local_transport_parameters 'is_encrypted=true'");
+const es = sh("bmgr backupnow " + APP), arc = sh(`find /data/data/com.android.localtransport /data/user_de/0/com.android.localtransport -type f -name '${APP}' 2>/dev/null | head -1`).trim(), nomi = arc ? sh(`tar tf ${arc} 2>/dev/null || true`) : "";
+ok(/app_webview\/.*Local Storage/.test(nomi), "il backup dell'app contiene i turni", [es.trim().split("\n").slice(-3), arc]); ok(!!arc && !/tempi\.json|no_backup/.test(nomi) && !sh(`grep -aF -c '${V}' ${arc} || true`).trim().match(/[1-9]/), "il backup dell'app non contiene i viaggi");
 ok(!/FATAL EXCEPTION/.test(adb("logcat", "-d", "-s", "AndroidRuntime:E")), "nessun arresto dell'app");
 console.log(n - err + " su " + n); process.exit(err ? 1 : 0);
