@@ -29,4 +29,5 @@ jobs:
       - run: node test/dati/strati.mjs
       - run: node test/dati/riepilogo.mjs
       - run: node test/dati/fine.mjs
+      - run: node test/dati/elenco.mjs
       - run: node test/dati/ferie.mjs

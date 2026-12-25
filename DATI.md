@@ -34,7 +34,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
 | `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`) |
-| `turno.benv`, `turno.guida`, `turno.suggerimenti`, `turno.tortaU`, `turno.pdfVerso`, `turno.copiaDa`, `turno.ultimaCopia`, `turno.chiestoEsatto` | stato dell'interfaccia (testo) |
+| `turno.benv`, `turno.guida`, `turno.suggerimenti`, `turno.tortaU`, `turno.pdfVerso`, `turno.copiaDa`, `turno.ultimaCopia`, `turno.chiestoEsatto`, `turno.tastoSonno` (25/12: `mercato` = il tasto Sonno della barra è il carrello di FerroMercato) | stato dell'interfaccia (testo) |
 | `turno.prima.*`, `turno.danneggiato.*` | copie di sicurezza (migrazioni, dati illeggibili) |
 
 ## Mappa (`turno.mappa.imp`)
@@ -56,7 +56,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 
 ## Dati base dell'impresa (`turno.base`, `turno.traccia.*`, 24/12)
 Punti, linee, manovre, camminamenti, spostamenti, binari aggiunti e sigle uguali per tutti, con un file numerato mandato da chi cura la base. Solo aggiunte: lo schema resta 2.
-- `turno.base` `{versione:1, id, nome, v, data, el, prec, spente, cura?}`: `id` fisso della base (`b…`), `nome` dell'impresa, `v` numero di versione, `data` UTC. `el` = voci della base com'erano nel file `{poi, linee, manovre, camminamenti, spostamenti, binari, sigle}`; `prec` = versione di prima `{v, data, el}` o `null`; `spente` = versioni dell'utente sostituite dalla base `[{k, el, quando}]` (al massimo 60); `cura` solo sul telefono di chi la cura: `{fuori:[id tenuti per sé], proposte:[{id, da, data, el}]}`.
+- `turno.base` `{versione:1, id, nome, v, data, el, prec, spente, cura?}`: `id` fisso della base (`b…`), `nome` dell'impresa (25/12: se nelle impostazioni c'è `impresa`, vale quella), `v` numero di versione, `data` UTC. `el` = voci della base com'erano nel file `{poi, linee, manovre, camminamenti, spostamenti, binari, sigle}`; `prec` = versione di prima `{v, data, el}` o `null`; `spente` = versioni dell'utente sostituite dalla base `[{k, el, quando}]` (al massimo 60); `cura` solo sul telefono di chi la cura: `{fuori:[id tenuti per sé], proposte:[{id, da, data, el}]}`.
 - Le voci in uso restano in `turno.mappa.imp`: sono della base quelle con un `id` presente in `turno.base.el`, le altre sono dell'utente e nessun aggiornamento le toglie. `linee[].med`/`medR` = tempo medio in minuti arrivato con la base, usato finché non ci sono 5 viaggi propri.
 - **Copia nei turni svolti**: attività `cop` = `{f, l:[località Da, località A], t?, manca?}`. `f` = firma dei campi dell'attività: se l'attività cambia la copia non vale più e si rifà. `t` = tratta com'era: `{da, al, A, B, V?, km, p, retta?, col?, ist?, no?}` con `A`/`B`/`V` = `[nome, x, y, tipo, id del punto o 0, 1 se certa]`, `p` = codice del percorso, `ist` = nome della manovra, del camminamento o dello spostamento. `manca: 1` = non trovata sulla mappa, si riprova. La copia si scrive da sola nei giorni passati e nei turni finiti; prima di cambiare la base anche nel turno in corso. Mappa turno, km, Analisi e tempi leggono la copia. `aggiornato` non cambia.
 - `turno.traccia.<codice>` = punti di un percorso, una volta sola: `[x, y, dx, dy, …]` in decimetri Mercatore (il primo punto, poi le differenze).
