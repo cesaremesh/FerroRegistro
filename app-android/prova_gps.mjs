@@ -14,7 +14,7 @@ const js = async s => { const k = ++id; const r = await new Promise((ok, no) => 
 const CAT = `(PV.C || pvCatena(JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^turno\\.v2\\./.test(k)))).seq[1]))`; // il percorso: la pagina lo calcola col primo punto, se la mappa non era ancora pronta
 const finche = async (s, t = 60) => { for (let i = 0; i < t; i++) { if (await js(s)) return true; await dormi(1000); } return false; };
 const servizio = () => { const d = sh("dumpsys activity services " + APP); return /PosizioneService/.test(d) && /isForeground=true/.test(d); };
-sh("am start -n " + APP + "/.MainActivity"); await collega(); await finche("document.readyState === 'complete'");
+sh("am start -n " + APP + "/.MainActivity"); await collega(); await finche("document.readyState === 'complete' && typeof pvAcceso === 'function'"); // non la pagina vuota che c'è un attimo prima
 ok(await js("navigator.geolocation === undefined"), "il GPS del browser è chiuso");
 ok(!servizio(), "senza previsioni attive il GPS è spento");
 // un turno inventato: treno in corso da 5 minuti
@@ -24,7 +24,7 @@ await js(`(() => { const o = new Date(), k = o.getFullYear() + "-" + String(o.ge
 await dormi(10000); /* la WebView scrive su disco con calma */ sh("am force-stop " + APP); await dormi(1000); sh("am start -n " + APP + "/.MainActivity"); await collega();
 ok(await finche("!!(window.PV && PV.id != null) && !!" + CAT, 60), "col treno in corso la pagina accende il GPS"); await dormi(3000);
 if (!(await js("PV.id != null"))) { console.log("stato:", await js(`JSON.stringify({sim:!!window.frSim, geo:!!PV_GEO, on:localStorage.getItem("turno.previsioni"), turni:Object.keys(localStorage), plugin:Object.keys(Capacitor.Plugins), id:PV.id, err:PV.err, vista:document.hidden, testo:document.body.innerText.slice(0, 400)})`)); process.exit(1); }
-ok(servizio(), "servizio in primo piano acceso"); ok(/GPS acceso per le previsioni/.test(sh("dumpsys notification --noredact")), "notifica fissa presente");
+ok(await js("navigator.geolocation === undefined"), "il GPS del browser resta chiuso anche con le previsioni attive"); ok(servizio(), "servizio in primo piano acceso"); ok(/GPS acceso per le previsioni/.test(sh("dumpsys notification --noredact")), "notifica fissa presente");
 ok(/ACCESS_FINE_LOCATION/.test(sh("dumpsys package " + APP)) && !/ACCESS_BACKGROUND_LOCATION/.test(sh("dumpsys package " + APP)), "nessun permesso di posizione in sottofondo");
 const punti = JSON.parse(await js(`(() => { const C = ${CAT}, R = 6378137, o = []; for (let m = 200; m < 14000; m += 150) { let j = 1; while (j < C.cum.length - 1 && C.cum[j] < m) j++; const u = (m - C.cum[j-1])/((C.cum[j] - C.cum[j-1]) || 1), x = C.pts[2*j-2] + (C.pts[2*j] - C.pts[2*j-2])*u, y = C.pts[2*j-1] + (C.pts[2*j+1] - C.pts[2*j-1])*u; o.push([(x/R*180/Math.PI).toFixed(6), ((2*Math.atan(Math.exp(y/R)) - Math.PI/2)*180/Math.PI).toFixed(6)]); } return JSON.stringify(o); })()`));
 // i punti li dà il fornitore di prova di Android al posto del GPS: "emu geo fix" su questo telefono simulato si ferma al primo
