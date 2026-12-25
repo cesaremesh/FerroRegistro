@@ -1119,6 +1119,8 @@ body:not(.soloR) #isRie,.soloR #vT .modbar{display:none}
 #avRb small{font-weight:500;opacity:.9}
 #dDet{width:min(1000px,100vw)}
 #dDet .iCorpo{padding:8px}
+#bDetV{flex:none;width:44px;padding:0;display:flex;align-items:center;justify-content:center}
+#bDetV svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #detF{overflow-x:auto;overscroll-behavior-x:contain}
 #detF canvas{display:block;width:100%;height:auto;cursor:zoom-in}
 #detF canvas+canvas{margin-top:12px}
@@ -1254,7 +1256,7 @@ small.baC{color:var(--warn)}
 <dialog class="imp" id="dMp" aria-labelledby="mpDT"><div class="iTop"><h2 id="mpDT">Località</h2></div><div class="iCorpo"><input id="mpDQ" type="search" aria-label="Nome della stazione" autocomplete="off"><div id="mpDL"></div></div><div class="iFoot"><button type="button" id="mpDX">Torna alla scelta automatica</button><button type="button" id="mpDC">Chiudi</button></div></dialog>
 <dialog class="imp" id="dMk" aria-labelledby="dMkT"><div class="iTop"><h2 id="dMkT">Metti su FerroMercato</h2></div><div class="iCorpo" id="dMkC"></div><div class="iFoot"><button type="button" id="bMkX">Annulla</button><button type="button" class="go" id="bMkOk">Condividi nel gruppo</button></div></dialog>
 <dialog class="imp" id="dWa" aria-labelledby="dWaT"><div class="iTop"><h2 id="dWaT">Messaggio WhatsApp</h2></div><div class="iCorpo" id="dWaC"></div><div class="iFoot"><button type="button" id="bWaX">Annulla</button><button type="button" class="go" id="bWaOk">Apri WhatsApp</button></div></dialog>
-<dialog class="imp" id="dDet" aria-labelledby="dDetT"><div class="iTop"><h2 id="dDetT">Dettagli turno</h2><button type="button" class="sm" id="bDetC">Condividi</button><button type="button" class="sm" id="bDetX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="detN"></p><div id="detF"></div></div></dialog>
+<dialog class="imp" id="dDet" aria-labelledby="dDetT"><div class="iTop"><h2 id="dDetT">Dettagli turno</h2><button type="button" class="sm" id="bDetV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="8" height="12" rx="1.5"/><rect x="10" y="15" width="12" height="7" rx="1.5"/><path d="M14 4a6 6 0 0 1 5 6M16.5 8l2.5 2.5L21.5 8"/></svg></button><button type="button" class="sm" id="bDetC">Condividi</button><button type="button" class="sm" id="bDetX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="detN"></p><div id="detF"></div></div></dialog>
 <dialog class="imp" id="dEsp" aria-labelledby="dEspT"><div class="iTop"><h2 id="dEspT">Esporta</h2><button type="button" class="sm" id="bEspX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="espN"></p><div class="espL"><button type="button" data-f="pdf">PDF del turno<small>Da leggere, stampare o mandare: attività, orari, limiti e riepilogo</small></button><button type="button" data-f="xlsx">Excel del turno<small>Le stesse righe in un foglio, con gli orari pronti per i calcoli</small></button><button type="button" data-f="json">JSON del turno<small>Il turno di questo giorno com'è salvato nell'app (si reimporta con Importa file)</small></button><h3>Tutti i giorni</h3><button type="button" data-f="tutto">Tutti i dati (JSON)<small>Copia di sicurezza di tutti i giorni e delle impostazioni, da conservare o da portare su un altro telefono</small></button></div></div></dialog>
 <div class="head"><button type="button" class="torna" id="bTorna" hidden aria-label="Torna al turno"><i class="fi sx" aria-hidden="true"></i></button><h1 id="h1" class="etic">Turno</h1><div id="hIco" class="hico" aria-hidden="true"></div><button type="button" class="hMk" id="bMk" hidden aria-label="FerroMercato: scambio turni" title="FerroMercato"><i class="fi mk" aria-hidden="true"></i><span class="dot" id="bMkD" hidden></span></button><button type="button" class="hMk" id="bCa" hidden aria-label="Cassaforte turni" title="Cassaforte"><i class="fi cs" aria-hidden="true"></i></button><div id="hDd"><input id="dd" type="date" aria-label="Turno del"><div class="nTur" id="nTur" hidden><button type="button" class="sm" data-n="1">1° turno</button><button type="button" class="sm" data-n="2">2° turno</button></div></div></div>
 <canvas id="mpMini" hidden role="button" tabindex="0" aria-label="Apri la mappa turno"></canvas>
@@ -1525,7 +1527,7 @@ small.baC{color:var(--warn)}
 const GEO = window.frSim ? window.frSim.geo : null;
 const FD_SCHEMA = 2, FD_SK = "turno.schema";
 // chiavi con testo semplice (non JSON)
-const FD_TESTO = new Set(["turno.schema", "turno.benv", "turno.guida", "turno.suggerimenti", "turno.riposi", "turno.escludiRiposi", "turno.tortaU", "turno.copiaDa", "turno.ultimaCopia", "turno.chiestoEsatto"]);
+const FD_TESTO = new Set(["turno.schema", "turno.benv", "turno.guida", "turno.suggerimenti", "turno.riposi", "turno.escludiRiposi", "turno.tortaU", "turno.pdfVerso", "turno.copiaDa", "turno.ultimaCopia", "turno.chiestoEsatto"]);
 const fdNostra = k => /^turno\./.test(k||""), fdCopia = k => /^turno\.(prima|danneggiato)\./.test(k||"");
 const FD = {schema:0, nuovo:false, danneggiati:[], migrati:[]};
 const fdId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -4889,8 +4891,11 @@ function riepilogo(){ // valori di testa e riepilogo comuni a PDF ed Excel
 // --- PDF (A4, Helvetica) ---
 function pdfT(t){ return String(t==null ? "" : t).replace(/→/g,"->").replace(/[–—]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/€/g,"\x80").replace(/·/g,"\xb7").replace(/[^\x00-\xff]/g,"?").replace(/[\\()]/g,"\\$&"); }
 const rgb = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c||""); const v = m ? parseInt(m[1],16) : 0x999999; return [(v>>16)/255, (v>>8&255)/255, (v&255)/255].map(x=>x.toFixed(3)).join(" "); };
+// (25/12, Cesare) verso dell'estratto del turno: "o" orizzontale (di base) o "v" verticale; si cambia col tasto nel foglio e vale anche per Condividi ed Esporta
+let pdfVerso = (()=>{ try { return localStorage.getItem("turno.pdfVerso") === "v" ? "v" : "o"; } catch(e) { return "o"; } })();
+const pdfMisure = () => pdfVerso === "v" ? [595.28, 841.89] : [841.89, 595.28];
 function creaPdf(pagine){ // pagine: contenuti (testo latin1) già pronti
-  const W = 841.89, H = 595.28, o = []; // A4 orizzontale
+  const [W, H] = pdfMisure(), o = [];
   o[1] = "<< /Type /Catalog /Pages 2 0 R >>";
   o[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
   o[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
@@ -4907,26 +4912,31 @@ function creaPdf(pagine){ // pagine: contenuti (testo latin1) già pronti
 }
 // (25/12, Cesare) DETTAGLI: gli stessi fogli del PDF disegnati nell'app (su Android la WebView non apre i PDF). Legge solo i comandi scritti da pagineTurno.
 function disegnaFoglio(p, gira){ // gira = coricato, per il telefono tenuto in verticale
-  const k = 3, cv = document.createElement("canvas"), x = cv.getContext("2d"), RGB = (r, g, b) => "rgb(" + [r, g, b].map(v=>Math.round(v*255)).join(",") + ")"; cv.width = (gira ? 595.28 : 841.89)*k; cv.height = (gira ? 841.89 : 595.28)*k;
-  x.scale(k, k); if (gira) { x.translate(595.28, 0); x.rotate(Math.PI/2); } x.fillStyle = "#ffffff"; x.fillRect(0, 0, 842, 596); const Y = v => 595.28 - v, n = "(-?[\\d.]+) ";
+  const k = 3, cv = document.createElement("canvas"), x = cv.getContext("2d"), [W, H] = pdfMisure(), RGB = (r, g, b) => "rgb(" + [r, g, b].map(v=>Math.round(v*255)).join(",") + ")"; cv.width = (gira ? H : W)*k; cv.height = (gira ? W : H)*k;
+  x.scale(k, k); if (gira) { x.translate(H, 0); x.rotate(Math.PI/2); } x.fillStyle = "#ffffff"; x.fillRect(0, 0, W + 1, H + 1); const Y = v => H - v, n = "(-?[\\d.]+) ";
   const re = new RegExp("BT /F(\\d) " + n + "Tf " + n + n + n + "rg (0 1 -1 0 )?" + n + n + "T[dm] \\(((?:\\\\[\\s\\S]|[^\\\\)])*)\\) Tj ET|" + n + n + n + "rg " + n + n + n + n + "re f|" + n + n + n + "RG " + n + "w " + n + n + "m " + n + n + "l S", "g");
   for (const m of p.matchAll(re)) {
     if (m[1]) { x.save(); x.translate(+m[7], Y(+m[8])); if (m[6]) x.rotate(-Math.PI/2); x.fillStyle = RGB(m[3], m[4], m[5]); x.font = (m[1] === "2" ? "700 " : "400 ") + m[2] + "px Helvetica, Arial, sans-serif"; x.fillText(m[9].replace(/\\([\s\S])/g, "$1").replace(/\x80/g, "€"), 0, 0); x.restore(); }
     else if (m[10]) { x.fillStyle = RGB(m[10], m[11], m[12]); x.fillRect(+m[13], Y(+m[14] + +m[16]), +m[15], +m[16]); }
     else { x.strokeStyle = RGB(m[17], m[18], m[19]); x.lineWidth = +m[20]; x.beginPath(); x.moveTo(+m[21], Y(+m[22])); x.lineTo(+m[23], Y(+m[24])); x.stroke(); } }
   return cv; }
-function apriDettagli(){ const F = $("detF"); F.textContent = ""; F.classList.remove("gr"); $("dDetT").textContent = finito() ? "Riepilogo turno" : "Dettagli turno"; const gira = innerHeight > innerWidth; F._g = gira; $("detN").textContent = gira ? "Gira il telefono per leggerlo dritto. Tocca il foglio per ingrandirlo." : "Tocca il foglio per ingrandirlo.";
+const detGira = () => pdfVerso === "o" && innerHeight > innerWidth; // foglio orizzontale col telefono in verticale: coricato
+function apriDettagli(){ const F = $("detF"); F.textContent = ""; F.classList.remove("gr"); $("dDetT").textContent = finito() ? "Riepilogo turno" : "Dettagli turno"; const gira = detGira(), vt = pdfVerso === "v", bv = $("bDetV"); F._g = gira;
+  bv.setAttribute("aria-label", vt ? "Passa al foglio orizzontale" : "Passa al foglio verticale"); bv.title = bv.getAttribute("aria-label"); bv.classList.toggle("vt", vt); $("detN").textContent = gira ? "Gira il telefono per leggerlo dritto. Tocca il foglio per ingrandirlo." : "Tocca il foglio per ingrandirlo.";
   pagineTurno().forEach((p, i, P)=>{ const cv = disegnaFoglio(p, gira); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Estratto del turno, foglio " + (i + 1) + " di " + P.length); F.append(cv); });
   apriDlg($("dDet")); $("dDet").scrollTop = 0; }
-window.addEventListener("resize", ()=>{ if ($("dDet").open && $("detF")._g !== (innerHeight > innerWidth)) apriDettagli(); }); // telefono girato
+window.addEventListener("resize", ()=>{ if ($("dDet").open && $("detF")._g !== detGira()) apriDettagli(); }); // telefono girato
 $("bDet").addEventListener("click", apriDettagli); $("bRiep").addEventListener("click", apriDettagli); $("bDetX").addEventListener("click", ()=>$("dDet").close());
+$("bDetV").addEventListener("click", ()=>{ pdfVerso = pdfVerso === "v" ? "o" : "v"; try { localStorage.setItem("turno.pdfVerso", pdfVerso); } catch(e) {} apriDettagli(); });
 $("bDetC").addEventListener("click", ()=>{ if (frSim) $("dDet").close(); condividi("turno_" + S.data.replace("~", "_") + ".pdf", new Blob([pdfTurno()], {type:"application/pdf"}), "application/pdf"); });
 $("detF").addEventListener("click", e=>{ const cv = e.target.closest("canvas"), F = $("detF"), D0 = $("dDet"); if (!cv) return; const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left)/r.width, fy = (e.clientY - r.top)/r.height; F.classList.toggle("gr"); // ingrandisce attorno al punto toccato
   const q = cv.getBoundingClientRect(); F.scrollLeft += q.left + fx*q.width - innerWidth/2; D0.scrollTop += q.top + fy*q.height - innerHeight/2; });
 const pdfTurno = () => creaPdf(pagineTurno());
 function pagineTurno(){ // turno mai iniziato: estratto senza orari effettivi
   const mai = S.seq.length > 0 && S.seq.every(a=>a.stato==="prog");
-  const H = 595.28, X0 = 40, XW = 762, pagine = []; let c = "", y = 0;
+  const vt = pdfVerso === "v", [W, H] = pdfMisure(), X0 = 40, XW = Math.floor(W) - 2*X0 + (vt ? 0 : 1);
+  const f = !vt ? 11 : mai ? 10 : 9, fT = vt ? 8 : 9, K = vt ? {at:20, tr:122, da:160, pi:mai ? 385 : 282, ef:340, du:mai ? 470 : 400, st:442, nDa:mai ? 42 : 24, nNo:100} : {at:26, tr:165, da:220, pi:mai ? 590 : 470, ef:555, du:mai ? 700 : 640, st:693, nDa:mai ? 62 : 44, nNo:130}; // carattere e colonne nei due versi
+  const pagine = []; let c = "", y = 0;
   const T = (x, yy, t, sz, bold, col) => { c += `BT /${bold ? "F2" : "F1"} ${sz} Tf ${col ? rgb(col) : "0 0 0"} rg ${x.toFixed(1)} ${yy.toFixed(1)} Td (${pdfT(t)}) Tj ET\n`; };
   const R = (x, yy, w, h, col) => { c += `${rgb(col)} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f\n`; };
   const Lh = (yy, col) => { c += `${rgb(col||"#bbbbbb")} RG 0.5 w ${X0} ${yy.toFixed(1)} m ${X0+XW} ${yy.toFixed(1)} l S\n`; };
@@ -4936,7 +4946,7 @@ function pagineTurno(){ // turno mai iniziato: estratto senza orari effettivi
   nuovaPag();
   T(X0, y - 4, "Turno del " + dataIt(S.data), 18, true); T(X0 + XW - 66, y - 2, "FerroRegistro", 10, false, "#777777"); y -= 26;
   const testa = ["Equipaggio " + Q.mec, Q.RF ? "Programmato " + hm(D(Q.RF.inizio)) + "-" + hm(D(Q.RF.fine)) : "Programmato non caricato", Q.LM ? "Fine max " + hm(Q.LM.fine_max) : "", Q.fp && !mai && (concluso() || !Q.RF || hm(Q.fp) !== hm(D(Q.RF.fine))) ? (concluso() ? "Fine servizio " : "Fine prevista ") + hm(Q.fp) : ""].filter(Boolean); // (Cesare 13/12) fine prevista uguale alla fine programmata = doppione, non si scrive
-  T(X0, y, testa.join("   \xb7   "), 12); y -= 15;
+  T(X0, y, testa.join("   \xb7   "), vt ? 10 : 12); y -= 15;
   if (concluso()) { T(X0, y, "Servizio chiuso", 11, true, "#1d7f45"); y -= 13; }
   // (13/12 sera, Cesare) TIMELINE su scala oraria. Dall'alto: orari verticali (inizio/fine servizio rossi, partenza/arrivo treni neri),
   // barra delle attività col numero della riga dell'elenco, banda grigia = turno programmato, scala delle ore (tacche ogni 15') sotto.
@@ -4955,41 +4965,43 @@ function pagineTurno(){ // turno mai iniziato: estratto senza orari effettivi
     const visti = new Set(), lab = OR.filter(o=>{ const kk = hm(o.t); if (visti.has(kk)) return false; visti.add(kk); return true; }).sort((u, v)=>u.t - v.t); // servizio prima: vince sui doppioni
     let px = -99; lab.forEach(o=>{ const x = xt(o.t), xx = Math.max(x, px + 10); px = xx; const col = o.k === "s" ? "#c0281c" : "#222222";
       L(x, yB + hB, x, yB + hB + 3, col, 0.7); if (Math.abs(xx - x) > 0.5) L(x, yB + hB + 3, xx - 1, yL, "#aaaaaa", 0.3);
-      TR(xx + 3, yL + 1, hm(o.t), 9, true, col); });
+      TR(xx + 3, yL + 1, hm(o.t), fT, true, col); });
     TL.forEach(({r, i, f})=>{ const x1 = xt(i), w = Math.max(0.8, xt(f) - x1); R(x1, yB, w, hB, r.col);
-      const nt = String(r.n), lw = nt.length * 5; if (w >= lw + 2) T(x1 + (w - lw)/2, yB + 7, nt, 9, true, ["#D9D9D9","#F3E3A1","#B9B9B9","#8FB8E0"].includes(r.col.toUpperCase()) ? "#222222" : "#ffffff"); });
+      const nt = String(r.n), lw = nt.length * fT * .56; if (w >= lw + 2) T(x1 + (w - lw)/2, yB + 7, nt, fT, true, ["#D9D9D9","#F3E3A1","#B9B9B9","#8FB8E0"].includes(r.col.toUpperCase()) ? "#222222" : "#ffffff"); });
     // banda grigia sottile: durata del turno programmato
     const yG = yB - 6; if (haP) R(xt(pI), yG, Math.max(0.8, xt(pF) - xt(pI)), 4, "#b5b5b5");
     // scala delle ore sotto
     const yS = yG - 2; L(X0, yS, X0 + XW, yS, "#999999", 0.4);
     for (let t = tA.getTime(); t <= tB.getTime(); t += q15) { const x = xt(t), ora = new Date(t).getMinutes() === 0;
       L(x, yS, x, yS - (ora ? 7 : 4), ora ? "#555555" : "#999999", ora ? 0.7 : 0.4);
-      if (ora) T(x - 11, yS - 17, hm(new Date(t)), 9, false, "#444444"); }
+      if (ora) T(x - fT*1.25, yS - 17, hm(new Date(t)), fT, false, "#444444"); }
     // numeri delle attività troppo strette per la barra: sotto la scala, sfalsati su due righe, con un filo fino alla barra
-    let liv = 0, ultX = -99, stretti = 0; TL.forEach(({r, i, f})=>{ const x1 = xt(i), w = xt(f) - x1, nt = String(r.n), lw = nt.length * 5; if (w >= lw + 2) return;
+    let liv = 0, ultX = -99, stretti = 0; TL.forEach(({r, i, f})=>{ const x1 = xt(i), w = xt(f) - x1, nt = String(r.n), lw = nt.length * fT * .56; if (w >= lw + 2) return;
       const xc = x1 + w/2; liv = xc - ultX < 12 ? (liv + 1) % 2 : 0; ultX = xc; stretti = 18; const yn = yS - 28 - liv*9;
       L(xc, yB, xc, yn + 8, "#cccccc", 0.3); T(xc - lw/2, yn, nt, 8.5, true, "#333333"); });
-    T(X0, yS - 30 - stretti, "Rosso: inizio e fine servizio. Nero: partenza e arrivo dei treni." + (haP ? " Banda grigia: turno programmato." : "") + " I numeri rimandano all'elenco.", 8.5, false, "#777777");
+    T(X0, yS - 30 - stretti, "Rosso: inizio e fine servizio. Nero: partenza e arrivo dei treni." + (haP ? " Banda grigia: turno programmato." : "") + " I numeri rimandano all'elenco.", vt ? 7.5 : 8.5, false, "#777777");
     y = yS - 48 - stretti;
   } else y -= 6;
   // tabella
-  const C = mai ? [[X0,"N"],[X0+26,"Attività"],[X0+165,"Treno"],[X0+220,"Da -> A"],[X0+590,"Orario"],[X0+700,"Durata"]] : [[X0,"N"],[X0+26,"Attività"],[X0+165,"Treno"],[X0+220,"Da -> A"],[X0+470,"Prog."],[X0+555,"Effettivo"],[X0+640,"Durata"],[X0+693,"Stato"]];
-  const intest = () => { C.forEach(([xx,t])=>T(xx, y, t, 10.5, true, "#555555")); y -= 6; Lh(y, "#888888"); y -= 14; };
+  const C = [[X0,"N"],[X0+K.at,"Attività"],[X0+K.tr,"Treno"],[X0+K.da,"Da -> A"],[X0+K.pi, mai ? "Orario" : "Prog."]].concat(mai ? [] : [[X0+K.ef,"Effettivo"]], [[X0+K.du,"Durata"]], mai ? [] : [[X0+K.st,"Stato"]]);
+  const intest = () => { C.forEach(([xx,t])=>T(xx, y, t, f - .5, true, "#555555")); y -= 6; Lh(y, "#888888"); y -= 14; };
   intest();
   RW.forEach(r=>{
-    const st = RW.length > 10 ? 13 : 16, alta = r.note ? st + 12 : st; if (y - alta < 40) { nuovaPag(); intest(); }
-    R(X0 + 18, y - 3, 3, 13, r.col);
-    T(X0, y, r.n, 11); T(X0+26, y, taglia(r.tipo, 21), 11, true); T(X0+165, y, taglia(r.treno, 8), 11);
-    T(X0+220, y, taglia(r.da && r.al && r.da !== r.al ? r.da + " -> " + r.al : r.da || r.al, mai ? 62 : 44), 11);
-    T(X0+(mai ? 590 : 470), y, r.pi ? hm(r.pi) + "-" + (r.pf ? hm(r.pf) : "?") : "fuori progr.", 11, false, r.pi ? null : "#888888");
-    if (!mai) T(X0+555, y, r.ei ? hm(r.ei) + "-" + (r.ef ? hm(r.ef) : "...") : "", 11);
-    T(X0+(mai ? 700 : 640), y, r.dm || r.eff ? mins(r.dm) : "", 11); if (!mai) T(X0+693, y, r.stato, 11, false, r.stato==="fatta" ? "#1d7f45" : r.stato==="in corso" ? "#9a7400" : "#666666");
-    if (r.note) { T(X0+26, y - 12, taglia("Note: " + r.note, 130), 9.5, false, "#666666"); }
+    const due = vt && r.da && r.al && r.da !== r.al && (r.da + " -> " + r.al).length > K.nDa, st = (vt || RW.length > 10 ? 13 : 16) + (due ? 11 : 0), alta = r.note ? st + 12 : st; // due = partenza e arrivo su due righe, se in una non ci stanno
+    if (y - alta < 40) { nuovaPag(); intest(); }
+    R(X0 + K.at - 7, y - 3, 3, 13, r.col);
+    T(X0, y, r.n, f); T(X0+K.at, y, taglia(r.tipo, 21), f, true); T(X0+K.tr, y, taglia(r.treno, 8), f);
+    if (due) { T(X0+K.da, y, taglia(r.da, K.nDa), f); T(X0+K.da, y - 11, taglia("-> " + r.al, K.nDa), f); }
+    else T(X0+K.da, y, taglia(r.da && r.al && r.da !== r.al ? r.da + " -> " + r.al : r.da || r.al, K.nDa), f);
+    T(X0+K.pi, y, r.pi ? hm(r.pi) + "-" + (r.pf ? hm(r.pf) : "?") : "fuori progr.", f, false, r.pi ? null : "#888888");
+    if (!mai) T(X0+K.ef, y, r.ei ? hm(r.ei) + "-" + (r.ef ? hm(r.ef) : "...") : "", f);
+    T(X0+K.du, y, r.dm || r.eff ? mins(r.dm) : "", f); if (!mai) T(X0+K.st, y, r.stato, f, false, r.stato==="fatta" ? "#1d7f45" : r.stato==="in corso" ? "#9a7400" : "#666666");
+    if (r.note) { T(X0+K.at, y - (due ? 23 : 12), taglia("Note: " + r.note, K.nNo), f - 1.5, false, "#666666"); }
     y -= alta - 4; Lh(y + 1, "#dddddd"); y -= 9;
   });
   if (!RW.length) { T(X0, y, "Nessuna attività in questo giorno.", 12, false, "#666666"); y -= 14; }
   // riepilogo
-  if (y < 144) nuovaPag(); y -= 6; T(X0, y, "Riepilogo", 13, true); y -= 17; // su due colonne
+  if (y < (vt ? 190 : 144)) nuovaPag(); y -= 6; T(X0, y, "Riepilogo", 13, true); y -= 17; // in orizzontale su due colonne
   const ri = [["Lavoro effettivo", Q.lav != null ? hm(Q.eI) + "-" + hm(Q.eF) + " (" + oreMin(Q.lav) + " h)" : "turno non ancora svolto"],
               ["Condotta (treni e accessorie)", oreMin(Q.cond) + " h"],
               ["Straordinario oltre il programmato", Q.ind && Q.ind.strM ? oreMin(Q.ind.strM) + " h" : "nessuno"],
@@ -4998,8 +5010,8 @@ function pagineTurno(){ // turno mai iniziato: estratto senza orari effettivi
               ["Indennità stimate", Q.ind ? eur(Q.ind.tot) + " (più ticket " + eur(Q.ind.ticket) + ")" : "-"]];
   if (mai) { const i = Q.RF && D(Q.RF.inizio), f = Q.RF && D(Q.RF.fine); ri[0] = ["Lavoro programmato", i && f ? hm(i) + "-" + hm(f) + " (" + oreMin(Math.round((f - i)/M)) + " h)" : "non caricato"]; ri.splice(2, 1); if (f) Q.fp = f; }
   if (Q.LM) ri.splice(1, 0, ["Fine servizio massima (CCNL 2.7." + conGiorno(S.data, sezDi).fine + ")", hm(Q.LM.fine_max) + (Q.fp ? (Q.fp > Q.LM.fine_max ? "  - SUPERATA" : "  - rispettata") : "")]);
-  const mz = Math.ceil(ri.length/2); ri.forEach(([k,v], i)=>{ const xx = X0 + (i < mz ? 0 : 400), yy = y - (i % mz)*16; T(xx, yy, k, 10.5, false, "#444444"); T(xx + 205, yy, v, 10.5, true, /SUPERATA/.test(v) ? "#c0281c" : null); }); y -= mz*16;
-  y -= 6; T(X0, y, "Stima con gli importi delle impostazioni indennità (accordo: " + (indsDi(S.data).accordo||"CCNL") + "). Deroghe aziendali ai limiti non considerate.", 8.5, false, "#888888");
+  const mz = vt ? ri.length : Math.ceil(ri.length/2); ri.forEach(([k,v], i)=>{ const xx = X0 + (i < mz ? 0 : 400), yy = y - (i % mz)*16; T(xx, yy, k, 10.5, false, "#444444"); T(xx + 205, yy, v, 10.5, true, /SUPERATA/.test(v) ? "#c0281c" : null); }); y -= mz*16;
+  y -= 6; T(X0, y, "Stima con gli importi delle impostazioni indennità (accordo: " + (indsDi(S.data).accordo||"CCNL") + "). Deroghe aziendali ai limiti non considerate.", vt ? 7.5 : 8.5, false, "#888888");
   pagine.push(c);
   pagine.forEach((p,i)=>{ pagine[i] = p + `BT /F1 7.5 Tf 0.5 0.5 0.5 rg ${X0} 24 Td (${pdfT("FerroRegistro \xb7 turno del " + dataIt(S.data) + " \xb7 creato il " + new Date().toLocaleString("it-IT", {dateStyle:"short", timeStyle:"short"}) + (pagine.length > 1 ? " \xb7 pagina " + (i+1) + " di " + pagine.length : ""))}) Tj ET\n`; });
   return pagine;
