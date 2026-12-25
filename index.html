@@ -586,10 +586,6 @@ body.largo .wrap{max-width:none}
 .wTot>div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;font-size:14px;color:var(--mut)}
 .wTot b{display:block;font:700 28px/1.1 var(--f-tit);color:var(--ink);font-variant-numeric:tabular-nums}
 .wPr{color:var(--mut);font-size:13px}
-.wSt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;align-items:start}
-@media (max-width:700px){
-  .wSt{grid-template-columns:minmax(0,1fr)}
-}
 .mG .smT .smI{display:block;width:21px;height:21px;margin:0 0 1px}
 .wB .wT .smI{width:13px;height:13px;vertical-align:-2px}
 .gInfo .gT b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
@@ -1356,7 +1352,7 @@ small.baC{color:var(--warn)}
   <div class="mNav"><button type="button" class="sm" id="wPrev" aria-label="Settimana precedente"><i class="fi sx" aria-hidden="true"></i></button><h2 id="wTit"></h2><button type="button" class="sm" id="wNext" aria-label="Settimana successiva"><i class="fi dx" aria-hidden="true"></i></button></div>
   <div class="wGr" id="wGr"></div>
   <p class="mSel" id="wSel" aria-live="polite"></p>
-  <div class="wSt"><div><p class="mRiep" id="wRiep"></p><div class="wTot" id="wTot"></div></div><div><h3 class="yH">Attività della settimana</h3><div class="torta" id="wTorta"></div></div></div>
+  <p class="mRiep" id="wRiep"></p><div class="wTot" id="wTot"></div>
   <div class="btns"><button type="button" class="sm" id="wOggi">Questa settimana</button></div>
   <p class="hint" id="wHint"></p>
 </section>
@@ -4046,14 +4042,12 @@ function renderSett(){
   $("wRiep").innerHTML = (tw.length ? `<b>${tw.length}</b> ${tw.length===1 ? "turno" : "turni"}` + (nNot ? ` (<b>${nNot}</b> ${nNot===1 ? "notturno" : "notturni"})` : "") : "Nessun turno in questa settimana") +
     Object.entries(nA).map(([t, n])=>` · <b>${n}</b> ${nomeAss(t).toLowerCase()}`).join("") + (rs.length ? ` · <b>${rs.length}</b> RS` : "") + (tw.some(b=>!b.conc) ? ' <span class="wPr">(turni non conclusi: orari programmati)</span>' : "");
   $("wTot").innerHTML = `<div>Ore lavorate<b>${oreMin(Math.round(minLav))}</b></div><div>Condotta<b>${oreMin(Math.round(minCond))}</b></div><div>Ore di RS<b>${oreIt(oreRs)}</b></div>`;
-  torta($("wTorta"), giorni, "in questa settimana");
   $("wHint").textContent = "Tocca un giorno per sceglierlo (due tocchi aprono il turno), tienilo premuto per il menu del giorno. Scorri per cambiare settimana; Indietro, o il telefono in verticale, torna al Mese.";
 }
 const cambiaSett = d => { settV = kPiu(settV || lunDi(oggi()), 7*d); renderSett(); };
 $("wPrev").addEventListener("click", ()=>cambiaSett(-1)); $("wNext").addEventListener("click", ()=>cambiaSett(1));
 $("wOggi").addEventListener("click", ()=>{ settV = lunDi(oggi()); renderSett(); });
-swipe($("vW"), d=>cambiaSett(d), e=>!!e.target.closest(".torta"));
-tortaTocchi($("wTorta"));
+swipe($("vW"), d=>cambiaSett(d));
 // girando il telefono: in verticale la Settimana torna al Mese; Mese e Settimana si ridisegnano per riempire lo schermo
 if (LARGO.addEventListener) LARGO.addEventListener("change", ()=>{ if (!LARGO.matches && location.hash === "#settimana") { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); } });
 { let tmR = null; addEventListener("resize", ()=>{ clearTimeout(tmR); tmR = setTimeout(()=>{ if (location.hash === "#mese" || location.hash === "#settimana") renderTutto(); }, 150); }); }
