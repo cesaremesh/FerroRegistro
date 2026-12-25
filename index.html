@@ -2860,17 +2860,17 @@ function apriSet(pag){
   F.append(bA, bS); disegnaSet(); apriDlg($("dSet"));
 }
 let bozzaNot = null; // (19/12) notifiche nuove
-const setSu = p => p === "root" ? null : (p === "norm" || p === "retr") && perSel ? "perv" : p === "norm" || p === "retr" || p === "notif" || p === "mappa" || p === "loc" || p === "loco" || p === "man" || p === "cam" || p === "spo" || p === "esp" || p === "impm" || p === "sim" || p === "wa" || p === "base" || p === "dal" || p === "per" ? (p === "dal" && perSel ? "perv" : "root") : p === "perv" ? "per" : p.startsWith("n:") ? "norm" : "retr";
+const setSu = p => p === "root" ? null : (p === "norm" || p === "retr") && perSel ? "perv" : p === "norm" || p === "retr" || p === "notif" || p === "mappa" || p === "edm" || p === "loc" || p === "loco" || p === "man" || p === "cam" || p === "spo" || p === "esp" || p === "impm" || p === "sim" || p === "wa" || p === "base" || p === "dal" || p === "per" ? (p === "dal" && perSel ? "perv" : "root") : p === "perv" ? "per" : p.startsWith("n:") ? "norm" : "retr";
 function vaiSet(p){ if (perSel && (p === "root" || p === "per")) perEsci(); setPag = p; setErr = ""; setInfo = ""; disegnaSet(); $("dSet").scrollTop = 0; }
 $("bSetB").addEventListener("click", ()=>{ const u = setSu(setPag); if (u) vaiSet(u); });
 function setMenu(C, voci){ const m = document.createElement("div"); m.className = "sMenu";
   voci.forEach(([k, t, sub])=>{ const b = document.createElement("button"); b.type = "button"; const sp = document.createElement("span"); sp.textContent = t;
-    const sm = document.createElement("small"); sm.textContent = sub; sp.append(sm); b.append(sp); b.addEventListener("click", ()=>k === "edm" ? mpEdDaSet() : vaiSet(k)); m.append(b); });
+    const sm = document.createElement("small"); sm.textContent = sub; sp.append(sm); b.append(sp); b.addEventListener("click", ()=>vaiSet(k)); m.append(b); });
   C.append(m); return m; }
 function disegnaSet(){
   const C = $("dSetC"), p = setPag; C.innerHTML = ""; $("bSetB").hidden = p === "root"; $("dSetF").hidden = p === "per" || p === "base" || p === "esp" || p === "impm" || p === "sim";
   let tit = "Impostazioni", path = "";
-  if (p === "norm") tit = "Normativa"; else if (p === "retr") tit = "Retributiva"; else if (p === "notif") tit = "Notifiche"; else if (p === "wa") tit = "Messaggi WhatsApp"; else if (p === "mappa") tit = "Linee"; else if (p === "loc") tit = "Località"; else if (p === "loco") tit = "Locomotive"; else if (p === "man") tit = "Manovre"; else if (p === "cam") tit = "Camminamenti"; else if (p === "spo") tit = "Spostamenti"; else if (p === "base") tit = "Dati base"; else if (p === "dal") tit = "Da quando valgono"; else if (p === "per") tit = "Valori nel tempo"; else if (p === "perv") tit = "Valori di un periodo"; else if (p === "esp") tit = "Esporta"; else if (p === "sim") tit = "Simulazione"; else if (p === "impm") tit = "Importa punti e percorsi";
+  if (p === "norm") tit = "Normativa"; else if (p === "retr") tit = "Retributiva"; else if (p === "notif") tit = "Notifiche"; else if (p === "wa") tit = "Messaggi WhatsApp"; else if (p === "mappa") tit = "Linee"; else if (p === "edm") tit = "Mappa"; else if (p === "loc") tit = "Località"; else if (p === "loco") tit = "Locomotive"; else if (p === "man") tit = "Manovre"; else if (p === "cam") tit = "Camminamenti"; else if (p === "spo") tit = "Spostamenti"; else if (p === "base") tit = "Dati base"; else if (p === "dal") tit = "Da quando valgono"; else if (p === "per") tit = "Valori nel tempo"; else if (p === "perv") tit = "Valori di un periodo"; else if (p === "esp") tit = "Esporta"; else if (p === "sim") tit = "Simulazione"; else if (p === "impm") tit = "Importa punti e percorsi";
   else if (p.startsWith("n:")) { tit = (SET_NORM.find(x=>x[0]===p.slice(2))||[0,""])[1]; path = "Normativa"; }
   else if (p.startsWith("r:")) { tit = (SET_IND[+p.slice(2)]||[""])[0]; path = "Retributiva"; }
   $("dSetT").textContent = tit;
@@ -2887,6 +2887,7 @@ function disegnaSet(){
     az.append(rp); C.append(az); }
   else if (p === "notif") setNotif(C);
   else if (p === "wa") setWa(C);
+  else if (p === "edm") mpSetPagMappa(C);
   else if (p === "mappa" || p === "loc") setMappa(C);
   else if (p === "loco") mpSetLoco(C);
   else if (p === "base") setBase(C);
@@ -2920,7 +2921,7 @@ function setRoot(C){
   if (crOk()) { const ea = document.createElement("div"); ea.className = "btns"; const bc = document.createElement("button"); bc.type = "button"; bc.className = "sm"; bc.textContent = "Crea"; bc.addEventListener("click", ()=>{ $("dSet").close(); location.hash = "crea"; }); ea.append(bc); box.append(ea); }
   C.append(box);
   // (14/12 sera, Cesare) Normativa e Retributiva sotto la scelta degli accordi
-  setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["per", "Valori nel tempo", "Da quando valgono norme e importi, valori vecchi da aggiungere, correzioni del passato"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["wa", "Messaggi WhatsApp", "Partenza e arrivo dei treni: contatti e avviso automatico"], ["base", "Dati base", "Stessi punti, percorsi, norme e importi per tutta l'impresa: versione, aggiornamenti, proposte"], ["edm", "Mappa", "Modifica la mappa: punti e binari da aggiungere, spostare o togliere"], ["loc", "Località", "Base operativa, raggio d'azione, località preferite e sigle"], ["mappa", "Linee", "Linee preferite: percorso, prestazioni, tempi di percorrenza"], ["loco", "Locomotive", "Tipi di locomotiva per le prestazioni delle linee"], ["man", "Manovre", "Instradamenti di manovra negli scali, tra segnali bassi e punti"], ["cam", "Camminamenti", "Percorsi a piedi tra due punti, in linea retta"], ["spo", "Spostamenti", "Auto, traghetto o autozug tra due punti, con la durata in minuti"], ["sim", "Simulazione", "Prova un turno con l'orologio e il GPS finti, senza toccare i tuoi dati"]]);
+  setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["per", "Valori nel tempo", "Da quando valgono norme e importi, valori vecchi da aggiungere, correzioni del passato"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["wa", "Messaggi WhatsApp", "Partenza e arrivo dei treni: contatti e avviso automatico"], ["base", "Dati base", "Stessi punti, percorsi, norme e importi per tutta l'impresa: versione, aggiornamenti, proposte"], ["edm", "Mappa", "Km di binario visibili, punti e binari da aggiungere, spostare o togliere"], ["loc", "Località", "Base operativa, località preferite e sigle"], ["mappa", "Linee", "Linee preferite: percorso, prestazioni, tempi di percorrenza"], ["loco", "Locomotive", "Tipi di locomotiva per le prestazioni delle linee"], ["man", "Manovre", "Instradamenti di manovra negli scali, tra segnali bassi e punti"], ["cam", "Camminamenti", "Percorsi a piedi tra due punti, in linea retta"], ["spo", "Spostamenti", "Auto, traghetto o autozug tra due punti, con la durata in minuti"], ["sim", "Simulazione", "Prova un turno con l'orologio e il GPS finti, senza toccare i tuoi dati"]]);
   { const bx = document.createElement("div"); bx.className = "sI"; const h = document.createElement("h3"); h.textContent = "Esporta e importa"; const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli cosa mettere nel file: turni, impostazioni, la mappa intera o solo i punti e i percorsi di una località, da passare a un collega o a un altro telefono. Importando non si cancella niente: si aggiunge o si aggiorna.";
     const az = document.createElement("div"); az.className = "btns"; const be = document.createElement("button"); be.type = "button"; be.className = "sm"; be.textContent = "Scegli cosa esportare"; be.addEventListener("click", ()=>vaiSet("esp"));
     const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa punti e percorsi"; bi.addEventListener("click", ()=>scegliFile()); az.append(be, bi); bx.append(h, n, az); C.append(bx); } // (20/12, Cesare)
@@ -5931,9 +5932,17 @@ function mpSuggSotto(inp, cont, scelta, miei){ const L = document.createElement(
   if (miei) inp.addEventListener("focus", ()=>{ const v = inp.value.trim(); if (v && mpNomeEsatto(v)) { inp.select(); agg(true); } else agg(); }); // nome già scritto: si seleziona, così scrivi subito quello nuovo
   inp.addEventListener("focus", ()=>setTimeout(()=>inp.scrollIntoView({block:"start", behavior:"smooth"}), 300)); // il campo sale sopra la tastiera, i suggerimenti sotto restano visibili
   inp.addEventListener("blur", ()=>setTimeout(()=>{ L.hidden = true; }, 250)); }
+function mpSetPagMappa(C){ // (25/12, Cesare) Impostazioni › Mappa: quanti km di binario si vedono e la modifica della mappa
+  const B = bozzaMap || (bozzaMap = mpImp()), base = B._base != null ? String(B._base).trim() : B.base;
+  const box = document.createElement("div"); box.className = "sI"; const r = document.createElement("div"); r.className = "r tx";
+  const se = document.createElement("select"); se.id = "sMp_r"; for (const [v, t] of MP_RAGGI) { const o = document.createElement("option"); o.value = v; o.textContent = t; se.append(o); }
+  se.value = String(MP_RAGGI.some(r=>r[0] === +B.raggio) ? +B.raggio : 150); se.disabled = !base; se.addEventListener("change", ()=>{ B.raggio = +se.value; });
+  const l = document.createElement("label"); l.htmlFor = se.id; l.textContent = "Km di binario visibili"; const sm = document.createElement("small");
+  sm.textContent = base ? "Contati lungo i binari da " + base + ", non in linea d'aria. Le località più lontane non si vedono e non si trovano" : "Senza base operativa si vede tutta la rete di Italia e Svizzera: la base si sceglie in Località"; l.append(sm); r.append(l, se); box.append(r); C.append(box);
+  const h = document.createElement("h3"); h.className = "yH"; h.textContent = "Punti e binari"; const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Apre la mappa per aggiungere, spostare o togliere punti e binari. Le impostazioni cambiate si salvano.";
+  const az = document.createElement("div"); az.className = "btns"; const b = document.createElement("button"); b.type = "button"; b.className = "sm"; b.textContent = "Modifica mappa"; b.addEventListener("click", mpEdDaSet); az.append(b); C.append(h, n, az); }
 function setMappa(C){
   const B = bozzaMap || (bozzaMap = mpImp());
-  const n = document.createElement("p"); n.className = "iNota"; n.textContent = "La Mappa carica solo la rete che raggiungi dalla tua base operativa entro il raggio d'azione (km di binario): si apre prima e occupa meno memoria. Senza base carica tutta la rete di Italia e Svizzera."; if (setPag === "loc") C.append(n);
   if (!MP.tutte) { const w = document.createElement("p"); w.className = "hint"; w.textContent = "Carico l'elenco delle stazioni…"; C.append(w); mpIndice().then(()=>{ if (setPag === "mappa" || setPag === "loc") disegnaSet(); }).catch(()=>{ w.textContent = "Elenco delle stazioni non trovato."; }); return; }
   if (setPag === "mappa") { mpSetLinee(C, B); return; } // (20/12, Cesare) Località e Linee in due pagine
   const box = document.createElement("div"); box.className = "sI";
@@ -5942,9 +5951,6 @@ function setMappa(C){
   const bi = document.createElement("input"); bi.id = "sMp_base"; bi.autocomplete = "off"; bi.placeholder = "Nessuna: tutta la rete"; bi.value = B._base != null ? B._base : B.base;
   bi.addEventListener("input", ()=>{ B._base = bi.value; });
   mpSuggSotto(bi, riga("Base operativa", "Stazione o scalo dove inizi i turni: sulla mappa ha il simbolo della sede", bi), v=>{ B._base = v; if (!B.pref.includes(v)) B.pref.unshift(v); disegnaSet(); }); // (20/12, Cesare) la base entra da sola tra le preferite
-  const se = document.createElement("select"); se.id = "sMp_r"; for (const [v, t] of MP_RAGGI) { const o = document.createElement("option"); o.value = v; o.textContent = t; se.append(o); }
-  se.value = String(MP_RAGGI.some(r=>r[0] === +B.raggio) ? +B.raggio : 150); se.addEventListener("change", ()=>{ B.raggio = +se.value; });
-  riga("Raggio d'azione", "Km lungo i binari a partire dalla base, non in linea d'aria: le località più lontane non si trovano sulla mappa. Sulla Mappa lo vedi con la casella Raggio d'azione", se);
   C.append(box);
   const h = document.createElement("h3"); h.className = "yH"; h.textContent = "Località preferite"; C.append(h);
   const np = document.createElement("p"); np.className = "iNota"; np.textContent = "Compaiono per prime nei suggerimenti di Da/A e nelle ricerche, e sulla mappa hanno un pallino blu. Puoi aggiungerle anche toccando una stazione sulla mappa. Accanto al nome c'è la sigla (es. DO2): va davanti ai nomi dei punti che aggiungi vicino, come DO2-DepLoc."; C.append(np);
