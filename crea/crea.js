@@ -364,5 +364,6 @@ window.frCrea = {pronta:false, avvia(a){ A = a; DB = leggiTutto(); this.pronta =
     window.addEventListener("hashchange", ()=>{ if (location.hash !== "#crea") { salvaOra(); if (ws && B.hideChaff) B.hideChaff(); A.V.dataset.via = "1"; } });
     window.addEventListener("pagehide", salvaOra); document.addEventListener("visibilitychange", ()=>{ if (document.hidden) salvaOra(); });
     window.addEventListener("resize", ()=>{ if (ws && location.hash === "#crea") { misura(); B.svgResize(ws); } }); },
-  disegna, indietro(){ if (ORA) { chiudi(); return true; } location.replace(location.pathname + location.search + "#mese"); return true; }, _simula:(a, m)=>simula(a, m), _ws:()=>ws};
+  disegna, indietro(){ if (ORA) { chiudi(); return true; } location.replace(location.pathname + location.search + "#mese"); return true; },
+  prova(id){ const a = vivi().find(q=>q.id === id); if (!a) return disegna(); salvaOra(); smonta(); ORA = a; vista = "prova"; SIM = null; disegna(true); window.scrollTo(0, 0); }, _simula:(a, m)=>simula(a, m), _ws:()=>ws};
 })();
