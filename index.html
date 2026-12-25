@@ -1102,6 +1102,19 @@ body:not(.vuotoG) #dockV{display:none}
 .dock button#bCos{display:flex;align-items:center;justify-content:center;gap:12px;min-height:74px}
 #bCos svg{width:40px;height:40px;flex:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
 @media (orientation:landscape) and (max-height:600px){#dockV .dRow{padding-left:0}.dock button#bCos{flex-direction:column;gap:4px}}
+/* (25/12, Cesare) Modifica turno: da qui il turno non parte. Niente riquadro dell'attività (restano solo gli avvisi rossi) e niente isola: al suo posto Annulla e Salva */
+body:not(.inMod) #rMod,.inMod #dIn>.dRow:not(#rMod),.inMod #undo,.inMod #vT .modbar,.inMod #guida>:not(#gLim,#gMP){display:none}
+.inMod #guida:not(:has(#gLim>*,#gMP:not(:empty))){display:none}
+.inMod #dock{display:block!important} /* anche a turno vuoto e in cassaforte, dove l'isola è spenta */
+body.inMod{padding-bottom:calc(var(--navH) + 120px + env(safe-area-inset-bottom))}
+.dock #rMod button{flex:1;min-width:0;min-height:74px;font-size:20px;box-shadow:0 -4px 16px rgba(0,0,0,.6)}
+@media (orientation:landscape) and (max-height:600px){.dock #rMod button{flex:none;width:100%;min-height:64px;box-shadow:none}
+  body.inMod{padding-right:calc(148px + env(safe-area-inset-right));padding-bottom:calc(var(--navH) + 16px + env(safe-area-inset-bottom))}}
+/* (25/12, Cesare) scelta in Modifica turno: Senza orari = lista in ordine, Con gli orari = calendario */
+#orS{margin-top:12px}
+#orS button{flex:1}
+.seq.mod.senza time{display:none}
+[data-skin=banco] .seq.mod.senza .it{grid-template-columns:minmax(0,1fr) auto}
 /* (24/12, Cesare) SONNO: spia e deficit, inserimento sulle sole ore libere */
 .snR{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
 .snR h3{font:600 20px/1.15 var(--f-tit);margin:0}
@@ -1229,7 +1242,8 @@ small.baC{color:var(--warn)}
 <div class="dock" id="dock" hidden><div class="dIn" id="dIn"></div></div>
 <div class="dock" id="dockV"><div class="dIn"><div class="dRow"><button type="button" class="go gAv" id="bCos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Costruisci turno</button></div></div></div>
 <script>(function(){ const d = document.getElementById("dIn"), r = document.createElement("div"); r.className = "dRow"; // (12/12, Cesare) Fuori programma accanto ad Avanti
-  const is = document.createElement("div"); is.className = "isola"; is.append(...["bInd", "bPa", "bAv"].map(x=>document.getElementById(x))); r.append(document.getElementById("fuori"), is); d.append(document.getElementById("avv1"), document.getElementById("undo"), r); })();</script>
+  const is = document.createElement("div"); is.className = "isola"; is.append(...["bInd", "bPa", "bAv"].map(x=>document.getElementById(x))); r.append(document.getElementById("fuori"), is); d.append(document.getElementById("avv1"), document.getElementById("undo"), r);
+  const m = document.createElement("div"); m.className = "dRow"; m.id = "rMod"; m.innerHTML = '<button id="bAnn" hidden>Annulla</button>'; d.append(m); })();</script>
 
 <section id="vM" hidden>
   <div class="mNav"><button type="button" class="sm" id="mPrev" aria-label="Mese precedente"><i class="fi sx" aria-hidden="true"></i></button><h2 id="mTit"></h2><button type="button" class="sm" id="mNext" aria-label="Mese successivo"><i class="fi dx" aria-hidden="true"></i></button></div>
@@ -1295,17 +1309,18 @@ small.baC{color:var(--warn)}
 </section>
 <section id="vT">
   <div class="mBand" id="caB" hidden><span id="caBT"></span><button type="button" class="sm" id="caBX">Torna alla cassaforte</button></div>
-  <div class="modbar"><button id="bCal" class="sm" hidden>Vista calendario</button><button id="bOrig" class="sm" hidden>Turno originale</button><button id="bAnn" class="sm" hidden>Annulla</button><button id="bTut" class="sm" hidden>Tutto il turno</button><button id="bMod" class="sm">Modifica turno</button><button type="button" id="bMkT" class="sm" hidden>Metti su FerroMercato</button></div>
+  <div class="modbar"><button id="bTut" class="sm" hidden>Tutto il turno</button><button id="bMod" class="sm">Modifica turno</button><button type="button" id="bMkT" class="sm" hidden>Metti su FerroMercato</button></div>
   <p class="hint" id="fmTN" hidden></p>
+  <div class="anPer" id="orS" role="group" aria-label="Orari" hidden><button type="button" class="sm" id="orNo">Senza orari</button><button type="button" class="sm" id="orSi">Con gli orari</button></div>
   <p class="hint" id="bozza" hidden></p>
   <div class="gMP gGio" id="gGio" role="status"></div>
   <ol class="seq" id="seq"></ol>
+  <div class="card" id="addEnd" hidden><h2 id="addT">Aggiungi un'attività</h2><div class="add" style="border:0;padding:4px 0 0"><select id="aT" aria-label="Tipo di attività"></select><button class="go" id="bAdd">Aggiungi</button></div></div>
   <div class="slitta" id="slitta" hidden></div>
   <div class="cal" id="cal" hidden></div>
   <p class="hint" id="calH" hidden>Calendario: trascina un'attività per spostarla nel tempo (scatti di 5', si aggancia alla vicina se ci arrivi a meno di 5'); trascina la riga in basso per cambiarne la durata. Se sposti un'attività in basso (o la allunghi), quelle attaccate sotto di lei scendono insieme e quelle che verrebbero coperte vengono spinte in basso. Tieni premuto uno spazio vuoto per inserire lì una nuova attività. Tocca un'attività per aprirla o eliminarla (tocca di nuovo nello stesso punto per eliminarla). Le attività fatte o in corso restano ferme. Per scorrere la pagina usa la colonna delle ore a sinistra.</p>
-  <div class="card" id="addEnd" hidden><h2>Aggiungi un'attività</h2><div class="add" style="border:0;padding:4px 0 0"><select id="aT" aria-label="Tipo di attività"></select><button class="go" id="bAdd">Aggiungi</button></div></div>
   <p class="hint" id="hMod">Con "Modifica turno" compaiono i comandi per cambiare il turno: "+" sopra o sotto un'attività ne aggiunge una in quel punto, la croce la elimina. Con "Apri" l'attività si apre nella dashboard, dove la modifichi. Per spostarla trascina "Sposta", oppure tieni premuta l'attività e trascinala (da tastiera: Alt + frecce); quella in corso resta ferma. Il menu dei minuti cambia la durata. Il registro turni lo scrive registro-turni quando lo chiedi.</p>
-  <div class="btns"><button id="bFine">Fine servizio</button></div>
+  <div class="btns"><button id="bOrig" hidden>Turno originale</button><button id="bFine">Fine servizio</button></div>
 </section>
 
 <section id="vA" hidden>
@@ -1814,11 +1829,12 @@ function renderTesta(){
   if (vistaT && modifica) { // (Cesare 12/12) inizio e fine programmati sempre qui nella scheda Turno; (Cesare 13/12) modificabili solo dopo "Modifica turno"
     const r = RF || progPiano(S.seq), sp = document.createElement("span"); sp.className = "rifEd"; sp.textContent = "Programmato ";
     const mk = (v, lab) => { const x = document.createElement("input"); x.type = "time"; x.className = "rifT"; x.value = v ? hm(D(v)) : ""; x.setAttribute("aria-label", lab); return x; };
-    const xi = mk(r && r.inizio, "Inizio programmato del turno"), xf = mk(r && r.fine, "Fine programmata del turno");
-    const cambia = () => { if (!xi.value || !xf.value) return; const b0 = r && r.inizio ? D(r.inizio) : new Date(dataDi(S.data) + "T12:00");
+    const xi = mk(r ? r.inizio : oraIni, "Inizio programmato del turno"), xf = mk(r && r.fine, "Fine programmata del turno");
+    const cambia = () => { if (!xi.value) return; if (!haOrari() || inFila()) { const fila = haOrari(); oraIni = oraSu(new Date(dataDi(S.data) + "T12:00"), xi.value); if ((conOrari || fila) && S.seq.length) { if (fila) S.seq.forEach(a=>{ a.p_ini = a.p_fine = null; }); if (xf.value && (RF || xf.dataset.tua)) { const f = oraSu(new Date(oraIni.getTime() + 6*3600000), xf.value); if (f > oraIni) S.rif = {inizio:oraIni.toISOString(), fine:f.toISOString()}; } mettiOrari(); renderTutto(); return; } }
+      if (!xf.value) return; const b0 = r && r.inizio ? D(r.inizio) : new Date(dataDi(S.data) + "T12:00");
       const i = oraSu(b0, xi.value), f = oraSu(new Date(i.getTime() + 6*3600000), xf.value); if (f <= i) return;
       S.rif = {inizio:i.toISOString(), fine:f.toISOString()}; salvaB(); renderTesta(); };
-    xi.addEventListener("change", cambia); xf.addEventListener("change", cambia);
+    xi.addEventListener("change", cambia); xf.addEventListener("change", ()=>{ xf.dataset.tua = 1; cambia(); }); // la fine calcolata dalle attività non si fissa da sola
     sp.append(xi, document.createTextNode("–"), xf); lim.append(sp);
   } else { const r = RF || (vistaT ? progPiano(S.seq) : null);
     if (r) add(vistaT ? "Programmato" : "Turno", hm(D(r.inizio)) + "-" + hm(D(r.fine))); else add("Programmato", "non caricato"); }
@@ -1873,7 +1889,13 @@ function varco(k){
   });
   g.append(b); return g;
 }
-let vistaCal = true, selCal = null, calDrag = false;
+// (25/12, Cesare) scelta "Senza orari" / "Con gli orari" in Modifica turno. null = da sola: con gli orari se il turno ne ha. Senza orari li nasconde soltanto, non li cancella
+let conOrari = null, oraIni = null; // oraIni = inizio scritto in Programmato per un turno ancora senza orari, anche senza la fine
+const haOrari = () => voci().some(v=>v.ini), inizioT = () => { const r = rifDi(S); return oraIni || (r ? D(r.inizio) : new Date(dataDi(S.data) + "T06:00")); }; // senza inizio scritto: dalle 6, poi si trascina
+function mettiOrari(){ if (!S.seq.length || haOrari()) return; ricalcola(0, S.seq.length - 1, inizioT()); salvaB(); }
+// turno nato in questa modifica e ancora tutto in fila (niente trascinato): se cambia l'inizio scritto, la fila lo segue
+const inFila = () => S.seq.length > 0 && !JSON.parse(base || "[]").some(a=>a.p_ini || a.inizio) && S.seq.every((a, i)=>a.stato === "prog" && a.p_ini && (!i || D(a.p_ini) - fineDi(S.seq[i-1]) === 60000));
+let selCal = null, calDrag = false;
 const LOCO = ''; // (12/12, Cesare) niente locomotiva di un'impresa
 const PPM = 1.4; // pixel per minuto nel calendario
 // (15/12, Cesare) una fase chiusa non può durare meno di 1' senza conferma: il primo tocco avvisa, il secondo (entro 6 s) conferma
@@ -1910,9 +1932,9 @@ function voci(){ // orari di ogni attività per il calendario: quelle senza orar
 }
 function renderCal(){
   const cal = $("cal"); cal.textContent = ""; const V = voci().filter(v=>v.ini);
-  if (!V.length) { cal.textContent = "Nessun orario: apri un'attività e scrivi l'inizio programmato."; cal.style.height = "auto"; return; }
-  const lm = limiti(), fineUlt = Math.max(...V.map(v=>v.fin.getTime()));
-  const t0 = new Date(Math.min(...V.map(v=>v.ini.getTime())) - 30*M); t0.setMinutes(0,0,0);
+  const vuotoC = !V.length, iV = vuotoC ? inizioT().getTime() : 0; // calendario ancora vuoto: da 2 ore prima dell'inizio a 10 dopo
+  const lm = limiti(), fineUlt = vuotoC ? iV + 7*3600000 : Math.max(...V.map(v=>v.fin.getTime()));
+  const t0 = new Date((vuotoC ? iV : Math.min(...V.map(v=>v.ini.getTime()))) - 2*3600000); /* 2 ore libere anche sopra, per trascinare all'indietro */ t0.setMinutes(0,0,0);
   const t1 = new Date(Math.max(fineUlt + 3*3600000, lm ? lm.fine_max.getTime() + 30*M : 0)); t1.setMinutes(60,0,0); // oltre la fine: margine per lo straordinario
   // (12/12, bug segnalato da Cesare) le attività brevi (5', 20') a 1,4 px/min sarebbero alte pochi pixel: con l'altezza minima sbordavano sulla successiva.
   // Ora la scala è "elastica": ogni attività ha almeno MINH px e il tempo intorno si allarga solo lì; ore, linee e trascinamento usano la stessa scala.
@@ -2140,11 +2162,15 @@ function renderTurno(){
   if (S.seq.length && modifica) ol.append(varco(S.seq.length));
   else if (S.seq.length) { ol.prepend(capoDi("inizio", S.seq[0], S.seq[0].stato!=="prog")); ol.append(capoDi("fine", S.seq.at(-1), S.seq.every(a=>a.stato==="fatta"))); }
   maschera(ol);
-  const cv = modifica && vistaCal && voci().some(v=>v.ini); /* senza nessun orario resta la lista */ ol.hidden = cv; $("cal").hidden = !cv; $("calH").hidden = !cv; $("bCal").hidden = true; /* (10/12) in modifica c'è solo il calendario */ $("bCal").textContent = vistaCal ? "Vista lista" : "Vista calendario";
+  const conO = modifica && (conOrari ?? haOrari()), cv = conO; /* il calendario c'è sempre, anche ancora vuoto: le attività si trascinano sul giorno */
+  $("orS").hidden = !modifica; $("orSi").classList.toggle("on", conO); $("orNo").classList.toggle("on", !conO); $("orSi").setAttribute("aria-pressed", conO); $("orNo").setAttribute("aria-pressed", !conO);
+  ol.classList.toggle("senza", modifica && !conO); $("addT").textContent = S.seq.length ? "Aggiungi in coda" : "Aggiungi un'attività";
+  ol.hidden = cv; $("cal").hidden = !cv; $("calH").hidden = !cv;
   if (cv) renderCal(); else { $("slitta").hidden = true; }
-  $("bAnn").hidden = !modifica; $("bOrig").hidden = !modifica; mostraBozza();
-  ol.classList.toggle("mod", modifica); ol.classList.toggle("chiuso", concluso()); $("bMod").textContent = modifica ? "Salva" : "Modifica turno"; $("bMod").className = modifica ? "sm go" : "sm"; $("bMod").hidden = !S.seq.length && !modifica; /* (10/12) turno svuotato in modifica: Salva resta */
-  $("addEnd").hidden = S.seq.length>0;
+  $("bAnn").hidden = !modifica; $("bOrig").hidden = !modifica || !(S.orig || []).length; mostraBozza();
+  if (modifica) $("rMod").append($("bMod")); else if ($("bMod").parentNode.id === "rMod") $("bTut").after($("bMod")); // Salva sta in basso accanto ad Annulla, Modifica turno in alto
+  ol.classList.toggle("mod", modifica); ol.classList.toggle("chiuso", concluso()); $("bMod").textContent = modifica ? "Salva" : "Modifica turno"; $("bMod").className = modifica ? "go" : "sm"; $("bMod").hidden = !S.seq.length && !modifica; /* (10/12) turno svuotato in modifica: Salva resta */
+  $("addEnd").hidden = S.seq.length>0 && !cv;
   renderGio();
   $("bFine").hidden = !!S.cassa || !S.seq.length && !S.assenza; $("bFine").disabled = !S.seq.length || inCorso()>=0; $("bFine").textContent = S.chiuso ? "Servizio chiuso (riapri)" : "Fine servizio";
 }
@@ -2572,6 +2598,7 @@ function renderTutto(){ perOggi();
   if (vista === "W" && !LARGO.matches) { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); return; } // (19/12) la Settimana c'è solo in orizzontale
   if (S && S.cassa && !modifica && vista !== "T" && vista !== "A") { carica($("dd").value || oggi()); return; } // (23/12) uscendo dal turno in cassaforte si torna al giorno di prima
   document.body.classList.toggle("largo", vista === "M" || vista === "W");
+  document.body.classList.toggle("inMod", vista === "T" && !!S && modifica);
   document.body.classList.toggle("vuotoG", vista === "T" && !!S && !S.seq.length && !S.assenza && !modifica); // (25/12, Cesare) giorno senza niente: solo la data e Costruisci turno
   { const ord = {S:-1, Y:0, N:.5, M:1, W:1.5, K:1.2, C:1.2, T:2, A:2, I:2, R:3, Z:4}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
   setTimeout(()=>{ try { suggerisci(vista); } catch(e) {} }, 0); // (17/12) suggerimenti del primo avvio
@@ -2702,7 +2729,7 @@ function mostraBozza(){ const b = $("bozza"); b.hidden = !modifica; b.textConten
 const originale = () => S.orig ? JSON.parse(JSON.stringify(S.orig)) : null;
 $("bTut").addEventListener("click", ()=>{ tuttoT = !tuttoT; if (tuttoT) segY = scrollY; renderTurno(); if (tuttoT) segui(true); else window.scrollTo(0, segY); });
 $("bMod").addEventListener("click", ()=>{
-  if (!modifica) { modifica = true; base = JSON.stringify(S.seq); baseRif = JSON.stringify(S.rif || null); sporco = false; if (!S.orig) S.orig = originale() || JSON.parse(JSON.stringify(S.seq)); }
+  if (!modifica) { msg(""); modifica = true; conOrari = oraIni = null; base = JSON.stringify(S.seq); baseRif = JSON.stringify(S.rif || null); sporco = false; if (!S.orig) S.orig = originale() || JSON.parse(JSON.stringify(S.seq)); }
   else { if (!PRG && !S.rif) { const r = progPiano(S.seq); if (r) S.rif = r; } // turno creato da zero: questo diventa il turno originario
     modifica = false; selCal = null; base = null; sporco = false; S.svuotato = !S.seq.length; /* turno svuotato di proposito: non ricaricare il programmato */ salva(); msg("Modifiche salvate."); }
   renderTutto(); });
@@ -2715,9 +2742,10 @@ $("bOrig").addEventListener("click", ()=>{ const b = $("bOrig");
   S.seq = tenute.concat(o.filter(a=>!usate.has(a.u)).map(a=>Object.assign(a, {inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], stato:"prog"})));
   selCal = null; salvaB(); msg("Rimesso il turno originale: tocca Salva per confermarlo."); renderTutto(); });
 $("bTorna").addEventListener("click", ()=>{ location.hash = location.hash === "#analisi" ? "anno" : "turno"; });
-$("bCal").addEventListener("click", ()=>{ vistaCal = !vistaCal; selCal = null; renderTutto(); });
+$("orNo").addEventListener("click", ()=>{ conOrari = false; selCal = null; renderTutto(); });
+$("orSi").addEventListener("click", ()=>{ conOrari = true; selCal = null; mettiOrari(); renderTutto(); });
 
-$("bAdd").addEventListener("click", ()=>{ S.seq.push(nuova($("aT").value, S.seq.at(-1), "dopo")); salvaB(); renderTutto(); }); // in modifica resta bozza: Annulla la toglie davvero
+$("bAdd").addEventListener("click", ()=>{ const primo = !S.seq.length; S.seq.push(nuova($("aT").value, S.seq.at(-1), "dopo")); salvaB(); if (primo && modifica && conOrari) mettiOrari(); renderTutto(); }); // in modifica resta bozza: Annulla la toglie davvero
 $("bCos").addEventListener("click", ()=>{ if (!modifica) $("bMod").click(); scrollTo(0, 0); });
 $("bFine").addEventListener("click", ()=>{ S.chiuso = !S.chiuso; if (S.chiuso) S.fine_servizio = (S.seq.filter(a=>a.fine).at(-1)||{}).fine || null; salva(); renderTutto(); });
 
