@@ -2380,7 +2380,8 @@ const ACCORDI = {
 function conAccordo(base, nome, v){ const o = INDS_BASE(); Object.assign(o, v||{}); PERSONALI.forEach(k=>{ o[k] = base[k] || 0; }); o.accordo = nome; return o; }
 // (24/12, Cesare) l'accordo pronto ha cambiato nome: chi l'aveva scelto lo ritrova come "Ossola", con gli stessi importi (impronte dei nomi di prima)
 const ACC_PRIMA = [193487398, 2045790002, 254382290, 2600547142];
-function accNome(s){ let n = 5381; for (const c of s.toLowerCase().replace(/[^a-z0-9]/g, "")) n = (n*33 + c.charCodeAt(0)) >>> 0; return ACC_PRIMA.includes(n) ? "Ossola" : s; }
+const accImpronta = s => { let n = 5381; for (const c of s.toLowerCase().replace(/[^a-z0-9]/g, "")) n = (n*33 + c.charCodeAt(0)) >>> 0; return n; };
+function accNome(s){ return ACC_PRIMA.includes(accImpronta(s)) ? "Ossola" : s; }
 function indsNorm(j){ if (!j || typeof j !== "object") return null; const o = INDS_BASE();
   if (typeof j.accordo === "string" && j.accordo.trim()) o.accordo = accNome(j.accordo.trim().slice(0,40));
   for (const k of Object.keys(o)) { if (k === "versione" || k === "accordo") continue;
@@ -4917,8 +4918,8 @@ function riepilogo(){ // valori di testa e riepilogo comuni a PDF ed Excel
 // --- PDF (A4, Helvetica) ---
 function pdfT(t){ return String(t==null ? "" : t).replace(/→/g,"->").replace(/[–—]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/€/g,"\x80").replace(/·/g,"\xb7").replace(/[^\x00-\xff]/g,"?").replace(/[\\()]/g,"\\$&"); }
 const rgb = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c||""); const v = m ? parseInt(m[1],16) : 0x999999; return [(v>>16)/255, (v>>8&255)/255, (v&255)/255].map(x=>x.toFixed(3)).join(" "); };
-// (25/12, Cesare) verso dell'estratto del turno: "o" orizzontale (di base) o "v" verticale; si cambia col tasto nel foglio e vale anche per Condividi ed Esporta
-let pdfVerso = (()=>{ try { return localStorage.getItem("turno.pdfVerso") === "v" ? "v" : "o"; } catch(e) { return "o"; } })();
+// (25/12, Cesare) verso dell'estratto del turno: "v" verticale (di base) o "o" orizzontale; si cambia col tasto nel foglio e vale anche per Condividi ed Esporta
+let pdfVerso = (()=>{ try { return localStorage.getItem("turno.pdfVerso") === "o" ? "o" : "v"; } catch(e) { return "v"; } })();
 const pdfMisure = () => pdfVerso === "v" ? [595.28, 841.89] : [841.89, 595.28];
 function creaPdf(pagine){ // pagine: contenuti (testo latin1) già pronti
   const [W, H] = pdfMisure(), o = [];
@@ -5352,6 +5353,21 @@ const mpKm = v => (Math.round(v*10)/10).toLocaleString("it-IT", {minimumFraction
 // --- disegno ---
 function mpVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function mpAdatta(box, W, H, marg){ const [x0, y0, x1, y1] = box, s = Math.min((W - 2*marg)/Math.max(1, x1 - x0), (H - 2*marg)/Math.max(1, y1 - y0)); return {cx:(x0 + x1)/2, cy:(y0 + y1)/2, s}; }
+// (25/12, Cesare) VERSO DI MARCIA: si deve capire subito. mpScosta = il pezzo i della tratta sullo schermo, spostato di lato se altre tratte passano sullo stesso binario (sempre lo stesso lato, qualunque sia il verso)
+function mpScosta(t, i, X, Y, corsia){ const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t], sp = (L.indexOf(t) - (L.length - 1)/2) * corsia * ((t.vs && t.vs[i/2 - 1]) || 1), dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, ox = -dy/l*sp, oy = dx/l*sp;
+  return [ax + ox, ay + oy, bx + ox, by + oy]; }
+// frecce nel colore della tratta, a distanza regolare; fermi = pallini da lasciare liberi. Ritorna [indice, x, y, angolo] di ognuna
+function mpFrecce(x, t, X, Y, W, H, corsia, passo, g, bg, fermi){ const n = t.pts.length/2, cum = new Float64Array(n), out = []; for (let i = 1; i < n; i++) cum[i] = cum[i-1] + Math.hypot(X(t.pts[2*i]) - X(t.pts[2*i-2]), Y(t.pts[2*i+1]) - Y(t.pts[2*i-1]));
+  const tot = cum[n-1]; if (tot < 3*g) return out; const q = Math.max(1, Math.round(tot/passo)), st = tot/q;
+  const pezzo = s => { let a = 1, b = n - 1; while (a < b) { const m = (a + b) >> 1; if (cum[m] < s) a = m + 1; else b = m; } return a; };
+  const punto = s => { s = Math.max(0, Math.min(tot, s)); const i = pezzo(s), f = cum[i] > cum[i-1] ? (s - cum[i-1])/(cum[i] - cum[i-1]) : 0; return [X(t.pts[2*i-2] + (t.pts[2*i] - t.pts[2*i-2])*f), Y(t.pts[2*i-1] + (t.pts[2*i+1] - t.pts[2*i-1])*f), i, f]; };
+  for (let j = 0; j < q; j++) { let s = (j + .5)*st; const i0 = pezzo(s), L = (t.vic && t.vic[i0-1]) || [t]; s += ((L.indexOf(t) + .5)/L.length - .5) * st * ((t.vs && t.vs[i0-1]) || 1); // tratte affiancate: frecce sfalsate, mai una accanto all'altra
+    const [cx, cy, i, f] = punto(s); if (cx < -20 || cx > W + 20 || cy < -20 || cy > H + 20) continue;
+    const [ax, ay, bx, by] = mpScosta(t, 2*i, X, Y, corsia), px = ax + (bx - ax)*f, py = ay + (by - ay)*f, p0 = punto(s - g), p1 = punto(s + g), dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    if (Math.hypot(dx, dy) < g*.6 || fermi.some(z=>Math.hypot(z[0] - px, z[1] - py) < g + 3)) continue; // dove il treno inverte, o sopra un pallino, niente freccia
+    const an = Math.atan2(dy, dx); x.save(); x.translate(px, py); x.rotate(an); x.beginPath(); x.moveTo(g, 0); x.lineTo(-g*.8, g*.85); x.lineTo(-g*.35, 0); x.lineTo(-g*.8, -g*.85); x.closePath(); x.setLineDash([]); x.lineJoin = "round"; x.lineWidth = 3; x.strokeStyle = bg; x.stroke(); x.fillStyle = mpCol(t.col || MP_GR[t.g]); x.fill(); x.restore();
+    out.push([t.idx, px, py, an]); }
+  return out; }
 function mpDisegna(){
   const cv = $("mpCv"); if (!cv || !MP.rete || $("vR").hidden) return; const R = MP.rete, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
   if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)) { cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
@@ -5423,10 +5439,9 @@ function mpDisegna(){
       x.strokeStyle = mpVar(MP_GR[gg]); x.lineWidth = +w; x.lineCap = "round"; x.lineJoin = "round"; x.setLineDash(rt === "1" ? [6, 5] : []); x.stroke(); }
     x.setLineDash([]); for (const t of T) if (t.pts) { fermi.add(t.A.s); fermi.add(t.B.s); } }
   visibili.forEach(t=>{ x.strokeStyle = mpCol(t.col || MP_GR[t.g]); x.lineWidth = LW; x.lineCap = "round"; x.setLineDash(t.retta ? [6, 5] : []);
-    for (let i = 2; i < t.pts.length; i += 2) { const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t];
-      const sp = (L.indexOf(t) - (L.length - 1)/2) * (LW + 1), vv = (t.vs && t.vs[i/2 - 1]) || 1, dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, ox = -dy/l*sp*vv, oy = dx/l*sp*vv; // stesso lato qualunque sia il verso di marcia
-      x.beginPath(); x.moveTo(ax + ox, ay + oy); x.lineTo(bx + ox, by + oy); x.stroke(); }
+    for (let i = 2; i < t.pts.length; i += 2) { const [ax, ay, bx, by] = mpScosta(t, i, X, Y, LW + 5); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); }
     x.setLineDash([]); fermi.add(t.A.s); fermi.add(t.B.s); for (const v of t.V || []) if (v) fermi.add(v.s); });
+  { const F = [...fermi].map(s=>[X(s.x), Y(s.y)]); cv._frecce = visibili.flatMap(t=>mpFrecce(x, t, X, Y, W, H, LW + 5, 84, 9, C.bg, F)); }
   if (MP.dis) { const D = MP.dis, pp = D.perc; // itinerario che si sta disegnando: giallo, punti numerati
     if (pp && pp.pts.length) { x.beginPath(); for (let i = 0; i < pp.pts.length; i += 2) { const px = X(pp.pts[i]), py = Y(pp.pts[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.strokeStyle = C.acc; x.lineWidth = 5; x.setLineDash(D.retta ? [6, 5] : []); x.stroke(); x.setLineDash([]); }
     D.punti.forEach((s, i)=>{ x.beginPath(); x.arc(X(s.x), Y(s.y), 9, 0, 7); x.fillStyle = C.acc; x.fill(); x.fillStyle = C.bg; x.font = "700 13px " + mpVar("--f-tit"); x.textAlign = "center"; x.fillText(String(i + 1), X(s.x), Y(s.y) + 4.5); x.textAlign = "start"; });
@@ -5988,10 +6003,9 @@ function mpMini(){ const cv = $("mpMini"); if (!cv) return;
   x.strokeStyle = mpVar("--line"); x.lineWidth = 1; x.stroke();
   const LW = 3; x.lineCap = "round";
   for (const t of T) { x.strokeStyle = mpCol(t.col || MP_GR[t.g]); x.lineWidth = LW; x.setLineDash(t.retta ? [4, 3] : []);
-    for (let i = 2; i < t.pts.length; i += 2) { const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t];
-      const sp = (L.indexOf(t) - (L.length - 1)/2) * (LW + 1), vv = bx - ax < 0 || (bx === ax && by < ay) ? -1 : 1, dx = (bx - ax)*vv, dy = (by - ay)*vv, l = Math.hypot(dx, dy) || 1;
-      x.beginPath(); x.moveTo(ax - dy/l*sp, ay + dx/l*sp); x.lineTo(bx - dy/l*sp, by + dx/l*sp); x.stroke(); } }
+    for (let i = 2; i < t.pts.length; i += 2) { const [ax, ay, bx, by] = mpScosta(t, i, X, Y, LW + 4); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); } }
   x.setLineDash([]); const fermi = new Set(); for (const t of T) { fermi.add(t.A.s); fermi.add(t.B.s); }
+  { const F = [...fermi].map(s=>[X(s.x), Y(s.y)]); cv._frecce = T.flatMap(t=>mpFrecce(x, t, X, Y, W, H, LW + 4, 60, 6.5, mpVar("--bg"), F)); }
   for (const s of fermi) { x.beginPath(); x.arc(X(s.x), Y(s.y), 3.5, 0, 7); x.fillStyle = mpVar("--ink"); x.fill(); x.lineWidth = 1.5; x.strokeStyle = mpVar("--bg"); x.stroke(); }
   mpMiniNomi(x, T, [...fermi], X, Y, W, H);
   const f = document.createElement("canvas"); f.width = cv.width; f.height = cv.height; f.getContext("2d").drawImage(cv, 0, 0); mpMiniF = {f, V, W, H, dpr, p:""}; mpMiniGps(); }
@@ -6940,7 +6954,10 @@ function baTracceDi(giorni){ const o = {}; for (const d of giorni) for (const a 
 
 // --- la base ---
 function baLeggi(){ const b = fdLeggi("turno.base"); if (!b || typeof b !== "object" || Array.isArray(b) || !b.el) return null; baNomiAcc(b.el); baNomiAcc(b.prec && b.prec.el);
-  if (IMP.impresa) b.nome = IMP.impresa; return b; } // (25/12, Cesare) il nome è quello dell'impresa scelta nelle impostazioni, anche se la base era nata con un altro
+  b.nome = baSenzaNome(IMP.impresa || b.nome); return b; }
+// (25/12, Cesare) nei Dati base il nome di prima (riconosciuto dall'impronta, anche con altre parole accanto) non compare più: né a schermo, né nei file, né nei messaggi. Gli altri nomi restano
+function baSenzaNome(n){ n = String(n || ""); return n.split(/[^A-Za-z0-9]+/).some(p=>accImpronta(p.slice(0, 3)) === ACC_PRIMA[0]) ? "" : n; }
+function baDi(n){ return n ? "ase di " + n : "ase dell'impresa"; } // (25/12, Cesare) il nome è quello dell'impresa scelta nelle impostazioni, anche se la base era nata con un altro
 function baNomiAcc(el){ for (const p of el && el.norme && el.norme.periodi || []) if (p && p.inds && typeof p.inds.accordo === "string") p.inds.accordo = accNome(p.inds.accordo); }
 function baVuoto(){ return {poi:[], linee:[], manovre:[], camminamenti:[], spostamenti:[], binari:[], sigle:{}}; }
 function baNome(k, x){ return k === "poi" ? x.nome : k === "linee" ? mpNomeLinea(x) : k === "binari" ? "Binario aggiunto" : mpNomeK(x); }
@@ -7024,16 +7041,16 @@ function baApri(j){ if (!j || typeof j !== "object") return; const B = baLeggi()
   if (B && B.id === j.id && B.cura) return dice("È la base che curi tu: qui è già aggiornata.");
   if (B && B.id === j.id && j.v < B.v) return dice("Hai già la versione " + B.v + ", più nuova di quella del file (" + j.v + ").");
   if (B && B.id === j.id && j.v === B.v && !(j.norme && !B.el.norme)) return dice("Hai già la versione " + B.v + ".");
-  baPend = {id:String(j.id), nome:String(j.nome || "").slice(0, 60), v:Math.floor(+j.v), data:String(j.data || ""), el:baSano(j)}; if ($("dSet").open) vaiSet("base"); else apriSet("base"); }
+  baPend = {id:String(j.id), nome:baSenzaNome(String(j.nome || "").slice(0, 60)), v:Math.floor(+j.v), data:String(j.data || ""), el:baSano(j)}; if ($("dSet").open) vaiSet("base"); else apriSet("base"); }
 // dal file si prendono solo voci complete, senza dati personali di chi l'ha mandato
 function baSano(j){ const el = baVuoto(); for (const [k] of baTipi()) el[k] = (Array.isArray(j[k]) ? j[k] : []).filter(x=>x && typeof x === "object" && x.id && (k === "poi" ? x.nome && isFinite(x.lat) && isFinite(x.lon) && x.lat != null && x.lon != null : k === "binari" ? Array.isArray(x.pts) && x.pts.length >= 2 : x.da && x.a)).map(x=>{ const c = clona(x); for (const v of ["ult", "tempi", "tempiR", "unita"]) delete c[v]; if (k === "poi") { c.x = Math.round(mpX(c.lon)); c.y = Math.round(mpY(c.lat)); } return c; });
   if (j.sigle && typeof j.sigle === "object") for (const n in j.sigle) if (typeof j.sigle[n] === "string") el.sigle[n] = j.sigle[n].slice(0, 6); const n = norSano(j.norme); if (n) el.norme = n; return el; }
 function baSalvaB(B){ try { localStorage.setItem("turno.base", JSON.stringify(B)); return true; } catch(e) { setErr = "Memoria dell'app piena: non salvato."; disegnaSet(); return false; } }
 function baData(d){ return d ? dataIt(kDi(new Date(d))).replace(/^\S+ /, "") : ""; }
 function baFile(B){ return Object.assign({app:"ferroregistro-base", schema:FD_SCHEMA, id:B.id, nome:B.nome, v:B.v, data:B.data}, B.el); }
-function baManda(B){ const n = "ferroregistro_base_v" + B.v + ".json"; condividi(n, new File([JSON.stringify(baFile(B))], n, {type:"application/json"}), "application/json", "FerroRegistro, base di " + B.nome + "\nVersione " + B.v + " del " + baData(B.data) + "\nApri il file con FerroRegistro e tocca Aggiorna."); }
+function baManda(B){ const n = "ferroregistro_base_v" + B.v + ".json"; condividi(n, new File([JSON.stringify(baFile(B))], n, {type:"application/json"}), "application/json", "FerroRegistro, b" + baDi(B.nome) + "\nVersione " + B.v + " del " + baData(B.data) + "\nApri il file con FerroRegistro e tocca Aggiorna."); }
 function baProponi(k, x){ const B = baLeggi(), o = mpImp(), el = baVuoto(); el[k] = [baPulita(k, x, o)]; const u = baUsati(el), inB = new Set(B.el.poi.map(p=>p.id)); if (k !== "poi") el.poi = (o.poi || []).filter(p=>u(p) && !inB.has(p.id)).map(p=>baPulita("poi", p, o));
-  const n = "ferroregistro_proposta_" + mpNorm(baNome(k, x)).replace(/\W+/g, "_").slice(0, 40) + ".json", j = Object.assign({app:"ferroregistro-proposta", schema:FD_SCHEMA, id:fdId("q"), base:B.id, da:waImp().nome || "", data:new Date().toISOString()}, el); delete j.sigle; condividi(n, new File([JSON.stringify(j)], n, {type:"application/json"}), "application/json", "Proposta per la base di " + B.nome + ": " + baNome(k, x)); }
+  const n = "ferroregistro_proposta_" + mpNorm(baNome(k, x)).replace(/\W+/g, "_").slice(0, 40) + ".json", j = Object.assign({app:"ferroregistro-proposta", schema:FD_SCHEMA, id:fdId("q"), base:B.id, da:waImp().nome || "", data:new Date().toISOString()}, el); delete j.sigle; condividi(n, new File([JSON.stringify(j)], n, {type:"application/json"}), "application/json", "Proposta per la b" + baDi(B.nome) + ": " + baNome(k, x)); }
 function baAccetta(p){ const o = mpImp(), G = baPiano(p.el, o, {el:baVuoto()}); // come un aggiornamento senza cancellazioni
   mpSalvaImpL(G.o); mpRicarica(); mpPoiTutte(); MP.linP = null; MP.kP = null; MP.pref = new Set(G.o.pref); bozzaMap = mpImp(); }
 function setBase(C){ const B = baLeggi(), E = (t, p, ...f) => { const e = Object.assign(document.createElement(t), p || {}); e.append(...f.filter(x=>x != null)); return e; };
@@ -7045,7 +7062,7 @@ function setBase(C){ const B = baLeggi(), E = (t, p, ...f) => { const e = Object
   const o = mpImp(), applica = (b, el, inf, testo) => { b.disabled = true; b.textContent = "Aggiorno…"; if (modifica) { b.disabled = false; setErr = "Hai una modifica del turno aperta: salvala o annullala, poi riprova."; disegnaSet(); return; }
     baApplica(el, inf).then(r=>baRiparti(testo(r))).catch(e=>{ console.warn("base", e); setErr = e && e.name === "QuotaExceededError" ? "Memoria dell'app piena: non è cambiato niente. Esporta una copia dei dati prima di liberare spazio." : "Aggiornamento non riuscito: non è cambiato niente (" + (e && e.message || "errore") + ")."; disegnaSet(); }); };
   if (baPend) { const Q = baPend, altra = B && B.id !== Q.id, G = baPiano(Q.el, o, B);
-    riq(E("small", {className:"baP", textContent:"Base di " + (B && !altra ? B.nome : Q.nome || "impresa")}), E("div", {className:"baN", textContent:"Versione " + Q.v}), E("small", {className:"baP", textContent:"Preparata il " + baData(Q.data) + (B && !altra ? ". Tu hai la versione " + B.v : "")}), altra ? avviso("È una base diversa da quella che usi (" + B.nome + ", versione " + B.v + "): la sostituisce." + (B.cura ? " Non curerai più la tua." : ""), "w") : null);
+    riq(E("small", {className:"baP", textContent:"B" + baDi(B && !altra ? B.nome : Q.nome)}), E("div", {className:"baN", textContent:"Versione " + Q.v}), E("small", {className:"baP", textContent:"Preparata il " + baData(Q.data) + (B && !altra ? ". Tu hai la versione " + B.v : "")}), altra ? avviso("È una base diversa da quella che usi (" + (B.nome ? B.nome + ", " : "") + "versione " + B.v + "): la sostituisce." + (B.cura ? " Non curerai più la tua." : ""), "w") : null);
     if (B) { tit("Cosa cambia"); const L = baDiff(B.el, Q.el); elenco(L, riq(L.length ? null : nota("Punti e percorsi sono gli stessi di prima."))); }
     else { tit("I dati che hai già"); riq(...[[G.c.uguali, "uguali alla base", "Diventano comuni"], [G.c.diverse, "diverse dalla base", "Vale la base. La tua versione resta da parte"], [G.c.mie, "solo sul tuo telefono", "Restano tue finché non le togli"], [G.c.nuove, "nuove", "Arrivano con la base"]].filter(x=>x[0]).map(([n, a, b])=>riga(n + " " + a, b))); }
     const NP = norPagina(C, Q.el.norme, altra ? null : B && B.el.norme, riq, tit, nota, avviso);
@@ -7055,7 +7072,7 @@ function setBase(C){ const B = baLeggi(), E = (t, p, ...f) => { const e = Object
     const i = E("input", {id:"baNome", maxLength:40, autocomplete:"off", placeholder:"Nome dell'impresa", value:IMP.impresa || ""}); i.setAttribute("aria-label", "Nome dell'impresa");
     tit("Cura tu la base"); riq(nota("Solo una persona per impresa: le voci che hai adesso diventano la versione 1."), i, tasto("Inizia a curarla", ()=>{ const n = i.value.trim(); if (!n) { setErr = "Scrivi il nome dell'impresa."; disegnaSet(); return; } if (n !== IMP.impresa && !perSalva(Object.assign({}, IMP, {impresa:n}), INDS)) { setErr = "Memoria dell'app piena: non salvato."; disegnaSet(); return; } if (bozzaImp) bozzaImp.impresa = n; if (baSalvaB({versione:1, id:fdId("b"), nome:n, v:0, data:"", el:baVuoto(), prec:null, spente:[], cura:{fuori:[], proposte:[]}})) { baTutto = false; vaiSet("base"); } })); return; }
   // --- versione in uso ---
-  { const ks = baDaCtl(), b = riq(E("small", {className:"baP", textContent:"Base di " + B.nome}), E("div", {className:"baN", textContent:B.v ? "Versione " + B.v : "Da preparare"}), B.v ? E("small", {className:"baP", textContent:"Preparata il " + baData(B.data) + (B.cura ? ". La curi tu" : "")}) : null);
+  { const ks = baDaCtl(), b = riq(E("small", {className:"baP", textContent:"B" + baDi(B.nome)}), E("div", {className:"baN", textContent:B.v ? "Versione " + B.v : "Da preparare"}), B.v ? E("small", {className:"baP", textContent:"Preparata il " + baData(B.data) + (B.cura ? ". La curi tu" : "")}) : null);
     for (const k of ks) b.append(E("div", {className:"baA w"}, "Da controllare: turno di " + giornoIt(k) + ". ", tasto("Apri il turno", ()=>{ $("dSet").close(); carica(k); location.hash = "turno"; }, "lk")));
     if (!B.cura) { const az = E("div", {className:"btns"}, tasto("Apri un aggiornamento", ()=>scegliFile())); if (B.prec) az.append(tasto("Torna alla versione " + B.prec.v, b=>{ if (!doppio(b, "Tocca ancora: versione " + B.prec.v)) return; applica(b, B.prec.el, {...norInf(B.prec.el.norme, B.el.norme), id:B.id, nome:B.nome, v:B.prec.v, data:B.prec.data, prec:null}, ()=>"Sei tornato alla versione " + B.prec.v + ". I turni già svolti non sono cambiati."); })); b.append(az); } }
   if (B.cura) { const Z = B.cura, P = Z.proposte || [], el = Object.assign(baEl(o, Z.fuori), {norme:norEl()}), L = baDiff(B.el, el).concat(norRighe(B.v ? B.el.norme : null, el.norme)), us = baUsati(el);
@@ -7074,7 +7091,8 @@ function setBase(C){ const B = baLeggi(), E = (t, p, ...f) => { const e = Object
   if ((B.spente || []).length) { tit("Sostituite dalla base"); const b = riq(nota("Le tue versioni di prima, tenute da parte.")); B.spente.forEach((x, i)=>{ const via = () => { B.spente = B.spente.filter((_, j)=>j !== i); return baSalvaB(B); }; b.append(riga(baNome(x.k, x.el), "Da parte dal " + baData(x.quando),
       tasto("Riprendi", ()=>{ const z = mpImp(), c = clona(x.el), nomi = new Set((z.poi || []).map(p=>p.nome)); c.id = fdId(x.k[0]); if (x.k === "poi") { let n = c.nome; if (nomi.has(n)) n += " (mio)"; let q = 2; while (nomi.has(n)) n = c.nome + " (mio " + q++ + ")"; c.nome = n; } else if (x.k !== "linee" && x.k !== "binari") c.nome = baNome(x.k, x.el) + " (mio)"; z[x.k] = (z[x.k] || []).concat(c); mpSalvaImpL(z); via(); mpRicarica(); mpPoiTutte(); MP.linP = null; MP.kP = null; bozzaMap = mpImp(); disegnaSet(); }), tasto("Togli", ()=>{ if (via()) disegnaSet(); }))); }); } }
 // all'avvio: esito di un aggiornamento appena fatto, poi le copie dei turni svolti
-setTimeout(()=>{ let t = null, be = null; try { t = sessionStorage.getItem("fr.base"); be = sessionStorage.getItem("fr.benv"); sessionStorage.removeItem("fr.base"); sessionStorage.removeItem("fr.benv"); } catch(e) {} if (t && be) apriBenv(2, t); else if (t) { apriSet("base"); setInfo = t; disegnaSet(); } baPresto(t ? 200 : 4000); }, 0);
+setTimeout(()=>{ if (!window.frSim) try { const b = fdLeggi("turno.base"); if (b && b.el && b.nome && !baSenzaNome(b.nome)) { b.nome = baSenzaNome(IMP.impresa); localStorage.setItem("turno.base", JSON.stringify(b)); } } catch(e) {}
+  let t = null, be = null; try { t = sessionStorage.getItem("fr.base"); be = sessionStorage.getItem("fr.benv"); sessionStorage.removeItem("fr.base"); sessionStorage.removeItem("fr.benv"); } catch(e) {} if (t && be) apriBenv(2, t); else if (t) { apriSet("base"); setInfo = t; disegnaSet(); } baPresto(t ? 200 : 4000); }, 0);
 document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && Date.now() - baOra > 36e5) { baOra = Date.now(); baPresto(3000); } });
 
 // ===== (24/12, Cesare) NORME E IMPORTI: da quando vale un cambio, valori nel tempo, base dell'impresa =====
