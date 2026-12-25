@@ -34,6 +34,6 @@ await Promise.all([[360, 760], [320, 640], [800, 360]].map(async ([w, h]) => {
   for (let i = 0; i < 12 && (await st()).c > 0; i++) { quattro(await st(), "avanti " + i); T += 3e5; await p.clock.setFixedTime(new Date(T)); await p.click("#bAv"); await quieto(); }
   s = await st(); ok(s.c < 0 && s.v.length === s.n && s.tut && s.pieni[0] && s.pieni[1], "finito: turno intero, Fine servizio verde", s);
   for (let i = 0; i < 14 && await p.isVisible("#bInd"); i++) { await p.click("#bInd"); await quieto(); s = await st(); if (s.c > 0) quattro(s, "indietro " + i); }
-  ok(s.c < 0 && s.v.length === s.n && s.tut && !s.pieni[0] && !s.pieni[1], "da iniziare: turno intero, estremi vuoti", s);
+  ok(s.c < 0 && s.v.length === 0 && s.tut, "da iniziare: solo il riepilogo", s); await p.click("#bAv"); await quieto(); quattro(await st(), "ripartito");
   await p.context().close(); }));
 await b.close(); srv.close(); console.log(n + " prove, " + err + " errori"); process.exit(err ? 1 : 0);

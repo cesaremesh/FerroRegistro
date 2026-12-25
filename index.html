@@ -881,8 +881,9 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 #bGpsS{margin-top:8px;width:100%}
 #bGpsS.on{color:var(--acc);border-color:var(--acc)}
 #bGpsS[hidden],#gpsN[hidden]{display:none}
-#mpMini{float:right;width:144px;height:144px;margin:4px 0 8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);cursor:pointer}
+#mpMini{display:block;box-sizing:border-box;width:100%;height:180px;margin:12px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);cursor:pointer}
 #mpMini[hidden]{display:none}
+@media (orientation:landscape) and (max-height:600px){#mpMini{height:128px}}
 #mpTisoH{margin:4px 0 8px}#mpTisoH[hidden]{display:none}
 .mpLin,.mpLinN{padding:8px 12px;margin-top:8px}
 .mpDot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px}
@@ -1093,6 +1094,37 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 .seq>li.capo.inizio .cp span{top:0}
 .seq>li.capo.fine .cp span{bottom:0}
 .linea .bo{stroke-linejoin:round}
+.soloR #hMod,.soloR #fuori,.soloR #gGio,.soloR #guida>:not(#gDl){display:none} /* via l'aiuto sull'elenco e il riquadro Prossima; resta la deadline, se c'è; gli avvisi stanno nella tendina #avR */
+.soloR #guida:not(:has(#gDl:not(:empty))){display:none}
+/* (25/12, Cesare) prima dell'inizio: Modifica turno e FerroMercato in un blocco a sinistra di Inizia, al posto di Fuori programma */
+body:not(.soloR) #isRie,.soloR #vT .modbar{display:none}
+#isRie{display:flex;flex:none;background:var(--s2);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 -4px 16px rgba(0,0,0,.6)}
+.dock #isRie button{flex:none;min-height:72px;border:0;border-radius:11px;background:transparent;box-shadow:none;padding:4px 8px;font-size:14px;line-height:1.15;letter-spacing:.02em}
+.dock #isRie button:active{background:var(--line)}
+.dock #isRie #bMod{width:70px}
+.dock #isRie #bMkT{width:48px;border-radius:11px 0 0 11px}
+.dock #isRie #bMod,.dock #isRie #bDet{border-radius:0 11px 11px 0;border-left:1px solid var(--line)}
+.dock #isRie #bMod{border-radius:0}
+.dock #isRie #bMkT[hidden]+#bMod{border-left:0;border-radius:11px 0 0 11px}
+@media (max-width:359px){.dock #isRie button{padding:4px 2px}.dock #isRie #bMkT{width:40px}.dock #isRie #bMod{width:62px}}
+@media (orientation:landscape) and (max-height:600px){#isRie{flex-direction:column;box-shadow:none}.dock #isRie button,.dock #isRie #bMkT,.dock #isRie #bMod,.dock #isRie #bDet{width:100%;min-height:44px;border-left:0}
+  .dock #isRie #bMkT,.dock #isRie #bMkT[hidden]+#bMod{border-radius:11px 11px 0 0}.dock #isRie #bMkT:not([hidden])+#bMod,.dock #isRie #bDet{border-top:1px solid var(--line)}.dock #isRie #bDet{border-radius:0 0 11px 11px}}
+/* (25/12, Cesare) avvisi del riepilogo in una tendina */
+.lim .maxP{white-space:nowrap}
+.avR{margin:12px 0;background:rgba(229,72,59,.14);border-left:4px solid var(--err);border-radius:var(--r-s);font-size:14px;font-weight:600}
+.avR summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:4px 12px;font-size:16px;cursor:pointer;list-style:none}
+.avR summary::-webkit-details-marker{display:none}
+.avR summary::after{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--i-giu) center/contain no-repeat;mask:var(--i-giu) center/contain no-repeat}
+.avR[open] summary::after{-webkit-mask-image:var(--i-su);mask-image:var(--i-su)}
+#avRb{padding:0 12px 12px}
+#avRb>div+div{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+#avRb small{font-weight:500;opacity:.9}
+#detF{overflow-x:auto;overscroll-behavior-x:contain}
+#detF canvas{display:block;width:100%;height:auto;cursor:zoom-in}
+#detF canvas+canvas{margin-top:12px}
+#detF.gr canvas{width:240%;cursor:zoom-out}
+.icCar{display:block;width:28px;height:28px;margin:auto;background:currentColor;-webkit-mask:var(--i-car) center/contain no-repeat;mask:var(--i-car) center/contain no-repeat}
+:root{--i-car:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5h3l2.6 11.5h10.6l2.3-8.5H5.8'/%3E%3Ccircle cx='9' cy='19.5' r='1.4'/%3E%3Ccircle cx='17' cy='19.5' r='1.4'/%3E%3C/svg%3E")}
 /* (25/12, Cesare) maschera del turno: attività passata, corrente e 2 successive */
 .seq.masch{overflow:hidden}
 .seq.masch>li[hidden]{display:none}
@@ -1215,10 +1247,12 @@ small.baC{color:var(--warn)}
 <dialog class="imp" id="dMp" aria-labelledby="mpDT"><div class="iTop"><h2 id="mpDT">Località</h2></div><div class="iCorpo"><input id="mpDQ" type="search" aria-label="Nome della stazione" autocomplete="off"><div id="mpDL"></div></div><div class="iFoot"><button type="button" id="mpDX">Torna alla scelta automatica</button><button type="button" id="mpDC">Chiudi</button></div></dialog>
 <dialog class="imp" id="dMk" aria-labelledby="dMkT"><div class="iTop"><h2 id="dMkT">Metti su FerroMercato</h2></div><div class="iCorpo" id="dMkC"></div><div class="iFoot"><button type="button" id="bMkX">Annulla</button><button type="button" class="go" id="bMkOk">Condividi nel gruppo</button></div></dialog>
 <dialog class="imp" id="dWa" aria-labelledby="dWaT"><div class="iTop"><h2 id="dWaT">Messaggio WhatsApp</h2></div><div class="iCorpo" id="dWaC"></div><div class="iFoot"><button type="button" id="bWaX">Annulla</button><button type="button" class="go" id="bWaOk">Apri WhatsApp</button></div></dialog>
+<dialog class="imp" id="dDet" aria-labelledby="dDetT"><div class="iTop"><h2 id="dDetT">Dettagli turno</h2><button type="button" class="sm" id="bDetC">Condividi</button><button type="button" class="sm" id="bDetX">Chiudi</button></div><div class="iCorpo"><p class="iNota">Tocca il foglio per ingrandirlo.</p><div id="detF"></div></div></dialog>
 <dialog class="imp" id="dEsp" aria-labelledby="dEspT"><div class="iTop"><h2 id="dEspT">Esporta</h2><button type="button" class="sm" id="bEspX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="espN"></p><div class="espL"><button type="button" data-f="pdf">PDF del turno<small>Da leggere, stampare o mandare: attività, orari, limiti e riepilogo</small></button><button type="button" data-f="xlsx">Excel del turno<small>Le stesse righe in un foglio, con gli orari pronti per i calcoli</small></button><button type="button" data-f="json">JSON del turno<small>Il turno di questo giorno com'è salvato nell'app (si reimporta con Importa file)</small></button><h3>Tutti i giorni</h3><button type="button" data-f="tutto">Tutti i dati (JSON)<small>Copia di sicurezza di tutti i giorni e delle impostazioni, da conservare o da portare su un altro telefono</small></button></div></div></dialog>
-<div class="head"><button type="button" class="torna" id="bTorna" hidden aria-label="Torna al turno"><i class="fi sx" aria-hidden="true"></i></button><h1 id="h1" class="etic">Turno</h1><div id="hIco" class="hico" aria-hidden="true"></div><button type="button" class="hMk" id="bMk" hidden aria-label="FerroMercato: scambio turni" title="FerroMercato"><i class="fi mk" aria-hidden="true"></i><span class="dot" id="bMkD" hidden></span></button><button type="button" class="hMk" id="bCa" hidden aria-label="Cassaforte turni" title="Cassaforte"><i class="fi cs" aria-hidden="true"></i></button><div id="hDd"><label for="dd">Turno del</label><input id="dd" type="date"><div class="nTur" id="nTur" hidden><button type="button" class="sm" data-n="1">1° turno</button><button type="button" class="sm" data-n="2">2° turno</button></div></div></div>
+<div class="head"><button type="button" class="torna" id="bTorna" hidden aria-label="Torna al turno"><i class="fi sx" aria-hidden="true"></i></button><h1 id="h1" class="etic">Turno</h1><div id="hIco" class="hico" aria-hidden="true"></div><button type="button" class="hMk" id="bMk" hidden aria-label="FerroMercato: scambio turni" title="FerroMercato"><i class="fi mk" aria-hidden="true"></i><span class="dot" id="bMkD" hidden></span></button><button type="button" class="hMk" id="bCa" hidden aria-label="Cassaforte turni" title="Cassaforte"><i class="fi cs" aria-hidden="true"></i></button><div id="hDd"><input id="dd" type="date" aria-label="Turno del"><div class="nTur" id="nTur" hidden><button type="button" class="sm" data-n="1">1° turno</button><button type="button" class="sm" data-n="2">2° turno</button></div></div></div>
+<canvas id="mpMini" hidden role="button" tabindex="0" aria-label="Apri la mappa turno"></canvas>
 <div class="stripw" id="stripw"><div class="strip" id="strip" aria-hidden="true"></div><span id="stripMk" class="mk" aria-hidden="true" hidden></span></div>
-<canvas id="mpMini" hidden role="button" tabindex="0" aria-label="Apri la mappa turno"></canvas><div class="lim" id="lim"></div>
+<div class="lim" id="lim"></div>
 <p class="msg" id="msg"></p>
 <div class="guida" id="guida" hidden aria-live="polite">
   <details class="fuori" id="fuori"><summary><span>Fuori<br>programma</span> <i class="fi su" aria-hidden="true"></i></summary>
@@ -1244,7 +1278,7 @@ small.baC{color:var(--warn)}
 <div class="dock" id="dock" hidden><div class="dIn" id="dIn"></div></div>
 <div class="dock" id="dockV"><div class="dIn"><div class="dRow"><button type="button" class="go gAv" id="bCos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Costruisci turno</button></div></div></div>
 <script>(function(){ const d = document.getElementById("dIn"), r = document.createElement("div"); r.className = "dRow"; // (12/12, Cesare) Fuori programma accanto ad Avanti
-  const is = document.createElement("div"); is.className = "isola"; is.append(...["bInd", "bPa", "bAv"].map(x=>document.getElementById(x))); r.append(document.getElementById("fuori"), is); d.append(document.getElementById("avv1"), document.getElementById("undo"), r);
+  const is = document.createElement("div"); is.className = "isola"; is.append(...["bInd", "bPa", "bAv"].map(x=>document.getElementById(x))); const ri = document.createElement("div"); ri.id = "isRie"; ri.innerHTML = `<button type="button" class="sm" id="bDet">Dettagli</button>`; r.append(document.getElementById("fuori"), ri, is); d.append(document.getElementById("avv1"), document.getElementById("undo"), r);
   const m = document.createElement("div"); m.className = "dRow"; m.id = "rMod"; m.innerHTML = '<button id="bAnn" hidden>Annulla</button>'; d.append(m); })();</script>
 
 <section id="vM" hidden>
@@ -1315,6 +1349,7 @@ small.baC{color:var(--warn)}
   <p class="hint" id="fmTN" hidden></p>
   <div class="anPer" id="orS" role="group" aria-label="Orari" hidden><button type="button" class="sm" id="orNo">Senza orari</button><button type="button" class="sm" id="orSi">Con gli orari</button></div>
   <p class="hint" id="bozza" hidden></p>
+  <details class="avR" id="avR" hidden><summary id="avRt"></summary><div id="avRb"></div></details>
   <div class="gMP gGio" id="gGio" role="status"></div>
   <ol class="seq" id="seq"></ol>
   <div class="card" id="addEnd" hidden><h2 id="addT">Aggiungi un'attività</h2><div class="add" style="border:0;padding:4px 0 0"><select id="aT" aria-label="Tipo di attività"></select><button class="go" id="bAdd">Aggiungi</button></div></div>
@@ -1826,8 +1861,9 @@ function renderTesta(){
   } else add("Equipaggio", mecDi());
   const LM = limiti();
 
-  if (LM) { add("Fine max", hm(LM.fine_max)); }
-  const fp = S.seq.length ? finePrevista(now) : null;
+  const ante = document.body.classList.contains("soloR"); // (25/12, Cesare) prima dell'inizio: niente fine prevista, la fine max sta tra parentesi dopo la programmata
+  if (LM && !ante) { add("Fine max", hm(LM.fine_max)); }
+  const fp = S.seq.length && !ante ? finePrevista(now) : null;
   if (fp) { const fm = LM ? LM.fine_max : null; add(S.chiuso ? "Fine servizio" : "Fine prevista", hm(fp), fm ? (fp>fm?"bad":"good") : ""); }
   const RF = rifDi(S);
   const vistaT = location.hash !== "#attivita" && location.hash !== "#indennita" && location.hash !== "#mese" && location.hash !== "#settimana";
@@ -1842,7 +1878,8 @@ function renderTesta(){
     xi.addEventListener("change", cambia); xf.addEventListener("change", ()=>{ xf.dataset.tua = 1; cambia(); }); // la fine calcolata dalle attività non si fissa da sola
     sp.append(xi, document.createTextNode("–"), xf); lim.append(sp);
   } else { const r = RF || (vistaT ? progPiano(S.seq) : null);
-    if (r) add(vistaT ? "Programmato" : "Turno", hm(D(r.inizio)) + "-" + hm(D(r.fine))); else add("Programmato", "non caricato"); }
+    if (r) add(vistaT ? "Programmato" : "Turno", hm(D(r.inizio)) + "-" + hm(D(r.fine))); else add("Programmato", "non caricato");
+    if (ante && LM) { const m = document.createElement("b"); m.textContent = hm(LM.fine_max); if (r && D(r.fine) > LM.fine_max) m.className = "bad"; const t = document.createElement("span"); t.className = "maxP"; t.append("(max ", m, ")"); lim.lastChild.append(" ", t); } }
 }
 
 // pressione prolungata (450 ms) su un'attività: si stacca e si trascina; al rilascio il nuovo ordine viene salvato
@@ -2086,6 +2123,7 @@ function capoDi(k, a, piena){
 // (25/12, Cesare) maschera: a turno iniziato si vedono 4 posti (passata, corrente, 2 successive; Inizio e Fine servizio contano come posti). Prima dell'inizio e a turno finito si vede tutto
 let tuttoT = false, maschK = null, maschDa = null, maschT0 = 0, maschR = 0;
 const MASCH_MS = 450;
+const soloRiep = () => !!S && !modifica && !S.cassa && S.seq.length > 0 && !concluso() && S.seq.every(a=>a.stato==="prog"); // turno mai iniziato
 function maschera(ol){
   cancelAnimationFrame(maschR); ol.style.height = ""; ol.classList.remove("masch");
   const iniziato = S.seq.some(a=>a.stato!=="prog") && !concluso(), b = $("bTut"), c = inCorso() >= 0 ? inCorso() : S.seq.findIndex(a=>a.stato==="prog");
@@ -2166,18 +2204,26 @@ function renderTurno(){
   });
   if (S.seq.length && modifica) ol.append(varco(S.seq.length));
   else if (S.seq.length) { ol.prepend(capoDi("inizio", S.seq[0], S.seq[0].stato!=="prog")); ol.append(capoDi("fine", S.seq.at(-1), S.seq.every(a=>a.stato==="fatta"))); }
+  const soloR = soloRiep(); /* (25/12, Cesare) prima dell'inizio solo il riepilogo: attività e linea compaiono quando il turno parte (o con Modifica turno) */
+  if (!modifica) ol.hidden = soloR;
   maschera(ol);
   const conO = modifica && (conOrari ?? haOrari()), cv = conO; /* il calendario c'è sempre, anche ancora vuoto: le attività si trascinano sul giorno */
   $("orS").hidden = !modifica; $("orSi").classList.toggle("on", conO); $("orNo").classList.toggle("on", !conO); $("orSi").setAttribute("aria-pressed", conO); $("orNo").setAttribute("aria-pressed", !conO);
   ol.classList.toggle("senza", modifica && !conO); $("addT").textContent = S.seq.length ? "Aggiungi in coda" : "Aggiungi un'attività";
-  ol.hidden = cv; $("cal").hidden = !cv; $("calH").hidden = !cv;
+  ol.hidden = cv || soloR; $("cal").hidden = !cv; $("calH").hidden = !cv;
   if (cv) renderCal(); else { $("slitta").hidden = true; }
   $("bAnn").hidden = !modifica; $("bOrig").hidden = !modifica || !(S.orig || []).length; mostraBozza();
-  if (modifica) $("rMod").append($("bMod")); else if ($("bMod").parentNode.id === "rMod") $("bTut").after($("bMod")); // Salva sta in basso accanto ad Annulla, Modifica turno in alto
+  $("bMkT").innerHTML = soloR ? '<i class="icCar"></i>' : "Metti su FerroMercato"; $("bMkT").title = "Metti su FerroMercato"; $("bMkT").setAttribute("aria-label", "Metti su FerroMercato");
+  if (modifica) $("rMod").append($("bMod")); else if (soloR) { if ($("bMkT").parentNode.id !== "isRie" || $("bMod").parentNode.id !== "isRie") $("isRie").append($("bMkT"), $("bMod"), $("bDet")); } /* prima dell'inizio stanno a sinistra di Inizia */
+  else if ($("bMod").parentNode.id) $("bTut").after($("bMod"), $("bMkT")); // Salva sta in basso accanto ad Annulla, Modifica turno in alto
   ol.classList.toggle("mod", modifica); ol.classList.toggle("chiuso", concluso()); $("bMod").textContent = modifica ? "Salva" : "Modifica turno"; $("bMod").className = modifica ? "go" : "sm"; $("bMod").hidden = !S.seq.length && !modifica; /* (10/12) turno svuotato in modifica: Salva resta */
   $("addEnd").hidden = S.seq.length>0 && !cv;
   renderGio();
-  $("bFine").hidden = !!S.cassa || !S.seq.length && !S.assenza; $("bFine").disabled = !S.seq.length || inCorso()>=0; $("bFine").textContent = S.chiuso ? "Servizio chiuso (riapri)" : "Fine servizio";
+  if (soloR) S.seq.forEach((a, i)=>{ if (!a.ctl || a.ctl.ok) return; const d = document.createElement("div"); d.textContent = "Da controllare: " + a.ctl.nome + " non è più nella base (" + (i + 1) + ". " + a.tipo + (a.treno ? " " + a.treno : "") + ")"; $("gGio").append(d); }); /* l'avviso dell'elenco, che qui non si vede */
+  { const T = $("avR"), b = $("avRb"); b.textContent = ""; // (25/12, Cesare) prima dell'inizio tutti gli avvisi stanno in una tendina sotto il riepilogo, col numero in vista anche da chiusa
+    if (soloR) { b.append(...[...$("gLim").children, ...$("gGio").children].map(x=>x.cloneNode(true))); if ($("gMP").textContent) { const d = document.createElement("div"); d.append(...[...$("gMP").childNodes].map(x=>x.cloneNode(true))); b.append(d); } }
+    const n = b.children.length; T.hidden = !n; $("avRt").textContent = n + (n === 1 ? " avviso" : " avvisi"); if (T.dataset.k !== S.id) { T.dataset.k = S.id; T.open = false; } }
+  $("bFine").hidden = !!S.cassa || !S.seq.length && !S.assenza || !S.chiuso && S.seq.length > 0 && S.seq.every(a=>a.stato==="prog"); /* mai iniziato: niente da chiudere */ $("bFine").disabled = !S.seq.length || inCorso()>=0; $("bFine").textContent = S.chiuso ? "Servizio chiuso (riapri)" : "Fine servizio";
 }
 
 // (17/12, Cesare) avviso subito, anche mentre rimoduli: regole tra più giorni che toccano questo turno (riposo prima e dopo, RFR, notti)
@@ -2604,6 +2650,7 @@ function renderTutto(){ perOggi();
   if (S && S.cassa && !modifica && vista !== "T" && vista !== "A") { carica($("dd").value || oggi()); return; } // (23/12) uscendo dal turno in cassaforte si torna al giorno di prima
   document.body.classList.toggle("largo", vista === "M" || vista === "W");
   document.body.classList.toggle("inMod", vista === "T" && !!S && modifica);
+  document.body.classList.toggle("soloR", vista === "T" && soloRiep());
   document.body.classList.toggle("vuotoG", vista === "T" && !!S && !S.seq.length && !S.assenza && !modifica); // (25/12, Cesare) giorno senza niente: solo la data e Costruisci turno
   { const ord = {S:-1, Y:0, N:.5, M:1, W:1.5, K:1.2, C:1.2, T:2, A:2, I:2, R:3, Z:4}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
   setTimeout(()=>{ try { suggerisci(vista); } catch(e) {} }, 0); // (17/12) suggerimenti del primo avvio
@@ -4803,7 +4850,26 @@ function creaPdf(pagine){ // pagine: contenuti (testo latin1) già pronti
   s += `xref\n0 ${n}\n0000000000 65535 f \n` + off.slice(1).map(v=>String(v).padStart(10,"0") + " 00000 n \n").join("") + `trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;
   const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b;
 }
-function pdfTurno(){
+// (25/12, Cesare) DETTAGLI: gli stessi fogli del PDF disegnati nell'app (su Android la WebView non apre i PDF). Legge solo i comandi scritti da pagineTurno.
+function disegnaFoglio(p){
+  const k = 3, cv = document.createElement("canvas"), x = cv.getContext("2d"), RGB = (r, g, b) => "rgb(" + [r, g, b].map(v=>Math.round(v*255)).join(",") + ")"; cv.width = 595.28*k; cv.height = 841.89*k;
+  x.scale(k, k); x.fillStyle = "#ffffff"; x.fillRect(0, 0, 596, 842); const Y = v => 841.89 - v, n = "(-?[\\d.]+) ";
+  const re = new RegExp("BT /F(\\d) " + n + "Tf " + n + n + n + "rg (0 1 -1 0 )?" + n + n + "T[dm] \\(((?:\\\\[\\s\\S]|[^\\\\)])*)\\) Tj ET|" + n + n + n + "rg " + n + n + n + n + "re f|" + n + n + n + "RG " + n + "w " + n + n + "m " + n + n + "l S", "g");
+  for (const m of p.matchAll(re)) {
+    if (m[1]) { x.save(); x.translate(+m[7], Y(+m[8])); if (m[6]) x.rotate(-Math.PI/2); x.fillStyle = RGB(m[3], m[4], m[5]); x.font = (m[1] === "2" ? "700 " : "400 ") + m[2] + "px Helvetica, Arial, sans-serif"; x.fillText(m[9].replace(/\\([\s\S])/g, "$1").replace(/\x80/g, "€"), 0, 0); x.restore(); }
+    else if (m[10]) { x.fillStyle = RGB(m[10], m[11], m[12]); x.fillRect(+m[13], Y(+m[14] + +m[16]), +m[15], +m[16]); }
+    else { x.strokeStyle = RGB(m[17], m[18], m[19]); x.lineWidth = +m[20]; x.beginPath(); x.moveTo(+m[21], Y(+m[22])); x.lineTo(+m[23], Y(+m[24])); x.stroke(); } }
+  return cv; }
+function apriDettagli(){ const F = $("detF"); F.textContent = ""; F.classList.remove("gr");
+  pagineTurno().forEach((p, i, P)=>{ const cv = disegnaFoglio(p); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Estratto del turno, foglio " + (i + 1) + " di " + P.length); F.append(cv); });
+  apriDlg($("dDet")); $("dDet").scrollTop = 0; }
+$("bDet").addEventListener("click", apriDettagli); $("bDetX").addEventListener("click", ()=>$("dDet").close());
+$("bDetC").addEventListener("click", ()=>{ if (frSim) $("dDet").close(); condividi("turno_" + S.data.replace("~", "_") + ".pdf", new Blob([pdfTurno()], {type:"application/pdf"}), "application/pdf"); });
+$("detF").addEventListener("click", e=>{ const cv = e.target.closest("canvas"), F = $("detF"), D0 = $("dDet"); if (!cv) return; const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left)/r.width, fy = (e.clientY - r.top)/r.height; F.classList.toggle("gr"); // ingrandisce attorno al punto toccato
+  const q = cv.getBoundingClientRect(); F.scrollLeft += q.left + fx*q.width - innerWidth/2; D0.scrollTop += q.top + fy*q.height - innerHeight/2; });
+const pdfTurno = () => creaPdf(pagineTurno());
+function pagineTurno(){ // turno mai iniziato: estratto senza orari effettivi
+  const mai = S.seq.length > 0 && S.seq.every(a=>a.stato==="prog");
   const H = 841.89, X0 = 40, XW = 515, pagine = []; let c = "", y = 0;
   const T = (x, yy, t, sz, bold, col) => { c += `BT /${bold ? "F2" : "F1"} ${sz} Tf ${col ? rgb(col) : "0 0 0"} rg ${x.toFixed(1)} ${yy.toFixed(1)} Td (${pdfT(t)}) Tj ET\n`; };
   const R = (x, yy, w, h, col) => { c += `${rgb(col)} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f\n`; };
@@ -4813,7 +4879,7 @@ function pdfTurno(){
   const Q = riepilogo(), RW = righeTurno();
   nuovaPag();
   T(X0, y - 4, "Turno del " + dataIt(S.data), 18, true); T(X0 + XW - 70, y - 2, "FerroRegistro", 9, false, "#777777"); y -= 26;
-  const testa = ["Equipaggio " + Q.mec, Q.RF ? "Programmato " + hm(D(Q.RF.inizio)) + "-" + hm(D(Q.RF.fine)) : "Programmato non caricato", Q.LM ? "Fine max " + hm(Q.LM.fine_max) : "", Q.fp && (S.chiuso || !Q.RF || hm(Q.fp) !== hm(D(Q.RF.fine))) ? (S.chiuso ? "Fine servizio " : "Fine prevista ") + hm(Q.fp) : ""].filter(Boolean); // (Cesare 13/12) fine prevista uguale alla fine programmata = doppione, non si scrive
+  const testa = ["Equipaggio " + Q.mec, Q.RF ? "Programmato " + hm(D(Q.RF.inizio)) + "-" + hm(D(Q.RF.fine)) : "Programmato non caricato", Q.LM ? "Fine max " + hm(Q.LM.fine_max) : "", Q.fp && !mai && (S.chiuso || !Q.RF || hm(Q.fp) !== hm(D(Q.RF.fine))) ? (S.chiuso ? "Fine servizio " : "Fine prevista ") + hm(Q.fp) : ""].filter(Boolean); // (Cesare 13/12) fine prevista uguale alla fine programmata = doppione, non si scrive
   T(X0, y, testa.join("   \xb7   "), 10); y -= 14;
   if (S.chiuso) { T(X0, y, "Servizio chiuso", 9, true, "#1d7f45"); y -= 12; }
   // (13/12 sera, Cesare) TIMELINE su scala oraria. Dall'alto: orari verticali (inizio/fine servizio rossi, partenza/arrivo treni neri),
@@ -4851,17 +4917,17 @@ function pdfTurno(){
     y = yS - 43 - stretti;
   } else y -= 6;
   // tabella
-  const C = [[X0,"N"],[X0+20,"Attività"],[X0+122,"Treno"],[X0+160,"Da -> A"],[X0+282,"Prog."],[X0+340,"Effettivo"],[X0+400,"Durata"],[X0+442,"Stato"]];
+  const C = mai ? [[X0,"N"],[X0+20,"Attività"],[X0+122,"Treno"],[X0+160,"Da -> A"],[X0+390,"Orario"],[X0+470,"Durata"]] : [[X0,"N"],[X0+20,"Attività"],[X0+122,"Treno"],[X0+160,"Da -> A"],[X0+282,"Prog."],[X0+340,"Effettivo"],[X0+400,"Durata"],[X0+442,"Stato"]];
   const intest = () => { C.forEach(([xx,t])=>T(xx, y, t, 8.5, true, "#555555")); y -= 5; Lh(y, "#888888"); y -= 12; };
   intest();
   RW.forEach(r=>{
     const alta = r.note ? 22 : 13; if (y - alta < 60) { nuovaPag(); intest(); }
     R(X0 + 14, y - 3, 3, 12, r.col);
     T(X0, y, r.n, 9); T(X0+20, y, taglia(r.tipo, 21), 9, true); T(X0+122, y, taglia(r.treno, 8), 9);
-    T(X0+160, y, taglia(r.da && r.al && r.da !== r.al ? r.da + " -> " + r.al : r.da || r.al, 24), 9);
-    T(X0+282, y, r.pi ? hm(r.pi) + "-" + (r.pf ? hm(r.pf) : "?") : "fuori progr.", 9, false, r.pi ? null : "#888888");
-    T(X0+340, y, r.ei ? hm(r.ei) + "-" + (r.ef ? hm(r.ef) : "...") : "", 9);
-    T(X0+400, y, r.dm || r.eff ? mins(r.dm) : "", 9); T(X0+442, y, r.stato, 9, false, r.stato==="fatta" ? "#1d7f45" : r.stato==="in corso" ? "#9a7400" : "#666666");
+    T(X0+160, y, taglia(r.da && r.al && r.da !== r.al ? r.da + " -> " + r.al : r.da || r.al, mai ? 46 : 24), 9);
+    T(X0+(mai ? 390 : 282), y, r.pi ? hm(r.pi) + "-" + (r.pf ? hm(r.pf) : "?") : "fuori progr.", 9, false, r.pi ? null : "#888888");
+    if (!mai) T(X0+340, y, r.ei ? hm(r.ei) + "-" + (r.ef ? hm(r.ef) : "...") : "", 9);
+    T(X0+(mai ? 470 : 400), y, r.dm || r.eff ? mins(r.dm) : "", 9); if (!mai) T(X0+442, y, r.stato, 9, false, r.stato==="fatta" ? "#1d7f45" : r.stato==="in corso" ? "#9a7400" : "#666666");
     if (r.note) { T(X0+20, y - 10, taglia("Note: " + r.note, 100), 8, false, "#666666"); }
     y -= alta - 4; Lh(y + 1, "#dddddd"); y -= 9;
   });
@@ -4874,12 +4940,13 @@ function pdfTurno(){
               ["Ore notturne", Q.ind && Q.ind.notM ? oreMin(Q.ind.notM) + " h" : "nessuna"],
               ["Trattamento fuori sede", Q.ind ? FS[Q.ind.fs] : "-"],
               ["Indennità stimate", Q.ind ? eur(Q.ind.tot) + " (più ticket " + eur(Q.ind.ticket) + ")" : "-"]];
+  if (mai) { const i = Q.RF && D(Q.RF.inizio), f = Q.RF && D(Q.RF.fine); ri[0] = ["Lavoro programmato", i && f ? hm(i) + "-" + hm(f) + " (" + oreMin(Math.round((f - i)/M)) + " h)" : "non caricato"]; ri.splice(2, 1); if (f) Q.fp = f; }
   if (Q.LM) ri.splice(1, 0, ["Fine servizio massima (CCNL 2.7." + conGiorno(S.data, sezDi).fine + ")", hm(Q.LM.fine_max) + (Q.fp ? (Q.fp > Q.LM.fine_max ? "  - SUPERATA" : "  - rispettata") : "")]);
   ri.forEach(([k,v])=>{ T(X0, y, k, 9.5, false, "#444444"); T(X0 + 190, y, v, 9.5, true, /SUPERATA/.test(v) ? "#c0281c" : null); y -= 14; });
   y -= 6; T(X0, y, "Stima con gli importi delle impostazioni indennità (accordo: " + (indsDi(S.data).accordo||"CCNL") + "). Deroghe aziendali ai limiti non considerate.", 7.5, false, "#888888");
   pagine.push(c);
   pagine.forEach((p,i)=>{ pagine[i] = p + `BT /F1 7.5 Tf 0.5 0.5 0.5 rg ${X0} 24 Td (${pdfT("FerroRegistro \xb7 turno del " + dataIt(S.data) + " \xb7 creato il " + new Date().toLocaleString("it-IT", {dateStyle:"short", timeStyle:"short"}) + (pagine.length > 1 ? " \xb7 pagina " + (i+1) + " di " + pagine.length : ""))}) Tj ET\n`; });
-  return creaPdf(pagine);
+  return pagine;
 }
 // --- Excel (.xlsx: zip senza compressione con i file XML minimi) ---
 const CRCT = (()=>{ const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -5794,15 +5861,30 @@ function mpGpsTasto(a){ let b = $("bGpsS"), n = $("gpsN");
 }
 // (19/12, Cesare) MAPPA PICCOLA NEL TURNO: in alto a destra nella scheda Turno, tutti i giri del turno con i colori dei treni.
 // Toccandola si apre la Mappa su quel giorno. Si vede solo se il turno ha tratte riconosciute sulla mappa.
-let mpMiniChiave = "";
+let mpMiniChiave = "", mpMiniFont = false;
+// (25/12, Cesare) nomi delle località di origine e destino dei treni: ognuno nel posto più libero accanto al suo pallino, mai sopra un altro nome o un pallino
+function mpMiniNomi(x, T, fermi, X, Y, W, H){
+  x.font = "600 14px " + mpVar("--f-tit"); x.textBaseline = "middle"; x.textAlign = "left"; x.lineJoin = "round";
+  if (!mpMiniFont && document.fonts) { mpMiniFont = true; document.fonts.load(x.font).then(()=>{ mpMiniChiave = ""; if (!$("mpMini").hidden) mpMini(); }).catch(()=>{}); } // il carattere può arrivare dopo la mappa
+  const L = new Map(); for (const t of T) if (t.a.tipo === "Treno") for (const s of [t.A.s, t.B.s]) if (!L.has(s.nome)) L.set(s.nome, s);
+  const pal = fermi.map(s=>[X(s.x) - 6, Y(s.y) - 6, 12, 12]), linee = [], messi = [], tocca = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  for (const t of T) for (let i = 0; i + 3 < t.pts.length; i += 2) { const ax = X(t.pts[i]), ay = Y(t.pts[i+1]), bx = X(t.pts[i+2]), by = Y(t.pts[i+3]), n = Math.ceil(Math.hypot(bx - ax, by - ay)/4) || 1; for (let j = 0; j < n; j++) linee.push([ax + (bx - ax)*j/n, ay + (by - ay)*j/n]); }
+  for (const s of L.values()) { const px = X(s.x), py = Y(s.y), h = 16; let tx = s.nome; while (tx.length > 4 && x.measureText(tx).width > W - 24) tx = tx.replace(/…$/, "").slice(0, -1) + "…";
+    const w = x.measureText(tx).width + 4; let m = null, mp = Infinity;
+    for (let d = 8; d <= 56; d += 8) for (const [ux, uy] of [[1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]]) {
+      let bx = ux > 0 ? px + (uy ? 6 : d) : ux < 0 ? px - w - (uy ? 6 : d) : px - w/2, by = uy < 0 ? py - h - d + 4 : uy > 0 ? py + d - 4 : py - h/2; bx = Math.max(4, Math.min(W - w - 4, bx)); if (by < 3 || by + h > H - 3) continue;
+      const r = [bx, by, w, h]; if (messi.some(q=>tocca(r, q)) || pal.some(q=>tocca(r, q))) continue;
+      const v = d + linee.filter(q=>q[0] > bx && q[0] < bx + w && q[1] > by && q[1] < by + h).length*3; if (v < mp) { mp = v; m = r; } }
+    if (!m) continue; messi.push(m); x.lineWidth = 4; x.strokeStyle = mpVar("--bg"); x.strokeText(tx, m[0] + 2, m[1] + h/2 + 1); x.fillStyle = mpVar("--ink"); x.fillText(tx, m[0] + 2, m[1] + h/2 + 1); }
+  x.canvas._nomi = messi.length + "/" + L.size; }
 function mpMini(){ const cv = $("mpMini"); if (!cv) return;
   if (!S || !S.data || !S.seq) { cv.hidden = true; return; }
   if (!MP.rete) { cv.hidden = true; if (S.seq.some(a=>a.da && a.a && a.da !== a.a)) mpCarica().then(()=>{ mpMiniChiave = ""; mpMini(); }).catch(()=>{}); return; }
   const T = mpTratte(S.data).filter(t=>t.pts); if (!T.length) { cv.hidden = true; return; }
   mpColori(T); mpVicine(T);
-  const ch = S.data + "|" + T.map(t=>t.idx + ":" + t.km).join(","); cv.hidden = false; if (ch === mpMiniChiave && cv.width) { mpMiniGps(); return; } mpMiniChiave = ch;
+  cv.hidden = false; const ch = S.data + "|" + cv.clientWidth + "x" + cv.clientHeight + "|" + T.map(t=>t.idx + ":" + t.km).join(","); if (ch === mpMiniChiave && cv.width) { mpMiniGps(); return; } mpMiniChiave = ch;
   const R = MP.rete, dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 144, H = cv.clientHeight || 144; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
-  const b = mpBoxTratte(T), V = mpAdatta(b, W, H, 12); V.s = Math.min(V.s, 0.05);
+  const b = mpBoxTratte(T), V = mpAdatta(b, W, H, 20); V.s = Math.min(V.s, 0.05);
   const x = cv.getContext("2d"), X = px => (px - V.cx)*V.s + W/2, Y = py => H/2 - (py - V.cy)*V.s, wx0 = V.cx - W/2/V.s, wx1 = V.cx + W/2/V.s, wy0 = V.cy - H/2/V.s, wy1 = V.cy + H/2/V.s;
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = mpVar("--bg"); x.fillRect(0, 0, W, H);
   if (MP.cont) { x.beginPath(); for (const a of MP.cont.terra) { for (let i = 0; i < a.length; i += 2) { if (i) x.lineTo(X(a[i]), Y(a[i+1])); else x.moveTo(X(a[i]), Y(a[i+1])); } x.closePath(); } x.fillStyle = mpVar("--s1"); x.fill("evenodd");
@@ -5817,6 +5899,7 @@ function mpMini(){ const cv = $("mpMini"); if (!cv) return;
       x.beginPath(); x.moveTo(ax - dy/l*sp, ay + dx/l*sp); x.lineTo(bx - dy/l*sp, by + dx/l*sp); x.stroke(); } }
   x.setLineDash([]); const fermi = new Set(); for (const t of T) { fermi.add(t.A.s); fermi.add(t.B.s); }
   for (const s of fermi) { x.beginPath(); x.arc(X(s.x), Y(s.y), 3.5, 0, 7); x.fillStyle = mpVar("--ink"); x.fill(); x.lineWidth = 1.5; x.strokeStyle = mpVar("--bg"); x.stroke(); }
+  mpMiniNomi(x, T, [...fermi], X, Y, W, H);
   const f = document.createElement("canvas"); f.width = cv.width; f.height = cv.height; f.getContext("2d").drawImage(cv, 0, 0); mpMiniF = {f, V, W, H, dpr, p:""}; mpMiniGps(); }
 /* (22/12, Cesare) MAPPA PICCOLA: puntino della posizione stimata dagli orari (in Simulazione quella finta, se accesa). Fuori dal riquadro: puntino vuoto sul bordo, dalla parte giusta. */
 let mpMiniF = null;
@@ -5825,6 +5908,7 @@ function mpMiniGps(){ const cv = $("mpMini"), F = mpMiniF; if (!cv || cv.hidden 
   if (g) { const px = (g.x - F.V.cx)*F.V.s + F.W/2, py = F.H/2 - (g.y - F.V.cy)*F.V.s, qx = Math.max(8, Math.min(F.W - 8, px)), qy = Math.max(8, Math.min(F.H - 8, py)); p = [Math.round(qx*2)/2, Math.round(qy*2)/2, Math.hypot(px - qx, py - qy) > 8]; }
   const ch = String(p); if (ch === F.p) return; F.p = ch; const x = cv.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(F.f, 0, 0); cv.setAttribute("aria-label", "Apri la mappa turno" + (p ? ". Posizione visibile" : "")); if (!p) return;
   x.setTransform(F.dpr, 0, 0, F.dpr, 0, 0); x.setLineDash([]); x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fillStyle = mpVar(p[2] ? "--bg" : "--acc"); x.fill(); x.lineWidth = 2; x.strokeStyle = mpVar(p[2] ? "--acc" : "--bg"); x.stroke(); }
+window.addEventListener("resize", ()=>{ try { if (!$("mpMini").hidden) mpMini(); } catch(e) {} }); // larga come lo schermo: girando il telefono si ridisegna
 { const cv = $("mpMini"); if (cv) cv.addEventListener("click", ()=>{ if (!S || !S.data) return; MP.turno = S.data; MP.giorno = S.data; MP.vista = null; MP.sel = null; location.hash = "mappa"; }); } // (20/12, Cesare) la mappa del turno si apre dal Turno
 
 // (19/12, Cesare) IMPOSTAZIONI › MAPPA: base operativa, km di rete caricati intorno, località preferite. Si salvano col Salva delle impostazioni.
