@@ -15,7 +15,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | Chiave | Contenuto |
 |---|---|
 | `turno.schema` | versione dei dati (testo, oggi `2`) |
-| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. `aggiornato` = ora UTC dell'ultima modifica fatta dall'utente (dal 23/12 è quella giusta anche sul telefono; un turno solo ripreso dal programmato non ce l'ha). Assenza (ferie, mutua, permesso, recupero festivo): `{id, data, seq:[], svuotato:true, assenza, aggiornato}`; dal 23/12 il turno sotto si cancella (programmato, effettivo e 2° turno), `primaAssenza` resta solo nelle assenze segnate prima. Attività: `{u, tipo, treno, loco, da, a, via?, aria?, daRif?, aRif?, manRif?, std?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta, cop?, ctl?}` |
+| `turno.v2.<aaaa-mm-gg>[~2]` | turno effettivo del giorno (`~2` = 2° turno): `{id, data, seq:[attività], chiuso, aggiornato, rif?, note?}`. `aggiornato` = ora UTC dell'ultima modifica fatta dall'utente (dal 23/12 è quella giusta anche sul telefono; un turno solo ripreso dal programmato non ce l'ha). Assenza (`ferie`, `ferieap` = ferie dell'anno precedente dal 25/12, `mutua`, `permesso`, `festivo` = recupero festivo): `{id, data, seq:[], svuotato:true, assenza, aggiornato}`; dal 23/12 il turno sotto si cancella (programmato, effettivo e 2° turno), `primaAssenza` resta solo nelle assenze segnate prima. Attività: `{u, tipo, treno, loco, da, a, via?, aria?, daRif?, aRif?, manRif?, std?, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog/corso/fatta, cop?, ctl?}` |
 | `turno.prog.<aaaa-mm-gg>[~2]` | turno programmato importato o inserito: `{data, codice, mec, fascia, inizio, fine, attivita:[{tipo, nome, inizio, fine, durata, da, a, treno?}], esempio?}` |
 | `turno.impostazioni` | normativa (sezione, ruolo, impresa, limiti, moduli di equipaggio, `giorni`, `aggiornato`) |
 | `turno.indennita` | retributiva e accordo (importi, `accordo`, `festivi`, `aggiornato`); `accordo` = nome, letto con `accNome` (24/12: l'accordo pronto si chiama `Ossola`, i nomi di prima si convertono da soli) |
@@ -30,6 +30,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.sonno` | (nuovo, 24/12) scheda Sonno, vedi sotto |
 | `turno.base`, `turno.traccia.<codice>` | (nuovo, 24/12) dati base dell'impresa e percorsi dei turni svolti, vedi sotto |
 | `turno.periodi` | (nuovo, 24/12) norme e importi con la data, vedi sotto |
+| `turno.ferie` | (nuovo, 25/12) ferie personali, anno per anno, vedi sotto |
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
 | `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`) |
@@ -67,8 +68,14 @@ Punti, linee, manovre, camminamenti, spostamenti, binari aggiunti e sigle uguali
 - Chiave assente = un solo periodo, quello di `turno.impostazioni` e `turno.indennita`. Le due chiavi restano e contengono sempre i valori in vigore **oggi**.
 - `dal` = primo giorno (`aaaa-mm-gg`), `""` per il primo periodo (dall'inizio); in ordine, senza doppi. `imp` e `inds` = valori interi, stessa forma di `turno.impostazioni` e `turno.indennita`. `imp.impresa` è uguale in tutti i periodi.
 - Un cambio vale in avanti (da oggi, o da domani se il turno di oggi è iniziato). Il passato cambia solo se la persona lo sceglie: allora `corretto` = `{quando, fino, prima:[periodi di prima], mesi:[["aaaa-mm", [€ prima, segnalazioni prima], [€ dopo, segnalazioni dopo]]]}` permette di rimettere i giorni prima di `fino` com'erano. Resta l'ultima correzione.
-- Nella base dell'impresa: `norme` = `{periodi:[{dal, imp, inds}]}` (nel file e in `turno.base.el`), **senza** `inds.retribMensile`, `impresa` e date di modifica. Chi aggiorna tiene la sua retribuzione, il suo ruolo (con i suoi moduli) e le ferie e i permessi che aveva corretto. Se una versione cambia valori di prima di oggi, ogni collega vede la differenza e decide.
+- Nella base dell'impresa: `norme` = `{periodi:[{dal, imp, inds}]}` (nel file e in `turno.base.el`), **senza** `inds.retribMensile`, `impresa` e date di modifica. Chi aggiorna tiene la sua retribuzione, il suo ruolo (con i suoi moduli) e i permessi che aveva corretto. Le ferie non ci sono (25/12, vedi `turno.ferie`). Se una versione cambia valori di prima di oggi, ogni collega vede la differenza e decide.
 - *Tutti i dati*: su un telefono senza turni passati arrivano tutti i periodi; altrimenti i valori più recenti del file valgono da adesso in poi.
+
+## Ferie (`turno.ferie`, 25/12)
+`{versione:1, anni:{"<aaaa>":{giorni?, ap?, aggiornato}}}`. Solo un'aggiunta: lo schema resta 2. Dato personale: esce solo con *Tutti i dati* e con la copia giornaliera (dentro `altri`), mai con i Dati base o con le spunte.
+- `giorni` = ferie spettanti in quell'anno (anche mezze giornate); senza: 20, il minimo del CCNL (art. 30). `ap` = residuo dell'anno prima, per i giorni `ferieap`; senza: spettanti meno giorni `ferie` dell'anno prima, se di quell'anno c'è qualcosa, altrimenti 0.
+- Al primo avvio `impostazioni.ferieAnno` diverso da 20 passa negli anni con giorni salvati e in quello in corso, tranne se era arrivato con la base di un'altra persona. `ferieAnno` resta nei dati ma non si usa più.
+- Importa: si aggiungono solo gli anni e i campi che sul telefono mancano.
 
 ## Cassaforte (`turno.cassaforte`, 23/12)
 `{versione:1, posti:[…]}`, al massimo 5 turni non eliminati. Non sono giorni: nessun conteggio (ore, indennità, notti, riposi) li legge.
