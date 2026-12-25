@@ -4,6 +4,7 @@
 # - niente avviso "nuova versione" da GitHub (Google vuole che l'app si aggiorni solo dal Play Store);
 # - avvisi all'ora esatta con SCHEDULE_EXACT_ALARM (l'utente li permette in "Sveglie e promemoria") al posto di USE_EXACT_ALARM,
 #   che Google concede solo alle app sveglia e calendario;
+# - niente permesso internet (25/12): l'app non può collegarsi a nulla;
 # - numero di versione da 100001 in su, così non si confonde con quello degli APK.
 name: Play Store (AAB)
 
@@ -49,6 +50,9 @@ jobs:
           M=app-android/android/app/src/main/AndroidManifest.xml
           sed -i 's|android.permission.USE_EXACT_ALARM|android.permission.SCHEDULE_EXACT_ALARM|' "$M"
           grep -q SCHEDULE_EXACT_ALARM "$M" && ! grep -q USE_EXACT_ALARM "$M"
+          # (25/12) niente internet: il permesso si toglie anche se lo chiedesse una libreria
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" tools:node="remove" />|' "$M"
+          grep -q 'INTERNET" tools:node="remove"' "$M"
 
       - name: Chiave di firma
         env:
@@ -72,6 +76,9 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease
+          F=$(find app/build/intermediates/merged_manifests/release -name AndroidManifest.xml | head -1); test -n "$F"
+          if grep -q 'android.permission.INTERNET' "$F"; then echo "::error::La versione Play Store chiede ancora il permesso internet"; exit 1; fi
+          echo "Permessi della versione Play Store:"; grep -o 'uses-permission[^>]*' "$F"
           cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/FerroRegistro.aab"
 
       - uses: actions/upload-artifact@v4

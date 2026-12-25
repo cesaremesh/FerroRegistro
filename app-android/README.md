@@ -8,6 +8,9 @@ La logica JS resta una sola: chi modifica la PWA aggiorna anche l'app. In più, 
 - "Apri con" e "Condividi" di Android: un file .json aperto con FerroRegistro si importa dopo una conferma (`FileApertoPlugin.java` lo legge, `frImporta()` della pagina lo importa);
 - avviso quando in Releases c'è una versione più nuova.
 
+## Internet (25/12)
+L'app non usa internet. La versione Play Store non ha nemmeno il permesso (lo toglie `aab.yml`, che controlla anche il manifest finale). L'APK installato a mano lo ha solo per l'avviso della versione nuova: le regole scritte da `prepara_web.mjs` nella pagina (Content-Security-Policy) permettono solo api.github.com. Non aggiungere altri indirizzi. `senza-internet.yml` prova su un telefono Android simulato che l'app senza permesso si apra e carichi la mappa.
+
 ## Come si costruisce
 Lo fa GitHub da solo (`.github/workflows/apk.yml`) ad ogni push su main che tocca la pagina o questa cartella: nuova versione in
 [Releases](https://github.com/cesaremesh/FerroRegistro/releases/latest), scaricabile da

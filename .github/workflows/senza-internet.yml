@@ -1,0 +1,56 @@
+# (25/12) Prova della versione Play Store senza permesso internet: la installa su un telefono Android simulato, la apre e controlla che
+# pagina, caratteri e mappa si carichino e che nessun collegamento esterno riesca. Non pubblica niente.
+name: Prova senza internet
+
+on:
+  push:
+    paths: ["app-android/**", "!app-android/README.md", ".github/workflows/senza-internet.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    env:
+      FR_STORE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app-android/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: App di prova senza permesso internet
+        working-directory: app-android
+        run: |
+          npm ci
+          node prepara_web.mjs
+          npx cap sync android
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" tools:node="remove" />|' android/app/src/main/AndroidManifest.xml
+          cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          P=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"/aapt2 dump permissions "$APK"); echo "$P"
+          ! grep -q 'android.permission.INTERNET' <<< "$P"
+      - name: Accelerazione del telefono simulato
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: node app-android/prova_senza_internet.mjs app-android/android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prova-senza-internet
+          path: prova_*.png
+          if-no-files-found: ignore
