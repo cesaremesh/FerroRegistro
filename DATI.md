@@ -33,7 +33,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
 | `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`) |
-| `turno.benv`, `turno.guida`, `turno.suggerimenti`, `turno.tortaU`, `turno.copiaDa`, `turno.ultimaCopia`, `turno.chiestoEsatto` | stato dell'interfaccia (testo) |
+| `turno.benv`, `turno.guida`, `turno.suggerimenti`, `turno.tortaU`, `turno.pdfVerso`, `turno.copiaDa`, `turno.ultimaCopia`, `turno.chiestoEsatto` | stato dell'interfaccia (testo) |
 | `turno.prima.*`, `turno.danneggiato.*` | copie di sicurezza (migrazioni, dati illeggibili) |
 
 ## Mappa (`turno.mappa.imp`)
