@@ -1604,6 +1604,84 @@ function fdMigra(da){ for (let n = Math.max(0, da|0); n < FD_SCHEMA; n++) { FD_M
 // tutte le chiavi dell'app tranne giorni, programmati e impostazioni (che nel file hanno un posto loro): per Esporta tutto e Importa
 function fdAltri(){ const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
   if (fdNostra(k) && !/^turno\.(v2|prog)\./.test(k) && !["turno.impostazioni", "turno.indennita", "turno.rfr", FD_SK].includes(k)) o[k] = k === PV_K ? pvCopia() : localStorage.getItem(k); } return o; }
+// ===== (25/12, Cesare) DATI PRONTI PER UN DATABASE: "tutti i dati che registri devono sempre essere formattati in modo che un domani possano entrare in un database" =====
+// Solo aggiunte (lo schema resta 2): data di modifica (aggiornato, UTC) su ogni elemento, traccia di quelli eliminati (turno.eliminati), fuso degli orari dei turni,
+// codici accanto ai nomi (cod = stazione, id = punto dell'utente). Le date mancanti dei dati vecchi non si inventano: senza aggiornato = sconosciuta, più vecchia di tutte.
+const DB_FUSO = "Europe/Rome", DB_ELIM = "turno.eliminati", DB_COLL = "turno.collegamenti", DB_LUO = "turno.luoghi";
+const DB_MAPPA = {poi:"punto", linee:"linea", manovre:"manovra", camminamenti:"camminamento", spostamenti:"spostamento", binari:"binario"};
+const dbOra = () => new Date().toISOString(), dbData = v => typeof v === "string" && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v) ? v : "";
+const dbVoci = k => { const o = fdLeggi(k); return o && typeof o === "object" && Array.isArray(o.voci) ? o : {versione:1, voci:[]}; };
+const dbMetti = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch(e) { console.warn("dati", k, e); } };
+// firma del contenuto: due versioni con la stessa firma dicono la stessa cosa. Fuori: date, valori calcolati, viaggi personali, codici che seguono i nomi
+const DB_FUORI = new Set(["aggiornato", "fuso", "ult", "tempi", "tempiR", "med", "medR", "viaggi", "viaggiR", "unita", "viaRif", "daRif", "aRif", "cop", "ctl"]);
+function dbFirma(x){ const f = v => { if (Array.isArray(v)) return v.map(f); if (!v || typeof v !== "object") return v; const r = {};
+    for (const c of Object.keys(v).sort()) { if (DB_FUORI.has(c) || c[0] === "_") continue; const y = f(v[c]); if (y == null || y === "" || y === false || (Array.isArray(y) && !y.length)) continue; r[c] = y; } return r; }; return JSON.stringify(f(x)); }
+// eliminati: [tipo, id] tolti e tornati. Resta solo il codice con la data, mai il contenuto
+function dbEliminati(tolti, tornati){ const E = dbVoci(DB_ELIM), ch = (t, i) => t + "|" + i, via = new Set([...tolti, ...(tornati || [])].map(([t, i])=>ch(t, i))), n = E.voci.length;
+  if (!tolti.length && !E.voci.some(v=>v && via.has(ch(v.tipo, v.id)))) return; const ora = dbOra();
+  E.voci = E.voci.filter(v=>!(v && via.has(ch(v.tipo, v.id)))); for (const [tipo, id] of tolti) E.voci.push({tipo, id:String(id), eliminato:ora, aggiornato:ora}); dbMetti(DB_ELIM, E); }
+const dbEliminato = (tipo, id) => { const v = dbVoci(DB_ELIM).voci.find(v=>v && v.tipo === tipo && v.id === String(id)); return v ? dbData(v.eliminato) || "0" : ""; };
+// mette la data agli elementi nuovi o cambiati di un elenco (importa = arrivano da un file: vale la data del file). Restituisce i codici spariti e quelli presenti
+function dbElenco(tipo, nuovi, vecchi, importa){ const V = new Map((Array.isArray(vecchi) ? vecchi : []).filter(x=>x && x.id).map(x=>[String(x.id), x])), qui = new Set(), ora = dbOra();
+  for (const x of nuovi || []) { if (!x || typeof x !== "object" || !x.id) continue; const v = V.get(String(x.id)); qui.add(String(x.id));
+    if (v && dbFirma(v) === dbFirma(x)) { if (v.aggiornato) x.aggiornato = v.aggiornato; else if (!importa) delete x.aggiornato; }
+    else if (!importa || !dbData(x.aggiornato) || (!v && dbEliminato(tipo, x.id))) x.aggiornato = ora; }
+  return {tolti:[...V.keys()].filter(i=>!qui.has(i)).map(i=>[tipo, i]), qui:[...qui].map(i=>[tipo, i])}; }
+// turno programmato pronto da scrivere nel giorno d
+function dbProg(d, p, importa){ if (!p || typeof p !== "object") return p; if (!p.fuso) p.fuso = DB_FUSO; if (p.esempio) return p; const v = fdLeggi("turno.prog." + d);
+  if (v && dbFirma(v) === dbFirma(p)) { if (v.aggiornato) p.aggiornato = v.aggiornato; else if (!importa) delete p.aggiornato; }
+  else if (!importa || v || !dbData(p.aggiornato) || dbEliminato("programmato", d)) p.aggiornato = dbOra();
+  return p; }
+// codice di una stazione, uguale su tutti i telefoni: grado di longitudine e di latitudine (come i riquadri della mappa) e nome, es. "8_45.arona"
+const dbCod = (nome, lat, lon) => Math.floor(lon) + "_" + Math.floor(lat) + "." + String(nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "-");
+function dbStazione(nome){ if (typeof MP === "undefined" || !MP || !MP.tutte || !MP.indQ) return null; const L = MP.tutte.filter(s=>s.nome === nome && s.q && !s.poi).map(s=>({lat:+(s.q[1]*MP.indQ).toFixed(6), lon:+(s.q[0]*MP.indQ).toFixed(6)})); let g = L[0]; if (!g) return null;
+  if (L.length > 1) { const s = MP.rete && MP.rete.S.find(s=>s.nome === nome && !s.poi); if (!s) return null; const la = fdLat(s.y), lo = fdLon(s.x); g = L.reduce((a, b)=>Math.hypot(b.lat - la, b.lon - lo) < Math.hypot(a.lat - la, a.lon - lo) ? b : a); } // nome doppio: quella che usa la mappa
+  return {cod:dbCod(nome, g.lat, g.lon), ...g}; }
+// riferimento di un nome: punto dell'utente {id, lat, lon}, stazione {cod, lat, lon}, altrimenti quello già salvato
+function dbRif(nome, poi, noti){ const p = (poi || []).find(p=>p && p.id && p.nome === nome); if (p) return {id:p.id, lat:p.lat, lon:p.lon}; return dbStazione(nome) || (noti && noti.get(nome)) || null; }
+// codici accanto ai nomi nella mappa: localita (base, preferite, sigle), viaRif (tappe) e cod negli estremi. I nomi restano e comandano loro
+function dbCodici(o, prima){ const noti = new Map(), ric = r => { if (r && r.nome && (r.id || r.cod)) noti.set(r.nome, r.id ? {id:r.id, lat:r.lat, lon:r.lon} : {cod:r.cod, lat:r.lat, lon:r.lon}); };
+  for (const m of [prima, o]) if (m) { (Array.isArray(m.localita) ? m.localita : []).forEach(ric); for (const k in DB_MAPPA) (Array.isArray(m[k]) ? m[k] : []).forEach(l=>{ if (l && Array.isArray(l.viaRif)) l.viaRif.forEach(ric); }); }
+  const pref = Array.isArray(o.pref) ? o.pref : [], sig = o.sigle && typeof o.sigle === "object" ? o.sigle : {}, nomi = [...new Set([o.base, ...pref, ...Object.keys(sig)].filter(Boolean))];
+  if (nomi.length || o.localita) o.localita = nomi.map(nome=>({nome, ...(dbRif(nome, o.poi, noti) || {}), ...(nome === o.base ? {base:true} : {}), ...(pref.includes(nome) ? {preferita:true} : {}), ...(sig[nome] ? {sigla:sig[nome]} : {})}));
+  for (const k of ["linee", "manovre", "camminamenti", "spostamenti"]) for (const l of Array.isArray(o[k]) ? o[k] : []) { if (!l || typeof l !== "object") continue;
+    if (Array.isArray(l.via) && l.via.length) l.viaRif = l.via.map(nome=>({nome, ...(dbRif(nome, o.poi, noti) || {})})); else delete l.viaRif;
+    for (const d of ["da", "a"]) { const r = l[d + "Rif"]; if (r && r.id || !l[d] || (o.poi || []).some(p=>p && p.nome === l[d])) continue; const s = dbStazione(l[d]); if (!s) continue;
+      if (!r) l[d + "Rif"] = s; else if (Math.hypot(r.lat - s.lat, r.lon - s.lon) < .02) r.cod = s.cod; else delete r.cod; } } }
+// la mappa pronta da scrivere: date, codici; restituisce chi registra gli eliminati, da chiamare dopo aver scritto
+function dbMappa(o, importa){ const v = fdLeggi("turno.mappa.imp") || {}, tolti = [], qui = [];
+  for (const k in DB_MAPPA) { if (!Array.isArray(o[k])) { if (Array.isArray(v[k])) tolti.push(...v[k].filter(x=>x && x.id).map(x=>[DB_MAPPA[k], x.id])); continue; }
+    o[k].forEach(x=>{ if (x && typeof x === "object" && !x.id) x.id = fdId(k[0]); }); const r = dbElenco(DB_MAPPA[k], o[k], v[k], importa); tolti.push(...r.tolti); qui.push(...r.qui); }
+  const gen = m => dbFirma({base:m.base, raggio:+m.raggio || 0, pref:m.pref, loco:m.loco, sigle:m.sigle}); if (gen(o) !== gen(v)) o.aggiornato = dbOra(); else if (v.aggiornato) o.aggiornato = v.aggiornato;
+  dbCodici(o, v); return () => dbEliminati(tolti, qui); }
+const dbSicuro = f => { try { return f(); } catch(e) { console.warn("dati", e); return null; } }; // una data che manca non deve mai fermare un salvataggio
+// elenco gemello di un dato salvato in forma breve (coppie RFR, località scritte nei turni): una voce per riga, con codice, date ed eliminazione
+function dbGemello(k, L, chiave, ora){ const o = dbVoci(k), prima = JSON.stringify(o), resta = new Set();
+  for (const {rif, ...n} of L) { let v = o.voci.find(v=>v && v[chiave[0]] === n[chiave[0]] && (chiave.length < 2 || v[chiave[1]] === n[chiave[1]]));
+    if (!v) { v = {id:fdId("v"), ...n}; if (ora) v.aggiornato = ora; o.voci.push(v); }
+    else if (v.eliminato || Object.keys(n).some(c=>v[c] !== n[c])) { if (v.nome !== n.nome) for (const c of ["cod", "punto", "lat", "lon"]) delete v[c]; Object.assign(v, n, {aggiornato:ora || dbOra()}); delete v.eliminato; }
+    if (rif) Object.assign(v, rif); resta.add(v); }
+  for (const v of o.voci) if (v && !resta.has(v) && !v.eliminato) v.eliminato = v.aggiornato = ora || dbOra();
+  if (o.voci.length && JSON.stringify(o) !== prima) dbMetti(k, o); }
+const dbRfr = (L, ora) => dbGemello(DB_COLL, (Array.isArray(L) ? L : []).filter(x=>Array.isArray(x) && x.length === 2).map(([da, a])=>({tipo:"rfr", da, a})), ["da", "a"], ora);
+const dbLuoghi = (o, ora) => { const m = fdLeggi("turno.mappa.imp"); dbGemello(DB_LUO, Object.entries(o && typeof o === "object" ? o : {}).map(([testo, nome])=>{ const r = dbRif(nome, m && m.poi); return {testo, nome, ...(r ? {rif:r.id ? {punto:r.id, lat:r.lat, lon:r.lon} : r} : {})}; }), ["testo"], ora); };
+// quando l'elenco delle stazioni è caricato: codici che mancavano (nessuna data cambia)
+function dbCompleta(){ dbSicuro(()=>{ if (FD.nuovo) return; const raw = localStorage.getItem("turno.mappa.imp"), o = fdLeggi("turno.mappa.imp"); if (o && typeof o === "object" && !Array.isArray(o)) { dbCodici(o); const s = JSON.stringify(o); if (s !== raw) localStorage.setItem("turno.mappa.imp", s); } dbLuoghi(fdLeggi("turno.mappa.luoghi"), null); }); }
+// all'avvio e dopo un Importa: completa i dati di prima. Si può ripetere quante volte si vuole
+function dbAvvio(){ dbSicuro(()=>{ if (FD.nuovo) return; const ks = []; for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i));
+  for (const k of ks) if (/^turno\.(v2|prog)\./.test(k || "")) { const x = fdLeggi(k); if (x && typeof x === "object" && !Array.isArray(x) && !x.fuso && (x.data || x.id)) { x.fuso = DB_FUSO; localStorage.setItem(k, JSON.stringify(x)); } }
+  const m = fdLeggi("turno.mappa.imp"); if (m && typeof m === "object") { let c = false; for (const k in DB_MAPPA) for (const x of Array.isArray(m[k]) ? m[k] : []) if (x && typeof x === "object" && !Array.isArray(x) && !x.id) { x.id = fdId(k[0]); c = true; } if (c) localStorage.setItem("turno.mappa.imp", JSON.stringify(m)); }
+  const w = fdLeggi("turno.messaggi"); if (w && Array.isArray(w.contatti)) { let c = false; for (const x of w.contatti) if (x && typeof x === "object" && !x.id) { x.id = fdId("w"); c = true; } if (c) localStorage.setItem("turno.messaggi", JSON.stringify(w)); }
+  dbRfr(fdLeggi("turno.rfr"), null); dbLuoghi(fdLeggi("turno.mappa.luoghi"), null); dbRipulisci(); }); }
+// un elemento presente non può stare tra gli eliminati
+function dbRipulisci(){ const E = dbVoci(DB_ELIM); if (!E.voci.length) return; const qui = [], m = fdLeggi("turno.mappa.imp") || {}, w = fdLeggi("turno.messaggi") || {}, k = fdLeggi("turno.mercato") || {}, L = x => Array.isArray(x) ? x.filter(y=>y && y.id) : [];
+  for (const n in DB_MAPPA) L(m[n]).forEach(x=>qui.push([DB_MAPPA[n], x.id])); L(w.contatti).forEach(x=>qui.push(["contatto", x.id])); [...L(k.rich), ...L(k.off)].forEach(x=>qui.push(["mercato", x.id]));
+  for (const v of E.voci) if (v && (v.tipo === "programmato" || v.tipo === "turno") && localStorage.getItem((v.tipo === "turno" ? "turno.v2." : "turno.prog.") + v.id) != null) qui.push([v.tipo, v.id]);
+  dbEliminati([], qui); }
+// copia di sicurezza importata: si uniscono anche la traccia degli eliminati e le date dei collegamenti (vince la più recente)
+function dbUnisci(altri){ for (const [k, ch] of [[DB_ELIM, v=>v.tipo + "|" + v.id], [DB_COLL, v=>v.da + "|" + v.a]]) dbSicuro(()=>{ const j = JSON.parse(altri[k] || "null"); if (!j || !Array.isArray(j.voci)) return; const o = dbVoci(k), M = new Map(o.voci.filter(Boolean).map(v=>[ch(v), v]));
+  for (const v of j.voci) { if (!v || typeof v !== "object") continue; const q = M.get(ch(v)); if (!q || (v.aggiornato || "") > (q.aggiornato || "")) M.set(ch(v), v); } if (M.size) dbMetti(k, Object.assign({}, j, o, {voci:[...M.values()]})); }); }
+dbAvvio();
 const TIPI = [["Briefing","brief",5],["Udt On","loco",20],["Prova freno","loco",30],["Accessorie","loco",15],["Manovra","loco",20],
   ["Treno","treno",60],["Scorta","scorta",60],
   ["Udt Off","loco",10],["Camminamento","attesa",5],["Attesa","attesa",15],["Sosta di servizio","attesa",30],["Riserva","attesa",60],
@@ -1665,11 +1743,11 @@ const dataDi = id => String(id||"").slice(0,10), nTurno = id => /~2$/.test(id||"
 // (10/12) archivio sul telefono, stessa interfaccia del database dell'artifact: fuori dall'anteprima web (PWA) è l'unico archivio
 const LOCALE = { locale:true, collection: c => ({ doc: d => { const k = (c==="servizi" ? KEY : KEYP)(d); return {
   get: () => { let v = null; try { v = JSON.parse(localStorage.getItem(k)||"null"); } catch(e) {} return Promise.resolve({exists: v!=null, data: () => v}); },
-  set: v => { localStorage.setItem(k, JSON.stringify(v)); return Promise.resolve(); } }; } }) };
+  set: v => { if (c === "turni") { dbSicuro(()=>dbProg(d, v, true)); localStorage.setItem(k, JSON.stringify(v)); dbSicuro(()=>dbEliminati([], [["programmato", d]])); } else { if (v && !v.fuso) v.fuso = DB_FUSO; localStorage.setItem(k, JSON.stringify(v)); } return Promise.resolve(); } }; } }) };
 const IN_ART = !!(window.claude && claude.use); // anteprima web con archivio esterno
 // una attività: {u, tipo, treno, loco, da, a, p_ini, p_fine, dur, inizio, fine, fermo, fermoDa, eventi, note, stato: prog|corso|fatta}
 const daProg = (q) => ({u:uid(), tipo:tipoN(q.tipo), treno:q.treno||"", loco:"", da:q.da||"", a:q.a||"", ...(Array.isArray(q.via) && q.via.length ? {via:q.via.slice()} : {}), ...(q.lin ? {lin:q.lin} : {}), ...(q.manRif ? {manRif:q.manRif} : {}), ...(q.daRif ? {daRif:q.daRif} : {}), ...(q.aRif ? {aRif:q.aRif} : {}), ...(q.std ? {std:q.std} : {}), ...(q.cop ? {cop:q.cop} : {}), ...(q.ctl ? {ctl:q.ctl} : {}), p_ini:q.inizio||null, p_fine:q.fine||null, dur:q.durata||durDef(q.tipo), inizio:null, fine:null, fermo:0, fermoDa:null, eventi:[], note:q.nome && q.nome!==q.tipo ? q.nome : "", stato:"prog"});
-const vuoto = d => ({id:d, data:d, seq:[], chiuso:false});
+const vuoto = d => ({id:d, data:d, fuso:DB_FUSO, seq:[], chiuso:false}); // fuso (25/12): vale per gli orari senza Z, come quelli presi dal programmato
 
 const fineProg = a => D(a.p_fine) || (D(a.p_ini) && a.dur ? new Date(D(a.p_ini).getTime() + a.dur*60000) : null);
 function stima(c, now, conGps){ /* conGps solo dove si MOSTRA una previsione: mai in dati salvati, messaggi, file o mappa */
@@ -2775,8 +2853,8 @@ function chiudiSeFinito(){ // (25/12, Cesare) Termina sull'ultima attività chiu
   if (finito()) { S.chiuso = true; S.fine_servizio = (S.seq.filter(a=>a.fine).at(-1)||{}).fine || null; } else if (inCorso() >= 0) { S.chiuso = false; S.fine_servizio = null; } }
 function salva(auto){ if (!modifica && !S.cassa) chiudiSeFinito(); if (S.chiuso && !S.cassa) baPresto(1500); /* (24/12) servizio chiuso: la copia di nomi e percorsi */ // auto = nessuna modifica tua (turno preso dal programmato, impostazioni cambiate): la data dell'ultima modifica resta quella che è
   if (S.cassa) { caSalvaAperto(); return; } // (23/12) turno in cassaforte: si salva lì, mai nei giorni
-  if (!modifica) mpLinFissa(); const now = new Date(), c = inCorso(); if (auto !== true) S.aggiornato = now.toISOString(); // (23/12, Cesare) prima di scrivere: sul telefono restava la data del salvataggio precedente
-  try { salvaCampi(now, c); } finally { try { localStorage.setItem(KEY(S.data), JSON.stringify(S)); } catch(e) {} } // si scrive comunque, anche se un calcolo non riesce
+  if (!modifica) mpLinFissa(); const now = new Date(), c = inCorso(); if (!S.fuso) S.fuso = DB_FUSO; if (auto !== true) S.aggiornato = now.toISOString(); // (23/12, Cesare) prima di scrivere: sul telefono restava la data del salvataggio precedente
+  try { salvaCampi(now, c); } finally { try { localStorage.setItem(KEY(S.data), JSON.stringify(S)); } catch(e) {} dbSicuro(()=>dbEliminati([], [["turno", S.data]])); } // si scrive comunque, anche se un calcolo non riesce
   if (!db) { $("save").textContent = "Salvataggio: solo su questo telefono (archivio non raggiungibile)."; return; }
   if (db.locale) { $("save").textContent = "Salvato sul telefono alle "+hm(new Date())+"."; return; }
   db.collection("servizi").doc(S.data).set(JSON.parse(JSON.stringify(S)))
@@ -3096,7 +3174,7 @@ function salvaSet(){
   if (!perChiedi(n, ri.o)) return; // prima di salvare: da quando valgono
   { const e = mpSalvaImp(); if (e) return err(e, /base|stazione della mappa: scegli la base/.test(e) ? "loc" : "mappa"); }
   if (bozzaWa) { const e = waLeggiBozza(); if (e) return err(e, "wa"); waSalvaImp(bozzaWa); }
-  if (bozzaNot) try { localStorage.setItem(NOT_KEY, JSON.stringify(bozzaNot)); } catch(e) {}
+  if (bozzaNot) try { const v = fdLeggi(NOT_KEY); if (dbFirma(v || {}) !== dbFirma(bozzaNot)) bozzaNot.aggiornato = dbOra(); localStorage.setItem(NOT_KEY, JSON.stringify(bozzaNot)); } catch(e) {}
   if (!perConferma(n, ri.o)) return err("Memoria dell'app piena: norme e importi non sono cambiati.", setPag); benvenuto = false; $("dSet").close(); msg("Impostazioni salvate sul telefono."); if (S && S.data && !modifica) salva(true); renderTutto(); // in Modifica turno il giorno resta bozza: si salva col suo Salva
 }
 function setProfilo(C){
@@ -3385,7 +3463,7 @@ function blocchi(k0, k1){ const out = []; for (let k = k0; k <= k1; k = kPiu(k, 
 // Se uno dei due turni sparisce (Togli, svuotato, ferie/mutua) il collegamento si cancella con lui.
 const RFR_KEY = "turno.rfr";
 let RFR = (()=>{ try { const v = JSON.parse(localStorage.getItem(RFR_KEY)||"[]"); return Array.isArray(v) ? v.filter(x=>Array.isArray(x) && x.length===2) : []; } catch(e) { return []; } })();
-const rfrSalva = () => { try { localStorage.setItem(RFR_KEY, JSON.stringify(RFR)); } catch(e) {} };
+const rfrSalva = () => { try { localStorage.setItem(RFR_KEY, JSON.stringify(RFR)); } catch(e) {} dbSicuro(()=>dbRfr(RFR, dbOra())); };
 let rfrSel = null, rfrCand = null;
 function rfrValidi(){
   const ok = RFR.filter(([a, b])=>{ const x = giornoInfo(a), y = giornoInfo(b); return x && y && !x.assenza && !y.assenza; });
@@ -3674,8 +3752,8 @@ function apriGiorno(k){
   if (!info) voce("Costruisci turno", "Apre questo giorno vuoto in modifica per scrivere le attività", ()=>vaiTurno(k, true));
   // (14/12, Cesare) secondo turno nello stesso giorno (RFR corto): stessa data, chiave data~2
   if (info && !info.assenza && !due && !giornoInfo(id2(k))) voce("Inserisci secondo turno", "Un altro turno che inizia in questo stesso giorno", ()=>vaiTurno(id2(k), true));
-  if (due && info) voce("Elimina secondo turno", "Toglie il 2° turno di questo giorno", ()=>{ const x = {id:k, data:k, seq:[], chiuso:false, svuotato:true, aggiornato:new Date().toISOString()};
-    try { localStorage.removeItem(KEY(k)); localStorage.removeItem(KEYP(k)); } catch(e) {} if (db && !db.locale) db.collection("servizi").doc(k).set(x).catch(()=>{});
+  if (due && info) voce("Elimina secondo turno", "Toglie il 2° turno di questo giorno", ()=>{ const x = Object.assign(vuoto(k), {svuotato:true, aggiornato:new Date().toISOString()});
+    dbSicuro(()=>dbEliminati([["turno", KEY(k)], ["programmato", KEYP(k)]].filter(([, c])=>localStorage.getItem(c) != null).map(([t])=>[t, k]))); try { localStorage.removeItem(KEY(k)); localStorage.removeItem(KEYP(k)); } catch(e) {} if (db && !db.locale) db.collection("servizi").doc(k).set(x).catch(()=>{});
     MD[k] = {s:x}; if (S && S.data === k) { selMese = dataDi(k); carica(dataDi(k)); } chiudiGio(); rfrValidi(); msg("Secondo turno eliminato."); renderTutto(); }, "stop");
   if (info && info.assenza) voce("Togli " + nomeAss(info.assenza).toLowerCase(), (()=>{ const x = giornoDati(k); return x.p || x.s && (x.s.primaAssenza || []).length ? "Torna il turno di questo giorno" : "Il giorno resta vuoto"; })(), ()=>setAssenza(k, null), "stop");
   const canc = !due && (info && !info.assenza || giornoInfo(id2(k))) ? "; il turno di questo giorno si cancella" : "", assenza = (e, tipo) => { // (23/12) c'è un turno: secondo tocco, poi resta Annulla
@@ -3723,13 +3801,15 @@ function datiPer(d, da, dk, programmato){
   if (programmato || dataDi(dk) >= oggi()) { baSenzaCopia(s.seq); baSenzaCopia(s.orig); baSenzaCopia(p && p.attivita); }
   return {s, p}; }
 function scriviG(k, d){ // d = {s, p}; d null = giorno (o 2° turno) vuoto
-  const s = d ? (d.s || vuoto(k)) : Object.assign(vuoto(k), {svuotato:true}), p = d ? d.p : null; s.aggiornato = new Date().toISOString();
+  const s = d ? (d.s || vuoto(k)) : Object.assign(vuoto(k), {svuotato:true}), p = d ? d.p : null; s.aggiornato = new Date().toISOString(); if (!s.fuso) s.fuso = DB_FUSO; if (p) dbSicuro(()=>dbProg(k, p)); const vp = p ? null : fdLeggi(KEYP(k));
   try { localStorage.setItem(KEY(k), JSON.stringify(s)); if (p) localStorage.setItem(KEYP(k), JSON.stringify(p)); else localStorage.removeItem(KEYP(k)); } catch(e) {}
+  dbSicuro(()=>dbEliminati(vp && !vp.esempio ? [["programmato", k]] : [], p ? [["turno", k], ["programmato", k]] : [["turno", k]]));
   if (db && !db.locale) { db.collection("servizi").doc(k).set(clona(s)).catch(()=>{}); db.collection("turni").doc(k).set(p ? clona(p) : {}).catch(()=>{}); }
   MD[k] = {s, p: p || undefined}; }
 function fotoG(ks){ const f = {rfr: clona(RFR), g: {}}; ks.forEach(k=>{ let ls = null, lp = null; try { ls = localStorage.getItem(KEY(k)); lp = localStorage.getItem(KEYP(k)); } catch(e) {} f.g[k] = {ls, lp, md: clona(MD[k] || null)}; }); return f; }
 function rimettiG(f){
-  for (const k in f.g) { const x = f.g[k];
+  for (const k in f.g) { const x = f.g[k]; dbSicuro(()=>{ const p = x.lp && JSON.parse(x.lp), vp = fdLeggi(KEYP(k)), via = []; if (p) x.lp = JSON.stringify(dbProg(k, p)); else if (vp && !vp.esempio) via.push(["programmato", k]); if (x.ls == null && localStorage.getItem(KEY(k)) != null) via.push(["turno", k]);
+      dbEliminati(via, [...(p ? [["programmato", k]] : []), ...(x.ls != null ? [["turno", k]] : [])]); }); // (25/12) anche Annulla è una modifica
     try { x.ls == null ? localStorage.removeItem(KEY(k)) : localStorage.setItem(KEY(k), x.ls); x.lp == null ? localStorage.removeItem(KEYP(k)) : localStorage.setItem(KEYP(k), x.lp); } catch(e) {}
     if (x.md) MD[k] = x.md; else delete MD[k];
     if (db && !db.locale) { const s = x.md && x.md.s || (x.ls ? JSON.parse(x.ls) : vuoto(k)), p = x.md && x.md.p || (x.lp ? JSON.parse(x.lp) : {});
@@ -4519,9 +4599,9 @@ $("bCaOk").addEventListener("click", ()=>{ const {modo, c} = caD, v = $("caFd").
 // Nei link: solo i turni, il nome solo se scritto qui. Archivio sul telefono: turno.mercato.
 const MK_KEY = "turno.mercato", MK_URL = "https://cesaremesh.github.io/FerroRegistro/m/";
 let MK = (()=>{ try { const v = JSON.parse(localStorage.getItem(MK_KEY)||"null"); if (v && Array.isArray(v.rich) && Array.isArray(v.off)) return v; } catch(e) {} return {nome:"", rich:[], off:[], nuove:0}; })();
-const mkSalva = () => { try { localStorage.setItem(MK_KEY, JSON.stringify(MK)); } catch(e) {} };
+const mkSalva = () => { let fine = null; dbSicuro(()=>{ const v = fdLeggi(MK_KEY) || {}, r = dbElenco("mercato", [...MK.rich, ...MK.off], [...(Array.isArray(v.rich) ? v.rich : []), ...(Array.isArray(v.off) ? v.off : [])]); fine = () => dbEliminati(r.tolti, r.qui); }); try { localStorage.setItem(MK_KEY, JSON.stringify(MK)); if (fine) dbSicuro(fine); } catch(e) {} };
 let mkFocus = null, mkInfo = "";
-const mkId = () => Math.random().toString(36).slice(2, 8);
+const mkId = () => (Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8)).padEnd(12, "0"); // (25/12) 12 caratteri: due telefoni non fanno mai lo stesso codice
 const mkNome = () => String(MK.nome||"").trim().slice(0, 30);
 const mkChi = n => n ? n : "un collega", mkChiM = n => { const t = mkChi(n); return t.charAt(0).toUpperCase() + t.slice(1); };
 // --- codifica dei link: JSON compresso (deflate) in base64 per URL. Senza CompressionStream resta JSON in chiaro ("j")
@@ -4788,7 +4868,8 @@ const crPonte = () => ({$, V:$("vZ"), D, M, hm, pad, eur, r2, oreArr, mins, durI
 // turno.messaggi: {auto, nome, contatti:[{id, nome, num:"+39..."}], ultimo}. Contatti e nome stanno solo sul telefono, mai nel codice.
 const WA_KEY = "turno.messaggi", WA_BASE = () => ({auto:false, nome:"", contatti:[]});
 const waImp = () => { try { const v = Object.assign(WA_BASE(), JSON.parse(localStorage.getItem(WA_KEY)||"null")||{}); if (!Array.isArray(v.contatti)) v.contatti = []; return v; } catch(e) { return WA_BASE(); } };
-const waSalvaImp = v => { try { localStorage.setItem(WA_KEY, JSON.stringify(v)); return true; } catch(e) { return false; } };
+const waSalvaImp = v => { let fine = null; dbSicuro(()=>{ const q = fdLeggi(WA_KEY) || {}, r = dbElenco("contatto", v.contatti, q.contatti), g = x => dbFirma({auto:!!x.auto, nome:x.nome}); if (g(q) !== g(v)) v.aggiornato = dbOra(); else if (q.aggiornato) v.aggiornato = q.aggiornato; fine = () => dbEliminati(r.tolti, r.qui); });
+  try { localStorage.setItem(WA_KEY, JSON.stringify(v)); if (fine) dbSicuro(fine); return true; } catch(e) { return false; } };
 // numero con prefisso internazionale; i cellulari italiani (3...) prendono +39 da soli
 function waNum(v){ const s = String(v || "").replace(/[^\d+]/g, ""), d = s[0] === "+" ? s.slice(1) : s.startsWith("00") ? s.slice(2) : /^3\d{8,9}$/.test(s) ? "39" + s : ""; return /^[1-9]\d{7,14}$/.test(d) ? "+" + d : null; }
 const waTreno = a => !!a && tipoN(a.tipo) === "Treno";
@@ -4901,16 +4982,18 @@ function importaFile(f){ if (simBlocca()) return; const nome = "\"" + (f.name ||
     Object.entries(sv).forEach(([d, v])=>{ if (!v || !v.seq || tornati.has(d) && !v.seq.length) return;
       let att = null; try { att = JSON.parse(localStorage.getItem(KEY(d))||"null"); } catch(e) {}
       if (att && att.aggiornato && v.aggiornato && att.aggiornato > v.aggiornato && !tornati.has(d) && !(att.svuotato && !att.assenza && !att.scambio && v.seq.length)) { saltati++; return; } // non sovrascrivo un giorno più recente
-      ns++; localStorage.setItem(KEY(d), JSON.stringify(v)); if (!dest.locale) ops.push(dest.collection("servizi").doc(d).set(v)); });
+      ns++; if (!v.fuso) v.fuso = DB_FUSO; localStorage.setItem(KEY(d), JSON.stringify(v)); if (!dest.locale) ops.push(dest.collection("servizi").doc(d).set(v)); });
     [...gg, ...Object.keys(sv)].forEach(d=>{ delete MD[d]; meseCar.delete(d.slice(0,7)); }); // la copia in memoria di un giorno appena eliminato non deve coprire quello importato
     let ni = 0; { const q = perImporta(j, perP); ni = q.n; saltati += q.s; } // (12/12) impostazioni e importi: solo se il file è più recente; (24/12) mai sui turni passati di questo telefono
+    if (j.altri && typeof j.altri === "object") dbUnisci(j.altri); // (25/12)
     if (Array.isArray(j.rfr)) j.rfr.forEach(x=>{ if (Array.isArray(x) && x.length === 2 && !RFR.some(z=>z[0]===x[0] && z[1]===x[1])) { RFR = RFR.filter(z=>z[0]!==x[0] && z[1]!==x[1]); RFR.push([String(x[0]), String(x[1])]); ni = 1; } });
     rfrSalva(); if (ferImporta(j)) ni = 1;
     if (j.tracce && typeof j.tracce === "object") Object.entries(j.tracce).forEach(([k, v])=>{ if (/^[a-z0-9]+$/.test(k) && Array.isArray(v) && localStorage.getItem("turno.traccia." + k) == null) localStorage.setItem("turno.traccia." + k, JSON.stringify(v)); }); // (24/12) percorsi dei turni svolti
     const haMappa = localStorage.getItem(MP_IMPK) != null;
     let na = 0; if (j.altri && typeof j.altri === "object") { Object.entries(j.altri).forEach(([k, v])=>{ // (20/12) mappa, FerroMercato, appunti...: solo se qui mancano
-      if (!fdNostra(k) || k === FD_SK || typeof v !== "string" || /^turno\.(v2|prog)\./.test(k) || (k === "turno.base" && haMappa) || [IMP_KEY, INDS_KEY, RFR_KEY, PER_KEY, FER_KEY].includes(k) || localStorage.getItem(k) != null) return;
+      if (!fdNostra(k) || k === FD_SK || typeof v !== "string" || /^turno\.(v2|prog)\./.test(k) || (k === "turno.base" && haMappa) || [IMP_KEY, INDS_KEY, RFR_KEY, PER_KEY, FER_KEY, DB_ELIM, DB_COLL].includes(k) || localStorage.getItem(k) != null) return;
       try { localStorage.setItem(k, v); na++; } catch(e) {} }); if (na) try { fdMigra(0); } catch(e) {} }
+    dbAvvio(); // (25/12) i dati vecchi appena arrivati prendono fuso e codici
     const jm = j.mappa && j.mappa.app === "ferroregistro-mappa" ? j.mappa : null; /* (21/12, Cesare) file con la mappa dentro (pagina Esporta) */
     if (!nt && !ns && !ni && !na && !saltati) { if (jm) { msg(""); mpImpChiedi(jm); return; } throw errImp(nome + " non contiene turni né dati di FerroRegistro."); }
     return Promise.all(ops).then(()=>{ if (jm) mpImpChiedi(jm); const mm = mesiImp(gg); if (mm.length && !jm) { meseInd = false; meseV = mm[mm.length - 1]; if (location.hash !== "#mese") { window.addEventListener("hashchange", ()=>msg(esito, true), {once:true}); location.hash = "mese"; } } // il cambio scheda svuota il messaggio: si rimette
@@ -5154,7 +5237,7 @@ if (IN_ART) claude.use("db").then(d=>{ clearTimeout(to); db = d; if (db) { $("sa
 var MP = {rete:null, cont:null, carico:null, err:"", giorno:null, vista:null, gps:null, gpsId:null, gpsErr:"", sel:null, perc:new Map(), cerca:""};
 const MP_LUOGHI = "turno.mappa.luoghi"; // località scritte nei turni → stazione scelta a mano
 let mpLuoghi = (()=>{ try { return JSON.parse(localStorage.getItem(MP_LUOGHI)||"{}") || {}; } catch(e) { return {}; } })();
-const mpSalvaLuoghi = () => { try { localStorage.setItem(MP_LUOGHI, JSON.stringify(mpLuoghi)); } catch(e) {} };
+const mpSalvaLuoghi = () => { try { localStorage.setItem(MP_LUOGHI, JSON.stringify(mpLuoghi)); } catch(e) {} dbSicuro(()=>dbLuoghi(mpLuoghi, dbOra())); };
 const MP_R = 6378137, mpY = lat => Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360)) * MP_R, mpX = lon => lon * Math.PI/180 * MP_R;
 const mpLat = y => (2*Math.atan(Math.exp(y/MP_R)) - Math.PI/2) * 180/Math.PI;
 
@@ -5163,11 +5246,11 @@ const mpLat = y => (2*Math.atan(Math.exp(y/MP_R)) - Math.PI/2) * 180/Math.PI;
 // Località preferite: prime negli elenchi, pallino blu sulla mappa; la base è una casetta.
 const MP_IMPK = "turno.mappa.imp", MP_IMP0 = () => ({base:"", raggio:150, pref:[], linee:[], loco:[], poi:[]});
 const mpImp = () => { try { const o = Object.assign(MP_IMP0(), JSON.parse(localStorage.getItem(MP_IMPK)||"null")||{}); if (!Array.isArray(o.pref)) o.pref = []; if (!Array.isArray(o.linee)) o.linee = []; if (!Array.isArray(o.loco)) o.loco = []; return o; } catch(e) { return MP_IMP0(); } };
-const mpSalvaImpL = o => { try { const c = {}; for (const k in o) if (k[0] !== "_") c[k] = o[k]; // (20/12) si tiene ogni chiave (formato dati stabile: niente si perde)
-  localStorage.setItem(MP_IMPK, JSON.stringify(Object.assign(c, {base:o.base||"", raggio:+o.raggio||0, pref:o.pref||[], linee:o.linee||[], loco:o.loco||[], poi:o.poi||[]}))); } catch(e) {} };
+const mpSalvaImpL = (o, importa) => { try { const fine = dbSicuro(()=>dbMappa(o, importa)); /* (25/12) date, codici ed eliminati */ const c = {}; for (const k in o) if (k[0] !== "_") c[k] = o[k]; // (20/12) si tiene ogni chiave (formato dati stabile: niente si perde)
+  localStorage.setItem(MP_IMPK, JSON.stringify(Object.assign(c, {base:o.base||"", raggio:+o.raggio||0, pref:o.pref||[], linee:o.linee||[], loco:o.loco||[], poi:o.poi||[]}))); if (fine) dbSicuro(fine); } catch(e) {} };
 MP.pref = new Set(mpImp().pref);
 const mpJ = u => fetch(u).then(r=>{ if (!r.ok) throw new Error(u); return r.json(); });
-function mpIndice(){ if (!MP.indice) MP.indice = mpJ("mappa/indice.json").then(I=>{ MP.tutte = I.stazioni.map(s=>({nome:s[0], t:s[3], alias:s[4] ? s[4].split("|") : [], k:mpNorm(s[0]), ka:(s[4] ? s[4].split("|") : []).map(mpNorm), q:[s[1], s[2]]})); mpPoiTutte(); return I; }).catch(e=>{ MP.indice = null; throw e; }); return MP.indice; }
+function mpIndice(){ if (!MP.indice) MP.indice = mpJ("mappa/indice.json").then(I=>{ MP.indQ = I.q; setTimeout(dbCompleta, 0); MP.tutte = I.stazioni.map(s=>({nome:s[0], t:s[3], alias:s[4] ? s[4].split("|") : [], k:mpNorm(s[0]), ka:(s[4] ? s[4].split("|") : []).map(mpNorm), q:[s[1], s[2]]})); mpPoiTutte(); return I; }).catch(e=>{ MP.indice = null; throw e; }); return MP.indice; }
 function mpCarica(){
   if (MP.carico) return MP.carico;
   baPresto(2500); // (24/12) mappa in arrivo: anche le copie dei turni svolti
@@ -5857,7 +5940,7 @@ function mpDisTesto(){ const D = MP.dis, P = D.punti, el = $("mpDbT"); el.textCo
 function mpDisChiudi(){ MP.dis = null; MP.poiNuovo = null; MP.selB = null; $("mpDb").hidden = true; try { mpOpzioni(); mpInfo(); } catch(e) {} mpRidisegna(); }
 function mpAttAgg(k, idx, metti){ const F = mpFonte(k); // cambia un'attività del turno (salvato o programmato)
   if (F.f === "s") { metti(F.seq[idx]); if (S && F.d === S) salva(); else try { F.d.aggiornato = new Date().toISOString(); localStorage.setItem(KEY(k), JSON.stringify(F.d)); } catch(e) {} }
-  else if (F.d && F.d.attivita && F.d.attivita[idx]) { metti(F.d.attivita[idx]); try { localStorage.setItem(KEYP(k), JSON.stringify(F.d)); } catch(e) {} if (S && S.data === k && S.seq && S.seq[idx]) { metti(S.seq[idx]); salva(); } } }
+  else if (F.d && F.d.attivita && F.d.attivita[idx]) { metti(F.d.attivita[idx]); dbSicuro(()=>dbProg(k, F.d)); try { localStorage.setItem(KEYP(k), JSON.stringify(F.d)); } catch(e) {} if (S && S.data === k && S.seq && S.seq[idx]) { metti(S.seq[idx]); salva(); } } }
 function mpDisSalva(){ const D = MP.dis; if (!D) return; if (D.ed) { const m = D.mod; mpDisChiudi(); renderMappa(); if (m) msg("Modifiche alla mappa salvate."); return; }
   const P = D.punti; if (P.length < 2 || !D.perc) return;
   if (D.linea) return mpLineaSalva(D); // (20/12) percorso di una linea preferita
@@ -6592,10 +6675,13 @@ function mpEspLoc(){ const o = mpImp(), s = new Set(); if (!MP.rete) return [];
   for (const k of ["manovre", "camminamenti", "spostamenti"]) for (const l of o[k] || []) for (const n of mpKLoc(l, o)) if (n) s.add(n);
   for (const n of o.pref || []) s.add(n); return [...s].sort((a, b)=>a.localeCompare(b, "it")); }
 /* la parte mappa del file: senza mai la data dell'ultima percorrenza (personale); con una località sola, anche i punti dell'altra località usati dai suoi percorsi */
+// (25/12, Cesare) dei tempi escono solo la media in minuti e il numero di viaggi, mai giorni e ore. I singoli viaggi restano solo nella copia con tutti i turni, che ha già le stesse date
+function mpTempiFuori(c, l, E){ for (const [t, m, n, rov] of [["tempi", "med", "viaggi", false], ["tempiR", "medR", "viaggiR", true]]) { const T = (l[t] || []).filter(x=>!x.fuori), v = E.tempi ? mpTempiMedia(l, rov) : null;
+    if (!(E.tempi && E.turni && !E.da && !E.a)) delete c[t]; if (v == null) { delete c[m]; delete c[n]; continue; } c[m] = Math.round(v*10)/10; if ((l[t] || []).length >= 5) c[n] = T.length; } }
 function mpEspMappa(E){ const o = mpImp(), d = {app:"ferroregistro-mappa", schema:FD_SCHEMA, esportato:new Date().toISOString()}, L = E.loc, cp = x => JSON.parse(JSON.stringify(x));
   const tocca = l => !L || mpKLoc(l, o).includes(L), usati = new Set();
   for (const k of ["manovre", "camminamenti", "spostamenti"]) { d[k] = E[k] ? (o[k] || []).filter(tocca).map(cp) : []; for (const l of d[k]) for (const n of [l.da, l.a, ...(l.via || [])]) usati.add(n); }
-  d.linee = E.linee ? mpLineeVere(o).filter(l=>!L || [l.da, l.a].some(n=>mpLocDiS(mpRisolvi(n), o) === L)).map(l=>{ const c = cp(l); delete c.ult; if (!E.tempi) { delete c.tempi; delete c.tempiR; } return c; }) : [];
+  d.linee = E.linee ? mpLineeVere(o).filter(l=>!L || [l.da, l.a].some(n=>mpLocDiS(mpRisolvi(n), o) === L)).map(l=>{ const c = cp(l); delete c.ult; mpTempiFuori(c, l, E); return c; }) : [];
   for (const l of d.linee) for (const n of [l.da, l.a, ...(l.via || []), ...(l.tr ? [l.tr.da, l.tr.a] : [])]) usati.add(n);
   d.poi = (o.poi || []).filter(p=>(E.poi && (!L || mpPoiLoc(p) === L)) || usati.has(p.nome)).map(p=>{ const c = cp(p); if (!c.loc) { const l = mpPoiLoc(p); if (l) c.loc = l; } return c; });
   d.binari = E.binari ? (o.binari || []).filter(b=>!L || [b.pts[0], b.pts[b.pts.length - 1]].some(p=>{ const v = p && MP.rete ? mpLocPref(mpX(p[1]), mpY(p[0])) : null; return !!v && v.nome === L; })).map(cp) : []; /* (21/12, Cesare) binari aggiunti */
@@ -6603,7 +6689,7 @@ function mpEspMappa(E){ const o = mpImp(), d = {app:"ferroregistro-mappa", schem
   return d; }
 function mpEspConta(E){ const n = {turni:0, giorni:0}, ks = new Set(); if (E.turni) for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); const m = /^turno\.(v2|prog)\.(.+)$/.exec(k || ""); if (!m) continue; const g = m[2].slice(0, 10); if ((E.da && g < E.da) || (E.a && g > E.a)) continue; ks.add(m[2]); if (m[1] === "v2") n.giorni++; else n.turni++; }
   const d = E.mappa ? mpEspMappa(E) : null; return {n, d, ks}; }
-function mpSetEsp(C){ const E = MP_ESP, n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli cosa mettere nel file: tutto per una copia, oppure solo una parte per un collega (per esempio solo i punti e le manovre di uno scalo). La data dell'ultima percorrenza delle linee non esce mai: è tua."; C.append(n);
+function mpSetEsp(C){ const E = MP_ESP, n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli cosa mettere nel file: tutto per una copia, oppure solo una parte per un collega (per esempio solo i punti e le manovre di uno scalo). La data dell'ultima percorrenza delle linee non esce mai: è tua. Con la sola mappa, dei tempi escono solo la media e il numero di viaggi."; C.append(n);
   const box = document.createElement("div"); box.className = "sI mpEsp"; C.append(box);
   const spunta = (k, t, sub, dis) => { const l = document.createElement("label"); l.className = "mpEspR" + (sub ? " sub" : ""); const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!E[k]; c.disabled = !!dis; c.addEventListener("change", ()=>{ E[k] = c.checked; disegnaSet(); }); l.append(c, " " + t); box.append(l); return l; };
   spunta("turni", "Turni (programmati e svolti)");
@@ -6633,16 +6719,26 @@ function mpEspFai(){ const E = MP_ESP, {d, ks} = mpEspConta(E);
   condividi("ferroregistro_" + oggi() + ".json", new Blob([JSON.stringify(out)], {type:"application/json"}), "application/json"); msg("File esportato: si carica con Importa file (ingranaggio)."); }
 
 /* IMPORTA LA MAPPA: prima si vede cosa entra, poi si unisce (niente si cancella; stesso id = versione nuova; la tua ultima percorrenza resta; i tempi si sommano) */
-function mpImpRiep(j){ const o = mpImp(), r = []; for (const [k, t] of [["poi", "punti"], ["linee", "linee"], ["manovre", "manovre"], ["camminamenti", "camminamenti"], ["spostamenti", "spostamenti"], ["binari", "binari aggiunti"]]) { const L = Array.isArray(j[k]) ? j[k].filter(x=>x && typeof x === "object") : [], M = o[k] || [];
-    let nu = 0, ag = 0; for (const x of L) { if (x.id && M.some(y=>y.id === x.id)) ag++; else if (k === "poi" ? !M.some(y=>y.nome === x.nome) : true) nu++; } if (nu || ag) r.push(t + ": " + [nu ? nu + (nu === 1 ? " nuovo" : " nuovi") : "", ag ? ag + (ag === 1 ? " aggiornato" : " aggiornati") : ""].filter(Boolean).join(", ")); }
+// (25/12) che cosa succede a ogni elemento del file: n nuovo, a aggiornato, t resta il tuo (più recente), e l'avevi eliminato, d c'è già un punto con quel nome
+function mpImpPiano(j, rimetti){ const o = mpImp(), P = new Map(), E = new Map(dbVoci(DB_ELIM).voci.filter(Boolean).map(v=>[v.tipo + "|" + v.id, v.eliminato || ""])), usa = {};
+  for (const k of ["linee", "manovre", "camminamenti", "spostamenti", "binari", "poi"]) { const M = Array.isArray(o[k]) ? o[k] : []; usa[k] = []; const serve = k === "poi" ? baUsati(usa) : null;
+    for (const x of Array.isArray(j[k]) ? j[k] : []) { if (!x || typeof x !== "object") continue; if (!dbData(x.aggiornato)) delete x.aggiornato; const m = x.id && M.find(y=>y && y.id === x.id), e = x.id && E.get(DB_MAPPA[k] + "|" + x.id); let r = "n";
+      if (m) r = m.aggiornato && m.aggiornato > (x.aggiornato || "") && dbFirma(m) !== dbFirma(x) ? "t" : "a"; else if (e && !rimetti && !(x.aggiornato > e) && !(serve && serve(x))) r = "e"; else if (k === "poi" && M.some(y=>y.nome === x.nome)) r = "d"; // un punto usato da un percorso che entra serve
+      if (r === "n" || r === "a") usa[k].push(x); P.set(x, r); } }
+  return P; }
+function mpImpRiep(j, rimetti){ const o = mpImp(), r = [], P = mpImpPiano(j, rimetti); r.tenuti = r.eliminati = 0; for (const v of P.values()) { if (v === "t") r.tenuti++; if (v === "e") r.eliminati++; }
+  for (const [k, t] of [["poi", "punti"], ["linee", "linee"], ["manovre", "manovre"], ["camminamenti", "camminamenti"], ["spostamenti", "spostamenti"], ["binari", "binari aggiunti"]]) { const L = Array.isArray(j[k]) ? j[k].map(x=>P.get(x)) : [];
+    const nu = L.filter(v=>v === "n").length, ag = L.filter(v=>v === "a").length; if (nu || ag) r.push(t + ": " + [nu ? nu + (nu === 1 ? " nuovo" : " nuovi") : "", ag ? ag + (ag === 1 ? " aggiornato" : " aggiornati") : ""].filter(Boolean).join(", ")); }
   const ns = Object.keys(j.sigle || {}).filter(k=>!(o.sigle || {})[k]).length; if (ns) r.push("sigle: " + ns + " nuove"); return r; }
-function mpImpChiedi(j){ MP.impPend = j; if ($("dSet").open) vaiSet("impm"); else apriSet("impm"); }
-function mpSetImpm(C){ const j = MP.impPend; if (!j) { vaiSet("root"); return; } const r = mpImpRiep(j), n = document.createElement("p"); n.className = "iNota";
-  n.textContent = "Dal file arrivano questi elementi della mappa. Niente di tuo si cancella: quelli che hai già con lo stesso codice si aggiornano, gli altri si aggiungono. La tua data di ultima percorrenza resta la tua; i tempi di percorrenza si uniscono ai tuoi."; C.append(n);
-  const b = document.createElement("div"); b.className = "sI"; if (!r.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Nel file non c'è niente di nuovo."; b.append(p); } for (const t of r) { const p = document.createElement("p"); p.className = "mpEspR"; p.textContent = t; b.append(p); } C.append(b);
+function mpImpChiedi(j){ MP.impPend = j; MP.impRim = false; if ($("dSet").open) vaiSet("impm"); else apriSet("impm"); }
+function mpSetImpm(C){ const j = MP.impPend; if (!j) { vaiSet("root"); return; } const r = mpImpRiep(j, MP.impRim), n = document.createElement("p"); n.className = "iNota";
+  n.textContent = "Dal file arrivano questi elementi della mappa. Niente di tuo si cancella: quelli che hai già con lo stesso codice si aggiornano, tranne quelli che hai cambiato tu più di recente; gli altri si aggiungono. La tua data di ultima percorrenza resta la tua; il tempo medio del file vale finché non hai 5 viaggi tuoi."; C.append(n);
+  const b = document.createElement("div"); b.className = "sI"; if (!r.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Nel file non c'è niente di nuovo."; b.append(p); } for (const t of r) { const p = document.createElement("p"); p.className = "mpEspR"; p.textContent = t; b.append(p); }
+  if (r.tenuti) { const p = document.createElement("p"); p.className = "hint"; p.textContent = r.tenuti === 1 ? "1 resta com'è: il tuo è più recente." : r.tenuti + " restano come sono: i tuoi sono più recenti."; b.append(p); }
+  if (r.eliminati || MP.impRim) { const l = document.createElement("label"), c = document.createElement("input"); l.className = "mpEspR"; c.type = "checkbox"; c.id = "mpImpRim"; c.checked = !!MP.impRim; c.addEventListener("change", ()=>{ MP.impRim = c.checked; disegnaSet(); }); l.append(c, " Rimetti anche quelli che avevi eliminato" + (r.eliminati ? " (" + r.eliminati + ")" : "")); b.append(l); } C.append(b);
   const az = document.createElement("div"); az.className = "btns"; const bn = document.createElement("button"); bn.type = "button"; bn.textContent = "Annulla"; bn.addEventListener("click", ()=>{ MP.impPend = null; vaiSet("root"); });
   const bi = document.createElement("button"); bi.type = "button"; bi.className = "go"; bi.textContent = "Importa"; bi.disabled = !r.length;
-  bi.addEventListener("click", ()=>{ const k = mpImporta(j); MP.impPend = null; bozzaMap = mpImp(); setInfo = "Punti e percorsi importati: " + k + "."; vaiSet("root"); msg("Punti e percorsi importati: " + k + "."); if (location.hash === "#mappa") renderMappa(); }); az.append(bn, bi); C.append(az); }
+  bi.addEventListener("click", ()=>{ const k = mpImporta(j, MP.impRim); MP.impPend = null; bozzaMap = mpImp(); setInfo = "Punti e percorsi importati: " + k + "."; vaiSet("root"); msg("Punti e percorsi importati: " + k + "."); if (location.hash === "#mappa") renderMappa(); }); az.append(bn, bi); C.append(az); }
 function mpTempiUnisci(a, b){ const v = [...(a || []), ...(b || [])].filter(t=>t && t.d && t.min > 0), s = new Set(), u = []; for (const t of v.sort((p, q)=>q.d.localeCompare(p.d))) { const k = t.d + "|" + t.min; if (s.has(k)) continue; s.add(k); u.push({...t}); } return mpTempiValuta(u); }
 /* maniglie del percorso: trascini un passaggio su un'altra stazione, lo tieni premuto per toglierlo */
 function mpEdManiglia(sx, sy){ const D = MP.dis, V = MP.vista, cv = $("mpCv"), W = cv.clientWidth, H = cv.clientHeight, P = D.punti; let b = -1, bd = 20;
@@ -6698,7 +6794,7 @@ function mpEdApri(){ if (MP.turno) return; mpCarica().then(()=>{ MP.dis = {ed:tr
     MP.sel = null; MP.selL = null; MP.selB = null; MP.poiNuovo = null; $("mpDbP").hidden = true; $("mpDb").hidden = false; mpOpzioni(); mpInfo(); mpDisTesto(); $("mpW").scrollIntoView({block:"center", behavior:"smooth"}); mpRidisegna(); }).catch(()=>{}); }
 function mpEdImpPush(){ const D = MP.dis; if (!D || !D.ed) return; D.st.push(localStorage.getItem(MP_IMPK) || "null"); if (D.st.length > 40) D.st.shift(); D.rs = []; D.mod = true; }
 function mpEdImpRipri(da, a){ const D = MP.dis; if (!(D[da] || []).length) return; D[a].push(localStorage.getItem(MP_IMPK) || "null"); const s = D[da].pop();
-  try { if (s === "null") localStorage.removeItem(MP_IMPK); else localStorage.setItem(MP_IMPK, s); } catch(e) {}
+  try { const o = JSON.parse(s), fine = dbSicuro(()=>dbMappa(o || {})); if (!o) localStorage.removeItem(MP_IMPK); else localStorage.setItem(MP_IMPK, JSON.stringify(o)); if (fine) dbSicuro(fine); } catch(e) {}
   mpRiprepara(); MP.poiNuovo = null; MP.selB = null; MP.sel = null; D.bin = []; mpInfo(); mpDisTesto(); mpRidisegna(); }
 function mpBinTocca(wx, wy){ const D = MP.dis, V = MP.vista, g = mpAggancia(wx, wy, 16/V.s); (D.bin || (D.bin = [])).push({x:g.x, y:g.y, k:g.k}); mpDisTesto(); mpRidisegna(); }
 const mpBinValido = L => !!L && L.length >= 2 && !!L[0].k && !!L[L.length-1].k;
@@ -6896,21 +6992,23 @@ box.append(mr); }
   bA.addEventListener("click", ()=>{ aggiungi(); disegnaSet(); });
   bD.addEventListener("click", ()=>{ const i = aggiungi(); if (i < 0) { disegnaSet(); return; } mpLineaDisegna(i, kind); });
   az.append(bA, bD); ag.append(az); C.append(ag); }
-function mpEsporta(){ const o = mpImp(), d = {app:"ferroregistro-mappa", schema:FD_SCHEMA, esportato:new Date().toISOString(), poi:o.poi || [], linee:o.linee || [], manovre:o.manovre || [], camminamenti:o.camminamenti || [], spostamenti:o.spostamenti || [], sigle:o.sigle || {}};
-  condividi("ferroregistro_mappa.json", new Blob([JSON.stringify(d, null, 1)], {type:"application/json"}), "application/json");
-  msg("Punti e percorsi esportati. Si caricano con Importa punti e percorsi (ingranaggio)."); }
-function mpImporta(j){ const o = mpImp(); let n = 0; const nomi = new Set((o.poi || []).map(p=>p.nome));
+// tempo medio arrivato con un file: vale quello con più viaggi (rv = il file ha la linea al contrario)
+function mpMedUnisci(m, x, rv){ for (const [c, n, d, q] of [["med", "viaggi", "medR", "viaggiR"], ["medR", "viaggiR", "med", "viaggi"]]) { const v = +x[rv ? d : c], w = +x[rv ? q : n] || 0; if (!(v > 0) || (m[c] && (+m[n] || 0) > w)) continue; m[c] = v; if (w) m[n] = w; else delete m[n]; } }
+function mpImporta(j, rimetti){ const o = mpImp(); let n = 0; const nomi = new Set((o.poi || []).map(p=>p.nome)), P = mpImpPiano(j, rimetti);
   const unisci = (k, nuovo) => { const L = Array.isArray(o[k]) ? o[k] : (o[k] = []);
-    for (const x of Array.isArray(j[k]) ? j[k] : []) { if (!x || typeof x !== "object") continue; const i = x.id ? L.findIndex(y=>y.id === x.id) : -1; if (i >= 0) { if (k === "linee") { const m = L[i]; delete x.ult; if (m.ult) x.ult = m.ult; x.tempi = mpTempiUnisci(m.tempi, x.tempi); x.tempiR = mpTempiUnisci(m.tempiR, x.tempiR); if (!x.tempi.length) delete x.tempi; if (!x.tempiR.length) delete x.tempiR; } L[i] = x; n++; continue; } /* (21/12, Cesare) la tua ultima percorrenza resta, i tempi si uniscono */ if (!nuovo(x)) continue; L.push(x); n++; } };
+    for (const x of Array.isArray(j[k]) ? j[k] : []) { const e = P.get(x); if (!e || e === "e") continue; const i = x.id ? L.findIndex(y=>y.id === x.id) : -1;
+      if (i >= 0) { const m = L[i], y = e === "t" ? m : x; if (k === "linee") { const T = mpTempiUnisci(m.tempi, x.tempi), R = mpTempiUnisci(m.tempiR, x.tempiR), g = {med:m.med, viaggi:m.viaggi, medR:m.medR, viaggiR:m.viaggiR}; mpMedUnisci(g, x, false); delete x.ult; if (m.ult) y.ult = m.ult; y.tempi = T; y.tempiR = R; if (!T.length) delete y.tempi; if (!R.length) delete y.tempiR; for (const c in g) if (g[c] != null) y[c] = g[c]; else delete y[c]; } /* (21/12, Cesare) la tua ultima percorrenza resta, i tempi si uniscono */
+        L[i] = y; if (e !== "t") n++; continue; }
+      if (!nuovo(x)) continue; L.push(x); n++; } };
   unisci("poi", p=>{ if (!p.nome || nomi.has(p.nome)) return false; if (!p.id) p.id = fdId("p");
     if (p.lat != null && p.lon != null && (p.x == null || p.y == null)) { p.x = Math.round(mpX(p.lon)); p.y = Math.round(mpY(p.lat)); } else if (p.x != null && p.lat == null) Object.assign(p, mpGeo(p.x, p.y)); return p.x != null; });
   for (const k of ["linee", "manovre", "camminamenti", "spostamenti"]) unisci(k, x=>{ if (!x.da || !x.a) return false; if (!x.id) x.id = fdId(k[0]);
-    if (k === "linee") { delete x.ult; const m = (o.linee || []).find(y=>!y.unita && mpChiaveGruppo(y) === mpChiaveGruppo(x)); if (m) { const rv = mpChiaveLinea(m) !== mpChiaveLinea(x); m.tempi = mpTempiUnisci(m.tempi, rv ? x.tempiR : x.tempi); m.tempiR = mpTempiUnisci(m.tempiR, rv ? x.tempi : x.tempiR); if (!m.tempi.length) delete m.tempi; if (!m.tempiR.length) delete m.tempiR; return false; } } return true; });
+    if (k === "linee") { delete x.ult; const m = (o.linee || []).find(y=>!y.unita && mpChiaveGruppo(y) === mpChiaveGruppo(x)); if (m) { const rv = mpChiaveLinea(m) !== mpChiaveLinea(x); m.tempi = mpTempiUnisci(m.tempi, rv ? x.tempiR : x.tempi); m.tempiR = mpTempiUnisci(m.tempiR, rv ? x.tempi : x.tempiR); if (!m.tempi.length) delete m.tempi; if (!m.tempiR.length) delete m.tempiR; mpMedUnisci(m, x, rv); return false; } } return true; });
   unisci("binari", b=>{ if (!Array.isArray(b.pts) || b.pts.length < 2) return false; if (!b.id) b.id = fdId("b"); return true; }); /* (21/12, Cesare) binari aggiunti */
   mpUnisciSensi(o.linee); // (20/12) file di prima: i sensi opposti diventano la stessa linea
   for (const l of o.linee) for (const nm of [l.da, l.a]) if (!o.pref.includes(nm)) o.pref.push(nm); // le linee vanno tra località preferite
   o.sigle = Object.assign({}, j.sigle && typeof j.sigle === "object" ? j.sigle : {}, o.sigle || {}); // le mie sigle restano
-  mpSalvaImpL(o); MP.linP = null; MP.kP = null; MP.pref = new Set(o.pref); mpPoiTutte(); if (MP.rete) mpRicarica(); return n; }
+  mpSalvaImpL(o, true); MP.linP = null; MP.kP = null; MP.pref = new Set(o.pref); mpPoiTutte(); if (MP.rete) mpRicarica(); return n; }
 for (const [id, k] of [["mpBinC", "bin"], ["mpStzC", "staz"], ["mpLunC", "lungo"], ["mpManC", "man"], ["mpCamC", "cam"], ["mpSpoC", "spo"], ["mpPoiC", "poi"], ["mpOraC", "ora"], ["mpPrsC", "pre"], ["mpTisoC", "tiso"]]) { const c = $(id); if (c) c.addEventListener("change", ()=>{ mpVis[k] = c.checked; if (k === "tiso") { MP.tisoR = null; if (!c.checked) $("mpTisoH").hidden = true; } try { localStorage.setItem(MP_VISK, JSON.stringify(mpVis)); } catch(e) {} if (!c.checked && MP.selL && MP.selL.kind) { MP.selL = null; mpInfo(); } mpRidisegna(); }); }
 // (20/12, Cesare) IMPOSTAZIONI › LOCOMOTIVE: elenco dei tipi di locomotiva, suggeriti nelle prestazioni delle linee (si salvano col Salva delle impostazioni)
 function mpLocoTutte(B){ return [...new Set([...(B.loco || []), ...(B.linee || []).flatMap(l=>(l.prest || []).flatMap(p=>mpLocoL(p._loco != null ? p._loco : p.loco)))])].filter(Boolean); }
@@ -6993,7 +7091,7 @@ function baNomiAcc(el){ for (const p of el && el.norme && el.norme.periodi || []
 function baVuoto(){ return {poi:[], linee:[], manovre:[], camminamenti:[], spostamenti:[], binari:[], sigle:{}}; }
 function baNome(k, x){ return k === "poi" ? x.nome : k === "linee" ? mpNomeLinea(x) : k === "binari" ? "Binario aggiunto" : mpNomeK(x); }
 // due voci sono uguali se dicono la stessa cosa: non contano dati personali, valori calcolati e il nome di un punto già riconosciuto dal codice
-function baConfronta(k, x, y, remap, rin){ const via = new Set(["id", "x", "y", "ult", "tempi", "tempiR", "med", "medR", "unita", "daRif", "aRif"]);
+function baConfronta(k, x, y, remap, rin){ const via = new Set(["id", "x", "y", "ult", "tempi", "tempiR", "med", "medR", "unita", "daRif", "aRif", "viaRif", "aggiornato", "viaggi", "viaggiR"]);
   const f = (o, mio) => { const r = {}; for (const c of Object.keys(o).sort()) { if (via.has(c) || c[0] === "_") continue; let v = o[c]; if (v == null || v === "" || v === false || (Array.isArray(v) && !v.length)) continue;
       if ((c === "da" || c === "a") && k !== "poi") { const q = o[c + "Rif"]; v = q && q.id ? "#" + (mio && remap && remap[q.id] || q.id) : mio && rin && rin[v] || v; }
       else if (c === "via") v = v.map(n=>mio && rin && rin[n] || n); else if (c === "vn") v = mio && rin && rin[v] || v; else if (c === "lat" || c === "lon") v = Math.round(v*1e5); else if (c === "tr") v = [mio && rin && rin[v.da] || v.da, mio && rin && rin[v.a] || v.a]; r[c] = v; } return r; };
@@ -7003,7 +7101,7 @@ function baStesso(k, x, y, remap, rin){ if (k === "poi") { const d = Math.hypot(
   if (k === "binari") return JSON.stringify(x.pts) === JSON.stringify(y.pts); const n = v => rin[v] || v, q = {da:n(x.da), a:n(x.a), via:(x.via || []).map(n)};
   if (k === "linee") return mpChiaveGruppo(q) === mpChiaveGruppo(y); return q.da === y.da && q.a === y.a && ((x.nome || "") === (y.nome || "") || JSON.stringify(q.via) === JSON.stringify(y.via || [])); }
 // voci della mappa pronte per il file: senza ultima percorrenza né viaggi; delle linee esce solo il tempo medio
-function baPulita(k, x, o){ const c = clona(x); for (const v of ["ult", "tempi", "tempiR", "unita", "med", "medR"]) delete c[v]; for (const v of Object.keys(c)) if (v[0] === "_") delete c[v];
+function baPulita(k, x, o){ const c = clona(x); for (const v of ["ult", "tempi", "tempiR", "unita", "med", "medR", "viaggi", "viaggiR", "viaRif", "aggiornato"]) delete c[v]; for (const v of Object.keys(c)) if (v[0] === "_") delete c[v];
   if (k === "linee") for (const [n, r] of [["med", false], ["medR", true]]) { const m = mpTempiMedia(x, r); if (m != null) c[n] = Math.round(m); }
   if (k === "poi") { if (!c.loc) { const l = mpPoiLoc(c); if (l) c.loc = l; } if (c.lat == null) Object.assign(c, mpGeo(c.x, c.y)); }
   for (const r of ["daRif", "aRif"]) if (c[r] && c[r].id) { const p = (o.poi || []).find(p=>p.id === c[r].id); if (p) c[r] = {id:p.id, lat:p.lat, lon:p.lon}; } return c; }
@@ -7048,16 +7146,17 @@ async function baApplicaFa(el, inf){ if (window.frSim) throw new Error("simulazi
   const B = baLeggi(), o0 = mpImp(), G = baPiano(el, o0, B), W = new Map(), da = [];
   for (const k of baGiorni()) { if (baVecchio(k, true)) continue; const T = new Map(mpTratte(k).map(t=>[t.idx, t])), s = fdLeggi(KEY(k)), p = fdLeggi(KEYP(k)); let n = 0;
     if (s && s.seq && s.seq.length) { const v = JSON.stringify(s); s.seq = s.seq.map((a, i)=>baAttivita(a, G, T.get(i))); if (Array.isArray(s.orig)) s.orig = s.orig.map(a=>baAttivita(a, G)); n = s.seq.filter(a=>a.ctl).length; const w = JSON.stringify(s); if (w !== v) W.set(KEY(k), w); }
-    if (p && p.attivita) { const v = JSON.stringify(p), solo = !(s && s.seq && s.seq.length); p.attivita = p.attivita.map((a, i)=>baAttivita(a, G, solo ? T.get(i) : null)); if (solo && !(s && (s.assenza || s.svuotato))) n = p.attivita.filter(a=>a.ctl).length; const w = JSON.stringify(p); if (w !== v) W.set(KEYP(k), w); }
+    if (p && p.attivita) { const v = JSON.stringify(p), solo = !(s && s.seq && s.seq.length); p.attivita = p.attivita.map((a, i)=>baAttivita(a, G, solo ? T.get(i) : null)); if (solo && !(s && (s.assenza || s.svuotato))) n = p.attivita.filter(a=>a.ctl).length; const w = JSON.stringify(p); if (w !== v) { dbSicuro(()=>dbProg(k, p)); W.set(KEYP(k), JSON.stringify(p)); } }
     if (n) da.push(k); }
   { const C = fdLeggi("turno.cassaforte"); if (C && Array.isArray(C.posti)) { const v = JSON.stringify(C); for (const x of C.posti) if (x && !x.eliminato && !baIniziato(x.s)) { if (x.s && x.s.seq) x.s.seq = x.s.seq.map(a=>baAttivita(a, G)); if (x.s && Array.isArray(x.s.orig)) x.s.orig = x.s.orig.map(a=>baAttivita(a, G)); if (x.p && x.p.attivita) x.p.attivita = x.p.attivita.map(a=>baAttivita(a, G)); } const w = JSON.stringify(C); if (w !== v) W.set("turno.cassaforte", w); } }
-  const c = G.o; W.set(MP_IMPK, JSON.stringify(Object.assign({}, c, {base:c.base || "", raggio:+c.raggio || 0})));
+  const c = G.o, fine = dbSicuro(()=>dbMappa(c)); W.set(MP_IMPK, JSON.stringify(Object.assign({}, c, {base:c.base || "", raggio:+c.raggio || 0})));
   const vn = B && B.id === inf.id && B.el.norme; if (!el.norme && vn) el = Object.assign({}, el, {norme:vn}); // file di chi non ha ancora le norme nella base
   if (inf.periodi) { const p = perAt(inf.periodi, oggi()), j = fdLeggi(PER_KEY) || {}; p.imp.aggiornato = p.inds.aggiornato = new Date().toISOString(); if (inf.corr) j.corretto = inf.corr; W.set(IMP_KEY, JSON.stringify(p.imp)); W.set(INDS_KEY, JSON.stringify(p.inds)); if (inf.periodi.length > 1 || PER || j.corretto) W.set(PER_KEY, JSON.stringify(Object.assign(j, {versione:1, periodi:inf.periodi}))); }
   const nb = Object.assign({}, B || {}, {versione:1, id:inf.id, nome:inf.nome, v:inf.v, data:inf.data, el:clona(el), spente:[...G.spente, ...(B && B.spente || [])].slice(0, 60)}); if (inf.prec !== undefined) nb.prec = inf.prec; if (B && B.cura && B.id !== inf.id) delete nb.cura; W.set("turno.base", JSON.stringify(nb));
   const prima = new Map([...W.keys()].map(k=>[k, localStorage.getItem(k)])), vecchie = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("turno.prima.base.")) vecchie.push(k); } const vp = vecchie.map(k=>[k, localStorage.getItem(k)]);
   try { vecchie.forEach(k=>localStorage.removeItem(k)); prima.forEach((v, k)=>{ if (v != null && k !== "turno.base") localStorage.setItem("turno.prima.base." + k.slice(6), v); }); W.forEach((v, k)=>localStorage.setItem(k, v)); }
   catch(e) { prima.forEach((v, k)=>{ localStorage.removeItem("turno.prima.base." + k.slice(6)); if (v == null) localStorage.removeItem(k); else try { localStorage.setItem(k, v); } catch(_) {} }); vp.forEach(([k, v])=>{ try { localStorage.setItem(k, v); } catch(_) {} }); throw e; }
+  if (fine) dbSicuro(fine);
   return {c:G.c, da}; }
 function baRiparti(testo){ try { sessionStorage.setItem("fr.base", testo); if (BEN && $("dBen").open) sessionStorage.setItem("fr.benv", "1"); } catch(e) {} version++; location.reload(); } // si riparte da dati puliti: nessuna copia vecchia in memoria può riscrivere i turni
 function baDaCtl(){ return baGiorni().filter(k=>dataDi(k) >= oggi()).filter(k=>{ const {s, p} = giornoDati(k); if (s && (s.assenza || s.svuotato)) return false; return (s && s.seq && s.seq.length ? s.seq : p && p.attivita || []).some(a=>a.ctl && !a.ctl.ok && a.stato !== "fatta"); }); }
@@ -7075,7 +7174,7 @@ function baApri(j){ if (!j || typeof j !== "object") return; const B = baLeggi()
   if (B && B.id === j.id && j.v === B.v && !(j.norme && !B.el.norme)) return dice("Hai già la versione " + B.v + ".");
   baPend = {id:String(j.id), nome:baSenzaNome(String(j.nome || "").slice(0, 60)), v:Math.floor(+j.v), data:String(j.data || ""), el:baSano(j)}; if ($("dSet").open) vaiSet("base"); else apriSet("base"); }
 // dal file si prendono solo voci complete, senza dati personali di chi l'ha mandato
-function baSano(j){ const el = baVuoto(); for (const [k] of baTipi()) el[k] = (Array.isArray(j[k]) ? j[k] : []).filter(x=>x && typeof x === "object" && x.id && (k === "poi" ? x.nome && isFinite(x.lat) && isFinite(x.lon) && x.lat != null && x.lon != null : k === "binari" ? Array.isArray(x.pts) && x.pts.length >= 2 : x.da && x.a)).map(x=>{ const c = clona(x); for (const v of ["ult", "tempi", "tempiR", "unita"]) delete c[v]; if (k === "poi") { c.x = Math.round(mpX(c.lon)); c.y = Math.round(mpY(c.lat)); } return c; });
+function baSano(j){ const el = baVuoto(); for (const [k] of baTipi()) el[k] = (Array.isArray(j[k]) ? j[k] : []).filter(x=>x && typeof x === "object" && x.id && (k === "poi" ? x.nome && isFinite(x.lat) && isFinite(x.lon) && x.lat != null && x.lon != null : k === "binari" ? Array.isArray(x.pts) && x.pts.length >= 2 : x.da && x.a)).map(x=>{ const c = clona(x); for (const v of ["ult", "tempi", "tempiR", "unita", "viaRif", "aggiornato"]) delete c[v]; if (k === "poi") { c.x = Math.round(mpX(c.lon)); c.y = Math.round(mpY(c.lat)); } return c; });
   if (j.sigle && typeof j.sigle === "object") for (const n in j.sigle) if (typeof j.sigle[n] === "string") el.sigle[n] = j.sigle[n].slice(0, 6); const n = norSano(j.norme); if (n) el.norme = n; return el; }
 function baSalvaB(B){ try { localStorage.setItem("turno.base", JSON.stringify(B)); return true; } catch(e) { setErr = "Memoria dell'app piena: non salvato."; disegnaSet(); return false; } }
 function baData(d){ return d ? dataIt(kDi(new Date(d))).replace(/^\S+ /, "") : ""; }
@@ -7242,12 +7341,11 @@ var pvAcceso = () => !!PV_GEO && localStorage.getItem(PV_ON) === "1";
 var pvT = null, pvTr = null, pvX = null;
 // id senza data né ora dentro (fdId le conterrebbe)
 var pvId = p => p + Array.from(crypto.getRandomValues(new Uint8Array(12)), x=>(x % 36).toString(36)).join("");
-// id di una stazione, uguale su tutti i telefoni: riquadro di un grado della mappa + nome senza accenti. I punti dell'utente hanno già il loro
-var pvSlug = n => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-function pvSid(s){ if (s.poi) return s.pid; if (!s.sid) { const g = mpGeo(s.x, s.y); s.riq = Math.floor(g.lon) + "_" + Math.floor(g.lat); s.sid = s.riq + "." + pvSlug(s.nome); } return s.sid; }
+// id di una stazione, uguale su tutti i telefoni: dbCod, lo stesso codice della mappa e dei turni. I punti dell'utente hanno già il loro
+function pvSid(s){ if (s.poi) return s.pid; if (!s.sid) { const g = mpGeo(s.x, s.y); s.lat = g.lat; s.lon = g.lon; s.sid = dbCod(s.nome, g.lat, g.lon); } return s.sid; }
 var pvTratto = (A, B) => pvSid(A) + ">" + pvSid(B);
 // id -> stazione della mappa; se la mappa cambia un nome vale quello vecchio, che resta tra gli alias
-function pvStazioni(){ const R = MP.rete; if (!R) return null; if (R.pvN) return R.pvN; const N = new Map(); for (const t of [0, 1]) for (const s of R.S) if (!!(s.poi || s.t !== 0) === !!t) { const i = pvSid(s); if (!N.has(i)) N.set(i, s); } for (const s of R.S) for (const a of s.poi ? [] : s.alias) { const i = s.riq + "." + pvSlug(a); if (!N.has(i)) N.set(i, s); } return R.pvN = N; }
+function pvStazioni(){ const R = MP.rete; if (!R) return null; if (R.pvN) return R.pvN; const N = new Map(); for (const t of [0, 1]) for (const s of R.S) if (!!(s.poi || s.t !== 0) === !!t) { const i = pvSid(s); if (!N.has(i)) N.set(i, s); } for (const s of R.S) for (const a of s.poi ? [] : s.alias) { const i = dbCod(a, s.lat, s.lon); if (!N.has(i)) N.set(i, s); } return R.pvN = N; }
 var PV_TAB = ["stazioni", "tratti", "viaggi", "revisioni", "medie"];
 function pvTempi(){ const r = localStorage.getItem(PV_K), N = pvStazioni(); if (pvT && pvTr === r && pvX.N === N) return pvT; let o = null; try { o = JSON.parse(r || "null"); } catch(e) {} pvTr = r; pvT = Object.assign({versione:1, io:""}, o || {}); for (const t of PV_TAB) if (!Array.isArray(pvT[t])) pvT[t] = [];
   const can = k => { if (!N) return k; const [a, b] = k.split(">"), A = N.get(a), B = N.get(b); return A && B ? pvTratto(A, B) : k; }, metti = (M, k, v) => (M.get(k) || M.set(k, []).get(k)).push(v);

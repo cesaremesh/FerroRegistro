@@ -33,3 +33,4 @@ jobs:
       - run: node test/dati/ferie.mjs
       - run: node test/dati/gps.mjs
       - run: node test/dati/verso.mjs
+      - run: node test/dati/database.mjs
