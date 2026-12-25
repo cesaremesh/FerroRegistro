@@ -1135,7 +1135,8 @@ body:not(.finT) #bRia,body:not(.finT) #bRiep,.finT #dIn #fuori,.finT #dIn .isola
 .seq.masch>li[hidden]{display:none}
 .modbar.segue{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-top:4px} /* turno intero: i tasti restano in alto e l'attività passata sta subito sotto */
 /* (25/12, Cesare) giorno vuoto: in alto solo la data, in basso "Costruisci turno" al posto dell'isola, con la stessa forma */
-body:not(.vuotoG) #dockV{display:none}
+body:not(.vuotoG) #dockV,.assG :is(#dockV,#tip){display:none}
+.assN{margin:24px 0;text-align:center;font:700 28px var(--f-tit);color:var(--ink)}
 .vuotoG :is(#stripw,#lim,#guida,#mpMini,#seq,#addEnd,#hMod,#gGio,#save),.vuotoG #vT :is(.modbar,.btns){display:none}
 #dockV .dRow{padding-left:84px} /* solo il posto dell'isola: a sinistra resta libero quello di Fuori programma (76 + 8) */
 .dock button#bCos{display:flex;align-items:center;justify-content:center;gap:12px;min-height:74px}
@@ -1248,6 +1249,7 @@ small.baC{color:var(--warn)}
 <dialog class="imp ben" id="dBen" aria-labelledby="dBenT"><div class="iTop"><button type="button" class="sm sBk" id="bBenB" hidden aria-label="Indietro"><i class="fi sx" aria-hidden="true"></i></button><h2 id="dBenT">Benvenuto</h2><span class="bPas" id="bBenP"></span></div><div class="iCorpo" id="dBenC"></div><div class="iFoot" id="dBenF"></div></dialog>
 <dialog class="imp" id="dGio" aria-labelledby="dGioT"><div class="iTop"><h2 id="dGioT"></h2><button type="button" class="sm" id="bGioX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="dGioN"></p><div class="espL" id="dGioL"></div></div></dialog>
 <dialog class="imp" id="dRep" aria-labelledby="dRepT"><div class="iTop"><h2 id="dRepT">Report normativa</h2></div><div class="iCorpo" id="dRepC"></div><div class="iFoot"><button type="button" id="bRepX">Chiudi</button><button type="button" class="go" id="bRepOk">Copia</button></div></dialog>
+<dialog class="imp" id="dFer" aria-labelledby="dFerT"><div class="iTop"><h2 id="dFerT"></h2></div><div class="iCorpo" id="dFerC"></div><div class="iFoot"><button type="button" id="bFerX">Annulla</button><button type="button" class="go" id="bFerOk">Salva</button></div></dialog>
 <dialog class="imp" id="dCa" aria-labelledby="dCaT"><div class="iTop"><h2 id="dCaT"></h2></div><div class="iCorpo" id="dCaC"></div><div class="iFoot"><button type="button" id="bCaX">Annulla</button><button type="button" class="go" id="bCaOk">Salva</button></div></dialog>
 <dialog class="imp" id="dMp" aria-labelledby="mpDT"><div class="iTop"><h2 id="mpDT">Località</h2></div><div class="iCorpo"><input id="mpDQ" type="search" aria-label="Nome della stazione" autocomplete="off"><div id="mpDL"></div></div><div class="iFoot"><button type="button" id="mpDX">Torna alla scelta automatica</button><button type="button" id="mpDC">Chiudi</button></div></dialog>
 <dialog class="imp" id="dMk" aria-labelledby="dMkT"><div class="iTop"><h2 id="dMkT">Metti su FerroMercato</h2></div><div class="iCorpo" id="dMkC"></div><div class="iFoot"><button type="button" id="bMkX">Annulla</button><button type="button" class="go" id="bMkOk">Condividi nel gruppo</button></div></dialog>
@@ -1327,7 +1329,7 @@ small.baC{color:var(--warn)}
     <h3 class="yH">Attività dell'anno</h3><div class="torta" id="yTorta"></div>
     <h3 class="yH">Servizi notturni</h3><div class="graf" id="yNotti"></div>
     <h3 class="yH">Riposi settimanali (RS)</h3><div class="yRs" id="yRsN"></div><div class="graf" id="yRs"></div>
-    <h3 class="yH">Ferie e permessi</h3><div class="yFP" id="yFP"></div>
+    <h3 class="yH">Ferie e permessi</h3><div class="yFP" id="yFP"></div><div class="btns"><button type="button" class="sm" id="bFer"></button></div>
   </div>
   <div class="ind" id="yInd" hidden>
     <div class="iHd"><span class="iLb" id="iL3"></span><span class="iTot" id="iT3"></span></div>
@@ -1349,6 +1351,7 @@ small.baC{color:var(--warn)}
   <p class="hint">Solo i tuoi turni conclusi, su questo telefono. Il ritardo conta dove nasce, non dove te lo porti dietro. Programmato è il turno importato, prima delle tue modifiche. "Di solito" e "reali" sono il valore di mezzo dei casi. Copia prende solo le voci con almeno 5 casi (per ritardi e attese, 5 turni diversi).</p>
 </section>
 <section id="vT">
+  <p class="assN" id="assN" hidden></p>
   <div class="mBand" id="caB" hidden><span id="caBT"></span><button type="button" class="sm" id="caBX">Torna alla cassaforte</button></div>
   <div class="modbar"><button id="bTut" class="sm" hidden>Tutto il turno</button><button id="bMod" class="sm">Modifica turno</button><button type="button" id="bMkT" class="sm" hidden>Metti su FerroMercato</button></div>
   <p class="hint" id="fmTN" hidden></p>
@@ -2393,7 +2396,30 @@ function perProva(cosa, n, fn){ // calcoli con valori di prova: sui giorni di al
 function perOggi(){ if (!PER || perIn) return; const p = perAt(PER, oggi()); if (p.imp === IMP && p.inds === INDS) return; const cambia = JSON.stringify([p.imp, p.inds]) !== JSON.stringify([IMP, INDS]); IMP = p.imp; INDS = p.inds;
   if (cambia) { try { localStorage.setItem(IMP_KEY, JSON.stringify(IMP)); localStorage.setItem(INDS_KEY, JSON.stringify(INDS)); } catch(e) {} try { riempiTipi(); } catch(e) {} } }
 perOggi();
-const PER_IMP = ["sezione", "ruolo", "rsOre", "rsAnno", "nottiAnno", "ferieAnno", "permAnno", "predefinito", "equipaggi"], PER_INDS = Object.keys(INDS_BASE()).filter(k=>k !== "versione");
+// ===== (25/12, Cesare) FERIE PERSONALI: turno.ferie {versione:1, anni:{"2026":{giorni?, ap?, aggiornato}}}. giorni = spettanti in quell'anno (senza: minimo del CCNL, art. 30),
+// ap = residuo dell'anno prima (senza: lo calcola l'app). I Dati base non le toccano mai. imp.ferieAnno resta nei dati vecchi ma non si usa più. =====
+const FER_KEY = "turno.ferie", ferOk = v => typeof v === "number" && isFinite(v) && v >= 0 && v <= 99;
+function ferSana(j){ return j && typeof j === "object" && j.anni && typeof j.anni === "object" && !Array.isArray(j.anni) ? j : null; }
+let FER = ferSana(fdLeggi(FER_KEY));
+function ferScrivi(f){ try { localStorage.setItem(FER_KEY, JSON.stringify(f)); } catch(e) { return false; } FER = f; return true; }
+function ferAnno(y){ const a = FER && FER.anni[y]; return a && typeof a === "object" ? a : {}; }
+function ferDi(y){ const g = ferAnno(y).giorni; return ferOk(g) ? g : NORM_BASE.ferieAnno; }
+function ferUsate(y, tipo){ let n = 0; for (let d = new Date(+y, 0, 1); d.getFullYear() === +y; d.setDate(d.getDate() + 1)) { const i = giornoInfo(kDi(d)); if (i && i.assenza === tipo) n++; } return n; }
+function ferResto(y){ const p = +y - 1, u = ferUsate(p, "ferie"); return u || ferOk(ferAnno(p).giorni) ? Math.max(0, ferDi(p) - u) : 0; } // residuo calcolato: solo se dell'anno prima si sa qualcosa
+function ferAp(y){ const a = ferAnno(y).ap; return ferOk(a) ? a : ferResto(y); }
+// valori diversi dal minimo scritti con le versioni di prima: passano negli anni in cui ci sono turni. Quelli arrivati con la base di un'altra persona no. L = periodi, B = base, gg = giorni
+function ferDaPrima(L, B, gg){ const out = {}, N = B && !B.cura && B.el && B.el.norme && B.el.norme.periodi;
+  for (const y of new Set([oggi().slice(0, 4), ...gg.map(k=>String(k).slice(0, 4))])) { if (!/^\d{4}$/.test(y)) continue; const k = y + "-12-31", v = perAt(L, k).imp.ferieAnno; let b = null; try { b = perAt(N, k).imp.ferieAnno; } catch(e) {}
+    if (ferOk(v) && v !== NORM_BASE.ferieAnno && v !== b) out[y] = {giorni:v, aggiornato:new Date().toISOString()}; } return out; }
+function ferUnisci(A){ let n = 0; const f = clona(FER || {versione:1, anni:{}}); for (const y of Object.keys(A || {})) { const a = A[y]; if (!/^\d{4}$/.test(y) || !a || typeof a !== "object") continue; const o = f.anni[y] || (f.anni[y] = {}); for (const k of Object.keys(a)) if (!(k in o)) { o[k] = clona(a[k]); if (k !== "aggiornato") n++; } } if (n && !ferScrivi(f)) throw new DOMException("piena", "QuotaExceededError"); return n; } // da un file: solo quello che qui manca
+function ferImporta(j){ let A = null; const alt = j.altri && typeof j.altri === "object" ? j.altri : null;
+  try { const f = alt && ferSana(JSON.parse(alt[FER_KEY])); if (f) A = f.anni; } catch(e) {}
+  if (!A && j.impostazioni && (!j.schema || alt && Object.keys(alt).some(k=>k !== PER_KEY))) { let L = null, B = null; try { L = perValidi(JSON.parse(alt[PER_KEY]).periodi); } catch(e) {} try { B = JSON.parse(alt["turno.base"]); } catch(e) {} // "Tutti i dati" di una versione di prima
+    A = ferDaPrima(L || [{dal:"", imp:j.impostazioni}], B, [...Object.keys(j.servizi || {}), ...Object.keys(j.turni || {})]); }
+  return ferUnisci(A); }
+if (!FER && !FD.nuovo) { const gg = []; for (let i = 0; i < localStorage.length; i++) { const m = /^turno\.(?:v2|prog)\.(\d{4}-.*)$/.exec(localStorage.key(i)); if (m) gg.push(m[1]); }
+  let A = {}; try { A = ferDaPrima(perLista(), fdLeggi("turno.base"), gg); } catch(e) {} ferScrivi({versione:1, anni:A}); }
+const PER_IMP = ["sezione", "ruolo", "rsOre", "rsAnno", "nottiAnno", "permAnno", "predefinito", "equipaggi"], PER_INDS = Object.keys(INDS_BASE()).filter(k=>k !== "versione");
 // voci diverse tra due coppie {imp, inds}: [{g:"i" norme | "g" limiti tra più giorni | "n" importi, k, a, b}]. L'impresa non cambia i calcoli e non ha data.
 function perDiff(A, B){ const out = [], v = (g, k, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) out.push({g, k, a, b}); }; PER_IMP.forEach(k=>v("i", k, A.imp[k], B.imp[k]));
   GIORNI_VOCI.forEach(([k])=>v("g", k, (A.imp.giorni || {})[k], (B.imp.giorni || {})[k])); PER_INDS.forEach(k=>v("n", k, A.inds[k], B.inds[k])); return out; }
@@ -2647,6 +2673,8 @@ $("undo").querySelectorAll("button[data-d]").forEach(b=>b.addEventListener("clic
 $("bUn").addEventListener("click", ()=>{ if (!annulla) return; const u = annulla; S.seq = JSON.parse(u.snap); if (u.ind) S.chiuso = u.chiuso; annulla = u.prima || null; clearTimeout(tUndo); $("undo").hidden = true; if (annulla) mostraUndo(); msg("Annullato."); salva(); renderTutto(); });
 
 let vistaPrima = null;
+// (25/12, Cesare) assenza del giorno aperto nel Turno (anche del 2° turno dello stesso giorno), o null: lì non c'è niente e non si aggiungono turni. Si toglie dal Mese
+function assT(){ if (!S || S.cassa || !S.data) return null; if (S.assenza) return S.assenza; const s = nTurno(S.data) === 2 && giornoDati(dataDi(S.data)).s; return s && s.assenza || null; }
 function renderTutto(){ perOggi();
   document.querySelectorAll(".bmVelo").forEach(x=>x.remove()); { const mm = $("mpMini"); if (mm) mm.hidden = true; }
   const vista = location.hash === "#analisi" ? "N" : location.hash === "#attivita" ? "A" : location.hash === "#indennita" ? "I" : location.hash === "#mese" ? "M" : location.hash === "#settimana" ? "W" : location.hash === "#anno" ? "Y" : location.hash === "#mercato" ? "K" : location.hash === "#cassaforte" ? "C" : location.hash === "#mappa" ? "R" : location.hash === "#sonno" ? "S" : location.hash === "#crea" && crOk() ? "Z" : "T";
@@ -2656,7 +2684,8 @@ function renderTutto(){ perOggi();
   document.body.classList.toggle("inMod", vista === "T" && !!S && modifica);
   document.body.classList.toggle("soloR", vista === "T" && soloRiep());
   document.body.classList.toggle("finT", !modifica && !!S && !S.cassa && finito()); // turno finito: Riapri e Riepilogo
-  document.body.classList.toggle("vuotoG", vista === "T" && !!S && !S.seq.length && !S.assenza && !modifica); // (25/12, Cesare) giorno senza niente: solo la data e Costruisci turno
+  document.body.classList.toggle("vuotoG", vista === "T" && !!S && (!S.seq.length && !S.assenza || !!assT()) && !modifica);
+  { const a = vista === "T" && !modifica && assT(); document.body.classList.toggle("assG", !!a); $("assN").hidden = !a; $("assN").textContent = a ? nomeAss(a) : ""; } // (25/12, Cesare) giorno senza niente: solo la data e Costruisci turno
   { const ord = {S:-1, Y:0, N:.5, M:1, W:1.5, K:1.2, C:1.2, T:2, A:2, I:2, R:3, Z:4}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
   setTimeout(()=>{ try { suggerisci(vista); } catch(e) {} }, 0); // (17/12) suggerimenti del primo avvio
   $("vT").hidden = vista!=="T"; $("vA").hidden = vista!=="A"; $("vI").hidden = vista!=="I"; $("vM").hidden = vista!=="M"; $("vW").hidden = vista!=="W"; $("vY").hidden = vista!=="Y"; $("vN").hidden = vista!=="N"; $("vK").hidden = vista!=="K"; $("vC").hidden = vista!=="C"; $("bCa").hidden = vista!=="M"; caBanda(vista); $("vR").hidden = vista!=="R"; $("vS").hidden = vista!=="S"; $("vZ").hidden = vista!=="Z"; document.body.classList.toggle("crea", vista==="Z");
@@ -2788,7 +2817,7 @@ document.documentElement.dataset.skin = "banco"; // unico tema: banco di guida (
 function mostraBozza(){ const b = $("bozza"); b.hidden = !modifica; b.textContent = sporco ? "Modifiche non ancora salvate: tocca Salva per renderle definitive, Annulla per scartarle." : "Modifica in corso: niente è definitivo finché non tocchi Salva."; }
 const originale = () => S.orig ? JSON.parse(JSON.stringify(S.orig)) : null;
 $("bTut").addEventListener("click", ()=>{ tuttoT = !tuttoT; if (tuttoT) segY = scrollY; renderTurno(); if (tuttoT) segui(true); else window.scrollTo(0, segY); });
-$("bMod").addEventListener("click", ()=>{
+$("bMod").addEventListener("click", ()=>{ if (!modifica && assT()) return;
   if (!modifica) { msg(""); modifica = true; conOrari = oraIni = null; base = JSON.stringify(S.seq); baseRif = JSON.stringify(S.rif || null); sporco = false; if (!S.orig) S.orig = originale() || JSON.parse(JSON.stringify(S.seq)); }
   else { if (!PRG && !S.rif) { const r = progPiano(S.seq); if (r) S.rif = r; } // turno creato da zero: questo diventa il turno originario
     modifica = false; selCal = null; base = null; sporco = false; S.svuotato = !S.seq.length; /* turno svuotato di proposito: non ricaricare il programmato */ salva(); msg("Modifiche salvate."); }
@@ -2850,14 +2879,13 @@ const SET_NORM = [
   ["rs", "Riposo settimanale", "Art. 27 p. 2.4: durata minima e ore annue di riposo"],
   ["notti", "Lavoro notturno", "Art. 27 p. 2.5 e 2.7: servizi notturni per anno"],
   ["giorni", "Riposi e notti tra più giorni", "Art. 27 p. 2.7: riposo in residenza, RFR, notti tra due RS e al mese"],
-  ["assenze", "Ferie e permessi", "Art. 30 e art. 29 p. 4: giorni spettanti ogni anno"],
+  ["assenze", "Permessi ex festività", "Art. 29 p. 4: giorni spettanti ogni anno. Le ferie si impostano nella scheda Anno"],
   ["moduli", "Moduli di equipaggio", "Art. 27 p. 2.7: lavoro massimo, fine servizio, condotta"]];
 const SET_NUM = {
   rs: [["rsOre", "Durata minima del riposo settimanale", "h", "2.4.1: 48 ore consecutive; con accordo aziendale fino a 35 h (2.4.3 a). Ogni intervallo tra due turni lungo almeno così è un RS"],
        ["rsAnno", "Ore annue di riposo", "h", "2.4.2: 3.538 ore. È l'obiettivo (linea verde) nel grafico dell'Anno"]],
   notti: [["nottiAnno", "Servizi notturni per anno", "", "2.7 (A.5, B.5, C.5, D.5) c): 79. Servizio notturno = turno che tocca la fascia 0-5 (1.9). È il limite (linea rossa) nel grafico dell'Anno"]],
-  assenze: [["ferieAnno", "Giorni di ferie per anno", "gg", "Art. 30 p. 1: fino a 8 anni di anzianità 20 giorni (settimana su 5 giorni) o 24 (su 6); oltre 8 anni 25 o 29. Il valore di partenza è 20: correggilo con i tuoi"],
-            ["permAnno", "Permessi ex festività per anno", "gg", "Art. 29 p. 4: 4 giorni"]]};
+  assenze: [["permAnno", "Permessi ex festività per anno", "gg", "Art. 29 p. 4: 4 giorni"]]};
 const apriDlg = d => { if (d.open) return; if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
 function apriSet(pag){
   bozzaImp = JSON.parse(JSON.stringify(IMP)); bozzaInd = JSON.parse(JSON.stringify(INDS)); bozzaNot = notImp(); bozzaWa = waImp(); if (typeof mpUltAggiorna === "function") { mpUltAggiorna(); mpTempiAggiorna(true); } bozzaMap = mpImp(); perSel = null; perQ = null; setErr = ""; setInfo = ""; setPag = typeof pag === "string" ? pag : "root";
@@ -2928,7 +2956,7 @@ function setRoot(C){
   if (crOk()) { const ea = document.createElement("div"); ea.className = "btns"; const bc = document.createElement("button"); bc.type = "button"; bc.className = "sm"; bc.textContent = "Crea"; bc.addEventListener("click", ()=>{ $("dSet").close(); location.hash = "crea"; }); ea.append(bc); box.append(ea); }
   C.append(box);
   // (14/12 sera, Cesare) Normativa e Retributiva sotto la scelta degli accordi
-  setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, ferie e permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["per", "Valori nel tempo", "Da quando valgono norme e importi, valori vecchi da aggiungere, correzioni del passato"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["wa", "Messaggi WhatsApp", "Partenza e arrivo dei treni: contatti e avviso automatico"], ["base", "Dati base", "Stessi punti, percorsi, norme e importi per tutta l'impresa: versione, aggiornamenti, proposte"], ["edm", "Mappa", "Km di binario visibili, punti e binari da aggiungere, spostare o togliere"], ["loc", "Località", "Base operativa, località preferite e sigle"], ["mappa", "Linee", "Linee preferite: percorso, prestazioni, tempi di percorrenza"], ["loco", "Locomotive", "Tipi di locomotiva per le prestazioni delle linee"], ["man", "Manovre", "Instradamenti di manovra negli scali, tra segnali bassi e punti"], ["cam", "Camminamenti", "Percorsi a piedi tra due punti, in linea retta"], ["spo", "Spostamenti", "Auto, traghetto o autozug tra due punti, con la durata in minuti"], ["sim", "Simulazione", "Prova un turno con l'orologio e il GPS finti, senza toccare i tuoi dati"]]);
+  setMenu(C, [["norm", "Normativa", "Contratto e ruolo, riposo settimanale, notti, permessi, moduli di equipaggio"], ["retr", "Retributiva", "Straordinario, notturno, domenica e festivi, trasferta, assenza dalla residenza, turno"], ["per", "Valori nel tempo", "Da quando valgono norme e importi, valori vecchi da aggiungere, correzioni del passato"], ["notif", "Notifiche", "Promemoria inizio turno, turno rimasto aperto, copia di sicurezza"], ["wa", "Messaggi WhatsApp", "Partenza e arrivo dei treni: contatti e avviso automatico"], ["base", "Dati base", "Stessi punti, percorsi, norme e importi per tutta l'impresa: versione, aggiornamenti, proposte"], ["edm", "Mappa", "Km di binario visibili, punti e binari da aggiungere, spostare o togliere"], ["loc", "Località", "Base operativa, località preferite e sigle"], ["mappa", "Linee", "Linee preferite: percorso, prestazioni, tempi di percorrenza"], ["loco", "Locomotive", "Tipi di locomotiva per le prestazioni delle linee"], ["man", "Manovre", "Instradamenti di manovra negli scali, tra segnali bassi e punti"], ["cam", "Camminamenti", "Percorsi a piedi tra due punti, in linea retta"], ["spo", "Spostamenti", "Auto, traghetto o autozug tra due punti, con la durata in minuti"], ["sim", "Simulazione", "Prova un turno con l'orologio e il GPS finti, senza toccare i tuoi dati"]]);
   { const bx = document.createElement("div"); bx.className = "sI"; const h = document.createElement("h3"); h.textContent = "Esporta e importa"; const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Scegli cosa mettere nel file: turni, impostazioni, la mappa intera o solo i punti e i percorsi di una località, da passare a un collega o a un altro telefono. Importando non si cancella niente: si aggiunge o si aggiorna.";
     const az = document.createElement("div"); az.className = "btns"; const be = document.createElement("button"); be.type = "button"; be.className = "sm"; be.textContent = "Scegli cosa esportare"; be.addEventListener("click", ()=>vaiSet("esp"));
     const bi = document.createElement("button"); bi.type = "button"; bi.className = "sm"; bi.textContent = "Importa punti e percorsi"; bi.addEventListener("click", ()=>scegliFile()); az.append(be, bi); bx.append(h, n, az); C.append(bx); } // (20/12, Cesare)
@@ -3000,7 +3028,7 @@ function salvaSet(){
   for (const e of b.equipaggi) for (const fa of ["diurno","notturno"]) { const x = e[fa];
     if (!x.lavoro || !x.fine || (x.condotta != null && !x.condotta) || (x.continua != null && !x.continua)) return err("Manca un orario in " + e.nome + " (" + fa + ").", "n:moduli");
     if (x.lavoro > x.fine) return err(e.nome + " " + fa + ": il lavoro massimo supera l'ora di fine servizio.", "n:moduli"); }
-  const lim = {rsOre:[1, 240], rsAnno:[0, 8784], nottiAnno:[0, 366], ferieAnno:[0, 60], permAnno:[0, 20]};
+  const lim = {rsOre:[1, 240], rsAnno:[0, 8784], nottiAnno:[0, 366], permAnno:[0, 20]};
   for (const [k, [lo, hi]] of Object.entries(lim)) { if (b["_" + k] == null) continue; const v = Number(String(b["_" + k]).trim().replace(",", "."));
     if (!isFinite(v) || v < lo || v > hi) return err("Valore non valido: " + Object.values(SET_NUM).flat().find(r=>r[0]===k)[1] + ".", "n:" + Object.keys(SET_NUM).find(g=>SET_NUM[g].some(r=>r[0]===k)));
     b[k] = v; }
@@ -3273,7 +3301,8 @@ const ICO_LUNA = '<svg class="mu" viewBox="0 0 24 24" aria-hidden="true"><path d
 // (23/12, Cesare) turno o riposo irregolare: segnale di pericolo al posto del solito pittogramma
 const ICO_PER = '<svg class="mu per" viewBox="0 0 24 24" aria-hidden="true"><path class="pB" d="M12 3.4 21.6 20.4H2.4z"/><path class="pN" d="M12 4.4 20.6 19.8H3.4z"/><path class="pS" d="M12 9.6v4.6M12 17.2v.1"/></svg>';
 const ICO_FESTA = '<svg class="fe" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.6 6.1 6.6.5-5 4.3 1.6 6.4L12 16.4l-5.8 3.4 1.6-6.4-5-4.3 6.6-.5z"/></svg>';
-const nomeAss = a => a === "ferie" ? "Ferie" : a === "permesso" ? "Permesso" : a === "festivo" ? "Rec. festivo" : "Mutua";
+const eFerie = a => a === "ferie" || a === "ferieap", clAss = a => a === "ferieap" ? "ferie ferieap" : a; // (25/12, Cesare) ferieap = ferie dell'anno precedente
+const nomeAss = a => a === "ferie" ? "Ferie" : a === "ferieap" ? "Ferie ap" : a === "permesso" ? "Permesso" : a === "festivo" ? "Rec. festivo" : "Mutua";
 const oreAss = (a, k) => a === "festivo" ? 0 : indsDi(k).oreAssenza; // (15/12) il giorno di riposo per festività non vale ore // (15/12) permesso = ex festività (art. 29 p. 4)
 const giornoIt = k => { const [y, m, g] = dataDi(k).split("-").map(Number), d = new Date(y, m-1, g); return GIORNI[d.getDay()] + " " + g + " " + MESI[m-1] + (nTurno(k) === 2 ? " (2° turno)" : ""); };
 function smontoDi(k){ // turno del giorno prima che finisce dopo la mezzanotte di k
@@ -3453,7 +3482,7 @@ function renderMese(){
   const setW = k => { const b = document.createElement("button"); b.type = "button"; b.className = "mW" + (k === lunDi(oggi()) ? " cur" : ""); b.textContent = settIso(d0Di(k)); b.setAttribute("aria-label", "Apri la settimana " + settIso(d0Di(k)));
     b.addEventListener("click", ()=>apriSett(k)); gr.append(b); };
   for (let i = 0; i < primo; i++) { const v = document.createElement("div"); v.className = "mG fuori"; gr.append(v); }
-  let nLav = 0, nFe = 0, nMu = 0, nPe = 0, nFs = 0, minTot = 0; const td = oggi();
+  let nLav = 0, nFe = 0, nAp = 0, nMu = 0, nPe = 0, nFs = 0, minTot = 0; const td = oggi();
   for (let g = 1; g <= n; g++) {
     const k = meseV + "-" + pad(g), g0 = d0Di(k), g1 = new Date(y, m-1, g+1), dow = (primo + g - 1) % 7, fes = eFestivo(g0);
     // ogni turno sta nel giorno in cui inizia; due turni che iniziano lo stesso giorno (RFR corto) dividono la casella in due metà (Cesare 14/12)
@@ -3462,16 +3491,16 @@ function renderMese(){
     const chiavi = tur.length ? tur.map(b=>b.k) : [k];
     // (15/12) turno notturno (tocca la fascia 0-5) in indaco; smonto: seconda metà nel colore RS se da lì parte un RS che copre il resto del giorno
     const smRs = false; // (15/12 sera, Cesare) niente più metà verde dello smonto: l'RS resta nella striscia
-    const cl = ass ? " " + ass.ass : tur.length === 2 ? " split" : tur.length ? " lav" + (notturno(tur[0]) ? " not" : "") : smo ? " smo" + (smRs ? " smrs" : "") : "";
+    const cl = ass ? " " + clAss(ass.ass) : tur.length === 2 ? " split" : tur.length ? " lav" + (notturno(tur[0]) ? " not" : "") : smo ? " smo" + (smRs ? " smrs" : "") : "";
     const b = document.createElement("button"); b.type = "button"; b.dataset.k = k;
     b.className = "mG" + (rip ? " rip" : "") + (dow===6 ? " dom" : "") + (fes ? " fes" : "") + cl + (k===td ? " oggi" : "") + (tur.length < 2 && chiavi.includes(selMese) ? " sel" : "") + (tur.length < 2 && (chiavi.includes(rfrSel) || chiavi.includes(rfrCand)) ? " rfrA" : "");
     const nn = document.createElement("span"); nn.className = "n"; nn.textContent = g; b.append(nn);
     if (fes) b.insertAdjacentHTML("beforeend", ICO_FESTA);
-    if (ass && ass.ass === "mutua") nn.insertAdjacentHTML("beforeend", ICO_MUTUA); else if (ass && ass.ass === "ferie") nn.insertAdjacentHTML("beforeend", ICO_FERIE);
+    if (ass && ass.ass === "mutua") nn.insertAdjacentHTML("beforeend", ICO_MUTUA); else if (ass && eFerie(ass.ass)) nn.insertAdjacentHTML("beforeend", ICO_FERIE);
     tur.forEach(t=>nn.insertAdjacentHTML("beforeend", !meseInd && IRR.has(t.k) ? ICO_PER : notturno(t) ? ICO_LUNA : ICO_SOLE)); // (15/12 sera, Cesare) accanto al numero del giorno
     let et = giornoIt(k) + (fes ? ", festivo" : "");
     const riga = (cls, t) => { const s = document.createElement("span"); s.className = cls; s.textContent = t; b.append(s); return s; };
-    if (ass) { ass.ass === "ferie" ? nFe++ : ass.ass === "permesso" ? nPe++ : ass.ass === "festivo" ? nFs++ : nMu++; riga("sm", nomeAss(ass.ass)); if (!meseInd && oreAss(ass.ass, k)) riga("o f", oreMin(Math.round(oreAss(ass.ass, k)*60))); et += ": " + nomeAss(ass.ass); }
+    if (ass) { ass.ass === "ferie" ? nFe++ : ass.ass === "ferieap" ? nAp++ : ass.ass === "permesso" ? nPe++ : ass.ass === "festivo" ? nFs++ : nMu++; riga("sm", nomeAss(ass.ass)); if (!meseInd && oreAss(ass.ass, k)) riga("o f", oreMin(Math.round(oreAss(ass.ass, k)*60))); et += ": " + nomeAss(ass.ass); }
     else if (tur.length === 2) { // casella divisa: turno 1 sopra, riga viola RFR (se collegati), turno 2 sotto
       tur.forEach((t, i)=>{ nLav++; minTot += (t.pFin - t.pIni)/M; const x = meseInd ? IM.giorni[t.k] : null;
         const h = riga("hf" + (notturno(t) ? " not" : "") + (t.k===selMese ? " sel" : "") + (t.k===rfrSel || t.k===rfrCand ? " rfrA" : ""), meseInd ? (x ? x.tot.toFixed(2).replace(".", ",") : "—") : hm(t.pIni)); if (!meseInd) { const f = document.createElement("span"); f.className = "f"; f.textContent = hm(t.pFin); h.append(f); } h.dataset.k = t.k;
@@ -3526,7 +3555,7 @@ function renderMese(){
   } else {
     const nRs = IVt.filter(x=>x.rs && x.a > d0Di(kP) && x.da < new Date(y, m, 1)).length;
     $("mRiep").innerHTML = (nLav ? `<b>${nLav}</b> ${nLav===1 ? "turno" : "turni"} · <b>${oreMin(Math.round(minTot))}</b> h programmate` : "Nessun turno in questo mese: caricali da Importa file (ingranaggio).") +
-      (nFe ? ` · <b>${nFe}</b> ferie` : "") + (nMu ? ` · <b>${nMu}</b> mutua` : "") + (nPe ? ` · <b>${nPe}</b> ${nPe===1 ? "permesso" : "permessi"}` : "") + (nFs ? ` · <b>${nFs}</b> ${nFs===1 ? "recupero festivo" : "recuperi festivi"}` : "") + (nRs ? ` · <b>${nRs}</b> RS` : "");
+      (nFe ? ` · <b>${nFe}</b> ferie` : "") + (nAp ? ` · <b>${nAp}</b> ferie ap` : "") + (nMu ? ` · <b>${nMu}</b> mutua` : "") + (nPe ? ` · <b>${nPe}</b> ${nPe===1 ? "permesso" : "permessi"}` : "") + (nFs ? ` · <b>${nFs}</b> ${nFs===1 ? "recupero festivo" : "recuperi festivi"}` : "") + (nRs ? ` · <b>${nRs}</b> RS` : "");
     // (17/12) notti del mese col limite e giorni fuori regola
     const nNo = BLc.filter(x=>!x.ass && meseDi(x) === meseV && notturno(x)).length, G = impDi(kU).giorni || {}, gVs = [...new Set(VIO.filter(v=>v.g.startsWith(meseV)).map(v=>v.g))].sort(), gV = gVs.length;
     if (nNo) $("mRiep").insertAdjacentHTML("beforeend", ` · <b${G.nMese && nNo > G.nMese ? ' class="bad"' : ""}>${nNo}</b> ${nNo === 1 ? "notte" : "notti"}` + (G.nMese ? " su " + G.nMese : ""));
@@ -3534,7 +3563,7 @@ function renderMese(){
     $("mLeg").innerHTML = '<span><i style="background:#1c5f8c"></i>turno</span><span><i style="background:#2e2a7c"></i>turno notturno</span><span><i style="background:#4a5466"></i>' + ICO_SM.replace(' class="smI"', '') + 'smonto notte</span><span><i style="background:#1d6b3b"></i>' + ICO_FERIE.replace(' class="mu"', '') + 'ferie</span><span>' + ICO_MUTUA.replace(' class="mu"', '') + 'mutua</span><span>' + ICO_SOLE.replace(' class="mu"', '') + 'turno diurno</span><span>' + ICO_LUNA.replace(' class="mu"', '') + 'turno notturno</span><span><i style="background:#7a5712"></i>permesso</span><span><i style="background:#6e2f5c"></i>recupero festivo</span>' +
       (RIP.has("rs") ? '<span><i style="background:#2f8f4e"></i>RS riposo settimanale (≥ ' + numIt(impDi(kU).rsOre) + ' h, mai nei festivi)</span>' : '') + (RIP.has("rg") ? '<span><i style="background:#8fd6a3"></i>RG riposo giornaliero</span>' : '') + (RIP.has("rfr") ? '<span><i style="background:#8e44d6"></i>RFR</span>' : '') + '<span>' + ICO_FESTA.replace(' class="fe"', '') + 'festivo</span><span>' + ICO_PER + 'turno o riposo irregolare (tocca il giorno, o apri Report normativa)</span>';
     torta($("mTorta"), Array.from({length:n}, (_, i)=>meseV + "-" + pad(i+1)), "in " + MESI[m-1]);
-    $("mHint").textContent = "Tocca un giorno per sceglierlo (il tasto Turno apre quello); tienilo premuto per modificare, inserire, copiare, incollare o eliminare il turno, segnare ferie, mutua, permesso o recupero festivo, o collegare due turni con un RFR. Per spostare un turno tienilo premuto e trascinalo su un altro giorno (sulle frecce del mese per cambiare mese) o sulla cassaforte, che compare in fondo, o sull'icona di FerroMercato in alto per chiedere un cambio. Tieni premuto il tasto Mese per le indennità del mese.";
+    $("mHint").textContent = "Tocca un giorno per sceglierlo (il tasto Turno apre quello); tienilo premuto per modificare, inserire, copiare, incollare o eliminare il turno, segnare ferie, ferie dell'anno precedente (ferie ap), mutua, permesso o recupero festivo, o collegare due turni con un RFR. Per spostare un turno tienilo premuto e trascinalo su un altro giorno (sulle frecce del mese per cambiare mese) o sulla cassaforte, che compare in fondo, o sull'icona di FerroMercato in alto per chiedere un cambio. Tieni premuto il tasto Mese per le indennità del mese.";
   }
 }
 // pressione lunga (H, O): dopo 550 ms parte lunga(); un tocco breve fa tocco(). Il click che segue una pressione lunga viene ignorato.
@@ -3580,10 +3609,10 @@ function apriGiorno(k){
   if (info && !info.assenza && !due && dataDi(k) >= oggi()) voce("Metti su FerroMercato", "Chiedi ai colleghi un cambio: scegli la fascia da liberare e condividi nel gruppo", ()=>mkNuova(k)); // (19/12, Cesare)
   if (info && !info.assenza) voce("Copia turno", "Poi tieni premuto un altro giorno e scegli Incolla turno", ()=>copiaTurno(k));
   if (info && !info.assenza) voce("Copia in cassaforte", caPosti().length < CA_MAX ? "Il turno resta anche nel Mese (" + caPosti().length + " carte su " + CA_MAX + ")" : "Piena: " + CA_MAX + " posti su " + CA_MAX + ". Tocca per liberarne uno", ()=>caDaMese(k)); // (23/12, Cesare)
-  if (APP) { const sub = "Incolla " + APP.et + " (come programmato)";
+  if (APP && !(info && info.assenza)) { const sub = "Incolla " + APP.et + " (come programmato)";
     if (!info) voce("Incolla turno", sub, ()=>incolla(k));
-    else { if (!info.assenza && !due && !giornoInfo(id2(k))) voce("Incolla come secondo turno", sub + " come 2° turno di questo giorno", ()=>incolla(id2(k)));
-      voce("Incolla al posto " + (info.assenza ? "di " + nomeAss(info.assenza).toLowerCase() : "di questo turno"), sub + "; " + (info.assenza ? nomeAss(info.assenza).toLowerCase() : "il turno di questo giorno") + " si perde", e=>{
+    else { if (!due && !giornoInfo(id2(k))) voce("Incolla come secondo turno", sub + " come 2° turno di questo giorno", ()=>incolla(id2(k)));
+      voce("Incolla al posto di questo turno", sub + "; il turno di questo giorno si perde", e=>{
         const bt = e.currentTarget; if (!bt.dataset.ok) { bt.dataset.ok = "1"; bt.firstChild.textContent = "Tocca di nuovo per incollare"; return; } incolla(k); }, "stop"); } }
   if (info && !info.assenza) voce("Modifica turno", "Apre " + (due ? "il 2° turno" : "il turno") + " di questo giorno in modifica", ()=>vaiTurno(k, true));
   if (!info) voce("Costruisci turno", "Apre questo giorno vuoto in modifica per scrivere le attività", ()=>vaiTurno(k, true));
@@ -3595,7 +3624,8 @@ function apriGiorno(k){
   if (info && info.assenza) voce("Togli " + nomeAss(info.assenza).toLowerCase(), (()=>{ const x = giornoDati(k); return x.p || x.s && (x.s.primaAssenza || []).length ? "Torna il turno di questo giorno" : "Il giorno resta vuoto"; })(), ()=>setAssenza(k, null), "stop");
   const canc = !due && (info && !info.assenza || giornoInfo(id2(k))) ? "; il turno di questo giorno si cancella" : "", assenza = (e, tipo) => { // (23/12) c'è un turno: secondo tocco, poi resta Annulla
     const bt = e.currentTarget; if (canc && !bt.dataset.ok) { bt.dataset.ok = "1"; bt.className = "stop"; bt.firstChild.textContent = nomeAss(tipo) + ": tocca di nuovo, il turno si cancella"; return; } setAssenza(k, tipo); };
-  if (!due && !(info && info.assenza === "ferie")) voce("Ferie", "Giorno di ferie: " + oreMin(Math.round(oreAss("ferie", k)*60)) + " h" + canc, e=>assenza(e, "ferie"));
+  { const yy = dataDi(k).slice(0, 4), fv = (t, nome, x, tot) => { if (due || info && info.assenza === t) return; const u = ferUsate(yy, t); voce(nome, x + ": " + oreMin(Math.round(oreAss(t, k)*60)) + " h · " + (tot ? "già usati " + u + " di " + numIt(tot) + " nel " + yy + (u >= tot ? " (finiti)" : "") : "nessun residuo: si imposta in Anno › Ferie") + canc, e=>assenza(e, t)); };
+    fv("ferie", "Ferie", "Giorno di ferie", ferDi(yy)); fv("ferieap", "Ferie anno precedente", "Residuo del " + (yy - 1) + ", sigla ferie ap", ferAp(yy)); }
   if (info && !info.assenza) { const lk = rfrDi(k); // (14/12, Cesare) RFR tra due turni, collegati a mano
     if (lk) voce("Scollega RFR", "Toglie il riposo fuori residenza tra " + giornoIt(lk[0]) + " e " + giornoIt(lk[1]), ()=>{ RFR = RFR.filter(x=>x!==lk); rfrSalva(); chiudiGio(); renderMese(); });
     else voce("Collega con RFR", "Poi tocca il secondo turno e tienilo premuto per confermare", ()=>{ rfrSel = k; rfrCand = null; chiudiGio(); renderMese(); }); }
@@ -3679,12 +3709,16 @@ function sostituisciCon(da, a){ // il turno (o l'assenza) di a si perde
     "Spostato al posto del turno di " + giornoIt(a) + ": " + et + ".", a); }
 function copiaTurno(k){ const d = datiDi(k); APP = {k, et: etTurno(k), s: d.s, p: d.p}; try { localStorage.setItem("turno.appunti", JSON.stringify(APP)); } catch(e) {}
   chiudiGio(); msg("Turno copiato: tieni premuto un altro giorno e scegli Incolla turno."); renderMese(); }
-function incolla(a){ if (!APP) return;
+function incolla(a){ if (!APP || assNo(a)) return;
   operaG([a], ()=>{ RFR = RFR.filter(r=>!r.includes(a)); scriviG(a, datiPer({s: clona(APP.s), p: clona(APP.p)}, APP.k, a, true)); }, "Incollato in " + giornoIt(a) + ": " + APP.et + ".", a); }
 $("mAppX").addEventListener("click", ()=>{ APP = null; try { localStorage.removeItem("turno.appunti"); } catch(e) {} renderMese(); });
 // rilasciato su un giorno: libero = si sposta subito; occupato = scelta nel menu del giorno
+// (25/12, Cesare) giorno di assenza: niente turni finché non si toglie l'assenza. assNo(g) = true e spiega il perché, se g è un'assenza
+function assDi(g){ const i = giornoInfo(dataDi(g)); return i && i.assenza || null; }
+function assTesto(g){ g = dataDi(g); const t = giornoIt(g); return t[0].toUpperCase() + t.slice(1) + " è segnato " + nomeAss(assDi(g)) + ": qui non si può mettere un turno. Prima togli l'assenza: tieni premuto il giorno nel Mese e scegli Togli " + nomeAss(assDi(g)).toLowerCase() + "."; }
+function assNo(g){ if (!assDi(g)) return false; $("dGioL").textContent = ""; $("dGioT").textContent = "Giorno di assenza"; $("dGioN").textContent = assTesto(g); apriDlg($("dGio")); return true; }
 function lasciaSu(src, g, metà){
-  if (g === dataDi(src)) return;
+  if (g === dataDi(src) || assNo(g)) return;
   const i1 = giornoInfo(g), i2 = giornoInfo(id2(g)), tgt = metà || g, it = giornoInfo(tgt);
   if (!i1 && !i2) return spostaTurno(src, g);
   const L = $("dGioL"); L.textContent = ""; $("dGioT").textContent = "Sposta su " + giornoIt(g).replace(" (2° turno)", "");
@@ -3800,7 +3834,7 @@ function renderSett(){
   // intestazioni: giorno, numero, icone come nel Mese
   giorni.forEach((k, i)=>{ const g0 = d0Di(k), g1 = d0Di(kPiu(k, 1)), fes = eFestivo(g0), ass = BL.find(b=>b.ass && b.k===k), tur = ass ? [] : BL.filter(b=>!b.ass && b.pIni >= g0 && b.pIni < g1);
     const h = document.createElement("button"); h.type = "button"; h.className = "wH" + (i===6 ? " dom" : "") + (fes ? " fes" : "") + (k===td ? " oggi" : "") + (selK && dataDi(selK)===k ? " sel" : "");
-    h.innerHTML = `<span>${["Lun","Mar","Mer","Gio","Ven","Sab","Dom"][i]}</span><span class="n">${g0.getDate()}</span><span class="ic">${ass && ass.ass === "mutua" ? ICO_MUTUA : ass && ass.ass === "ferie" ? ICO_FERIE : ""}${tur.map(t=>notturno(t) ? ICO_LUNA : ICO_SOLE).join("")}${fes ? ICO_FESTA.replace('class="fe"', 'class="mu" style="color:#ffd24d"') : ""}</span>`;
+    h.innerHTML = `<span>${["Lun","Mar","Mer","Gio","Ven","Sab","Dom"][i]}</span><span class="n">${g0.getDate()}</span><span class="ic">${ass && ass.ass === "mutua" ? ICO_MUTUA : ass && eFerie(ass.ass) ? ICO_FERIE : ""}${tur.map(t=>notturno(t) ? ICO_LUNA : ICO_SOLE).join("")}${fes ? ICO_FESTA.replace('class="fe"', 'class="mu" style="color:#ffd24d"') : ""}</span>`;
     h.setAttribute("aria-label", giornoIt(k) + (fes ? ", festivo" : "")); h.addEventListener("click", ()=>tocca(k)); gr.append(h); });
   { const h0 = gr.querySelector(".wH"), top = gr.getBoundingClientRect().top + scrollY + (h0 ? h0.offsetHeight : 26), tabs = document.querySelector(".tabs");
     ORA_PX = Math.max(8, Math.min(28, (innerHeight - top - (tabs ? tabs.offsetHeight : 0) - 8)/24)); gr.style.setProperty("--wh", (24*ORA_PX) + "px"); }
@@ -3812,7 +3846,7 @@ function renderSett(){
   const nomeRip = x => x.rfr ? "RFR" : x.rs ? "RS" : "RG";
   giorni.forEach(k=>{ const g0 = d0Di(k), g1 = d0Di(kPiu(k, 1)), c = document.createElement("div"); c.className = "wC" + (selK && dataDi(selK)===k ? " sel" : ""); c.setAttribute("role", "img");
     let et = giornoIt(k); const ass = BL.find(b=>b.ass && b.k===k);
-    if (ass) { const b = document.createElement("div"); b.className = "wB ass " + ass.ass; b.innerHTML = (ass.ass === "mutua" ? ICO_MUTUA : ass.ass === "ferie" ? ICO_FERIE : "") + "<b></b>" + (oreAss(ass.ass, k) ? "<small></small>" : "");
+    if (ass) { const b = document.createElement("div"); b.className = "wB ass " + clAss(ass.ass); b.innerHTML = (ass.ass === "mutua" ? ICO_MUTUA : eFerie(ass.ass) ? ICO_FERIE : "") + "<b></b>" + (oreAss(ass.ass, k) ? "<small></small>" : "");
       b.querySelector("b").textContent = nomeAss(ass.ass); if (b.querySelector("small")) b.querySelector("small").textContent = oreMin(Math.round(oreAss(ass.ass, k)*60)) + " h"; c.append(b); et += ": " + nomeAss(ass.ass); }
     // riposi: fasce chiare dietro, con nome e ore dove il tratto è più alto
     IV.forEach(x=>{ const i = Math.max(x.da, g0), f = Math.min(x.a, g1); if (f <= i) return; const r = document.createElement("div"); r.className = "wR " + tipoRip(x);
@@ -3971,13 +4005,26 @@ function renderAnno(){
     (rr.quando ? ` <span class="good">${rr.come === "proiez" ? "Lo raggiungeresti verso il " : "Raggiunto il "}${dataBreve(rr.quando)}.</span>` : rr.proj != null && rr.anno == null ? ` <span class="bad">Non raggiunto: mancherebbero ${oreIt(IA.rsAnno - rr.proj)}.</span>` : "") + suAnno(rr, oreIt, IA.rsAnno, true) + notaDa;
   $("yRs").append(pR);
   // (15/12, Cesare) contatore ferie e permessi (ex festività): usati e rimasti nell'anno. "Usati" = giorni segnati, anche quelli futuri già messi.
-  const fp = {ferie:{f:0, p:0}, permesso:{f:0, p:0}}, oggiK = oggi();
+  const fp = {ferie:{f:0, p:0}, ferieap:{f:0, p:0}, permesso:{f:0, p:0}}, oggiK = oggi();
   for (let k = kP; k <= kU; k = kPiu(k, 1)) { const i = giornoInfo(k); if (i && fp[i.assenza]) fp[i.assenza][k <= oggiK ? "f" : "p"]++; }
-  $("yFP").innerHTML = [["ferie", "Ferie", IA.ferieAnno], ["permesso", "Permessi ex festività", IA.permAnno]].map(([t, nome, tot])=>{ const u = fp[t].f + fp[t].p, r = tot - u;
-    return `<div><div class="fpT">${nome}</div><div class="fpN${r < 0 ? " bad" : ""}">${r < 0 ? "−" + (-r) : r}</div><div>${r < 0 ? "oltre i " + tot + " spettanti" : r === 1 ? "rimasto di " + tot : "rimasti di " + tot}</div>` +
+  $("yFP").innerHTML = [["ferie", "Ferie", ferDi(y)], ["ferieap", "Ferie anno precedente", ferAp(y)], ["permesso", "Permessi ex festività", IA.permAnno]].map(([t, nome, tot])=>{ const u = fp[t].f + fp[t].p, r = tot - u;
+    return `<div><div class="fpT">${nome}</div><div class="fpN${r < 0 ? " bad" : ""}">${r < 0 ? "−" + numIt(-r) : numIt(r)}</div><div>${r < 0 ? "oltre i " + numIt(tot) + " spettanti" : r === 1 ? "rimasto di " + numIt(tot) : "rimasti di " + numIt(tot)}</div>` +
       `<div>usati <b>${u}</b>${fp[t].p ? " (" + fp[t].f + " fatti, " + fp[t].p + " già segnati)" : ""}</div></div>`; }).join("");
+  $("bFer").textContent = "Imposta ferie " + y;
   $("yHint").textContent = "Tocca un mese per aprirlo, un grafico per leggerne i valori. Scorri per cambiare anno; tieni premuto Anno per le indennità.";
 }
+let ferY = "";
+function apriFer(y, err){ ferY = String(y); const C = $("dFerC"), v = [["ferG", "Giorni di ferie spettanti nel " + y, "CCNL art. 30: minimo 20 (24 su 6 giorni a settimana), oltre 8 anni di servizio 25 (29)", ferAnno(y).giorni, NORM_BASE.ferieAnno], ["ferA", "Residuo del " + (y - 1), "Nel Mese: ferie ap. Di norma si usano entro il 30/09/" + y, ferAnno(y).ap, ferResto(y)]];
+  if (!err) { $("dFerT").textContent = "Ferie " + y; C.innerHTML = ""; const box = document.createElement("div"); box.className = "sI";
+    for (const [id, et, nota, x, base] of v) { const r = document.createElement("div"); r.className = "r"; const l = document.createElement("label"); l.htmlFor = id; l.textContent = et; const s = document.createElement("small"); s.textContent = nota; l.append(s);
+      const i = document.createElement("input"); i.id = id; i.type = "text"; i.inputMode = "decimal"; i.placeholder = numIt(base); i.value = ferOk(x) ? numIt(x) : ""; const u = document.createElement("span"); u.className = "u"; u.textContent = "gg"; r.append(l, i, u); box.append(r); }
+    const n = document.createElement("p"); n.className = "iNota"; n.textContent = "Valgono solo per il " + y + " e solo per te: i Dati base non li cambiano. Se lasci vuoto vale il numero in grigio: il minimo del CCNL e il residuo calcolato dai giorni segnati nel " + (y - 1) + "."; C.append(box, n); }
+  C.querySelectorAll(".err").forEach(e=>e.remove()); if (err) { const e = document.createElement("p"); e.className = "err"; e.setAttribute("role", "alert"); e.textContent = err; C.append(e); } apriDlg($("dFer")); }
+function salvaFer(){ const val = id => { const t = $(id).value.trim().replace(",", "."); return t === "" ? null : Number(t); }, g = val("ferG"), a = val("ferA"), ok = v => v === null || ferOk(v) && Number.isInteger(v*2);
+  if (!ok(g) || !ok(a)) return apriFer(ferY, "Scrivi un numero di giorni da 0 a 99, anche con mezza giornata (es. 22,5).");
+  const f = clona(FER || {versione:1, anni:{}}), o = Object.assign({}, f.anni[ferY], {aggiornato:new Date().toISOString()}); if (g === null) delete o.giorni; else o.giorni = g; if (a === null) delete o.ap; else o.ap = a; f.anni[ferY] = o;
+  if (!ferScrivi(f)) return apriFer(ferY, "Memoria dell'app piena: non è cambiato niente."); $("dFer").close(); renderAnno(); msg("Ferie " + ferY + " salvate."); }
+$("bFer").addEventListener("click", ()=>apriFer(annoV)); $("bFerX").addEventListener("click", ()=>$("dFer").close()); $("bFerOk").addEventListener("click", salvaFer);
 const cambiaAnno = d => { annoV = String((+annoV || new Date().getFullYear()) + d); renderAnno(); };
 $("yPrev").addEventListener("click", ()=>cambiaAnno(-1)); $("yNext").addEventListener("click", ()=>cambiaAnno(1));
 $("yOggi").addEventListener("click", ()=>{ annoV = oggi().slice(0,4); renderAnno(); });
@@ -4374,7 +4421,7 @@ function caMettiSu(c, a, testo, prendi){ // carta -> giorno a (libero, o da sost
   const v = clona(c), k0 = prendi ? {s:giornoDati(a).s, d:datiDi(a)} : null; let nuovo = null; if (!caVia(c)) { msg(caInfo); caInfo = ""; return; }
   if (k0) nuovo = caCrea("", dataDi(a), datiPer(k0.d, a, dataDi(a), !concT(k0.s)), caPosto(v)); if (k0 && !nuovo) { caRimetti(v); msg(caInfo); caInfo = ""; return; }
   operaG([a], ()=>{ RFR = RFR.filter(r=>!r.includes(a)); scriviG(a, datiPer({s:caPulito(v.s, v.data), p:clona(v.p)}, v.data, a, !concT(v.s))); }, testo, a); caAnnulla(()=>{ if (nuovo) caVia(nuovo); caRimetti(v); }); }
-function caSuGiorno(c, g, metà){
+function caSuGiorno(c, g, metà){ if (assNo(g)) return;
   const i1 = giornoInfo(g), i2 = giornoInfo(id2(g)), tgt = metà || g, it = giornoInfo(tgt), et = etTurno(caK(c)), dove = giornoIt(g), ok = a => caMettiSu(c, a, "Spostato dalla cassaforte a " + giornoIt(a) + ": " + caNome(c) + ".");
   if (!i1 && !i2) return ok(g);
   const voce = menuG("Sposta su " + dove, "Dalla cassaforte: " + et + ". Il " + (+g.slice(8, 10)) + " c'è già " + (i1 && i1.assenza ? nomeAss(i1.assenza).toLowerCase() : i2 ? "due turni" : "un turno") + ".");
@@ -4393,13 +4440,13 @@ function caDlg(modo, c, posto){ caD = {modo, c, posto}; const C = $("dCaC"); C.t
 function caDove(){ // nel Mese: se il giorno è occupato si sceglie dove metterlo
   const v = $("caFd").value, ok = $("bCaOk"), t = $("caFt"); ["caFs", "caFsL"].forEach(i=>{ const e = $(i); if (e) e.remove(); }); ok.disabled = !v; t.textContent = ""; if (!v) return;
   if (caD.modo !== "mese") { t.textContent = caD.c && v !== caD.c.data ? "Gli orari delle attività passano a questo giorno." : ""; return; }
-  const i1 = giornoInfo(v), i2 = giornoInfo(id2(v)); t.textContent = "In cassaforte ne resta una copia." + (v !== caD.c.data && concT(caD.c.s) ? " In un altro giorno va come turno programmato, senza gli orari effettivi." : ""); if (!i1 && !i2) return;
+  const i1 = giornoInfo(v), i2 = giornoInfo(id2(v)); t.textContent = "In cassaforte ne resta una copia." + (v !== caD.c.data && concT(caD.c.s) ? " In un altro giorno va come turno programmato, senza gli orari effettivi." : ""); if (assDi(v)) { t.textContent = assTesto(v); ok.disabled = true; return; } if (!i1 && !i2) return;
   const l = document.createElement("label"), s = document.createElement("select"); l.id = "caFsL"; l.htmlFor = s.id = "caFs"; l.textContent = "Il giorno è occupato: " + (i1 && i1.assenza ? nomeAss(i1.assenza).toLowerCase() : i2 ? "due turni" : etTurno(v));
   const o = (val, tx) => { const x = document.createElement("option"); x.value = val; x.textContent = tx; s.append(x); }; o("", "Scegli dove metterlo"); if (i1 && !i1.assenza && !i2) o(id2(v), "Come secondo turno"); if (i1) o(v, i1.assenza ? "Al posto di " + nomeAss(i1.assenza).toLowerCase() : i2 ? "Al posto del 1° turno" : "Al posto di quel turno"); if (i2) o(id2(v), "Al posto del 2° turno");
   s.addEventListener("change", ()=>{ ok.disabled = !s.value; }); ok.disabled = true; t.before(l, s); }
 $("bCaX").addEventListener("click", ()=>$("dCa").close());
 $("bCaOk").addEventListener("click", ()=>{ const {modo, c} = caD, v = $("caFd").value; if (!v) return;
-  if (modo === "mese") { const a = $("caFs") ? $("caFs").value : v; if (!a) return; $("dCa").close(); meseInd = false; meseV = v.slice(0, 7);
+  if (modo === "mese") { const a = $("caFs") ? $("caFs").value : v; if (!a || assDi(v)) return; $("dCa").close(); meseInd = false; meseV = v.slice(0, 7);
     operaG([a], ()=>{ RFR = RFR.filter(r=>!r.includes(a)); scriviG(a, datiPer({s:caPulito(c.s, c.data), p:clona(c.p)}, c.data, a, v !== c.data || !concT(c.s))); }, "Copiato dalla cassaforte in " + giornoIt(a) + ": " + caNome(c) + ".", a); location.hash = "mese"; return; }
   const nome = $("caFn").value.trim(); $("dCa").close();
   if (modo === "nuovo") { const x = caCrea(nome, v, {s:vuoto(v), p:null}, caD.posto); if (x) caSel = x.id; if (x) caApri(x, true); else renderTutto(); return; }
@@ -4437,7 +4484,7 @@ const minDi = (k, t) => giorniTra(dataDi(k), kDi(t))*1440 + t.getHours()*60 + t.
 const oraDi = (k, m) => { const g = d0Di(k); return new Date(g.getFullYear(), g.getMonth(), g.getDate(), 0, Math.round(m)); };
 const hmM = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m/60)) + ":" + pad(m%60); };
 function mkTurno(k){
-  k = dataDi(k); const info = giornoInfo(k); if (!info) return null; if (info.assenza) return {d:k, ass:info.assenza};
+  k = dataDi(k); const info = giornoInfo(k); if (!info) return null; if (info.assenza) return {d:k, ass:info.assenza === "ferieap" ? "ferie" : info.assenza};
   const {s, p} = giornoDati(k), seq = s && s.seq && s.seq.length ? s.seq : (p && p.attivita || []).map(daProg);
   const a = seq.map(x=>{ const i = D(x.p_ini) || D(x.inizio); return i ? [tipoN(x.tipo), minDi(k, i), Math.max(0, Math.round(+x.dur || 0)), x.treno||"", x.da||"", x.a||""] : null; }).filter(Boolean);
   const C = {d:k, i: info.ini ? minDi(k, info.ini) : a.length ? a[0][1] : null, f: info.fin ? minDi(k, info.fin) : a.length ? Math.max(...a.map(x=>x[1] + x[2])) : null, a};
@@ -4570,7 +4617,7 @@ async function mkRicevi(testo){
   mkSalva(); return true; }
 window.frApriLink = async url => { if (!mkPayloadDi(url)) return false; await mkRicevi(url); if (location.hash !== "#mercato") location.hash = "mercato"; else renderTutto(); return true; };
 // --- applica lo scambio sul telefono: i turni nuovi al posto dei miei, il turno di prima conservato nel giorno
-function mkApplica(rec, nuovi, con){
+function mkApplica(rec, nuovi, con){ if (mkGiorni(rec.d, rec.g).some(assNo)) return;
   const ds = mkGiorni(rec.d, rec.g), il = new Date().toISOString();
   operaG(ds, ()=>ds.forEach((k, i)=>{ const orig = datiDi(k), C = nuovi[i], sc = {id:rec.id, con:con || "", il, orig};
     RFR = RFR.filter(r=>!r.includes(k));
@@ -4800,11 +4847,11 @@ function importaFile(f){ if (simBlocca()) return; const nome = "\"" + (f.name ||
     [...gg, ...Object.keys(sv)].forEach(d=>{ delete MD[d]; meseCar.delete(d.slice(0,7)); }); // la copia in memoria di un giorno appena eliminato non deve coprire quello importato
     let ni = 0; { const q = perImporta(j, perP); ni = q.n; saltati += q.s; } // (12/12) impostazioni e importi: solo se il file è più recente; (24/12) mai sui turni passati di questo telefono
     if (Array.isArray(j.rfr)) j.rfr.forEach(x=>{ if (Array.isArray(x) && x.length === 2 && !RFR.some(z=>z[0]===x[0] && z[1]===x[1])) { RFR = RFR.filter(z=>z[0]!==x[0] && z[1]!==x[1]); RFR.push([String(x[0]), String(x[1])]); ni = 1; } });
-    rfrSalva();
+    rfrSalva(); if (ferImporta(j)) ni = 1;
     if (j.tracce && typeof j.tracce === "object") Object.entries(j.tracce).forEach(([k, v])=>{ if (/^[a-z0-9]+$/.test(k) && Array.isArray(v) && localStorage.getItem("turno.traccia." + k) == null) localStorage.setItem("turno.traccia." + k, JSON.stringify(v)); }); // (24/12) percorsi dei turni svolti
     const haMappa = localStorage.getItem(MP_IMPK) != null;
     let na = 0; if (j.altri && typeof j.altri === "object") { Object.entries(j.altri).forEach(([k, v])=>{ // (20/12) mappa, FerroMercato, appunti...: solo se qui mancano
-      if (!fdNostra(k) || k === FD_SK || typeof v !== "string" || /^turno\.(v2|prog)\./.test(k) || (k === "turno.base" && haMappa) || [IMP_KEY, INDS_KEY, RFR_KEY, PER_KEY].includes(k) || localStorage.getItem(k) != null) return;
+      if (!fdNostra(k) || k === FD_SK || typeof v !== "string" || /^turno\.(v2|prog)\./.test(k) || (k === "turno.base" && haMappa) || [IMP_KEY, INDS_KEY, RFR_KEY, PER_KEY, FER_KEY].includes(k) || localStorage.getItem(k) != null) return;
       try { localStorage.setItem(k, v); na++; } catch(e) {} }); if (na) try { fdMigra(0); } catch(e) {} }
     const jm = j.mappa && j.mappa.app === "ferroregistro-mappa" ? j.mappa : null; /* (21/12, Cesare) file con la mappa dentro (pagina Esporta) */
     if (!nt && !ns && !ni && !na && !saltati) { if (jm) { msg(""); mpImpChiedi(jm); return; } throw errImp(nome + " non contiene turni né dati di FerroRegistro."); }
@@ -6497,7 +6544,8 @@ function mpEspFai(){ const E = MP_ESP, {d, ks} = mpEspConta(E);
   const out = {app:"dashboard-attivita", formato:"ferroregistro", versione:1, schema:FD_SCHEMA, esportato:new Date().toISOString(), servizi:{}, turni:{}};
   if (E.turni) for (const k of ks) { for (const [p, dest] of [["turno.v2.", out.servizi], ["turno.prog.", out.turni]]) { const v = localStorage.getItem(p + k); if (v != null) try { dest[k] = JSON.parse(v); } catch(e) {} } }
   { const tr = baTracceDi([...Object.values(out.servizi), ...Object.values(out.turni)]); if (Object.keys(tr).length) out.tracce = tr; }
-  if (E.imp) { out.impostazioni = IMP; out.indennita = INDS; out.rfr = RFR; const pt = localStorage.getItem(PER_KEY); if (pt) out.altri = {[PER_KEY]:pt}; }
+  if (E.imp) { const senza = i => { const o = Object.assign({}, i); delete o.ferieAnno; return o; }, q = fdLeggi(PER_KEY); /* (25/12) le ferie sono personali */ out.impostazioni = senza(IMP); out.indennita = INDS; out.rfr = RFR;
+    if (q && Array.isArray(q.periodi)) { q.periodi.forEach(p=>{ p.imp = senza(p.imp); }); if (q.corretto && Array.isArray(q.corretto.prima)) q.corretto.prima.forEach(p=>{ p.imp = senza(p.imp); }); out.altri = {[PER_KEY]:JSON.stringify(q)}; } }
   if (d) out.mappa = d;
   condividi("ferroregistro_" + oggi() + ".json", new Blob([JSON.stringify(out)], {type:"application/json"}), "application/json"); msg("File esportato: si carica con Importa file (ingranaggio)."); }
 
@@ -7047,7 +7095,7 @@ function setDal(C){ if (!perQ || !perQ.C) { C.append(perNota("Niente da conferma
 function perEntra(da, a){ const p = perAt(perLista(), da); perSel = {da, a, bi:bozzaImp, bn:bozzaInd}; bozzaImp = clona(p.imp); bozzaInd = clona(p.inds); vaiSet("perv"); }
 function perEsci(){ bozzaImp = perSel.bi; bozzaInd = perSel.bn; perSel = null; perQ = null; }
 function perBanda(C){ const F = perLista().filter(p=>p.dal > oggi()); if (perSel) C.append(perAvviso("Stai modificando i valori di un solo periodo. " + perTesto(perSel.da, perSel.a) + ".")); else if (F.length) C.append(perAvviso("Questi sono i valori di oggi. Altri valgono dal " + F.map(p=>perData(p.dal)).join(" e dal ") + ": li trovi in Valori nel tempo.")); }
-function setPerv(C){ C.append(perNota(perTesto(perSel.da, perSel.a) + ". Cambia i valori che allora erano diversi, poi tocca Salva: gli altri periodi non cambiano.")); setMenu(C, [["norm", "Normativa", "Riposi, notti, ferie, moduli di equipaggio"], ["retr", "Retributiva", "Importi, soglie e retribuzione mensile"]]); }
+function setPerv(C){ C.append(perNota(perTesto(perSel.da, perSel.a) + ". Cambia i valori che allora erano diversi, poi tocca Salva: gli altri periodi non cambiano.")); setMenu(C, [["norm", "Normativa", "Riposi, notti, permessi, moduli di equipaggio"], ["retr", "Retributiva", "Importi, soglie e retribuzione mensile"]]); }
 var perN = {da:"", a:""};
 function setPer(C){ const L = perLista(), o = oggi(), cor = (fdLeggi(PER_KEY) || {}).corretto;
   C.append(perNota("Ogni turno usa norme e importi in vigore il giorno in cui inizia. Per il riposo tra due turni conta il giorno del secondo."));
@@ -7068,9 +7116,9 @@ function perImporta(j, passato){ const imp = fdConserva(j.impostazioni, impNorm(
 function norVoce(p){ const o = {dal:p.dal, imp:{giorni:clona(p.imp.giorni)}, inds:{}}; PER_IMP.forEach(k=>{ o.imp[k] = clona(p.imp[k]); }); PER_INDS.forEach(k=>{ if (!PERSONALI.includes(k)) o.inds[k] = clona(p.inds[k]); }); return o; }
 function norSano(n){ const L = n && perValidi(n.periodi); return L ? {periodi:perUnisci(L.map(norVoce))} : null; }
 function norEl(){ return {periodi:perUnisci(perLista().map(norVoce))}; }
-// valori p di una persona con quelli della base n: restano suoi retribuzione, ruolo e, se le aveva corrette, ferie e permessi. o = base di prima; solo = voci da toccare
+// valori p di una persona con quelli della base n: restano suoi retribuzione, ruolo e, se li aveva corretti, i permessi. Le ferie non ci sono: sono personali (turno.ferie). o = base di prima; solo = voci da toccare
 function norUsa(p, n, o, solo){ const q = clona(p), I = q.imp, N = n.imp, si = k => !solo || solo.has(k), sez = si("isezione") ? N.sezione : I.sezione, ruolo = ruoliDi(sez).includes(I.ruolo) ? I.ruolo : "PDM", stessi = N.sezione === sez && N.ruolo === ruolo, cs = sez !== I.sezione; I.sezione = sez; I.ruolo = ruolo;
-  for (const k of ["rsOre", "rsAnno", "nottiAnno"]) if (si("i" + k)) I[k] = N[k]; for (const k of ["ferieAnno", "permAnno"]) if (si("i" + k) && I[k] === (o ? o.imp[k] : NORM_BASE[k])) I[k] = N[k];
+  for (const k of ["rsOre", "rsAnno", "nottiAnno"]) if (si("i" + k)) I[k] = N[k]; for (const k of ["permAnno"]) if (si("i" + k) && I[k] === (o ? o.imp[k] : NORM_BASE[k])) I[k] = N[k];
   I.giorni = I.giorni || {}; for (const [k] of GIORNI_VOCI) if (si("g" + k) || cs) { if (k !== "rfrMese" || stessi) I.giorni[k] = N.giorni[k]; else if (cs) I.giorni[k] = giorniSez(sez, ruolo)[k]; }
   if (stessi) { if (si("iequipaggi") || cs) I.equipaggi = clona(N.equipaggi); } else if (cs) I.equipaggi = moduliSez(sez, ruolo); if (!I.equipaggi.some(e=>e.nome === I.predefinito)) I.predefinito = stessi && I.equipaggi.some(e=>e.nome === N.predefinito) ? N.predefinito : I.equipaggi[0].nome;
   for (const k of PER_INDS) if (!PERSONALI.includes(k) && si("n" + k)) q.inds[k] = clona(n.inds[k]); return q; }

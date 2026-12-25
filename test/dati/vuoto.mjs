@@ -22,7 +22,7 @@ await Promise.all([[390, 800], [360, 760], [320, 640], [800, 360]].map(async ([w
   await p.click("#bCos"); await p.click("#bAdd"); await attesa(); await p.locator("#seq .piu").last().click(); await p.locator("#seq .add .go").click(); await attesa(); await p.click("#bMod"); await attesa();
   s = await st(); ok(s.att === 2 && s.salvate === 2 && !s.cos && s.altro.includes("dock"), "dopo Salva", s);
   await p.click("#bAv"); await p.waitForSelector("#bInd:visible"); await attesa(); const i = await isola(); if (!terra) ok(posto.every((x, k) => Math.abs(x - i[k]) <= 1 || k === 1 && w < 360), "stesso posto dell'isola", {posto, i}); else ok(Math.abs(posto[0] - i[0]) <= 1 && Math.abs(posto[2] - i[2]) <= 1 && Math.abs(posto[3] - i[3]) <= 1, "stessa colonna dell'isola", {posto, i});
-  await p.evaluate(() => { setAssenza("2026-12-14", "ferie"); vaiTurno("2026-12-14"); }); await attesa(); s = await st(); ok(!s.cos && s.altro.includes("seq"), "ferie: come prima", s);
+  await p.evaluate(() => { setAssenza("2026-12-14", "ferie"); vaiTurno("2026-12-14"); }); await attesa(); s = await st(); ok(!s.cos && s.data && !s.altro.length, "ferie: solo data e nome", s);
   await p.evaluate(() => vaiTurno("2026-12-16")); await attesa(); ok((await st()).cos, "altro giorno vuoto");
   for (const v of ["mese", "anno", "mappa", "sonno"]) { await p.evaluate(x => { location.hash = x; }, v); await attesa(); ok(!(await st()).cos, "non esce dal Turno: " + v); }
   await p.context().close(); }));
