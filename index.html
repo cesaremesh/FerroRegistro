@@ -1603,7 +1603,8 @@ function fdMigra(da){ for (let n = Math.max(0, da|0); n < FD_SCHEMA; n++) { FD_M
 })();
 // tutte le chiavi dell'app tranne giorni, programmati e impostazioni (che nel file hanno un posto loro): per Esporta tutto e Importa
 function fdAltri(){ const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
-  if (fdNostra(k) && !/^turno\.(v2|prog)\./.test(k) && !["turno.impostazioni", "turno.indennita", "turno.rfr", FD_SK].includes(k)) o[k] = k === PV_K ? pvCopia() : localStorage.getItem(k); } return o; }
+  if (fdNostra(k) && !/^turno\.(v2|prog)\./.test(k) && !["turno.impostazioni", "turno.indennita", "turno.rfr", FD_SK, "turno.tempi"].includes(k)) o[k] = localStorage.getItem(k); }
+  const t = typeof pvPronto !== "undefined" && pvPronto ? pvCopia() : null; if (t) o["turno.tempi"] = t; return o; } // dei tempi solo le medie
 // ===== (25/12, Cesare) DATI PRONTI PER UN DATABASE: "tutti i dati che registri devono sempre essere formattati in modo che un domani possano entrare in un database" =====
 // Solo aggiunte (lo schema resta 2): data di modifica (aggiornato, UTC) su ogni elemento, traccia di quelli eliminati (turno.eliminati), fuso degli orari dei turni,
 // codici accanto ai nomi (cod = stazione, id = punto dell'utente). Le date mancanti dei dati vecchi non si inventano: senza aggiornato = sconosciuta, più vecchia di tutte.
@@ -7336,6 +7337,13 @@ function norMie(N){ if (!N) return []; const T = perDa(), p = perAt(perLista(), 
 var PV_K = "turno.tempi", PV_ON = "turno.previsioni", PV_GEO = window.frSim ? window.frSim.geo : null; // il GPS vero lo dà solo l'app Android (nativo.js), una volta sola, qui sotto; nella pagina web non c'è
 if (!window.frSim) window.frPrevSpente = () => { pvSpegni(); renderTutto(); }; // "Spegni" nella notifica
 if (!window.frSim) window.frGps = g => { delete window.frGps; PV_GEO = g; if (pvPronto) renderTutto(); };
+// (25/12, Cesare) i viaggi registrati col GPS non escono dal telefono nemmeno col backup di Google: nell'app Android turno.tempi non sta in localStorage ma in un file
+// che Android esclude dal backup (PosizionePlugin.java). Lo dà nativo.js prima del GPS: {testo, scrivi(testo)}. Nella pagina web, dove il GPS non c'è, resta localStorage
+var PV_DEP = null, pvLeggi = () => PV_DEP ? PV_DEP.testo : localStorage.getItem(PV_K);
+function pvScrivi(s){ if (PV_DEP) { PV_DEP.testo = s; PV_DEP.scrivi(s); } else try { localStorage.setItem(PV_K, s); } catch(e) {} }
+// quello che arriva in localStorage (versione di prima o Importa file) passa nel file: se è vuoto così com'è, altrimenti si uniscono le medie
+function pvRaccogli(){ const v = PV_DEP && localStorage.getItem(PV_K); if (!v) return; localStorage.removeItem(PV_K); if (!PV_DEP.testo) pvScrivi(v); else try { pvUnisci(JSON.parse(v)); } catch(e) {} }
+if (!window.frSim) window.frTempi = d => { delete window.frTempi; PV_DEP = d; pvT = null; if (pvPronto) { pvRaccogli(); renderTutto(); } };
 var PV = {id:null, k:null, u:null, s:null, t:0, err:"", fuori:false, sosta:0, mosso:null, pass:[], ultR:0, cat:new Map()};
 var pvAcceso = () => !!PV_GEO && localStorage.getItem(PV_ON) === "1";
 var pvT = null, pvTr = null, pvX = null;
@@ -7347,10 +7355,10 @@ var pvTratto = (A, B) => pvSid(A) + ">" + pvSid(B);
 // id -> stazione della mappa; se la mappa cambia un nome vale quello vecchio, che resta tra gli alias
 function pvStazioni(){ const R = MP.rete; if (!R) return null; if (R.pvN) return R.pvN; const N = new Map(); for (const t of [0, 1]) for (const s of R.S) if (!!(s.poi || s.t !== 0) === !!t) { const i = pvSid(s); if (!N.has(i)) N.set(i, s); } for (const s of R.S) for (const a of s.poi ? [] : s.alias) { const i = dbCod(a, s.lat, s.lon); if (!N.has(i)) N.set(i, s); } return R.pvN = N; }
 var PV_TAB = ["stazioni", "tratti", "viaggi", "revisioni", "medie"];
-function pvTempi(){ const r = localStorage.getItem(PV_K), N = pvStazioni(); if (pvT && pvTr === r && pvX.N === N) return pvT; let o = null; try { o = JSON.parse(r || "null"); } catch(e) {} pvTr = r; pvT = Object.assign({versione:1, io:""}, o || {}); for (const t of PV_TAB) if (!Array.isArray(pvT[t])) pvT[t] = [];
+function pvTempi(){ pvRaccogli(); const r = pvLeggi(), N = pvStazioni(); if (pvT && pvTr === r && pvX.N === N) return pvT; let o = null; try { o = JSON.parse(r || "null"); } catch(e) {} pvTr = r; pvT = Object.assign({versione:1, io:""}, o || {}); for (const t of PV_TAB) if (!Array.isArray(pvT[t])) pvT[t] = [];
   const can = k => { if (!N) return k; const [a, b] = k.split(">"), A = N.get(a), B = N.get(b); return A && B ? pvTratto(A, B) : k; }, metti = (M, k, v) => (M.get(k) || M.set(k, []).get(k)).push(v);
   pvX = {N, mie:new Map(), altri:new Map(), rev:new Map(pvT.revisioni.map(x=>[x.tratto + "|" + x.fascia, x]))}; for (const v of pvT.viaggi) metti(pvX.mie, can(v.tratto), v); for (const m of pvT.medie) metti(pvX.altri, can(m.tratto), m); MP.pvM = null; return pvT; }
-function pvSalva(T){ if (!T.io) T.io = pvId("t"); try { localStorage.setItem(PV_K, JSON.stringify(T)); } catch(e) {} pvT = null; }
+function pvSalva(T){ if (!T.io) T.io = pvId("t"); pvScrivi(JSON.stringify(T)); pvT = null; }
 // un tratto e le sue due stazioni entrano nelle tabelle la prima volta che servono
 function pvStz(i){ const N = pvStazioni(), s = N && N.get(i), g = s && mpGeo(s.x, s.y); return s ? {id:i, nome:s.nome, lat:g.lat, lon:g.lon} : {id:i, nome:i, lat:null, lon:null}; } // coordinate della stazione prese dalla mappa, mai dal GPS
 function pvIscrivi(T, k){ if (T.tratti.some(t=>t.id === k)) return; const [da, a] = k.split(">"); for (const i of [da, a]) if (!T.stazioni.some(s=>s.id === i)) T.stazioni.push(pvStz(i)); T.tratti.push({id:k, da, a}); }
@@ -7376,7 +7384,7 @@ function pvFile(tutto){ let T = pvTempi(); if (!T.io) { pvSalva(T); T = pvTempi(
   const X = {stazioni:[], tratti:[]}; for (const m of medie) { const t = T.tratti.find(t=>t.id === m.tratto); if (t && !X.tratti.includes(t)) X.tratti.push(t); else if (!t) pvIscrivi(X, m.tratto); } for (const t of X.tratti) for (const i of [t.da, t.a]) if (!X.stazioni.some(s=>s.id === i)) { const s = T.stazioni.find(s=>s.id === i); if (s) X.stazioni.push(s); }
   return {app:"ferroregistro-tempi", schema:FD_SCHEMA, versione:1, stazioni:X.stazioni, tratti:X.tratti, medie}; }
 // nelle copie di sicurezza e in "Tutti i dati" i singoli viaggi diventano medie: rimesse su un altro telefono valgono come quelle di un collega
-function pvCopia(){ if (!localStorage.getItem(PV_K)) return null; const F = pvFile(true); return JSON.stringify({versione:1, io:"", stazioni:F.stazioni, tratti:F.tratti, viaggi:[], revisioni:[], medie:F.medie}); }
+function pvCopia(){ pvRaccogli(); if (!pvLeggi()) return null; const F = pvFile(true); return JSON.stringify({versione:1, io:"", stazioni:F.stazioni, tratti:F.tratti, viaggi:[], revisioni:[], medie:F.medie}); }
 if (!window.frSim) window.frTempiCopia = pvCopia;
 // un file ricevuto: riga per riga, nuova = aggiunta, più recente = sostituita, uguale o più vecchia = ignorata, assurda = scartata. Una riga è unica per fonte, tratto e fascia
 function pvUnisci(j){ const T = pvTempi(), R = {nuove:0, agg:0, ferme:0, scartate:0}, L = x => Array.isArray(x) ? x : [], st = new Map(L(j.stazioni).filter(s=>s && typeof s.id === "string" && /^[^>|]{1,90}$/.test(s.id) && typeof s.nome === "string" && s.nome && s.nome.length <= 90 && [s.lat, s.lon].every(x=>x === null || Number.isFinite(x))).map(s=>[s.id, s])), tr = new Map(L(j.tratti).filter(t=>t && st.has(t.da) && st.has(t.a) && t.id === t.da + ">" + t.a).map(t=>[t.id, t])), ch = m => m.fonte + "|" + m.tratto + "|" + m.fascia, G = new Map(T.medie.map((m, i)=>[ch(m), i]));

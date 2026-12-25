@@ -42,13 +42,14 @@
     // (20/12) formato dati stabile: come "Tutti i dati (JSON)" della pagina, quindi anche impostazioni, mappa, FerroMercato, appunti... (altri)
     const out = { app: "dashboard-attivita", formato: "ferroregistro", versione: 1, schema: +(localStorage.getItem("turno.schema") || 0), esportato: new Date().toISOString(), servizi: {}, turni: {}, altri: {} };
     for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i), raw = localStorage.getItem(k); if (!/^turno\./.test(k) || k === "turno.schema") continue;
+      const k = localStorage.key(i), raw = localStorage.getItem(k); if (!/^turno\./.test(k) || k === "turno.schema" || k === "turno.tempi") continue;
       if (k.startsWith("turno.v2.") || k.startsWith("turno.prog.") || ["turno.impostazioni", "turno.indennita", "turno.rfr"].includes(k)) {
         let v; try { v = JSON.parse(raw); } catch (e) { out.altri[k] = raw; continue; } // illeggibile: resta com'è, tra gli altri
         if (k.startsWith("turno.v2.")) out.servizi[k.slice(9)] = v; else if (k.startsWith("turno.prog.")) out.turni[k.slice(11)] = v;
         else out[{ "turno.impostazioni": "impostazioni", "turno.indennita": "indennita", "turno.rfr": "rfr" }[k]] = v;
-      } else out.altri[k] = k === "turno.tempi" && window.frTempiCopia ? window.frTempiCopia() : raw; // (25/12) dei tempi solo le medie, mai i singoli viaggi
+      } else out.altri[k] = raw;
     }
+    const tempi = window.frTempiCopia && window.frTempiCopia(); if (tempi) out.altri["turno.tempi"] = tempi; // (25/12) dei tempi solo le medie, mai i singoli viaggi
     return out;
   }
   let ultimaCopia = "";
@@ -212,10 +213,12 @@
     PO.addListener("spegni", () => { localStorage.setItem("turno.previsioni", "0"); if (window.frPrevSpente) window.frPrevSpente(); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && att) { if (att.via) leggi(); else parti(att); } });
     setInterval(leggi, 30000); // senza segnale non arrivano punti: controllo che il GPS sia acceso
-    window.frGps({
+    // i tempi dei tratti stanno in un file escluso dal backup di Google. Prima quelli, poi il GPS: senza, non si registra niente
+    const gps = window.frGps, tempi = window.frTempi;
+    PO.leggiTempi().then(r => { tempi({ testo: r.testo || null, scrivi: testo => { PO.scriviTempi({ testo }).catch(() => console.warn("tempi non salvati")); } }); gps({
       watchPosition(ok, no) { att = { ok, no, via: false }; parti(att); return ++n; },
       clearWatch() { att = null; PO.ferma().catch(() => {}); }
-    });
+    }); }).catch(() => console.warn("tempi non letti: previsioni col GPS spente"));
   }
 
   window.addEventListener("load", async () => {

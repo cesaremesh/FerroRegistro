@@ -96,6 +96,7 @@ Punti, linee, manovre, camminamenti, spostamenti, binari aggiunti e sigle uguali
 
 ## Tempi dei tratti (`turno.tempi`, 25/12)
 Fatto di tabelle, così un domani entra in un database senza conversioni: una riga per elemento, un valore per campo, codici stabili. Le tabelle SQL sono in `test/dati/tempi.sql` e la prova `test/dati/gps.mjs` le riempie davvero. Solo un'aggiunta: lo schema resta 2.
+**Dove sta:** nell'app Android in `no_backup/tempi.json`, fuori da localStorage: Android non lo mette nel backup di Google né lo passa a un telefono nuovo (Cesare: niente di ciò che viene dal GPS esce dal telefono). Si legge e si scrive solo con `pvTempi`/`pvSalva`; un `turno.tempi` trovato in localStorage (Importa file) viene unito e tolto da lì. Nella pagina web, senza GPS, resta in localStorage.
 `{versione:1, io, stazioni, tratti, viaggi, revisioni, medie}`. `io` = codice casuale di questo telefono (`t…`).
 - `stazioni` `{id, nome, lat, lon}`: `id` uguale su tutti i telefoni = riquadro di un grado della mappa + nome in minuscolo, senza accenti, con `-` al posto degli altri caratteri (`8_45.arona`); per un punto dell'utente è il suo `id` (`p…`). `lat`/`lon` = coordinate della stazione **prese dalla mappa**, mai dal GPS. Se la mappa cambia un nome, quello vecchio deve restare tra gli alias della stazione.
 - `tratti` `{id, da, a}`: `da` e `a` = id delle stazioni, `id` = `da>a`. Un tratto per senso.
