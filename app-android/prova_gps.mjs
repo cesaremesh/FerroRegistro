@@ -27,8 +27,10 @@ if (!(await js("PV.id != null"))) { console.log("stato:", await js(`JSON.stringi
 ok(servizio(), "servizio in primo piano acceso"); ok(/GPS acceso per le previsioni/.test(sh("dumpsys notification --noredact")), "notifica fissa presente");
 ok(/ACCESS_FINE_LOCATION/.test(sh("dumpsys package " + APP)) && !/ACCESS_BACKGROUND_LOCATION/.test(sh("dumpsys package " + APP)), "nessun permesso di posizione in sottofondo");
 const punti = JSON.parse(await js(`(() => { const C = ${CAT}, R = 6378137, o = []; for (let m = 200; m < 14000; m += 150) { let j = 1; while (j < C.cum.length - 1 && C.cum[j] < m) j++; const u = (m - C.cum[j-1])/((C.cum[j] - C.cum[j-1]) || 1), x = C.pts[2*j-2] + (C.pts[2*j] - C.pts[2*j-2])*u, y = C.pts[2*j-1] + (C.pts[2*j+1] - C.pts[2*j-1])*u; o.push([(x/R*180/Math.PI).toFixed(6), ((2*Math.atan(Math.exp(y/R)) - Math.PI/2)*180/Math.PI).toFixed(6)]); } return JSON.stringify(o); })()`));
-const vai = async (da, a) => { for (let i = da; i < a; i++) { adb("emu", "geo", "fix", punti[i][0], punti[i][1]); await dormi(5000); } };
-await vai(0, 6); const s1 = await js("PV.s"); ok(s1 > 300, "la pagina riceve i punti e avanza sul percorso (metri)", s1);
+// i punti li dà il fornitore di prova di Android al posto del GPS: "emu geo fix" su questo telefono simulato si ferma al primo
+sh("appops set com.android.shell android:mock_location allow; cmd location providers add-test-provider gps; cmd location providers set-test-provider-enabled gps true"); await dormi(2000);
+const vai = async (da, a) => { for (let i = da; i < a; i++) { sh(`cmd location providers set-test-provider-location gps --location ${punti[i][1]},${punti[i][0]} --accuracy 5`); await dormi(5500); } };
+await vai(0, 6); const s1 = await js("PV.s"); ok(s1 > 300, "la pagina riceve i punti e avanza sul percorso (metri)", s1); if (!(s1 > 300)) console.log("stato GPS:", sh("dumpsys location | grep -iE -A12 'gps provider|ferroregistro' | head -80"));
 ok(await js("!!document.querySelector('.pvA')"), "nel Turno c'è l'arrivo come intervallo", await js("(document.querySelector('.pvA') || {}).textContent"));
 // schermo spento
 sh("input keyevent 223"); await dormi(3000); const prima = await js("PV.s"); await vai(6, 18); ok(servizio(), "a schermo spento il servizio resta acceso"); let s2 = await js("PV.s"); const spento = s2; sh("input keyevent 224; wm dismiss-keyguard"); await dormi(6000); s2 = await js("PV.s");
