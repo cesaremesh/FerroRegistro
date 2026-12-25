@@ -1095,6 +1095,13 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 .seq.masch{overflow:hidden}
 .seq.masch>li[hidden]{display:none}
 .modbar.segue{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-top:4px} /* turno intero: i tasti restano in alto e l'attività passata sta subito sotto */
+/* (25/12, Cesare) giorno vuoto: in alto solo la data, in basso "Costruisci turno" al posto dell'isola, con la stessa forma */
+body:not(.vuotoG) #dockV{display:none}
+.vuotoG :is(#stripw,#lim,#guida,#mpMini,#seq,#addEnd,#hMod,#gGio,#save),.vuotoG #vT :is(.modbar,.btns){display:none}
+#dockV .dRow{padding-left:84px} /* solo il posto dell'isola: a sinistra resta libero quello di Fuori programma (76 + 8) */
+.dock button#bCos{display:flex;align-items:center;justify-content:center;gap:12px;min-height:74px}
+#bCos svg{width:40px;height:40px;flex:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+@media (orientation:landscape) and (max-height:600px){#dockV .dRow{padding-left:0}.dock button#bCos{flex-direction:column;gap:4px}}
 /* (24/12, Cesare) SONNO: spia e deficit, inserimento sulle sole ore libere */
 .snR{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
 .snR h3{font:600 20px/1.15 var(--f-tit);margin:0}
@@ -1220,6 +1227,7 @@ small.baC{color:var(--warn)}
 <div id="caVas" hidden></div><div id="caHold" aria-hidden="true"></div>
 <div class="tip" id="tip" hidden role="note"><span id="tipT"></span><button type="button" class="sm" id="tipX">Ho capito</button></div>
 <div class="dock" id="dock" hidden><div class="dIn" id="dIn"></div></div>
+<div class="dock" id="dockV"><div class="dIn"><div class="dRow"><button type="button" class="go gAv" id="bCos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Costruisci turno</button></div></div></div>
 <script>(function(){ const d = document.getElementById("dIn"), r = document.createElement("div"); r.className = "dRow"; // (12/12, Cesare) Fuori programma accanto ad Avanti
   const is = document.createElement("div"); is.className = "isola"; is.append(...["bInd", "bPa", "bAv"].map(x=>document.getElementById(x))); r.append(document.getElementById("fuori"), is); d.append(document.getElementById("avv1"), document.getElementById("undo"), r); })();</script>
 
@@ -1296,7 +1304,7 @@ small.baC{color:var(--warn)}
   <div class="cal" id="cal" hidden></div>
   <p class="hint" id="calH" hidden>Calendario: trascina un'attività per spostarla nel tempo (scatti di 5', si aggancia alla vicina se ci arrivi a meno di 5'); trascina la riga in basso per cambiarne la durata. Se sposti un'attività in basso (o la allunghi), quelle attaccate sotto di lei scendono insieme e quelle che verrebbero coperte vengono spinte in basso. Tieni premuto uno spazio vuoto per inserire lì una nuova attività. Tocca un'attività per aprirla o eliminarla (tocca di nuovo nello stesso punto per eliminarla). Le attività fatte o in corso restano ferme. Per scorrere la pagina usa la colonna delle ore a sinistra.</p>
   <div class="card" id="addEnd" hidden><h2>Aggiungi un'attività</h2><div class="add" style="border:0;padding:4px 0 0"><select id="aT" aria-label="Tipo di attività"></select><button class="go" id="bAdd">Aggiungi</button></div></div>
-  <p class="hint">Con "Modifica turno" compaiono i comandi per cambiare il turno: "+" sopra o sotto un'attività ne aggiunge una in quel punto, la croce la elimina. Con "Apri" l'attività si apre nella dashboard, dove la modifichi. Per spostarla trascina "Sposta", oppure tieni premuta l'attività e trascinala (da tastiera: Alt + frecce); quella in corso resta ferma. Il menu dei minuti cambia la durata. Il registro turni lo scrive registro-turni quando lo chiedi.</p>
+  <p class="hint" id="hMod">Con "Modifica turno" compaiono i comandi per cambiare il turno: "+" sopra o sotto un'attività ne aggiunge una in quel punto, la croce la elimina. Con "Apri" l'attività si apre nella dashboard, dove la modifichi. Per spostarla trascina "Sposta", oppure tieni premuta l'attività e trascinala (da tastiera: Alt + frecce); quella in corso resta ferma. Il menu dei minuti cambia la durata. Il registro turni lo scrive registro-turni quando lo chiedi.</p>
   <div class="btns"><button id="bFine">Fine servizio</button></div>
 </section>
 
@@ -2088,7 +2096,7 @@ for (const e of ["touchstart", "wheel"]) window.addEventListener(e, ()=>cancelAn
 window.addEventListener("hashchange", ()=>setTimeout(()=>{ if (tuttoT && maschK && location.hash === "#turno") segui(false); }, 0));
 function renderTurno(){
   const ol = $("seq"); ol.textContent = ""; ol.classList.remove("scarti");
-  if (!S.seq.length) { const li=document.createElement("li"); li.className="empty"; li.style.setProperty("--c","var(--line)"); li.textContent = S.assenza ? nomeAss(S.assenza) + ": " + oreMin(Math.round(oreAss(S.assenza, S.data)*60)) + " h. Per toglierle tieni premuto il giorno nella scheda Mese." : "Nessuna attività per questo giorno. Aggiungine una qui sotto o carica il turno programmato con Importa file."; ol.append(li); }
+  if (!S.seq.length && S.assenza) { const li=document.createElement("li"); li.className="empty"; li.style.setProperty("--c","var(--line)"); li.textContent = nomeAss(S.assenza) + ": " + oreMin(Math.round(oreAss(S.assenza, S.data)*60)) + " h. Per toglierle tieni premuto il giorno nella scheda Mese."; ol.append(li); }
   S.seq.forEach((a,i)=>{
     const li = document.createElement("li"); li.style.setProperty("--c", `var(${GR[gruppo(a.tipo)][1]})`); if (a.stato==="fatta") li.className="done"; else if (a.stato==="corso") li.className="corso"; else if (i === S.seq.findIndex((x,k)=>k > inCorso() && x.stato==="prog")) li.className="pross";
     const it = document.createElement("div"); it.className="it"; it.tabIndex=0; it.setAttribute("aria-label", "Attività "+(i+1)+": tieni premuto per spostarla, Alt + frecce da tastiera");
@@ -2138,7 +2146,7 @@ function renderTurno(){
   ol.classList.toggle("mod", modifica); ol.classList.toggle("chiuso", concluso()); $("bMod").textContent = modifica ? "Salva" : "Modifica turno"; $("bMod").className = modifica ? "sm go" : "sm"; $("bMod").hidden = !S.seq.length && !modifica; /* (10/12) turno svuotato in modifica: Salva resta */
   $("addEnd").hidden = S.seq.length>0;
   renderGio();
-  $("bFine").hidden = !!S.cassa; $("bFine").disabled = !S.seq.length || inCorso()>=0; $("bFine").textContent = S.chiuso ? "Servizio chiuso (riapri)" : "Fine servizio";
+  $("bFine").hidden = !!S.cassa || !S.seq.length && !S.assenza; $("bFine").disabled = !S.seq.length || inCorso()>=0; $("bFine").textContent = S.chiuso ? "Servizio chiuso (riapri)" : "Fine servizio";
 }
 
 // (17/12, Cesare) avviso subito, anche mentre rimoduli: regole tra più giorni che toccano questo turno (riposo prima e dopo, RFR, notti)
@@ -2564,6 +2572,7 @@ function renderTutto(){ perOggi();
   if (vista === "W" && !LARGO.matches) { if (settV) meseV = settV.slice(0,7); location.replace(location.pathname + location.search + "#mese"); return; } // (19/12) la Settimana c'è solo in orizzontale
   if (S && S.cassa && !modifica && vista !== "T" && vista !== "A") { carica($("dd").value || oggi()); return; } // (23/12) uscendo dal turno in cassaforte si torna al giorno di prima
   document.body.classList.toggle("largo", vista === "M" || vista === "W");
+  document.body.classList.toggle("vuotoG", vista === "T" && !!S && !S.seq.length && !S.assenza && !modifica); // (25/12, Cesare) giorno senza niente: solo la data e Costruisci turno
   { const ord = {S:-1, Y:0, N:.5, M:1, W:1.5, K:1.2, C:1.2, T:2, A:2, I:2, R:3, Z:4}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
   setTimeout(()=>{ try { suggerisci(vista); } catch(e) {} }, 0); // (17/12) suggerimenti del primo avvio
   $("vT").hidden = vista!=="T"; $("vA").hidden = vista!=="A"; $("vI").hidden = vista!=="I"; $("vM").hidden = vista!=="M"; $("vW").hidden = vista!=="W"; $("vY").hidden = vista!=="Y"; $("vN").hidden = vista!=="N"; $("vK").hidden = vista!=="K"; $("vC").hidden = vista!=="C"; $("bCa").hidden = vista!=="M"; caBanda(vista); $("vR").hidden = vista!=="R"; $("vS").hidden = vista!=="S"; $("vZ").hidden = vista!=="Z"; document.body.classList.toggle("crea", vista==="Z");
@@ -2708,7 +2717,8 @@ $("bOrig").addEventListener("click", ()=>{ const b = $("bOrig");
 $("bTorna").addEventListener("click", ()=>{ location.hash = location.hash === "#analisi" ? "anno" : "turno"; });
 $("bCal").addEventListener("click", ()=>{ vistaCal = !vistaCal; selCal = null; renderTutto(); });
 
-$("bAdd").addEventListener("click", ()=>{ S.seq.push(nuova($("aT").value, S.seq.at(-1), "dopo")); salva(); renderTutto(); });
+$("bAdd").addEventListener("click", ()=>{ S.seq.push(nuova($("aT").value, S.seq.at(-1), "dopo")); salvaB(); renderTutto(); }); // in modifica resta bozza: Annulla la toglie davvero
+$("bCos").addEventListener("click", ()=>{ if (!modifica) $("bMod").click(); scrollTo(0, 0); });
 $("bFine").addEventListener("click", ()=>{ S.chiuso = !S.chiuso; if (S.chiuso) S.fine_servizio = (S.seq.filter(a=>a.fine).at(-1)||{}).fine || null; salva(); renderTutto(); });
 
 function carica(d){
@@ -3072,7 +3082,7 @@ function disegnaBenv(){
     if (BEN.info) par(BEN.info, "iNota benv").setAttribute("role", "status");
     par("Come vuoi inserire i turni? Puoi cambiare strada quando vuoi.");
     const v = voci();
-    v("Li scrivo a mano nel Mese", "Tieni premuto un giorno e scegli Inserisci turno. Per i turni che si ripetono usa Copia turno e Incolla turno", ()=>fineBenv("mese"));
+    v("Li scrivo a mano nel Mese", "Tieni premuto un giorno e scegli Costruisci turno. Per i turni che si ripetono usa Copia turno e Incolla turno", ()=>fineBenv("mese"));
     v("Importo un file FerroRegistro", "Il file .json esportato da un'altra app FerroRegistro (Esporta › Tutti i dati)", ()=>{ scegliFile(); fineBenv("mese"); });
     v("Parto vuoto", "Apri il Turno del giorno e registri le attività mentre le fai", ()=>fineBenv("turno"));
     v("Prova con un mese di esempio", "Turni finti per vedere come funziona. Si cancellano con un tocco dal Mese", ()=>{ esempioCrea(); fineBenv("mese"); });
@@ -3470,7 +3480,7 @@ function eliminaTurno(k){
   if (usa) { if (modifica) { modifica = false; base = null; sporco = false; } salva(); }
   else { T.aggiornato = new Date().toISOString(); try { localStorage.setItem(KEY(k), JSON.stringify(T)); } catch(e) {}
     if (db && !db.locale) db.collection("servizi").doc(k).set(JSON.parse(JSON.stringify(T))).catch(()=>{}); MD[k] = MD[k] || {}; MD[k].s = T; }
-  chiudiGio(); rfrValidi(); msg("Turno eliminato. Se era programmato, lo riprendi con Inserisci turno e poi Turno originale."); renderTutto();
+  chiudiGio(); rfrValidi(); msg("Turno eliminato. Se era programmato, lo riprendi con Costruisci turno e poi Turno originale."); renderTutto();
 }
 // (15/12, Cesare) permessi ex festività (art. 29 p. 4): 4 giorni l'anno
 function permessiAnno(y){ let n = 0; for (let d = new Date(y, 0, 1); d.getFullYear() === y; d.setDate(d.getDate()+1)) { const i = giornoInfo(kDi(d)); if (i && i.assenza === "permesso") n++; } return n; }
@@ -3488,7 +3498,7 @@ function apriGiorno(k){
       voce("Incolla al posto " + (info.assenza ? "di " + nomeAss(info.assenza).toLowerCase() : "di questo turno"), sub + "; " + (info.assenza ? nomeAss(info.assenza).toLowerCase() : "il turno di questo giorno") + " si perde", e=>{
         const bt = e.currentTarget; if (!bt.dataset.ok) { bt.dataset.ok = "1"; bt.firstChild.textContent = "Tocca di nuovo per incollare"; return; } incolla(k); }, "stop"); } }
   if (info && !info.assenza) voce("Modifica turno", "Apre " + (due ? "il 2° turno" : "il turno") + " di questo giorno in modifica", ()=>vaiTurno(k, true));
-  if (!info) voce("Inserisci turno", "Apre questo giorno vuoto in modifica per scrivere le attività", ()=>vaiTurno(k, true));
+  if (!info) voce("Costruisci turno", "Apre questo giorno vuoto in modifica per scrivere le attività", ()=>vaiTurno(k, true));
   // (14/12, Cesare) secondo turno nello stesso giorno (RFR corto): stessa data, chiave data~2
   if (info && !info.assenza && !due && !giornoInfo(id2(k))) voce("Inserisci secondo turno", "Un altro turno che inizia in questo stesso giorno", ()=>vaiTurno(id2(k), true));
   if (due && info) voce("Elimina secondo turno", "Toglie il 2° turno di questo giorno", ()=>{ const x = {id:k, data:k, seq:[], chiuso:false, svuotato:true, aggiornato:new Date().toISOString()};
