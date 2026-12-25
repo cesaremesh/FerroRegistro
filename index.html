@@ -4917,8 +4917,8 @@ function riepilogo(){ // valori di testa e riepilogo comuni a PDF ed Excel
 // --- PDF (A4, Helvetica) ---
 function pdfT(t){ return String(t==null ? "" : t).replace(/→/g,"->").replace(/[–—]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/€/g,"\x80").replace(/·/g,"\xb7").replace(/[^\x00-\xff]/g,"?").replace(/[\\()]/g,"\\$&"); }
 const rgb = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c||""); const v = m ? parseInt(m[1],16) : 0x999999; return [(v>>16)/255, (v>>8&255)/255, (v&255)/255].map(x=>x.toFixed(3)).join(" "); };
-// (25/12, Cesare) verso dell'estratto del turno: "o" orizzontale (di base) o "v" verticale; si cambia col tasto nel foglio e vale anche per Condividi ed Esporta
-let pdfVerso = (()=>{ try { return localStorage.getItem("turno.pdfVerso") === "v" ? "v" : "o"; } catch(e) { return "o"; } })();
+// (25/12, Cesare) verso dell'estratto del turno: "v" verticale (di base) o "o" orizzontale; si cambia col tasto nel foglio e vale anche per Condividi ed Esporta
+let pdfVerso = (()=>{ try { return localStorage.getItem("turno.pdfVerso") === "o" ? "o" : "v"; } catch(e) { return "v"; } })();
 const pdfMisure = () => pdfVerso === "v" ? [595.28, 841.89] : [841.89, 595.28];
 function creaPdf(pagine){ // pagine: contenuti (testo latin1) già pronti
   const [W, H] = pdfMisure(), o = [];
@@ -5352,6 +5352,21 @@ const mpKm = v => (Math.round(v*10)/10).toLocaleString("it-IT", {minimumFraction
 // --- disegno ---
 function mpVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function mpAdatta(box, W, H, marg){ const [x0, y0, x1, y1] = box, s = Math.min((W - 2*marg)/Math.max(1, x1 - x0), (H - 2*marg)/Math.max(1, y1 - y0)); return {cx:(x0 + x1)/2, cy:(y0 + y1)/2, s}; }
+// (25/12, Cesare) VERSO DI MARCIA: si deve capire subito. mpScosta = il pezzo i della tratta sullo schermo, spostato di lato se altre tratte passano sullo stesso binario (sempre lo stesso lato, qualunque sia il verso)
+function mpScosta(t, i, X, Y, corsia){ const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t], sp = (L.indexOf(t) - (L.length - 1)/2) * corsia * ((t.vs && t.vs[i/2 - 1]) || 1), dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, ox = -dy/l*sp, oy = dx/l*sp;
+  return [ax + ox, ay + oy, bx + ox, by + oy]; }
+// frecce nel colore della tratta, a distanza regolare; fermi = pallini da lasciare liberi. Ritorna [indice, x, y, angolo] di ognuna
+function mpFrecce(x, t, X, Y, W, H, corsia, passo, g, bg, fermi){ const n = t.pts.length/2, cum = new Float64Array(n), out = []; for (let i = 1; i < n; i++) cum[i] = cum[i-1] + Math.hypot(X(t.pts[2*i]) - X(t.pts[2*i-2]), Y(t.pts[2*i+1]) - Y(t.pts[2*i-1]));
+  const tot = cum[n-1]; if (tot < 3*g) return out; const q = Math.max(1, Math.round(tot/passo)), st = tot/q;
+  const pezzo = s => { let a = 1, b = n - 1; while (a < b) { const m = (a + b) >> 1; if (cum[m] < s) a = m + 1; else b = m; } return a; };
+  const punto = s => { s = Math.max(0, Math.min(tot, s)); const i = pezzo(s), f = cum[i] > cum[i-1] ? (s - cum[i-1])/(cum[i] - cum[i-1]) : 0; return [X(t.pts[2*i-2] + (t.pts[2*i] - t.pts[2*i-2])*f), Y(t.pts[2*i-1] + (t.pts[2*i+1] - t.pts[2*i-1])*f), i, f]; };
+  for (let j = 0; j < q; j++) { let s = (j + .5)*st; const i0 = pezzo(s), L = (t.vic && t.vic[i0-1]) || [t]; s += ((L.indexOf(t) + .5)/L.length - .5) * st * ((t.vs && t.vs[i0-1]) || 1); // tratte affiancate: frecce sfalsate, mai una accanto all'altra
+    const [cx, cy, i, f] = punto(s); if (cx < -20 || cx > W + 20 || cy < -20 || cy > H + 20) continue;
+    const [ax, ay, bx, by] = mpScosta(t, 2*i, X, Y, corsia), px = ax + (bx - ax)*f, py = ay + (by - ay)*f, p0 = punto(s - g), p1 = punto(s + g), dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    if (Math.hypot(dx, dy) < g*.6 || fermi.some(z=>Math.hypot(z[0] - px, z[1] - py) < g + 3)) continue; // dove il treno inverte, o sopra un pallino, niente freccia
+    const an = Math.atan2(dy, dx); x.save(); x.translate(px, py); x.rotate(an); x.beginPath(); x.moveTo(g, 0); x.lineTo(-g*.8, g*.85); x.lineTo(-g*.35, 0); x.lineTo(-g*.8, -g*.85); x.closePath(); x.setLineDash([]); x.lineJoin = "round"; x.lineWidth = 3; x.strokeStyle = bg; x.stroke(); x.fillStyle = mpCol(t.col || MP_GR[t.g]); x.fill(); x.restore();
+    out.push([t.idx, px, py, an]); }
+  return out; }
 function mpDisegna(){
   const cv = $("mpCv"); if (!cv || !MP.rete || $("vR").hidden) return; const R = MP.rete, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
   if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)) { cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
@@ -5423,10 +5438,9 @@ function mpDisegna(){
       x.strokeStyle = mpVar(MP_GR[gg]); x.lineWidth = +w; x.lineCap = "round"; x.lineJoin = "round"; x.setLineDash(rt === "1" ? [6, 5] : []); x.stroke(); }
     x.setLineDash([]); for (const t of T) if (t.pts) { fermi.add(t.A.s); fermi.add(t.B.s); } }
   visibili.forEach(t=>{ x.strokeStyle = mpCol(t.col || MP_GR[t.g]); x.lineWidth = LW; x.lineCap = "round"; x.setLineDash(t.retta ? [6, 5] : []);
-    for (let i = 2; i < t.pts.length; i += 2) { const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t];
-      const sp = (L.indexOf(t) - (L.length - 1)/2) * (LW + 1), vv = (t.vs && t.vs[i/2 - 1]) || 1, dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, ox = -dy/l*sp*vv, oy = dx/l*sp*vv; // stesso lato qualunque sia il verso di marcia
-      x.beginPath(); x.moveTo(ax + ox, ay + oy); x.lineTo(bx + ox, by + oy); x.stroke(); }
+    for (let i = 2; i < t.pts.length; i += 2) { const [ax, ay, bx, by] = mpScosta(t, i, X, Y, LW + 5); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); }
     x.setLineDash([]); fermi.add(t.A.s); fermi.add(t.B.s); for (const v of t.V || []) if (v) fermi.add(v.s); });
+  { const F = [...fermi].map(s=>[X(s.x), Y(s.y)]); cv._frecce = visibili.flatMap(t=>mpFrecce(x, t, X, Y, W, H, LW + 5, 84, 9, C.bg, F)); }
   if (MP.dis) { const D = MP.dis, pp = D.perc; // itinerario che si sta disegnando: giallo, punti numerati
     if (pp && pp.pts.length) { x.beginPath(); for (let i = 0; i < pp.pts.length; i += 2) { const px = X(pp.pts[i]), py = Y(pp.pts[i+1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.strokeStyle = C.acc; x.lineWidth = 5; x.setLineDash(D.retta ? [6, 5] : []); x.stroke(); x.setLineDash([]); }
     D.punti.forEach((s, i)=>{ x.beginPath(); x.arc(X(s.x), Y(s.y), 9, 0, 7); x.fillStyle = C.acc; x.fill(); x.fillStyle = C.bg; x.font = "700 13px " + mpVar("--f-tit"); x.textAlign = "center"; x.fillText(String(i + 1), X(s.x), Y(s.y) + 4.5); x.textAlign = "start"; });
@@ -5988,10 +6002,9 @@ function mpMini(){ const cv = $("mpMini"); if (!cv) return;
   x.strokeStyle = mpVar("--line"); x.lineWidth = 1; x.stroke();
   const LW = 3; x.lineCap = "round";
   for (const t of T) { x.strokeStyle = mpCol(t.col || MP_GR[t.g]); x.lineWidth = LW; x.setLineDash(t.retta ? [4, 3] : []);
-    for (let i = 2; i < t.pts.length; i += 2) { const ax = X(t.pts[i-2]), ay = Y(t.pts[i-1]), bx = X(t.pts[i]), by = Y(t.pts[i+1]), L = (t.vic && t.vic[i/2 - 1]) || [t];
-      const sp = (L.indexOf(t) - (L.length - 1)/2) * (LW + 1), vv = bx - ax < 0 || (bx === ax && by < ay) ? -1 : 1, dx = (bx - ax)*vv, dy = (by - ay)*vv, l = Math.hypot(dx, dy) || 1;
-      x.beginPath(); x.moveTo(ax - dy/l*sp, ay + dx/l*sp); x.lineTo(bx - dy/l*sp, by + dx/l*sp); x.stroke(); } }
+    for (let i = 2; i < t.pts.length; i += 2) { const [ax, ay, bx, by] = mpScosta(t, i, X, Y, LW + 4); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); } }
   x.setLineDash([]); const fermi = new Set(); for (const t of T) { fermi.add(t.A.s); fermi.add(t.B.s); }
+  { const F = [...fermi].map(s=>[X(s.x), Y(s.y)]); cv._frecce = T.flatMap(t=>mpFrecce(x, t, X, Y, W, H, LW + 4, 60, 6.5, mpVar("--bg"), F)); }
   for (const s of fermi) { x.beginPath(); x.arc(X(s.x), Y(s.y), 3.5, 0, 7); x.fillStyle = mpVar("--ink"); x.fill(); x.lineWidth = 1.5; x.strokeStyle = mpVar("--bg"); x.stroke(); }
   mpMiniNomi(x, T, [...fermi], X, Y, W, H);
   const f = document.createElement("canvas"); f.width = cv.width; f.height = cv.height; f.getContext("2d").drawImage(cv, 0, 0); mpMiniF = {f, V, W, H, dpr, p:""}; mpMiniGps(); }
