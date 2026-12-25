@@ -20,6 +20,6 @@ await Promise.all([[390, 800], [320, 640], [800, 360]].map(async ([w, h]) => {
   ok(f.aperta && f.fogli === 1 && f.n > 5000, "foglio disegnato", f);
   const pdf = async () => { const [d] = await Promise.all([p.waitForEvent("download"), p.click("#bDetC")]); return fs.readFileSync(await d.path(), "latin1"); };
   const t = await pdf(); ok(/^%PDF/.test(t) && t.includes("Lavoro programmato") && t.includes("(11:10-12:30)") && !/\(Effettivo\)|\(Stato\)|Straordinario/.test(t), "PDF senza orari effettivi", t.length);
-  await p.click("#bDetX"); await attesa(); await p.click("#bAv"); await attesa(); s = await st(); ok(/seq/.test(s.vis) && /bFine/.test(s.vis) && !/bDet/.test(s.vis), "a turno iniziato", s);
+  await p.click("#bDetX"); await attesa(); await p.click("#bAv"); await attesa(); s = await st(); ok(/seq/.test(s.vis) && !/bFine/.test(s.vis) && !/bDet/.test(s.vis), "a turno iniziato", s);
   await p.context().close(); }));
 await b.close(); srv.close(); console.log(n + " prove, " + err + " errori"); process.exit(err ? 1 : 0);
