@@ -21,3 +21,9 @@ La firma usa due segreti del repository (Settings > Secrets and variables > Acti
 
 In locale (serve Node 24 e l'Android SDK): `npm ci && node prepara_web.mjs && npx cap sync android && cd android && ./gradlew assembleRelease`.
 Icone: `python3 risorse/crea_icone.py` (da risorse/icona_base.png, la stessa della PWA).
+
+## GPS per le previsioni (25/12)
+- Regola: il GPS serve solo alle previsioni di arrivo e partenza. La posizione non si salva e non esce mai dal telefono; `navigator.geolocation` nell'app è chiuso.
+- `PosizioneService` (servizio in primo piano, tipo `location`) legge il GPS ogni 5 secondi solo con un treno in corso; `PosizionePlugin` passa i punti alla pagina (`nativo.js`, punto 6). Notifica fissa con *Spegni*. Niente `ACCESS_BACKGROUND_LOCATION`.
+- Prova su un Android simulato: `prova_gps.mjs`, workflow *Prova GPS Android*.
+- Play Store: prima di caricare il prossimo AAB serve la dichiarazione del servizio in primo piano di tipo posizione, con un video (https://support.google.com/googleplay/android-developer/answer/13392821), e la sezione Sicurezza dei dati.

@@ -33,6 +33,8 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.base`, `turno.traccia.<codice>` | (nuovo, 24/12) dati base dell'impresa e percorsi dei turni svolti, vedi sotto |
 | `turno.periodi` | (nuovo, 24/12) norme e importi con la data, vedi sotto |
 | `turno.ferie` | (nuovo, 25/12) ferie personali, anno per anno, vedi sotto |
+| `turno.tempi` | (nuovo, 25/12) tempi medi dei tratti tra due stazioni, vedi sotto |
+| `turno.previsioni` | (nuovo, 25/12) `1` = previsioni col GPS attivate (testo; senza: spente) |
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
 | `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`) |
@@ -92,6 +94,16 @@ Punti, linee, manovre, camminamenti, spostamenti, binari aggiunti e sigle uguali
 - Al primo avvio `impostazioni.ferieAnno` diverso da 20 passa negli anni con giorni salvati e in quello in corso, tranne se era arrivato con la base di un'altra persona. `ferieAnno` resta nei dati ma non si usa più.
 - Importa: si aggiungono solo gli anni e i campi che sul telefono mancano.
 
+## Tempi dei tratti (`turno.tempi`, 25/12)
+Fatto di tabelle, così un domani entra in un database senza conversioni: una riga per elemento, un valore per campo, codici stabili. Le tabelle SQL sono in `test/dati/tempi.sql` e la prova `test/dati/gps.mjs` le riempie davvero. Solo un'aggiunta: lo schema resta 2.
+`{versione:1, io, stazioni, tratti, viaggi, revisioni, medie}`. `io` = codice casuale di questo telefono (`t…`).
+- `stazioni` `{id, nome, lat, lon}`: `id` uguale su tutti i telefoni = riquadro di un grado della mappa + nome in minuscolo, senza accenti, con `-` al posto degli altri caratteri (`8_45.arona`); per un punto dell'utente è il suo `id` (`p…`). `lat`/`lon` = coordinate della stazione **prese dalla mappa**, mai dal GPS. Se la mappa cambia un nome, quello vecchio deve restare tra gli alias della stazione.
+- `tratti` `{id, da, a}`: `da` e `a` = id delle stazioni, `id` = `da>a`. Un tratto per senso.
+- `viaggi` `{id, tratto, fascia, mese, minuti, minuti_soste, contato}`: `fascia` = `punta` (6-9 e 16:30-19:30 da lunedì a venerdì non festivi), `notte` (22-6) o `giorno`, all'ingresso nel tratto; `mese` `aaaa-mm`; `minuti` senza le soste oltre 2 minuti, `minuti_soste` con; `contato: false` = oltre il 25% dalla media, non entra nella media. Al massimo 20 contati e 5 esclusi per tratto e fascia. **Restano su questo telefono**: nei file e nelle copie diventano `medie`.
+- `revisioni` `{tratto, fascia, rev}`: quanti viaggi registrati finora; dice quale media è più recente.
+- `medie` `{fonte, tratto, fascia, minuti, minuti_lento, viaggi, mese, rev}`: medie dei colleghi, una riga per `fonte` + `tratto` + `fascia`. `minuti_lento` = tempo superato 1 volta su 10, soste comprese (`null` sotto i 5 viaggi). Un file ricevuto sostituisce una riga solo se `rev` è maggiore.
+- Apposta senza data e ora di modifica, e con `id` che non le contengono (non usare `fdId`): dai tempi non si deve poter risalire a quando un treno era dove. Mai aggiungere posizione, data, ora, numero del treno o nome.
+
 ## Cassaforte (`turno.cassaforte`, 23/12)
 `{versione:1, posti:[…]}`, al massimo 5 turni non eliminati. Non sono giorni: nessun conteggio (ore, indennità, notti, riposi) li legge.
 - Turno: `{id, nome, data, fuso, posto, creato, aggiornato, s, p}`. `id` fisso (`c…`); `posto` 0-4 = carta del mazzo in cui sta (se manca o è doppio, il primo libero); `nome` vuoto = "Turno di <giorno>"; `data` `aaaa-mm-gg`; `creato`/`aggiornato` in UTC (`…Z`), `aggiornato` cambia a ogni modifica; `s` = turno come in `turno.v2.<giorno>`, `p` = programmato come in `turno.prog.<giorno>` (o `null`); `fuso` (`Europe/Rome`) = fuso degli orari senza `Z` dentro `p` e `s`.
@@ -116,3 +128,4 @@ La Simulazione (ingranaggio) non scrive mai in `localStorage`: legge i dati veri
 - **Dati base** (`ferroregistro_base_v<N>.json`): `{app:"ferroregistro-base", schema, id, nome, v, data, poi, linee, manovre, camminamenti, spostamenti, binari, sigle}`. Non esce mai niente di personale: né turni, né sonno, né contatti, né base operativa, né `ult`, `tempi`, `tempiR`; delle linee solo `med`/`medR`. Aprendolo si vede cosa cambia, poi *Aggiorna*. Una versione più vecchia si rifiuta.
 - **Proposta** (`ferroregistro_proposta_<nome>.json`): `{app:"ferroregistro-proposta", schema, id, base, da, data, …voci}`, con `base` = id della base e `da` = nome scritto nel Profilo. La riceve solo chi cura quella base.
 - `tracce` `{"<codice>": […]}` in *Esporta con le spunte* e nel turno singolo = percorsi dei turni svolti esportati (in *Tutti i dati* stanno in `altri`).
+- **Tempi** (`ferroregistro_tempi.json`, 25/12): `{app:"ferroregistro-tempi", schema, versione:1, stazioni, tratti, medie}`, vedi *Tempi dei tratti*. Gli stessi dati stanno in `tempi` nel file dei Dati base.

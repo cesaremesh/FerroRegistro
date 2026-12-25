@@ -47,7 +47,7 @@
         let v; try { v = JSON.parse(raw); } catch (e) { out.altri[k] = raw; continue; } // illeggibile: resta com'è, tra gli altri
         if (k.startsWith("turno.v2.")) out.servizi[k.slice(9)] = v; else if (k.startsWith("turno.prog.")) out.turni[k.slice(11)] = v;
         else out[{ "turno.impostazioni": "impostazioni", "turno.indennita": "indennita", "turno.rfr": "rfr" }[k]] = v;
-      } else out.altri[k] = raw;
+      } else out.altri[k] = k === "turno.tempi" && window.frTempiCopia ? window.frTempiCopia() : raw; // (25/12) dei tempi solo le medie, mai i singoli viaggi
     }
     return out;
   }
@@ -190,6 +190,32 @@
       b.children[2].onclick = () => b.remove();
       document.body.append(b);
     } catch (e) {}
+  }
+
+  // 6) (25/12, Cesare) GPS SOLO per le previsioni di arrivo e partenza (PosizionePlugin.java). Lo riceve solo il blocco delle previsioni della pagina, una volta sola.
+  //    La posizione passa dalla memoria del servizio a quella della pagina: mai salvata, mai nei registri, mai in rete. Il GPS del browser resta chiuso.
+  try { Object.defineProperty(navigator, "geolocation", { value: undefined, configurable: false }); } catch (e) {}
+  const PO = C.Plugins.Posizione;
+  if (PO && window.frGps && !window.frSim) {
+    let att = null, n = 0, leggo = false;
+    const leggi = async () => {
+      if (!att || leggo) return; leggo = true; const io = att;
+      try {
+        const r = await PO.prendi();
+        if (att === io) { for (const p of r.punti || []) io.ok({ coords: { latitude: p.latitude, longitude: p.longitude, accuracy: p.accuracy }, timestamp: p.t });
+          if (r.spento) io.no({ code: 2 }); else if (io.via && !r.attivo) parti(io); }
+      } catch (e) {} finally { leggo = false; }
+    };
+    // riparte da solo solo ad app aperta: Android non lo permette in sottofondo
+    const parti = io => { if (document.hidden) return; io.via = false; PO.avvia().then(() => { if (att === io) io.via = true; else PO.ferma(); }).catch(e => { if (att === io) io.no({ code: e && e.code === "PERMESSO" ? 1 : 2, testo: (e && e.message) || "" }); }); };
+    PO.addListener("punti", leggi);
+    PO.addListener("spegni", () => { localStorage.setItem("turno.previsioni", "0"); if (window.frPrevSpente) window.frPrevSpente(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && att) { if (att.via) leggi(); else parti(att); } });
+    setInterval(leggi, 30000); // senza segnale non arrivano punti: controllo che il GPS sia acceso
+    window.frGps({
+      watchPosition(ok, no) { att = { ok, no, via: false }; parti(att); return ++n; },
+      clearWatch() { att = null; PO.ferma().catch(() => {}); }
+    });
   }
 
   window.addEventListener("load", async () => {

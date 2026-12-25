@@ -61,6 +61,9 @@
 
         </activity>
 
+        <!-- (25/12) GPS solo per le previsioni, solo con un treno in corso, con la notifica fissa -->
+        <service android:name=".PosizioneService" android:foregroundServiceType="location" android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -80,7 +83,12 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- (23/12) niente posizione: l'app non chiede e non usa il GPS -->
+    <!-- (25/12, Cesare) posizione SOLO per le previsioni di arrivo e partenza, chiesta quando l'utente le attiva. Niente ACCESS_BACKGROUND_LOCATION: il servizio parte ad app aperta -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <!-- copia di sicurezza in Documenti/FerroRegistro sui telefoni fino ad Android 10 -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
 </manifest>
