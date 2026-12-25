@@ -28,3 +28,4 @@ jobs:
       - run: node test/dati/modifica.mjs
       - run: node test/dati/strati.mjs
       - run: node test/dati/riepilogo.mjs
+      - run: node test/dati/fine.mjs

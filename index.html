@@ -1065,7 +1065,6 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 .dock .tre .isola #bPa:disabled{background:var(--ink);color:var(--bg);opacity:1} /* acceso in bianco finché l'attesa o la pausa è in corso */
 .dock .tre .isola #bInd{border-radius:11px 0 0 11px}
 .dock .tre .isola button.gAv{border-radius:0 11px 11px 0}
-.dock .tre.fine .isola #bInd{border-radius:11px}
 .dock .tre .fuori{flex:0 0 76px}
 .dock .fuori summary{flex-direction:column;gap:4px}
 .dock .tre .fuori summary{font-size:13px;padding:4px;letter-spacing:.02em;flex-direction:column;gap:4px}
@@ -1075,7 +1074,7 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 .dock .tre.fine button.gLato{flex:1}
 .dock .tre button.gAv{padding:4px 8px}
 @media (orientation:landscape) and (max-height:600px){ /* in orizzontale: i quattro tasti in una sola colonna */
-  .dock .tre .fuori,.dock .tre button.gLato,.dock .tre.fine button.gLato{flex:none;width:100%}
+  .dock .tre .fuori,.dock .tre button.gLato{flex:none;width:100%}
   .dock .tre .fuori summary,.dock .tre button.gLato{flex-direction:row;min-height:44px;gap:8px}
   .dock .tre .fuori summary{gap:4px}
   .dock .fuori summary{flex-direction:row}
@@ -1084,7 +1083,6 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
   .dock .tre .isola #bPa{border-left:0;border-top:1px solid var(--line)}
   .dock .tre .isola #bInd{border-radius:11px 11px 0 0}
   .dock .tre .isola button.gAv{border-radius:0 0 11px 11px}
-  .dock .tre.fine .isola #bInd{border-radius:11px}
 }
 /* (25/12, Cesare) estremi della linea: Inizio servizio in cima e Fine servizio in fondo (non sono attività) */
 [data-skin=banco] .seq:not(.mod)>li.capo{margin:0;padding:0 0 0 8px;background:none;border:0;border-radius:0;pointer-events:none}
@@ -1119,12 +1117,19 @@ body:not(.soloR) #isRie,.soloR #vT .modbar{display:none}
 #avRb{padding:0 12px 12px}
 #avRb>div+div{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 #avRb small{font-weight:500;opacity:.9}
+#dDet{width:min(1000px,100vw)}
+#dDet .iCorpo{padding:8px}
 #detF{overflow-x:auto;overscroll-behavior-x:contain}
 #detF canvas{display:block;width:100%;height:auto;cursor:zoom-in}
 #detF canvas+canvas{margin-top:12px}
-#detF.gr canvas{width:240%;cursor:zoom-out}
+#detF.gr canvas{width:200%;cursor:zoom-out}
 .icCar{display:block;width:28px;height:28px;margin:auto;background:currentColor;-webkit-mask:var(--i-car) center/contain no-repeat;mask:var(--i-car) center/contain no-repeat}
 :root{--i-car:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5h3l2.6 11.5h10.6l2.3-8.5H5.8'/%3E%3Ccircle cx='9' cy='19.5' r='1.4'/%3E%3Ccircle cx='17' cy='19.5' r='1.4'/%3E%3C/svg%3E")}
+/* (25/12, Cesare) turno finito: due isole, Riapri a sinistra e Riepilogo a destra; del riquadro in alto restano solo gli avvisi */
+body:not(.finT) #bRia,body:not(.finT) #bRiep,.finT #dIn #fuori,.finT #dIn .isola,.finT #guida>:not(#gLim,#gMP){display:none}
+.finT #guida:not(:has(#gLim:not(:empty),#gMP:not(:empty))){display:none}
+.dock #bRia{flex:0 0 112px;min-height:72px;box-shadow:0 -4px 16px rgba(0,0,0,.6)}
+@media (orientation:landscape) and (max-height:600px){.dock #bRia{flex:none;width:100%;min-height:44px;box-shadow:none}}
 /* (25/12, Cesare) maschera del turno: attività passata, corrente e 2 successive */
 .seq.masch{overflow:hidden}
 .seq.masch>li[hidden]{display:none}
@@ -1247,7 +1252,7 @@ small.baC{color:var(--warn)}
 <dialog class="imp" id="dMp" aria-labelledby="mpDT"><div class="iTop"><h2 id="mpDT">Località</h2></div><div class="iCorpo"><input id="mpDQ" type="search" aria-label="Nome della stazione" autocomplete="off"><div id="mpDL"></div></div><div class="iFoot"><button type="button" id="mpDX">Torna alla scelta automatica</button><button type="button" id="mpDC">Chiudi</button></div></dialog>
 <dialog class="imp" id="dMk" aria-labelledby="dMkT"><div class="iTop"><h2 id="dMkT">Metti su FerroMercato</h2></div><div class="iCorpo" id="dMkC"></div><div class="iFoot"><button type="button" id="bMkX">Annulla</button><button type="button" class="go" id="bMkOk">Condividi nel gruppo</button></div></dialog>
 <dialog class="imp" id="dWa" aria-labelledby="dWaT"><div class="iTop"><h2 id="dWaT">Messaggio WhatsApp</h2></div><div class="iCorpo" id="dWaC"></div><div class="iFoot"><button type="button" id="bWaX">Annulla</button><button type="button" class="go" id="bWaOk">Apri WhatsApp</button></div></dialog>
-<dialog class="imp" id="dDet" aria-labelledby="dDetT"><div class="iTop"><h2 id="dDetT">Dettagli turno</h2><button type="button" class="sm" id="bDetC">Condividi</button><button type="button" class="sm" id="bDetX">Chiudi</button></div><div class="iCorpo"><p class="iNota">Tocca il foglio per ingrandirlo.</p><div id="detF"></div></div></dialog>
+<dialog class="imp" id="dDet" aria-labelledby="dDetT"><div class="iTop"><h2 id="dDetT">Dettagli turno</h2><button type="button" class="sm" id="bDetC">Condividi</button><button type="button" class="sm" id="bDetX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="detN"></p><div id="detF"></div></div></dialog>
 <dialog class="imp" id="dEsp" aria-labelledby="dEspT"><div class="iTop"><h2 id="dEspT">Esporta</h2><button type="button" class="sm" id="bEspX">Chiudi</button></div><div class="iCorpo"><p class="iNota" id="espN"></p><div class="espL"><button type="button" data-f="pdf">PDF del turno<small>Da leggere, stampare o mandare: attività, orari, limiti e riepilogo</small></button><button type="button" data-f="xlsx">Excel del turno<small>Le stesse righe in un foglio, con gli orari pronti per i calcoli</small></button><button type="button" data-f="json">JSON del turno<small>Il turno di questo giorno com'è salvato nell'app (si reimporta con Importa file)</small></button><h3>Tutti i giorni</h3><button type="button" data-f="tutto">Tutti i dati (JSON)<small>Copia di sicurezza di tutti i giorni e delle impostazioni, da conservare o da portare su un altro telefono</small></button></div></div></dialog>
 <div class="head"><button type="button" class="torna" id="bTorna" hidden aria-label="Torna al turno"><i class="fi sx" aria-hidden="true"></i></button><h1 id="h1" class="etic">Turno</h1><div id="hIco" class="hico" aria-hidden="true"></div><button type="button" class="hMk" id="bMk" hidden aria-label="FerroMercato: scambio turni" title="FerroMercato"><i class="fi mk" aria-hidden="true"></i><span class="dot" id="bMkD" hidden></span></button><button type="button" class="hMk" id="bCa" hidden aria-label="Cassaforte turni" title="Cassaforte"><i class="fi cs" aria-hidden="true"></i></button><div id="hDd"><input id="dd" type="date" aria-label="Turno del"><div class="nTur" id="nTur" hidden><button type="button" class="sm" data-n="1">1° turno</button><button type="button" class="sm" data-n="2">2° turno</button></div></div></div>
 <canvas id="mpMini" hidden role="button" tabindex="0" aria-label="Apri la mappa turno"></canvas>
@@ -1278,7 +1283,7 @@ small.baC{color:var(--warn)}
 <div class="dock" id="dock" hidden><div class="dIn" id="dIn"></div></div>
 <div class="dock" id="dockV"><div class="dIn"><div class="dRow"><button type="button" class="go gAv" id="bCos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Costruisci turno</button></div></div></div>
 <script>(function(){ const d = document.getElementById("dIn"), r = document.createElement("div"); r.className = "dRow"; // (12/12, Cesare) Fuori programma accanto ad Avanti
-  const is = document.createElement("div"); is.className = "isola"; is.append(...["bInd", "bPa", "bAv"].map(x=>document.getElementById(x))); const ri = document.createElement("div"); ri.id = "isRie"; ri.innerHTML = `<button type="button" class="sm" id="bDet">Dettagli</button>`; r.append(document.getElementById("fuori"), ri, is); d.append(document.getElementById("avv1"), document.getElementById("undo"), r);
+  const is = document.createElement("div"); is.className = "isola"; is.append(...["bInd", "bPa", "bAv"].map(x=>document.getElementById(x))); const ri = document.createElement("div"); ri.id = "isRie"; ri.innerHTML = `<button type="button" class="sm" id="bDet">Dettagli</button>`; r.append(document.getElementById("fuori"), ri, is); r.insertAdjacentHTML("beforeend", `<button type="button" id="bRia">Riapri</button><button type="button" class="go gAv" id="bRiep">Riepilogo<small>PDF del turno</small></button>`); d.append(document.getElementById("avv1"), document.getElementById("undo"), r);
   const m = document.createElement("div"); m.className = "dRow"; m.id = "rMod"; m.innerHTML = '<button id="bAnn" hidden>Annulla</button>'; d.append(m); })();</script>
 
 <section id="vM" hidden>
@@ -1357,7 +1362,7 @@ small.baC{color:var(--warn)}
   <div class="cal" id="cal" hidden></div>
   <p class="hint" id="calH" hidden>Calendario: trascina un'attività per spostarla nel tempo (scatti di 5', si aggancia alla vicina se ci arrivi a meno di 5'); trascina la riga in basso per cambiarne la durata. Se sposti un'attività in basso (o la allunghi), quelle attaccate sotto di lei scendono insieme e quelle che verrebbero coperte vengono spinte in basso. Tieni premuto uno spazio vuoto per inserire lì una nuova attività. Tocca un'attività per aprirla o eliminarla (tocca di nuovo nello stesso punto per eliminarla). Le attività fatte o in corso restano ferme. Per scorrere la pagina usa la colonna delle ore a sinistra.</p>
   <p class="hint" id="hMod">Con "Modifica turno" compaiono i comandi per cambiare il turno: "+" sopra o sotto un'attività ne aggiunge una in quel punto, la croce la elimina. Con "Apri" l'attività si apre nella dashboard, dove la modifichi. Per spostarla trascina "Sposta", oppure tieni premuta l'attività e trascinala (da tastiera: Alt + frecce); quella in corso resta ferma. Il menu dei minuti cambia la durata. Il registro turni lo scrive registro-turni quando lo chiedi.</p>
-  <div class="btns"><button id="bOrig" hidden>Turno originale</button><button id="bFine">Fine servizio</button></div>
+  <div class="btns"><button id="bOrig" hidden>Turno originale</button></div>
 </section>
 
 <section id="vA" hidden>
@@ -1864,7 +1869,7 @@ function renderTesta(){
   const ante = document.body.classList.contains("soloR"); // (25/12, Cesare) prima dell'inizio: niente fine prevista, la fine max sta tra parentesi dopo la programmata
   if (LM && !ante) { add("Fine max", hm(LM.fine_max)); }
   const fp = S.seq.length && !ante ? finePrevista(now) : null;
-  if (fp) { const fm = LM ? LM.fine_max : null; add(S.chiuso ? "Fine servizio" : "Fine prevista", hm(fp), fm ? (fp>fm?"bad":"good") : ""); }
+  if (fp) { const fm = LM ? LM.fine_max : null; add(concluso() ? "Fine servizio" : "Fine prevista", hm(fp), fm ? (fp>fm?"bad":"good") : ""); }
   const RF = rifDi(S);
   const vistaT = location.hash !== "#attivita" && location.hash !== "#indennita" && location.hash !== "#mese" && location.hash !== "#settimana";
   if (vistaT && modifica) { // (Cesare 12/12) inizio e fine programmati sempre qui nella scheda Turno; (Cesare 13/12) modificabili solo dopo "Modifica turno"
@@ -2223,7 +2228,6 @@ function renderTurno(){
   { const T = $("avR"), b = $("avRb"); b.textContent = ""; // (25/12, Cesare) prima dell'inizio tutti gli avvisi stanno in una tendina sotto il riepilogo, col numero in vista anche da chiusa
     if (soloR) { b.append(...[...$("gLim").children, ...$("gGio").children].map(x=>x.cloneNode(true))); if ($("gMP").textContent) { const d = document.createElement("div"); d.append(...[...$("gMP").childNodes].map(x=>x.cloneNode(true))); b.append(d); } }
     const n = b.children.length; T.hidden = !n; $("avRt").textContent = n + (n === 1 ? " avviso" : " avvisi"); if (T.dataset.k !== S.id) { T.dataset.k = S.id; T.open = false; } }
-  $("bFine").hidden = !!S.cassa || !S.seq.length && !S.assenza || !S.chiuso && S.seq.length > 0 && S.seq.every(a=>a.stato==="prog"); /* mai iniziato: niente da chiudere */ $("bFine").disabled = !S.seq.length || inCorso()>=0; $("bFine").textContent = S.chiuso ? "Servizio chiuso (riapri)" : "Fine servizio";
 }
 
 // (17/12, Cesare) avviso subito, anche mentre rimoduli: regole tra più giorni che toccano questo turno (riposo prima e dopo, RFR, notti)
@@ -2288,7 +2292,7 @@ let annulla = null, tUndo = null;
 const nomeDi = a => a.tipo + (a.treno ? " " + a.treno : "");
 function passi(){ const c = inCorso(); const n = S.seq.findIndex((x,i)=>i>c && x.stato==="prog"); return {c, n}; }
 function renderGuida(){
-  const g = $("guida"); if (location.hash === "#attivita" || location.hash === "#indennita" || !S.seq.length || S.cassa || S.chiuso && inCorso()<0 && !S.seq.some(x=>x.stato==="prog")) { g.hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); return; }
+  const g = $("guida"); if (location.hash === "#attivita" || location.hash === "#indennita" || !S.seq.length || S.cassa) { g.hidden = true; $("dock").hidden = true; document.body.classList.remove("conDock"); return; }
   g.hidden = false; $("dock").hidden = false; document.body.classList.add("conDock"); const {c, n} = passi(), now = new Date(), info = $("gInfo"), b = $("bAv"); info.textContent = "";
   const a = c>=0 ? S.seq[c] : null, nx = n>=0 ? S.seq[n] : null, s = a ? stima(a, now) : null;
   const ico = document.createElement("span"); ico.className = "ico"; ico.innerHTML = iconaDi(a || nx || {tipo:""});
@@ -2298,7 +2302,7 @@ function renderGuida(){
     const fp = fineProg(a); if (s && s.eta && fp && Math.abs(s.eta - fp) < 12*3600000) { const late = Math.round((s.eta - fp)/60000), d = document.createElement("span"); d.className = late>0 ? "rit" : late<0 ? "ant" : ""; d.textContent = " " + (late>0 ? "+"+late+"'" : late<0 ? "-"+(-late)+"'" : "0"); sm.append(d); }
     if (a.fermoDa) sm.append(" · fermo dalle " + hm(D(a.fermoDa)));
   } else if (nx) { nb.textContent = "Prossima: " + nomeDi(nx); sm.textContent = nx.p_ini ? "programmata alle " + hm(D(nx.p_ini)) : "da iniziare"; }
-  else { nb.textContent = "Tutte le attività sono fatte"; sm.textContent = S.chiuso ? "Servizio chiuso." : "Chiudi con \"Fine servizio\" nella vista turno."; }
+  else { nb.textContent = "Tutte le attività sono fatte"; sm.textContent = "Servizio chiuso."; }
   tx.append(nb, sm); info.append(ico, tx);
   const dl = deadline().find(d=>!d.fatto || S.seq[d.k].stato==="corso"), gD = $("gDl"); gD.textContent = "";
   if (dl) { const ora = dl.eff || now, marg = Math.round((dl.entro - (dl.eff || dl.prog || now))/M), sup = (dl.eff ? dl.eff : now) > dl.entro;
@@ -2326,7 +2330,7 @@ function renderGuida(){
   if (a && nx) { b.append("Avanti", icona("dx")); l2.textContent = "fine " + a.tipo + ", inizia " + nomeDi(nx); }
   else if (a) { b.append("Termina", icona("dx")); l2.textContent = nomeDi(a) + " è l'ultima attività"; }
   else if (nx) { b.append("Inizia", icona("dx")); l2.textContent = nomeDi(nx); }
-  const ind = puoIndietro(), bi = $("bInd"), bp = $("bPa"), dr = b.closest(".dRow"); dr.classList.toggle("tre", !!ind); dr.classList.toggle("fine", !!ind && b.hidden); bi.hidden = !ind; bp.hidden = !ind || b.hidden;
+  const ind = puoIndietro(), bi = $("bInd"), bp = $("bPa"), dr = b.closest(".dRow"); dr.classList.toggle("tre", !!ind); bi.hidden = !ind; bp.hidden = !ind || b.hidden;
   if (ind) { const ap = ind.c >= 0 ? S.seq[ind.c] : null; bi.setAttribute("aria-label", "Indietro: " + (ap ? (aggiunta(ap) ? "togli " : "azzera ") + nomeDi(ap) : "") + (ind.p >= 0 ? (ap ? " e riapri " : "riapri ") + nomeDi(S.seq[ind.p]) : ", turno da iniziare"));
     bp.disabled = !!(a && (a.tipo === "Attesa" || a.tipo === "Pausa")); bp.setAttribute("aria-pressed", String(bp.disabled)); bp.setAttribute("aria-label", bp.disabled ? a.tipo + " in corso: finisce con Avanti" : "Pausa: inserisci un'attesa adesso"); }
   waTasto();
@@ -2591,9 +2595,9 @@ function indietro(){
   annulla = {snap, chiuso, ind:p ? nomeDi(p) + " di nuovo in corso dalle " + hm(D(p.inizio)) : "Turno riportato all'inizio", prima:annulla && annulla.ind ? annulla : null};
   msg(""); mostraUndo(); salva(); renderTutto();
 }
-$("bInd").addEventListener("click", indietro);
+$("bInd").addEventListener("click", indietro); $("bRia").addEventListener("click", indietro); // Riapri: l'ultima attività torna in corso, con Annulla
 $("bPa").addEventListener("click", ()=>{ $("fRip").checked = false; fuoriProgramma("Attesa"); }); // (24/12, Cesare) Pausa = un'attesa che parte adesso
-for (const x of ["bInd", "bPa", "bAv"]) $(x).addEventListener("click", ()=>{ try { navigator.vibrate && navigator.vibrate(30); } catch(e) {} }); // (24/12, Cesare) vibrazione breve al tocco
+for (const x of ["bInd", "bPa", "bAv", "bRia"]) $(x).addEventListener("click", ()=>{ try { navigator.vibrate && navigator.vibrate(30); } catch(e) {} }); // (24/12, Cesare) vibrazione breve al tocco
 // fuori programma (Cesare 10/12): con un tocco chiude quella in corso adesso e fa partire una nuova attività non programmata, messa subito dopo.
 // Le attività programmate restano in coda e riprendono con "Avanti".
 const RAPIDE = ["Attesa","Pausa","Manovra","Accessorie","Camminamento","Prova freno"];
@@ -2651,6 +2655,7 @@ function renderTutto(){ perOggi();
   document.body.classList.toggle("largo", vista === "M" || vista === "W");
   document.body.classList.toggle("inMod", vista === "T" && !!S && modifica);
   document.body.classList.toggle("soloR", vista === "T" && soloRiep());
+  document.body.classList.toggle("finT", !modifica && !!S && !S.cassa && finito()); // turno finito: Riapri e Riepilogo
   document.body.classList.toggle("vuotoG", vista === "T" && !!S && !S.seq.length && !S.assenza && !modifica); // (25/12, Cesare) giorno senza niente: solo la data e Costruisci turno
   { const ord = {S:-1, Y:0, N:.5, M:1, W:1.5, K:1.2, C:1.2, T:2, A:2, I:2, R:3, Z:4}; if (vistaPrima && vistaPrima !== vista && ord[vistaPrima] !== ord[vista]) anima($("v" + vista), ord[vista] > ord[vistaPrima] ? 1 : -1); vistaPrima = vista; }
   setTimeout(()=>{ try { suggerisci(vista); } catch(e) {} }, 0); // (17/12) suggerimenti del primo avvio
@@ -2684,7 +2689,10 @@ function renderTutto(){ perOggi();
 // "Annulla" torna a com'era prima di entrare, "Turno originale" rimette il programmato iniziale (fatte e in corso restano).
 let base = null, baseRif = null, sporco = false;
 function salvaB(){ if (modifica) { sporco = true; mostraBozza(); } else salva(); } // in modifica resta bozza (solo in memoria)
-function salva(auto){ if (S.chiuso && !S.cassa) baPresto(1500); /* (24/12) servizio chiuso: la copia di nomi e percorsi */ // auto = nessuna modifica tua (turno preso dal programmato, impostazioni cambiate): la data dell'ultima modifica resta quella che è
+const finito = () => !!S && S.seq.length > 0 && S.seq.every(a=>a.stato==="fatta");
+function chiudiSeFinito(){ // (25/12, Cesare) Termina sull'ultima attività chiude il servizio, riaprirne una lo riapre: niente tasto Fine servizio
+  if (finito()) { S.chiuso = true; S.fine_servizio = (S.seq.filter(a=>a.fine).at(-1)||{}).fine || null; } else if (inCorso() >= 0) { S.chiuso = false; S.fine_servizio = null; } }
+function salva(auto){ if (!modifica && !S.cassa) chiudiSeFinito(); if (S.chiuso && !S.cassa) baPresto(1500); /* (24/12) servizio chiuso: la copia di nomi e percorsi */ // auto = nessuna modifica tua (turno preso dal programmato, impostazioni cambiate): la data dell'ultima modifica resta quella che è
   if (S.cassa) { caSalvaAperto(); return; } // (23/12) turno in cassaforte: si salva lì, mai nei giorni
   if (!modifica) mpLinFissa(); const now = new Date(), c = inCorso(); if (auto !== true) S.aggiornato = now.toISOString(); // (23/12, Cesare) prima di scrivere: sul telefono restava la data del salvataggio precedente
   try { salvaCampi(now, c); } finally { try { localStorage.setItem(KEY(S.data), JSON.stringify(S)); } catch(e) {} } // si scrive comunque, anche se un calcolo non riesce
@@ -2799,7 +2807,6 @@ $("orSi").addEventListener("click", ()=>{ conOrari = true; selCal = null; mettiO
 
 $("bAdd").addEventListener("click", ()=>{ const primo = !S.seq.length; S.seq.push(nuova($("aT").value, S.seq.at(-1), "dopo")); salvaB(); if (primo && modifica && conOrari) mettiOrari(); renderTutto(); }); // in modifica resta bozza: Annulla la toglie davvero
 $("bCos").addEventListener("click", ()=>{ if (!modifica) $("bMod").click(); scrollTo(0, 0); });
-$("bFine").addEventListener("click", ()=>{ S.chiuso = !S.chiuso; if (S.chiuso) S.fine_servizio = (S.seq.filter(a=>a.fine).at(-1)||{}).fine || null; salva(); renderTutto(); });
 
 function carica(d){
   if (meseCache.mese !== d.slice(0,7)) meseCache.mese = null; if ($("dd").value !== dataDi(d)) $("dd").value = dataDi(d);
@@ -4728,7 +4735,7 @@ window.frAvvisiExtra = () => { const N = notImp(), out = [], ora = new Date(), t
   if (N.inizio) for (let i = 0; i <= 7; i++) { const k = kPiu(td, i); for (const id of [k, id2(k)]) { const b = bloccoDi(id); if (!b || b.ass) continue; const {s} = giornoDati(id); if (iniziato(s)) continue;
     const q = new Date(b.pIni.getTime() - N.anticipo*M); if (q > ora) out.push({quando:q, titolo:"Turno alle " + hm(b.pIni), testo:giornoIt(id) + (b.codice ? " · " + b.codice : "") + ": inizia tra " + mins(N.anticipo) + ".", k:id}); } }
   if (N.aperto) for (const k of [kPiu(td, -1), td]) for (const id of [k, id2(k)]) { const b = bloccoDi(id); if (!b || b.ass) continue; const {s} = giornoDati(id); if (!iniziato(s) || concT(s)) continue;
-    const q = new Date(b.pFin.getTime() + 2*3600000); if (q > ora) out.push({quando:q, titolo:"Turno ancora aperto", testo:"Il turno di " + giornoIt(id) + " doveva finire alle " + hm(b.pFin) + ": se hai finito, chiudilo con Fine servizio.", k:id}); }
+    const q = new Date(b.pFin.getTime() + 2*3600000); if (q > ora) out.push({quando:q, titolo:"Turno ancora aperto", testo:"Il turno di " + giornoIt(id) + " doveva finire alle " + hm(b.pFin) + ": se hai finito, chiudilo con Termina.", k:id}); }
   if (N.copia) { let u = null; try { u = localStorage.getItem("turno.ultimaCopia") || localStorage.getItem("turno.copiaDa"); if (!u) { u = new Date().toISOString(); localStorage.setItem("turno.copiaDa", u); } } catch(e) {}
     const q = new Date(u || Date.now()); q.setDate(q.getDate() + 30); q.setHours(10, 0, 0, 0); if (q <= ora) { q.setTime(ora.getTime()); if (q.getHours() >= 10) q.setDate(q.getDate() + 1); q.setHours(10, 0, 0, 0); }
     out.push({quando:q, titolo:"Copia di sicurezza", testo:"È passato un mese dall'ultima copia: tocca per esportare tutti i dati e conservarli fuori dal telefono.", azione:"copia"}); }
@@ -4835,7 +4842,7 @@ function riepilogo(){ // valori di testa e riepilogo comuni a PDF ed Excel
 function pdfT(t){ return String(t==null ? "" : t).replace(/→/g,"->").replace(/[–—]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/€/g,"\x80").replace(/·/g,"\xb7").replace(/[^\x00-\xff]/g,"?").replace(/[\\()]/g,"\\$&"); }
 const rgb = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c||""); const v = m ? parseInt(m[1],16) : 0x999999; return [(v>>16)/255, (v>>8&255)/255, (v&255)/255].map(x=>x.toFixed(3)).join(" "); };
 function creaPdf(pagine){ // pagine: contenuti (testo latin1) già pronti
-  const W = 595.28, H = 841.89, o = [];
+  const W = 841.89, H = 595.28, o = []; // A4 orizzontale
   o[1] = "<< /Type /Catalog /Pages 2 0 R >>";
   o[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
   o[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
@@ -4851,37 +4858,38 @@ function creaPdf(pagine){ // pagine: contenuti (testo latin1) già pronti
   const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b;
 }
 // (25/12, Cesare) DETTAGLI: gli stessi fogli del PDF disegnati nell'app (su Android la WebView non apre i PDF). Legge solo i comandi scritti da pagineTurno.
-function disegnaFoglio(p){
-  const k = 3, cv = document.createElement("canvas"), x = cv.getContext("2d"), RGB = (r, g, b) => "rgb(" + [r, g, b].map(v=>Math.round(v*255)).join(",") + ")"; cv.width = 595.28*k; cv.height = 841.89*k;
-  x.scale(k, k); x.fillStyle = "#ffffff"; x.fillRect(0, 0, 596, 842); const Y = v => 841.89 - v, n = "(-?[\\d.]+) ";
+function disegnaFoglio(p, gira){ // gira = coricato, per il telefono tenuto in verticale
+  const k = 3, cv = document.createElement("canvas"), x = cv.getContext("2d"), RGB = (r, g, b) => "rgb(" + [r, g, b].map(v=>Math.round(v*255)).join(",") + ")"; cv.width = (gira ? 595.28 : 841.89)*k; cv.height = (gira ? 841.89 : 595.28)*k;
+  x.scale(k, k); if (gira) { x.translate(595.28, 0); x.rotate(Math.PI/2); } x.fillStyle = "#ffffff"; x.fillRect(0, 0, 842, 596); const Y = v => 595.28 - v, n = "(-?[\\d.]+) ";
   const re = new RegExp("BT /F(\\d) " + n + "Tf " + n + n + n + "rg (0 1 -1 0 )?" + n + n + "T[dm] \\(((?:\\\\[\\s\\S]|[^\\\\)])*)\\) Tj ET|" + n + n + n + "rg " + n + n + n + n + "re f|" + n + n + n + "RG " + n + "w " + n + n + "m " + n + n + "l S", "g");
   for (const m of p.matchAll(re)) {
     if (m[1]) { x.save(); x.translate(+m[7], Y(+m[8])); if (m[6]) x.rotate(-Math.PI/2); x.fillStyle = RGB(m[3], m[4], m[5]); x.font = (m[1] === "2" ? "700 " : "400 ") + m[2] + "px Helvetica, Arial, sans-serif"; x.fillText(m[9].replace(/\\([\s\S])/g, "$1").replace(/\x80/g, "€"), 0, 0); x.restore(); }
     else if (m[10]) { x.fillStyle = RGB(m[10], m[11], m[12]); x.fillRect(+m[13], Y(+m[14] + +m[16]), +m[15], +m[16]); }
     else { x.strokeStyle = RGB(m[17], m[18], m[19]); x.lineWidth = +m[20]; x.beginPath(); x.moveTo(+m[21], Y(+m[22])); x.lineTo(+m[23], Y(+m[24])); x.stroke(); } }
   return cv; }
-function apriDettagli(){ const F = $("detF"); F.textContent = ""; F.classList.remove("gr");
-  pagineTurno().forEach((p, i, P)=>{ const cv = disegnaFoglio(p); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Estratto del turno, foglio " + (i + 1) + " di " + P.length); F.append(cv); });
+function apriDettagli(){ const F = $("detF"); F.textContent = ""; F.classList.remove("gr"); $("dDetT").textContent = finito() ? "Riepilogo turno" : "Dettagli turno"; const gira = innerHeight > innerWidth; F._g = gira; $("detN").textContent = gira ? "Gira il telefono per leggerlo dritto. Tocca il foglio per ingrandirlo." : "Tocca il foglio per ingrandirlo.";
+  pagineTurno().forEach((p, i, P)=>{ const cv = disegnaFoglio(p, gira); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Estratto del turno, foglio " + (i + 1) + " di " + P.length); F.append(cv); });
   apriDlg($("dDet")); $("dDet").scrollTop = 0; }
-$("bDet").addEventListener("click", apriDettagli); $("bDetX").addEventListener("click", ()=>$("dDet").close());
+window.addEventListener("resize", ()=>{ if ($("dDet").open && $("detF")._g !== (innerHeight > innerWidth)) apriDettagli(); }); // telefono girato
+$("bDet").addEventListener("click", apriDettagli); $("bRiep").addEventListener("click", apriDettagli); $("bDetX").addEventListener("click", ()=>$("dDet").close());
 $("bDetC").addEventListener("click", ()=>{ if (frSim) $("dDet").close(); condividi("turno_" + S.data.replace("~", "_") + ".pdf", new Blob([pdfTurno()], {type:"application/pdf"}), "application/pdf"); });
 $("detF").addEventListener("click", e=>{ const cv = e.target.closest("canvas"), F = $("detF"), D0 = $("dDet"); if (!cv) return; const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left)/r.width, fy = (e.clientY - r.top)/r.height; F.classList.toggle("gr"); // ingrandisce attorno al punto toccato
   const q = cv.getBoundingClientRect(); F.scrollLeft += q.left + fx*q.width - innerWidth/2; D0.scrollTop += q.top + fy*q.height - innerHeight/2; });
 const pdfTurno = () => creaPdf(pagineTurno());
 function pagineTurno(){ // turno mai iniziato: estratto senza orari effettivi
   const mai = S.seq.length > 0 && S.seq.every(a=>a.stato==="prog");
-  const H = 841.89, X0 = 40, XW = 515, pagine = []; let c = "", y = 0;
+  const H = 595.28, X0 = 40, XW = 762, pagine = []; let c = "", y = 0;
   const T = (x, yy, t, sz, bold, col) => { c += `BT /${bold ? "F2" : "F1"} ${sz} Tf ${col ? rgb(col) : "0 0 0"} rg ${x.toFixed(1)} ${yy.toFixed(1)} Td (${pdfT(t)}) Tj ET\n`; };
   const R = (x, yy, w, h, col) => { c += `${rgb(col)} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f\n`; };
   const Lh = (yy, col) => { c += `${rgb(col||"#bbbbbb")} RG 0.5 w ${X0} ${yy.toFixed(1)} m ${X0+XW} ${yy.toFixed(1)} l S\n`; };
   const taglia = (t, n) => { t = String(t||""); return t.length > n ? t.slice(0, n-1) + "." : t; };
-  const nuovaPag = () => { if (c) pagine.push(c); c = ""; y = H - 40; };
+  const nuovaPag = () => { if (c) pagine.push(c); c = ""; y = H - 36; };
   const Q = riepilogo(), RW = righeTurno();
   nuovaPag();
-  T(X0, y - 4, "Turno del " + dataIt(S.data), 18, true); T(X0 + XW - 70, y - 2, "FerroRegistro", 9, false, "#777777"); y -= 26;
-  const testa = ["Equipaggio " + Q.mec, Q.RF ? "Programmato " + hm(D(Q.RF.inizio)) + "-" + hm(D(Q.RF.fine)) : "Programmato non caricato", Q.LM ? "Fine max " + hm(Q.LM.fine_max) : "", Q.fp && !mai && (S.chiuso || !Q.RF || hm(Q.fp) !== hm(D(Q.RF.fine))) ? (S.chiuso ? "Fine servizio " : "Fine prevista ") + hm(Q.fp) : ""].filter(Boolean); // (Cesare 13/12) fine prevista uguale alla fine programmata = doppione, non si scrive
-  T(X0, y, testa.join("   \xb7   "), 10); y -= 14;
-  if (S.chiuso) { T(X0, y, "Servizio chiuso", 9, true, "#1d7f45"); y -= 12; }
+  T(X0, y - 4, "Turno del " + dataIt(S.data), 18, true); T(X0 + XW - 66, y - 2, "FerroRegistro", 10, false, "#777777"); y -= 26;
+  const testa = ["Equipaggio " + Q.mec, Q.RF ? "Programmato " + hm(D(Q.RF.inizio)) + "-" + hm(D(Q.RF.fine)) : "Programmato non caricato", Q.LM ? "Fine max " + hm(Q.LM.fine_max) : "", Q.fp && !mai && (concluso() || !Q.RF || hm(Q.fp) !== hm(D(Q.RF.fine))) ? (concluso() ? "Fine servizio " : "Fine prevista ") + hm(Q.fp) : ""].filter(Boolean); // (Cesare 13/12) fine prevista uguale alla fine programmata = doppione, non si scrive
+  T(X0, y, testa.join("   \xb7   "), 12); y -= 15;
+  if (concluso()) { T(X0, y, "Servizio chiuso", 11, true, "#1d7f45"); y -= 13; }
   // (13/12 sera, Cesare) TIMELINE su scala oraria. Dall'alto: orari verticali (inizio/fine servizio rossi, partenza/arrivo treni neri),
   // barra delle attività col numero della riga dell'elenco, banda grigia = turno programmato, scala delle ore (tacche ogni 15') sotto.
   const TL = RW.map(r=>{ const i = r.ei || r.pi; if (!i) return null; let f = r.ei ? (r.ef || new Date(i.getTime() + Math.max(1, r.dm||0)*M)) : (r.pf || new Date(i.getTime() + Math.max(1, r.dm||0)*M));
@@ -4892,48 +4900,48 @@ function pagineTurno(){ // turno mai iniziato: estratto senza orari effettivi
     const q15 = 15*M, tA = new Date(Math.floor(Math.min(...ts)/q15)*q15), tB = new Date(Math.ceil(Math.max(...ts)/q15)*q15);
     const sp = Math.max(q15, tB - tA), xt = t => X0 + XW * (t - tA) / sp, L = (x1, y1, x2, y2, col, w) => { c += `${rgb(col)} RG ${w||0.5} w ${x1.toFixed(1)} ${y1.toFixed(1)} m ${x2.toFixed(1)} ${y2.toFixed(1)} l S\n`; };
     const TR = (x, yy, t, sz, bold, col) => { c += `BT /${bold ? "F2" : "F1"} ${sz} Tf ${col ? rgb(col) : "0 0 0"} rg 0 1 -1 0 ${x.toFixed(1)} ${yy.toFixed(1)} Tm (${pdfT(t)}) Tj ET\n`; }; // testo verticale, dal basso in alto
-    const yL = y - 26, hB = 16, yB = yL - 5 - hB; // scritte verticali da yL in su, barra da yB a yB + hB
+    const yL = y - 30, hB = 20, yB = yL - 5 - hB; // scritte verticali da yL in su, barra da yB a yB + hB
     // orari sopra: inizio/fine servizio (rossi) e partenza/arrivo di ogni treno (neri)
     const OR = [{t:new Date(Math.min(...TL.map(z=>z.i.getTime()))), k:"s"}, {t:new Date(Math.max(...TL.map(z=>z.f.getTime()))), k:"s"}];
     TL.forEach(({r, i, f})=>{ if (["treno","scorta"].includes(gruppo(r.a.tipo))) OR.push({t:i, k:"p"}, {t:f, k:"a"}); });
     const visti = new Set(), lab = OR.filter(o=>{ const kk = hm(o.t); if (visti.has(kk)) return false; visti.add(kk); return true; }).sort((u, v)=>u.t - v.t); // servizio prima: vince sui doppioni
-    let px = -99; lab.forEach(o=>{ const x = xt(o.t), xx = Math.max(x, px + 8); px = xx; const col = o.k === "s" ? "#c0281c" : "#222222";
+    let px = -99; lab.forEach(o=>{ const x = xt(o.t), xx = Math.max(x, px + 10); px = xx; const col = o.k === "s" ? "#c0281c" : "#222222";
       L(x, yB + hB, x, yB + hB + 3, col, 0.7); if (Math.abs(xx - x) > 0.5) L(x, yB + hB + 3, xx - 1, yL, "#aaaaaa", 0.3);
-      TR(xx + 2.5, yL + 1, hm(o.t), 7, true, col); });
+      TR(xx + 3, yL + 1, hm(o.t), 9, true, col); });
     TL.forEach(({r, i, f})=>{ const x1 = xt(i), w = Math.max(0.8, xt(f) - x1); R(x1, yB, w, hB, r.col);
-      const nt = String(r.n), lw = nt.length * 4; if (w >= lw + 2) T(x1 + (w - lw)/2, yB + 5, nt, 7, true, "#ffffff"); });
+      const nt = String(r.n), lw = nt.length * 5; if (w >= lw + 2) T(x1 + (w - lw)/2, yB + 7, nt, 9, true, ["#D9D9D9","#F3E3A1","#B9B9B9","#8FB8E0"].includes(r.col.toUpperCase()) ? "#222222" : "#ffffff"); });
     // banda grigia sottile: durata del turno programmato
     const yG = yB - 6; if (haP) R(xt(pI), yG, Math.max(0.8, xt(pF) - xt(pI)), 4, "#b5b5b5");
     // scala delle ore sotto
     const yS = yG - 2; L(X0, yS, X0 + XW, yS, "#999999", 0.4);
     for (let t = tA.getTime(); t <= tB.getTime(); t += q15) { const x = xt(t), ora = new Date(t).getMinutes() === 0;
       L(x, yS, x, yS - (ora ? 7 : 4), ora ? "#555555" : "#999999", ora ? 0.7 : 0.4);
-      if (ora) T(x - 6.5, yS - 15, hm(new Date(t)), 7, false, "#444444"); }
+      if (ora) T(x - 11, yS - 17, hm(new Date(t)), 9, false, "#444444"); }
     // numeri delle attività troppo strette per la barra: sotto la scala, sfalsati su due righe, con un filo fino alla barra
-    let liv = 0, ultX = -99, stretti = 0; TL.forEach(({r, i, f})=>{ const x1 = xt(i), w = xt(f) - x1, nt = String(r.n), lw = nt.length * 4; if (w >= lw + 2) return;
-      const xc = x1 + w/2; liv = xc - ultX < 9 ? (liv + 1) % 2 : 0; ultX = xc; stretti = 14; const yn = yS - 26 - liv*7;
-      L(xc, yB, xc, yn + 7, "#cccccc", 0.3); T(xc - lw/2, yn, nt, 6.5, true, "#333333"); });
-    T(X0, yS - 28 - stretti, "Rosso: inizio e fine servizio. Nero: partenza e arrivo dei treni." + (haP ? " Banda grigia: turno programmato." : "") + " I numeri rimandano all'elenco.", 7, false, "#777777");
-    y = yS - 43 - stretti;
+    let liv = 0, ultX = -99, stretti = 0; TL.forEach(({r, i, f})=>{ const x1 = xt(i), w = xt(f) - x1, nt = String(r.n), lw = nt.length * 5; if (w >= lw + 2) return;
+      const xc = x1 + w/2; liv = xc - ultX < 12 ? (liv + 1) % 2 : 0; ultX = xc; stretti = 18; const yn = yS - 28 - liv*9;
+      L(xc, yB, xc, yn + 8, "#cccccc", 0.3); T(xc - lw/2, yn, nt, 8.5, true, "#333333"); });
+    T(X0, yS - 30 - stretti, "Rosso: inizio e fine servizio. Nero: partenza e arrivo dei treni." + (haP ? " Banda grigia: turno programmato." : "") + " I numeri rimandano all'elenco.", 8.5, false, "#777777");
+    y = yS - 48 - stretti;
   } else y -= 6;
   // tabella
-  const C = mai ? [[X0,"N"],[X0+20,"Attività"],[X0+122,"Treno"],[X0+160,"Da -> A"],[X0+390,"Orario"],[X0+470,"Durata"]] : [[X0,"N"],[X0+20,"Attività"],[X0+122,"Treno"],[X0+160,"Da -> A"],[X0+282,"Prog."],[X0+340,"Effettivo"],[X0+400,"Durata"],[X0+442,"Stato"]];
-  const intest = () => { C.forEach(([xx,t])=>T(xx, y, t, 8.5, true, "#555555")); y -= 5; Lh(y, "#888888"); y -= 12; };
+  const C = mai ? [[X0,"N"],[X0+26,"Attività"],[X0+165,"Treno"],[X0+220,"Da -> A"],[X0+590,"Orario"],[X0+700,"Durata"]] : [[X0,"N"],[X0+26,"Attività"],[X0+165,"Treno"],[X0+220,"Da -> A"],[X0+470,"Prog."],[X0+555,"Effettivo"],[X0+640,"Durata"],[X0+693,"Stato"]];
+  const intest = () => { C.forEach(([xx,t])=>T(xx, y, t, 10.5, true, "#555555")); y -= 6; Lh(y, "#888888"); y -= 14; };
   intest();
   RW.forEach(r=>{
-    const alta = r.note ? 22 : 13; if (y - alta < 60) { nuovaPag(); intest(); }
-    R(X0 + 14, y - 3, 3, 12, r.col);
-    T(X0, y, r.n, 9); T(X0+20, y, taglia(r.tipo, 21), 9, true); T(X0+122, y, taglia(r.treno, 8), 9);
-    T(X0+160, y, taglia(r.da && r.al && r.da !== r.al ? r.da + " -> " + r.al : r.da || r.al, mai ? 46 : 24), 9);
-    T(X0+(mai ? 390 : 282), y, r.pi ? hm(r.pi) + "-" + (r.pf ? hm(r.pf) : "?") : "fuori progr.", 9, false, r.pi ? null : "#888888");
-    if (!mai) T(X0+340, y, r.ei ? hm(r.ei) + "-" + (r.ef ? hm(r.ef) : "...") : "", 9);
-    T(X0+(mai ? 470 : 400), y, r.dm || r.eff ? mins(r.dm) : "", 9); if (!mai) T(X0+442, y, r.stato, 9, false, r.stato==="fatta" ? "#1d7f45" : r.stato==="in corso" ? "#9a7400" : "#666666");
-    if (r.note) { T(X0+20, y - 10, taglia("Note: " + r.note, 100), 8, false, "#666666"); }
+    const st = RW.length > 10 ? 13 : 16, alta = r.note ? st + 12 : st; if (y - alta < 40) { nuovaPag(); intest(); }
+    R(X0 + 18, y - 3, 3, 13, r.col);
+    T(X0, y, r.n, 11); T(X0+26, y, taglia(r.tipo, 21), 11, true); T(X0+165, y, taglia(r.treno, 8), 11);
+    T(X0+220, y, taglia(r.da && r.al && r.da !== r.al ? r.da + " -> " + r.al : r.da || r.al, mai ? 62 : 44), 11);
+    T(X0+(mai ? 590 : 470), y, r.pi ? hm(r.pi) + "-" + (r.pf ? hm(r.pf) : "?") : "fuori progr.", 11, false, r.pi ? null : "#888888");
+    if (!mai) T(X0+555, y, r.ei ? hm(r.ei) + "-" + (r.ef ? hm(r.ef) : "...") : "", 11);
+    T(X0+(mai ? 700 : 640), y, r.dm || r.eff ? mins(r.dm) : "", 11); if (!mai) T(X0+693, y, r.stato, 11, false, r.stato==="fatta" ? "#1d7f45" : r.stato==="in corso" ? "#9a7400" : "#666666");
+    if (r.note) { T(X0+26, y - 12, taglia("Note: " + r.note, 130), 9.5, false, "#666666"); }
     y -= alta - 4; Lh(y + 1, "#dddddd"); y -= 9;
   });
-  if (!RW.length) { T(X0, y, "Nessuna attività in questo giorno.", 10, false, "#666666"); y -= 14; }
+  if (!RW.length) { T(X0, y, "Nessuna attività in questo giorno.", 12, false, "#666666"); y -= 14; }
   // riepilogo
-  if (y < 150) nuovaPag(); y -= 10; T(X0, y, "Riepilogo", 12, true); y -= 16;
+  if (y < 144) nuovaPag(); y -= 6; T(X0, y, "Riepilogo", 13, true); y -= 17; // su due colonne
   const ri = [["Lavoro effettivo", Q.lav != null ? hm(Q.eI) + "-" + hm(Q.eF) + " (" + oreMin(Q.lav) + " h)" : "turno non ancora svolto"],
               ["Condotta (treni e accessorie)", oreMin(Q.cond) + " h"],
               ["Straordinario oltre il programmato", Q.ind && Q.ind.strM ? oreMin(Q.ind.strM) + " h" : "nessuno"],
@@ -4942,8 +4950,8 @@ function pagineTurno(){ // turno mai iniziato: estratto senza orari effettivi
               ["Indennità stimate", Q.ind ? eur(Q.ind.tot) + " (più ticket " + eur(Q.ind.ticket) + ")" : "-"]];
   if (mai) { const i = Q.RF && D(Q.RF.inizio), f = Q.RF && D(Q.RF.fine); ri[0] = ["Lavoro programmato", i && f ? hm(i) + "-" + hm(f) + " (" + oreMin(Math.round((f - i)/M)) + " h)" : "non caricato"]; ri.splice(2, 1); if (f) Q.fp = f; }
   if (Q.LM) ri.splice(1, 0, ["Fine servizio massima (CCNL 2.7." + conGiorno(S.data, sezDi).fine + ")", hm(Q.LM.fine_max) + (Q.fp ? (Q.fp > Q.LM.fine_max ? "  - SUPERATA" : "  - rispettata") : "")]);
-  ri.forEach(([k,v])=>{ T(X0, y, k, 9.5, false, "#444444"); T(X0 + 190, y, v, 9.5, true, /SUPERATA/.test(v) ? "#c0281c" : null); y -= 14; });
-  y -= 6; T(X0, y, "Stima con gli importi delle impostazioni indennità (accordo: " + (indsDi(S.data).accordo||"CCNL") + "). Deroghe aziendali ai limiti non considerate.", 7.5, false, "#888888");
+  const mz = Math.ceil(ri.length/2); ri.forEach(([k,v], i)=>{ const xx = X0 + (i < mz ? 0 : 400), yy = y - (i % mz)*16; T(xx, yy, k, 10.5, false, "#444444"); T(xx + 205, yy, v, 10.5, true, /SUPERATA/.test(v) ? "#c0281c" : null); }); y -= mz*16;
+  y -= 6; T(X0, y, "Stima con gli importi delle impostazioni indennità (accordo: " + (indsDi(S.data).accordo||"CCNL") + "). Deroghe aziendali ai limiti non considerate.", 8.5, false, "#888888");
   pagine.push(c);
   pagine.forEach((p,i)=>{ pagine[i] = p + `BT /F1 7.5 Tf 0.5 0.5 0.5 rg ${X0} 24 Td (${pdfT("FerroRegistro \xb7 turno del " + dataIt(S.data) + " \xb7 creato il " + new Date().toLocaleString("it-IT", {dateStyle:"short", timeStyle:"short"}) + (pagine.length > 1 ? " \xb7 pagina " + (i+1) + " di " + pagine.length : ""))}) Tj ET\n`; });
   return pagine;
@@ -4972,7 +4980,7 @@ function xlsxTurno(){
   righe.push([s("Equipaggio"), s(Q.mec)]);
   righe.push([s("Programmato"), Q.RF ? dd(D(Q.RF.inizio), 2) : s("non caricato"), Q.RF ? dd(D(Q.RF.fine), 2) : s("")]);
   if (Q.LM) righe.push([s("Fine servizio massima"), dd(Q.LM.fine_max, 2)]);
-  if (Q.fp) righe.push([s(S.chiuso ? "Fine servizio" : "Fine prevista"), dd(Q.fp, 2)]);
+  if (Q.fp) righe.push([s(concluso() ? "Fine servizio" : "Fine prevista"), dd(Q.fp, 2)]);
   righe.push([]);
   const intest = ["N","Attività","Treno","Locomotiva","Da","A","Inizio programmato","Fine programmata","Inizio effettivo","Fine effettiva","Durata (min)","Fermo (min)","Stato","Note"];
   righe.push(intest.map(t=>s(t, 1))); const rIntest = righe.length;
