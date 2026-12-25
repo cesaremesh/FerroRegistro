@@ -35,6 +35,6 @@ await Promise.all([[360, 760, "vert"], [320, 640, "vert"], [360, 760, "vert"], [
   // interrotta e ripresa
   await p.evaluate(() => { document.getElementById("fuori").open = true; }); await p.waitForTimeout(100); await p.check("#fRip"); await p.locator("#qk button").nth(2).click(); await p.waitForTimeout(100); ok((await seq()).length === 13, "ripresa creata"); await p.click("#bInd"); ok(JSON.stringify(await seq()) === JSON.stringify(prima), "interrotta torna intera", await seq());
   // fine turno
-  for (let i = 0; i < 12 && await p.isVisible("#bAv"); i++) { T += 3e5; await p.clock.setFixedTime(new Date(T)); await p.click("#bAv"); } ok(await p.evaluate(() => vib.length) > 10, "vibrazione su Avanti"); ok(!(await corso()), "finito", await seq()); await F("5_finito"); await p.click("#bInd"); ok(await corso() === "Debriefing", "riapre l'ultima", await seq());
+  for (let i = 0; i < 12 && await p.isVisible("#bAv"); i++) { T += 3e5; await p.clock.setFixedTime(new Date(T)); await p.click("#bAv"); } ok(await p.evaluate(() => vib.length) > 10, "vibrazione su Avanti"); ok(!(await corso()), "finito", await seq()); await F("5_finito"); await p.click("#bRia"); ok(await corso() === "Debriefing", "riapre l'ultima", await seq());
   await p.context().close(); }));
 await b.close(); srv.close(); console.log(n + " prove, " + err + " errori"); process.exit(err ? 1 : 0);
