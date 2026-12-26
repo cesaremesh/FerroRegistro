@@ -1016,12 +1016,15 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 .mpR small.anPo{color:var(--warn)}
 /* il messaggio con Annulla si vede subito, sopra la barra, anche se il Mese è più lungo dello schermo */
 #mAnn{position:sticky;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 8px);z-index:19;background:var(--s2)}
-/* (25/12, Cesare) il turno come la linea di una metropolitana: orari a sinistra, fuori dalla linea; fermate = inizio e fine di ogni attività; il disco giallo è l'ora attuale */
-.seq:not(.mod){--ot:76px;--ow:28px;--fh:40px;--fut:color-mix(in srgb,var(--mut) 55%,var(--bg));isolation:isolate}
-.seq:not(.mod)>li[data-u],[data-skin=banco] .seq:not(.mod)>li[data-u]{position:relative;margin:0;padding:0;background:none;border:0;border-radius:0;opacity:1}
-[data-skin=banco] .seq:not(.mod)>li[data-u] .it{grid-template-columns:minmax(0,1fr) auto;min-height:76px;margin-left:calc(var(--ot) + var(--ow) + 4px);padding:0;gap:0;border:1px solid transparent;border-radius:var(--r)}
-[data-skin=banco] .seq:not(.mod)>li.corso[data-u] .it{min-height:100px;background:var(--s1);border-color:var(--acc)}
+/* (25/12, Cesare) il turno come la linea di una metropolitana: orari a sinistra, fuori dalla linea; fermate = inizio e fine di ogni attività; il disco giallo è l'ora attuale. (26/12) le due fermate di un'attività sono vicine tra loro, lo stacco sta tra un'attività e l'altra */
+.seq:not(.mod){--ot:76px;--ow:28px;--fh:40px;--fg:32px;--pd:40px;--fut:color-mix(in srgb,var(--mut) 55%,var(--bg));isolation:isolate}
+.seq:not(.mod)>li[data-u],[data-skin=banco] .seq:not(.mod)>li[data-u]{position:relative;margin:0;padding:0 0 var(--fg);background:none;border:0;border-radius:0;opacity:1}
+[data-skin=banco] .seq:not(.mod)>li[data-u] .it{grid-template-columns:minmax(0,1fr) auto;min-height:calc(var(--pd) + var(--fh));margin-left:calc(var(--ot) + var(--ow) + 4px);padding:0;gap:0;border:1px solid transparent;border-radius:var(--r)}
+[data-skin=banco] .seq:not(.mod)>li.corso[data-u] .it{min-height:calc(var(--pd) + var(--fh));background:var(--s1);border-color:var(--acc)}
 .seq:not(.mod)>li[data-u] .dx{padding:0 8px 0 4px}
+.seq>li[data-u]>.mtF{position:absolute;left:0;top:0;grid-template-columns:var(--ot) var(--ow)}
+.seq>li[data-u]>.mtF.fin{top:var(--pd)}
+.seq>li.corso{--pd:80px} /* --pd = distanza tra le due fermate di un'attività: quella in corso lascia posto al disco e all'ora */
 .mtF{display:grid;grid-template-columns:var(--ot) var(--ow) minmax(0,1fr);align-items:center;height:var(--fh)}
 .mtFT{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-right:4px;white-space:nowrap;font:500 16px/1 var(--f-txt);font-variant-numeric:tabular-nums;color:var(--mut)}
 .mtFT.ef{color:var(--ink)}
@@ -1032,17 +1035,16 @@ body.sim dialog::before{content:"Simulazione: copia di prova";display:block;bord
 .mtFP{position:relative;z-index:2;justify-self:center;box-sizing:border-box;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--fut)}
 .mtF.ok .mtFP{background:var(--ink);border-color:var(--fatto)}
 .mtFN{padding-left:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--mut)}
-.mtFN.nuova{font-size:16px;font-weight:600;color:var(--ink)}
 .mtF.term{height:var(--fh)}
 .mtF.term .mtFP{width:28px;height:28px;border-width:5px}
 .mtF.term .mtFN b{display:block;font:600 16px/1.1 var(--f-tit);letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
 .mtF.term .mtFN{line-height:1.2}
 [data-skin=banco] .seq:not(.mod)>li.capo{margin:0;padding:0;background:none;border:0;border-radius:0;pointer-events:none}
-.mtL{position:absolute;left:calc(var(--ot) + var(--ow)/2 - 5px);width:10px;top:calc(var(--fh)/-2);bottom:calc(var(--fh)/2);background:var(--fut);pointer-events:none}
-li.ult>.mtL{bottom:calc(var(--fh)/-2)}
-li.stacco>.mtL{bottom:calc(var(--fh)*1.5)}
-.mtL.sosta{top:auto!important;bottom:calc(var(--fh)/2)!important;height:var(--fh)}
-.mtL.poi{z-index:0;top:auto;bottom:0!important;height:calc(var(--fh)/2);background:linear-gradient(var(--fut),transparent)}
+.mtL{position:absolute;left:calc(var(--ot) + var(--ow)/2 - 5px);width:10px;top:calc(var(--fh)/2);height:var(--pd);background:var(--fut);pointer-events:none}
+.mtL.tra{top:calc(var(--pd) + var(--fh)/2);bottom:calc(var(--fh)/-2);height:auto} /* da un'attività alla successiva */
+.mtL.su{top:0;height:calc(var(--fh)/2)} /* con 4 attività in vista la linea arriva dall'alto */
+li.capo.inizio{position:relative;padding-bottom:24px!important}
+li.capo.inizio>.mtL{height:auto;bottom:calc(var(--fh)/-2)}
 .mtLP{height:100%;background:var(--fatto);transform-origin:top}
 .mtLQ{position:absolute;z-index:3;left:50%;width:26px;height:26px;margin:-13px;box-sizing:border-box;border-radius:50%;background:var(--acc);border:3px solid var(--bg);outline:2px solid var(--acc)}
 .mtLQ::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:var(--acc);z-index:-1;animation:mtLQ 2s ease-out infinite}
@@ -2257,8 +2259,8 @@ function renderSlitta(){
 // (23/12, Cesare) minuti tra orario programmato ed effettivo (null se uno dei due manca o se sono di giorni diversi)
 const scarto = (ef, pr) => ef && pr && Math.abs(ef - pr) < 12*3600000 ? Math.round((ef - pr)/60000) : null;
 let modifica = false; // i comandi di modifica (+, ✕, Sposta, durata) compaiono solo con "Modifica turno"
-// (25/12, Cesare) IL TURNO COME UNA LINEA DELLA METROPOLITANA. Ogni attività è il tratto tra due fermate (il suo inizio e la sua fine); Inizio e Fine servizio sono i capolinea.
-// Dove la fine di un'attività è l'inizio della successiva la fermata è una sola; se orari o località sono diversi sono due, unite dalla linea.
+// (25/12, Cesare) IL TURNO COME UNA LINEA DELLA METROPOLITANA. Ogni attività ha le sue due fermate, inizio e fine, vicine tra loro; Inizio e Fine servizio sono i capolinea.
+// (26/12, Cesare: "i pallini della stessa attività devono essere vicini fra loro") niente fermata in comune tra due attività: lo spazio più largo sta tra una e l'altra.
 // Il disco giallo segue solo gli orari (parte trascorsa dell'attività in corso), mai il GPS.
 let metroP = null; // ultima posizione disegnata, per far scorrere il disco invece di farlo saltare
 const mtDiv = (cl, p) => { const d = document.createElement("div"); d.className = cl; if (p) p.append(d); return d; };
@@ -2266,31 +2268,29 @@ function fermataDi(o){ // o = {d, tipo: "ef" | "st" | "", p, nome, nuova, ok, te
   const f = mtDiv("mtF" + (o.ok ? " ok" : "") + (o.term ? " term" : "")), t = document.createElement("span"), n = document.createElement("span"), pal = document.createElement("span");
   t.className = "mtFT " + o.tipo; t.textContent = o.d ? hm(o.d) : "--:--"; t.title = o.tipo === "ef" ? "Orario effettivo" : o.tipo === "st" ? "Orario previsto" : "Orario programmato";
   const s = o.tipo ? scarto(o.d, o.p) : null; if (s != null) { const m = document.createElement("small"), i = document.createElement("i"); m.title = "Programmato e scarto"; i.className = s > 0 ? "rit" : "ant"; i.textContent = (s > 0 ? "+" : s < 0 ? "−" : "") + Math.abs(s) + "'"; m.append(hm(o.p) + " ", i); t.append(m); }
-  pal.className = "mtFP"; n.className = "mtFN" + (o.nuova && !o.term ? " nuova" : ""); if (o.term) { const b = document.createElement("b"); b.textContent = o.term; n.append(b); } n.append(o.nome || "");
-  f.append(t, pal, n); return f;
+  pal.className = "mtFP"; n.className = "mtFN"; if (o.term) { const b = document.createElement("b"); b.textContent = o.term; n.append(b); } n.append(o.nome || "");
+  f.append(t, pal); if (o.term) f.append(n); return f;
 }
 function metro(ol, PP){
-  const A = S.seq, K = [...ol.children], ora = new Date(), M1 = 60000, div = (x, y) => !!x && !!y && Math.abs(x - y) >= M1, c = inCorso(), fatte = A.filter(a=>a.stato==="fatta").length;
+  const A = S.seq, K = [...ol.children], ora = new Date(), c = inCorso(), fatte = A.filter(a=>a.stato==="fatta").length;
   const pv = a => PP && a.stato==="prog" && gruppo(a.tipo)==="treno" ? PP.v.get(a.u) : null;
   const ini = a => { const v = pv(a), p = D(a.p_ini); return a.inizio ? {d:D(a.inizio), tipo:"ef", p} : v ? {d:v.ini, tipo:"st", p} : {d:p, tipo:"", p}; };
   const fin = a => { const v = pv(a), p = fineProg(a); if (a.fine) return {d:D(a.fine), tipo:"ef", p}; if (a.stato==="corso") { const s = stima(a, ora, true); if (s && s.eta) return {d:s.eta, tipo:"st", p}; } return v ? {d:v.fin, tipo:"st", p} : {d:p, tipo:"", p}; };
-  let luogo = null; const nome = n => { const r = {nome:n || "", nuova:!!n && n !== luogo}; if (n) luogo = n; return r; };
   const tratto = (li, cl, q) => { const t = mtDiv("mtL" + cl, li); if (q > 0) mtDiv("mtLP", t).style.height = 100*q + "%"; return t; };
   const disco = (t, q) => { const m = mtDiv("mtLQ", t), o = mtDiv("mtLO", t), P = t.querySelector(".mtLP"); m.setAttribute("role", "img"); m.setAttribute("aria-label", "Adesso, ore " + hm(ora)); o.textContent = hm(ora); o.setAttribute("aria-hidden", "true");
     const metti = v => { m.style.top = 100*v + "%"; o.style.top = `clamp(32px,${100*v}%,calc(100% - 32px))`; if (P) P.style.height = 100*v + "%"; }, k = S.id + "|" + t.parentNode.dataset.u;
     if (metroP && metroP.k === k && metroP.q !== q) { metti(metroP.q); m.getBoundingClientRect(); metti(q); } else metti(q); metroP = {k, q}; };
   // capolinea di partenza
   const cIn = document.createElement("li"), cFi = document.createElement("li"); cIn.className = "capo inizio"; cFi.className = "capo fine";
-  cIn.append(fermataDi({...ini(A[0]), ...nome(A[0].da), ok:A[0].stato!=="prog", term:"Inizio servizio"}));
-  A.forEach((a, i)=>{ const li = K[i], b = A[i+1], F = fin(a), I = b && ini(b), f = a.stato==="fatta";
+  cIn.append(fermataDi({...ini(A[0]), nome:A[0].da, ok:A[0].stato!=="prog", term:"Inizio servizio"}));
+  tratto(cIn, "", A[0].stato!=="prog" ? 1 : 0);
+  A.forEach((a, i)=>{ const li = K[i], b = A[i+1], F = fin(a), f = a.stato==="fatta", via = a.stato!=="prog";
     const q = f ? 1 : a.stato==="corso" && a.inizio && F.d ? Math.min(1, Math.max(0, (ora - D(a.inizio))/Math.max(1, F.d - D(a.inizio)))) : 0;
-    const due = !!b && (div(F.p, I.p) || (F.tipo === "ef" && I.tipo === "ef" && div(F.d, I.d)) || (I.tipo === "st" && div(F.d, I.d)) || !!(a.a && b.da && a.a !== b.da)), dove = a.a || a.da;
-    if (!b) li.classList.add("ult"); if (due) li.classList.add("stacco");
+    if (i) tratto(li, " su", via ? 1 : 0);
     const t = tratto(li, "", q); if (a.stato==="corso" || (c < 0 && !concluso() && f && i === fatte - 1)) disco(t, q);
-    if (!b) { cFi.append(fermataDi({...F, ...nome(dove), ok:f, term:"Fine servizio"})); return; }
-    const X = due || F.tipo ? F : I.tipo ? I : F; li.append(fermataDi({...X, d:X.d || I.d, p:X.p || (due ? null : I.p), ...nome(due ? dove : b.da || dove), ok:f}));
-    if (due) { tratto(li, " sosta", b.stato!=="prog" ? 1 : 0); li.append(fermataDi({...I, ...nome(b.da), ok:b.stato!=="prog"})); }
-    tratto(li, " poi", 0); });
+    const fi = fermataDi({...F, ok:f}); fi.classList.add("fin"); li.append(fermataDi({...ini(a), ok:via}), fi);
+    tratto(li, " tra", (b ? b.stato!=="prog" : f) ? 1 : 0);
+    if (!b) cFi.append(fermataDi({...F, nome:a.a || a.da, ok:f, term:"Fine servizio"})); });
   ol.prepend(cIn); ol.append(cFi);
 }
 // (25/12, Cesare) maschera: a turno iniziato si vedono 4 posti (passata, corrente, 2 successive; Inizio e Fine servizio contano come posti). Prima dell'inizio e a turno finito si vede tutto
@@ -2348,7 +2348,7 @@ function renderTurno(){
       if (n != null) { i.textContent = (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n) + "'"; i.title = n ? Math.abs(n) + (n === 1 || n === -1 ? " minuto" : " minuti") + (n > 0 ? " di ritardo" : " di anticipo") : "In orario"; ol.classList.add("scarti"); }
       r.append(i); tm.append(r); };
     const pv = PP && a.stato==="prog" && gruppo(a.tipo)==="treno" ? PP.v.get(a.u) : null; riga("ef" + (pv ? " st" : ""), a.inizio ? D(a.inizio) : pv ? pv.ini : null, pv ? "Partenza prevista" : "Inizio effettivo", D(a.p_ini)); riga("pr", D(a.p_ini), "Inizio programmato"); riga("pr", fineProg(a), "Fine programmata"); riga("ef" + (a.stato==="corso" || pv ? " st" : ""), pv ? pv.fin : fE, pv ? "Arrivo previsto" : a.stato==="corso" ? "Fine stimata" : "Fine effettiva", fineProg(a));
-    const nm = document.createElement("div"); nm.className="nm"; const sp = document.createElement("span"); sp.className="ico"; sp.innerHTML = iconaDi(a); const tt = document.createElement("span"); tt.className="tt"; tt.textContent = (i+1)+". "+a.tipo+(a.treno?" "+a.treno:""); const sm = document.createElement("small"); sm.textContent = [!modifica ? "" : a.da && a.a && a.da!==a.a ? a.da+" → "+a.a : a.da, a.dur ? a.dur+"'" : "", a.note].filter(Boolean).join(" · "); tt.append(sm); { const q = PP && gruppo(a.tipo)==="treno" && PP.v.get(a.u), sg = a.stato==="corso" ? pvArrivo(stima(a, new Date(), true)) : q && a.stato==="prog" ? pvTra(+q.finLo, +q.finHi) : null; if (sg) { const w = document.createElement("small"); w.className = "pvA"; w.textContent = "Arrivo " + sg; tt.append(w); } } if (a.ctl && !a.ctl.ok && a.stato !== "fatta") { const ct = document.createElement("small"); ct.className = "baC"; ct.textContent = "Da controllare: " + a.ctl.nome + " non è più nella base"; tt.append(ct); } nm.append(sp, tt);
+    const nm = document.createElement("div"); nm.className="nm"; const sp = document.createElement("span"); sp.className="ico"; sp.innerHTML = iconaDi(a); const tt = document.createElement("span"); tt.className="tt"; tt.textContent = (i+1)+". "+a.tipo+(a.treno?" "+a.treno:""); const sm = document.createElement("small"); sm.textContent = [a.da && a.a && a.da!==a.a ? a.da+" → "+a.a : a.da, a.dur ? a.dur+"'" : "", a.note].filter(Boolean).join(" · ").replace(/ · (?=\d+')/, " ·\u00a0"); tt.append(sm); { const q = PP && gruppo(a.tipo)==="treno" && PP.v.get(a.u), sg = a.stato==="corso" ? pvArrivo(stima(a, new Date(), true)) : q && a.stato==="prog" ? pvTra(+q.finLo, +q.finHi) : null; if (sg) { const w = document.createElement("small"); w.className = "pvA"; w.textContent = "Arrivo " + sg; tt.append(w); } } if (a.ctl && !a.ctl.ok && a.stato !== "fatta") { const ct = document.createElement("small"); ct.className = "baC"; ct.textContent = "Da controllare: " + a.ctl.nome + " non è più nella base"; tt.append(ct); } nm.append(sp, tt);
     const bd = document.createElement("span"); bd.className = "badge" + (a.stato==="corso"?" cor":a.stato==="fatta"?" fat":""); bd.textContent = a.stato==="corso"?"in corso":a.stato==="fatta"?"fatta":"programmata"; bd.title = bd.textContent;
     it.append(tm, nm, bd);
     li.dataset.u = a.u;
