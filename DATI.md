@@ -1,7 +1,7 @@
 # Formato dei dati di FerroRegistro
 
 Dal 20/12/2026 il formato dei dati salvati sul telefono è **stabile**: gli aggiornamenti dell'app non devono mai far perdere i dati di chi la usa.
-Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa allo script di `index.html` (`FD_SCHEMA`, `FD_MIGRA`).
+Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in `sorgente/315-dati-salvati.js` (`FD_SCHEMA`, `FD_MIGRA`).
 
 ## Regole (valgono per ogni modifica futura)
 1. **Solo aggiunte.** Si possono aggiungere chiavi e campi facoltativi, con un valore di base quando mancano. Mai rinominare o togliere una chiave o un campo, mai cambiarne unità o significato.
@@ -45,7 +45,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.prima.*`, `turno.danneggiato.*` | copie di sicurezza (migrazioni, dati illeggibili) |
 
 ## Dati pronti per un database (25/12)
-Solo aggiunte: lo schema resta 2. Codice: blocco "DATI PRONTI PER UN DATABASE" in `index.html` (`dbElenco`, `dbProg`, `dbMappa`, `dbAvvio`).
+Solo aggiunte: lo schema resta 2. Codice: blocco "DATI PRONTI PER UN DATABASE" in `sorgente/315-dati-salvati.js` (`dbElenco`, `dbProg`, `dbMappa`, `dbAvvio`).
 - **`aggiornato`** (UTC, `…Z`) su ogni punto, linea, manovra, camminamento, spostamento e binario, sui turni programmati, sui contatti (`turno.messaggi`), sulle voci di FerroMercato, su `turno.notifiche` e, in cima a `turno.mappa.imp`, per base, raggio, preferite, locomotive e sigle. Cambia solo se cambia il contenuto: non contano viaggi e tempi (`ult`, `tempi`, `med`…), copie (`cop`, `ctl`) e codici che seguono i nomi. **Manca nei dati di prima**: vuol dire data sconosciuta, più vecchia di qualunque data. Non si inventa mai.
 - **`turno.eliminati`** `{versione:1, voci:[{tipo, id, eliminato, aggiornato}]}`: `tipo` = `punto`, `linea`, `manovra`, `camminamento`, `spostamento`, `binario`, `contatto`, `accordo` (26/12, `id` = versione), `mercato`, `programmato`, `turno`; per gli ultimi due `id` = il giorno (`aaaa-mm-gg[~2]`). Mai il contenuto. Un elemento che torna esce dall'elenco. Il mese di esempio non lascia traccia. I giorni svuotati restano come prima (`svuotato:true`).
 - **`fuso`** `Europe/Rome` in `turno.v2.*` e `turno.prog.*`: vale per gli orari senza `Z`. All'avvio si aggiunge ai turni di prima, senza cambiare altro.

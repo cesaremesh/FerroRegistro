@@ -1,0 +1,61 @@
+/* (24/12, Cesare) SONNO: spia e deficit, inserimento sulle sole ore libere */
+.snR{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
+.snR h3{font:600 20px/1.15 var(--f-tit);margin:0}
+.snR p{margin:0;font-size:14px;line-height:1.4;color:var(--mut)}
+.snR p+p{margin-top:8px}
+.snR p b{color:var(--ink)}
+.snR .snTot{font-size:40px;line-height:1;font-weight:600;color:var(--ink);margin:12px 0 0}
+.snOre{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.snOre p{font-size:13px;text-align:center;margin:0 0 4px}
+.snSt{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.snSt button{flex:none;width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.snSt b{font-size:20px;font-weight:600;white-space:nowrap}
+.snCapi{display:flex;justify-content:space-between;gap:16px;font-size:13px;line-height:1.4;color:var(--mut);margin:12px 0 4px}
+.snCapi span:last-child{text-align:right}
+.snBar{position:relative;height:72px;background:var(--s2);border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+.snBar>div{position:absolute;top:0;bottom:0}
+.snB{background:var(--c-acc);border-radius:var(--r-s);opacity:.55}
+.snB.sel{opacity:1}
+.snB::before,.snB::after{content:"";position:absolute;top:18px;bottom:18px;width:4px;border-radius:2px;background:var(--bg)}
+.snB::before{left:5px}
+.snB::after{right:5px}
+.snFut{right:0;background:var(--bg);opacity:.65;border-left:1px dashed var(--mut)}
+.snFa{background:repeating-linear-gradient(135deg,var(--bg) 0 6px,var(--s2) 6px 12px)}
+.snFa.pri{right:0;border-left:2px solid var(--warn)}
+.snFa.dop{left:0;border-right:2px solid var(--warn)}
+.snTac{position:relative;height:20px;font-size:13px;color:var(--mut)}
+.snTac span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.snLeg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:4px}
+.snLeg i{flex:none;width:20px;height:12px;border-left:2px solid var(--warn)}
+.snR button.go{width:100%;min-height:56px;font-size:20px;margin-top:16px}
+.snAz{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.snAz button{flex:1 1 auto;padding:0 8px;font-size:14px;white-space:nowrap}
+.snSpia{display:flex;gap:16px;align-items:center}
+.snSpia i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--s2);border:1px solid var(--line)}
+.snSpia i.v{background:var(--ok)}
+.snSpia i.a{background:var(--warn)}
+.snSpia i.r{background:var(--err)}
+.snRe{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:8px 0;border-top:1px solid var(--line);line-height:1.4}
+.snSpia+.snRe{margin-top:12px}
+.snRe b{font-weight:600;text-align:right;white-space:nowrap}
+.snRe small{font-size:13px;color:var(--mut)}
+.snRe small:last-child{text-align:right}
+.snRe.no b,.snRe.no small:last-child{color:var(--warn)}
+.snRe~p{border-top:1px solid var(--line);padding-top:8px}
+.snSpia+p{margin-top:12px}
+#snL{margin-top:12px}
+button.snG{display:grid;grid-template-columns:64px 1fr 60px;gap:8px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;font:400 14px/1.4 var(--f-txt);text-transform:none;letter-spacing:0;text-align:left;color:var(--ink)}
+.snG small{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.snG>b{text-align:right;font-weight:600}
+.snG>b.sc{color:var(--acc)}
+.snG .b{display:block;position:relative;height:12px;background:var(--s2);border-radius:var(--r-s);overflow:hidden}
+.snG .b i{position:absolute;left:0;top:0;bottom:0;background:var(--c-acc)}
+.snG .b i.abi{background:repeating-linear-gradient(135deg,var(--c-acc) 0 3px,transparent 3px 6px)}
+.snG .b u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.snI{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.snI:first-child{border-top:0;padding-top:0}
+.snI:last-child{padding-bottom:0}
+.snI .snSt{flex:none;width:170px}
+.snAn{position:fixed;left:16px;right:16px;bottom:calc(var(--navH) + 8px + env(safe-area-inset-bottom));max-width:628px;margin:auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:var(--r-s);padding:4px 12px}
+.snAn[hidden]{display:none}
+@media(max-width:379px){.tabs{gap:4px}.snR{padding:12px}.snSt button{width:40px}.snSt b{font-size:16px}.snI .snSt{width:150px}}

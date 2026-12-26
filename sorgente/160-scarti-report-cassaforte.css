@@ -1,0 +1,60 @@
+/* (23/12, Cesare) scarti in minuti nel Turno, triangolo di pericolo nel Mese, Report normativa, Cassaforte */
+:root{--i-cs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='15' rx='2'/%3E%3Ccircle cx='12' cy='11.5' r='3.2'/%3E%3Cpath d='M12 8.3v-1M12 15.7v-1M15.2 11.5h1M7.8 11.5h1M6 19v2M18 19v2'/%3E%3C/svg%3E")}
+.fi.cs{--i:var(--i-cs)}
+.seq time.col .sc{display:none}
+.seq.scarti time.col .sc{display:inline-block;min-width:30px;margin-left:4px;text-align:left;font:600 13px/1 var(--f-txt);font-style:normal;opacity:1}
+.seq time.col .sc.rit{color:var(--err)}
+.seq time.col .sc.ant{color:var(--ok)}
+[data-skin=banco] .seq.scarti .it{grid-template-columns:auto minmax(0,1fr) auto}
+.per .pB{fill:var(--acc);stroke:var(--acc);stroke-width:4.4;stroke-linejoin:round}
+.per .pN{fill:var(--acc);stroke:var(--bg);stroke-width:2.2;stroke-linejoin:round}
+.per .pS{fill:none;stroke:var(--bg);stroke-width:2.6;stroke-linecap:round}
+.mG .n .mu.per{width:18px;height:18px;margin-left:2px;vertical-align:-3px}
+.mG .bd.irr{display:flex;align-items:center;justify-content:center;gap:1px;overflow:visible;z-index:1}
+.mG .bd.irr .per{flex:none;width:16px;height:16px}
+.mG .rl .per{display:block;width:16px;height:16px;margin:-2px auto 0}
+.repT{margin:0 0 4px;font:600 20px/1.1 var(--f-tit);letter-spacing:.02em}
+.repS{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.repG{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
+.repG h3{margin:0;font:600 20px/1.1 var(--f-tit);letter-spacing:.02em;color:var(--ink);text-transform:none}
+.repG h3::first-letter{text-transform:uppercase}
+.repG .gMP{margin-top:12px}
+.repG .gMP small{display:block}
+.repW{margin-top:12px;padding:8px 12px;font-size:14px;background:rgba(240,144,30,.14);border-left:4px solid var(--warn);border-radius:var(--r-s)}
+#dCa label{display:block;font-size:14px;color:var(--ink);margin:12px 0 4px}
+#dCa input,#dCa select{width:100%;min-height:44px;font-size:16px}
+#caIn:empty{display:none}
+/* il mazzo: 5 carte affiancate, uguali alle caselle del Mese */
+.caMz{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.caMz .mG,[data-skin=banco] .caMz .mG{border-radius:var(--r);padding:8px 4px 8px 8px;min-height:0;aspect-ratio:5/9;background-color:var(--s1);overflow:hidden;letter-spacing:0;text-transform:none}
+.caMz .mG.lav,[data-skin=banco] .caMz .mG.lav{background:#1c5f8c}
+.caMz .mG.lav.not,[data-skin=banco] .caMz .mG.lav.not{background:#2e2a7c}
+.caMz .mG .caN{margin-top:auto;font:600 13px/1.1 var(--f-tit);color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.caMz .mG.caP,[data-skin=banco] .caMz .mG.caP{align-items:center;justify-content:center;border:1px dashed var(--line);background:transparent;color:var(--mut)}
+#vC .mVio:empty{display:none}
+#caHold{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden}
+/* le stesse carte in fondo al Mese mentre si trascina un turno: coprono la barra, i giorni restano raggiungibili */
+#caVas{position:fixed;left:0;right:0;bottom:0;z-index:55;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);touch-action:none}
+#caVas p{margin:0 0 4px;font:600 14px/1 var(--f-tit);letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+#caVas .caMz{margin:0;max-width:628px;margin:0 auto}
+#caVas .mG{aspect-ratio:auto;height:76px;padding:4px 4px 4px 8px}
+#caVas .mG .sm,#caVas .mG .caN{display:none}
+/* il turno sotto il dito: la sua casella, uguale, ingrandita */
+.mGhost.caGh{display:block;margin:0;padding:0;background:none;box-shadow:none;border-radius:var(--r);transform:translate(-50%,-50%) scale(1.3)}
+.mGhost.caGh .mG{padding-bottom:4px}
+#caVas .mG.trDst,.mGr .mG.trDst{outline-offset:6px;z-index:2}
+.head .hMk.trDst{z-index:61;background:var(--s2);outline:3px dashed var(--yel);outline-offset:4px}
+/* (23/12, Cesare) Analisi: ritardi e tempi reali */
+.anPer{display:flex;flex-wrap:wrap;gap:8px}
+.anPer button.on{color:var(--acc);border-color:var(--acc)}
+.anDate{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.anDate label{font-size:14px;color:var(--mut)}
+.anDate input{display:block;width:100%;min-width:0;min-height:44px;margin-top:4px;font-size:16px}
+.anK{margin-top:12px}
+.anAlt{margin-top:8px}
+.anRit{color:var(--err)}
+.anOk{color:var(--ok)}
+.anPo{color:var(--mut)}
+.mpR small.anPo{color:var(--warn)}
+/* il messaggio con Annulla si vede subito, sopra la barra, anche se il Mese è più lungo dello schermo */
+#mAnn{position:sticky;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 8px);z-index:19;background:var(--s2)}

@@ -1,7 +1,9 @@
 # FerroRegistro
 
 App web (PWA) per seguire il turno: attività, limiti, indennità. Funziona offline e salva i dati solo sul telefono.
-I file di questo repository sono generati: non modificarli a mano.
+
+## Codice
+`index.html` è generato dalle parti in `sorgente/`: si modificano quelle, poi `node sorgente/monta.mjs`. Cosa c'è in ogni parte: `sorgente/INDICE.md`.
 
 ## Mappa ferroviaria
 La scheda Mappa usa una rete stilizzata di Italia e Svizzera in `mappa/` (binari di linea, stazioni, fermate, scali; confini e laghi).

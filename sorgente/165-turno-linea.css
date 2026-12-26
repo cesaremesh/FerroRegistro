@@ -1,0 +1,154 @@
+/* (25/12, Cesare) il turno come la linea di una metropolitana: orari a sinistra, fuori dalla linea; fermate = inizio e fine di ogni attività; il disco giallo è l'ora attuale. (26/12) le due fermate di un'attività sono vicine tra loro, lo stacco sta tra un'attività e l'altra */
+.seq:not(.mod){--ot:76px;--ow:28px;--fh:40px;--fg:32px;--pd:40px;--fut:color-mix(in srgb,var(--mut) 55%,var(--bg));isolation:isolate}
+.seq:not(.mod)>li[data-u],[data-skin=banco] .seq:not(.mod)>li[data-u]{position:relative;margin:0;padding:0 0 var(--fg);background:none;border:0;border-radius:0;opacity:1}
+[data-skin=banco] .seq:not(.mod)>li[data-u] .it{grid-template-columns:minmax(0,1fr) auto;min-height:calc(var(--pd) + var(--fh));margin-left:calc(var(--ot) + var(--ow) + 4px);padding:0;gap:0;border:1px solid transparent;border-radius:var(--r)}
+[data-skin=banco] .seq:not(.mod)>li.corso[data-u] .it{min-height:calc(var(--pd) + var(--fh));background:var(--s1);border-color:var(--acc)}
+.seq:not(.mod)>li[data-u] .dx{padding:0 8px 0 4px}
+.seq>li[data-u]>.mtF{position:absolute;left:0;top:0;grid-template-columns:var(--ot) var(--ow)}
+.seq>li[data-u]>.mtF.fin{top:var(--pd)}
+.seq>li.corso{--pd:80px} /* --pd = distanza tra le due fermate di un'attività: quella in corso lascia posto al disco e all'ora */
+.mtF{display:grid;grid-template-columns:var(--ot) var(--ow) minmax(0,1fr);align-items:center;height:var(--fh)}
+.mtFT{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-right:4px;white-space:nowrap;font:500 16px/1 var(--f-txt);font-variant-numeric:tabular-nums;color:var(--mut)}
+.mtFT.ef{color:var(--ink)}
+.mtFT.st{color:var(--ink);font-style:italic}
+.mtFT small{font:400 13px/1 var(--f-txt);color:var(--mut)}
+.mtFT i{font-style:normal;font-weight:600;color:var(--ok)}
+.mtFT i.rit{color:var(--err)}
+.mtFP{position:relative;z-index:2;justify-self:center;box-sizing:border-box;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--fut)}
+.mtF.ok .mtFP{background:var(--ink);border-color:var(--fatto)}
+.mtFN{padding-left:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--mut)}
+.mtF.term{height:var(--fh)}
+.mtF.term .mtFP{width:28px;height:28px;border-width:5px}
+.mtF.term .mtFN b{display:block;font:600 16px/1.1 var(--f-tit);letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.mtF.term .mtFN{line-height:1.2}
+[data-skin=banco] .seq:not(.mod)>li.capo{margin:0;padding:0;background:none;border:0;border-radius:0;pointer-events:none}
+.mtL{position:absolute;left:calc(var(--ot) + var(--ow)/2 - 5px);width:10px;top:calc(var(--fh)/2);height:var(--pd);background:var(--fut);pointer-events:none}
+.mtL.tra{top:calc(var(--pd) + var(--fh)/2);bottom:calc(var(--fh)/-2);height:auto} /* da un'attività alla successiva */
+.mtL.su{top:0;height:calc(var(--fh)/2)} /* con 4 attività in vista la linea arriva dall'alto */
+li.capo.inizio{position:relative;padding-bottom:24px!important}
+li.capo.inizio>.mtL{height:auto;bottom:calc(var(--fh)/-2)}
+.mtLP{height:100%;background:var(--fatto);transform-origin:top}
+.mtLQ{position:absolute;z-index:3;left:50%;width:26px;height:26px;margin:-13px;box-sizing:border-box;border-radius:50%;background:var(--acc);border:3px solid var(--bg);outline:2px solid var(--acc)}
+.mtLQ::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:var(--acc);z-index:-1;animation:mtLQ 2s ease-out infinite}
+.mtLQ::after{content:"";position:absolute;inset:3px;background:var(--bg);-webkit-mask:var(--i-giu) center/contain no-repeat;mask:var(--i-giu) center/contain no-repeat}
+@keyframes mtLQ{from{transform:scale(1);opacity:.6}to{transform:scale(2.1);opacity:0}}
+.mtLO{position:absolute;right:calc(100% + 13px);transform:translateY(-50%);font:600 16px/1 var(--f-txt);font-variant-numeric:tabular-nums;color:var(--acc)}
+.mtLP,.mtLQ,.mtLO{transition:height 1s linear,top 1s linear}
+@media (prefers-reduced-motion:reduce){.mtLQ::before{animation:none;opacity:0}.mtLP,.mtLQ,.mtLO{transition:none}}
+/* (24/12, Cesare) pittogramma dell'attività il più grande possibile accanto a nome e località; si riduce sugli schermi stretti */
+.seq:not(.mod)>li[data-u] .nm{align-items:center;padding:4px 0 4px 8px}
+.seq:not(.mod)>li[data-u] .nm .ico{--pw:clamp(44px,calc(38vw - 94px),72px);flex:0 0 var(--pw);width:var(--pw);height:auto;margin:0 8px 0 0}
+.seq:not(.mod)>li[data-u] .nm .ico svg{width:100%;height:auto;display:block}
+.seq:not(.mod)>li[data-u] .nm .tt{line-height:1.25}
+/* (24/12, Cesare) pittogrammi come spie: verde l'attività in corso, gialla solo la prossima, spente le altre (concluse e future) */
+[data-skin=banco] .seq:not(.mod)>li[data-u]:not(.corso,.pross) .nm .ico{color:color-mix(in srgb,var(--mut) 45%,var(--s1))}
+[data-skin=banco] .seq:not(.mod)>li.corso[data-u] .nm .ico{color:var(--ok)}
+.seq:not(.mod)>li[data-u]:not(.corso,.pross) .fari{fill:none}
+/* (24/12, Cesare) telefono in orizzontale: Fuori programma e Avanti diventano una colonna stretta a destra, tutta l'altezza resta al turno */
+@media (orientation:landscape) and (max-height:600px){
+  .dock{left:auto;right:calc(12px + env(safe-area-inset-right));width:128px;bottom:calc(var(--navH) + 8px + env(safe-area-inset-bottom));padding:0;background:none}
+  .dRow{flex-direction:column}
+  .dock .fuori{flex:none}
+  .dock .fuori summary{min-height:44px;box-shadow:none}
+  .dRow button.gAv,.dock button.gAv{flex:none;width:100%;min-height:96px;padding:8px;box-shadow:none}
+  .dock .fBox{left:auto;right:100%;bottom:0;width:min(480px,calc(100vw - 176px));max-width:none;margin:0 8px 0 0;max-height:calc(100vh - var(--navH) - 24px)}
+  .dock .undo,.dock .avv1{position:absolute;right:100%;bottom:0;width:min(420px,calc(100vw - 176px));margin:0 8px 0 0}
+  .dock .avv1{bottom:64px}
+  body.conDock{padding-right:calc(148px + env(safe-area-inset-right));padding-bottom:calc(var(--navH) + 16px + env(safe-area-inset-bottom))}
+}
+/* (24/12, Cesare) turno iniziato: Fuori programma, Indietro, Pausa e Avanti allineati su una sola riga; Indietro, Pausa e Avanti formano un blocco unico (isola) */
+.isola{flex:1;min-width:0;display:flex}
+.dock .tre .isola{background:var(--s2);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 -4px 16px rgba(0,0,0,.6)}
+.dock .tre .isola button{border:0;border-radius:0;box-shadow:none}
+.dock .tre .isola button.gLato{background:transparent}
+.dock .tre .isola button.gLato:active{background:var(--line)}
+.dock .tre .isola #bPa{border-left:1px solid var(--line)}
+.dock .tre .isola #bPa:disabled{background:var(--ink);color:var(--bg);opacity:1} /* acceso in bianco finché l'attesa o la pausa è in corso */
+.dock .tre .isola #bInd{border-radius:11px 0 0 11px}
+.dock .tre .isola button.gAv{border-radius:0 11px 11px 0}
+.dock .tre .fuori{flex:0 0 76px}
+.dock .fuori summary{flex-direction:column;gap:4px}
+.dock .tre .fuori summary{font-size:13px;padding:4px;letter-spacing:.02em;flex-direction:column;gap:4px}
+.dock button.gLato{flex:0 0 60px;min-width:0;min-height:72px;padding:4px;font-size:13px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.dock button.gLato[hidden]{display:none}
+.gLato svg{display:block;width:auto;height:32px;max-width:100%;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round} /* 21:44 Cesare: come sui walkman, senza scritte; 21:46 un poco più piccoli */
+.dock .tre.fine button.gLato{flex:1}
+.dock .tre button.gAv{padding:4px 8px}
+@media (orientation:landscape) and (max-height:600px){ /* in orizzontale: i quattro tasti in una sola colonna */
+  .dock .tre .fuori,.dock .tre button.gLato{flex:none;width:100%}
+  .dock .tre .fuori summary,.dock .tre button.gLato{flex-direction:row;min-height:44px;gap:8px}
+  .dock .tre .fuori summary{gap:4px}
+  .dock .fuori summary{flex-direction:row}
+  .isola{flex:none;width:100%;flex-direction:column}
+  .gLato svg{height:27px}
+  .dock .tre .isola #bPa{border-left:0;border-top:1px solid var(--line)}
+  .dock .tre .isola #bInd{border-radius:11px 11px 0 0}
+  .dock .tre .isola button.gAv{border-radius:0 0 11px 11px}
+}
+.soloR #hMod,.soloR #fuori,.soloR #gGio,.soloR #guida>:not(#gDl){display:none} /* via l'aiuto sull'elenco e il riquadro Prossima; resta la deadline, se c'è; gli avvisi stanno nella tendina #avR */
+.soloR #guida:not(:has(#gDl:not(:empty))){display:none}
+/* (25/12, Cesare) prima dell'inizio: Modifica turno e FerroMercato in un blocco a sinistra di Inizia, al posto di Fuori programma */
+body:not(.soloR) #isRie,.soloR #vT .modbar{display:none}
+#isRie{display:flex;flex:none;background:var(--s2);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 -4px 16px rgba(0,0,0,.6)}
+.dock #isRie button{flex:none;min-height:72px;border:0;border-radius:11px;background:transparent;box-shadow:none;padding:4px 8px;font-size:14px;line-height:1.15;letter-spacing:.02em}
+.dock #isRie button:active{background:var(--line)}
+.dock #isRie #bMod{width:70px}
+.dock #isRie #bMkT{width:48px;border-radius:11px 0 0 11px}
+.dock #isRie #bMod,.dock #isRie #bDet{border-radius:0 11px 11px 0;border-left:1px solid var(--line)}
+.dock #isRie #bMod{border-radius:0}
+.dock #isRie #bMkT[hidden]+#bMod{border-left:0;border-radius:11px 0 0 11px}
+@media (max-width:359px){.dock #isRie button{padding:4px 2px}.dock #isRie #bMkT{width:40px}.dock #isRie #bMod{width:62px}}
+@media (orientation:landscape) and (max-height:600px){#isRie{flex-direction:column;box-shadow:none}.dock #isRie button,.dock #isRie #bMkT,.dock #isRie #bMod,.dock #isRie #bDet{width:100%;min-height:44px;border-left:0}
+  .dock #isRie #bMkT,.dock #isRie #bMkT[hidden]+#bMod{border-radius:11px 11px 0 0}.dock #isRie #bMkT:not([hidden])+#bMod,.dock #isRie #bDet{border-top:1px solid var(--line)}.dock #isRie #bDet{border-radius:0 0 11px 11px}}
+/* (25/12, Cesare) avvisi del riepilogo in una tendina */
+.lim .maxP{white-space:nowrap}
+.avR{margin:12px 0;background:rgba(229,72,59,.14);border-left:4px solid var(--err);border-radius:var(--r-s);font-size:14px;font-weight:600}
+.avR summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:4px 12px;font-size:16px;cursor:pointer;list-style:none}
+.avR summary::-webkit-details-marker{display:none}
+.avR summary::after{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--i-giu) center/contain no-repeat;mask:var(--i-giu) center/contain no-repeat}
+.avR[open] summary::after{-webkit-mask-image:var(--i-su);mask-image:var(--i-su)}
+#avRb{padding:0 12px 12px}
+#avRb>div+div{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+#avRb small{font-weight:500;opacity:.9}
+#dDet{width:min(1000px,100vw)}
+#dDet .iCorpo{padding:8px}
+#bDetV{flex:none;width:44px;padding:0;display:flex;align-items:center;justify-content:center}
+#bDetV svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#detF{overflow-x:auto;overscroll-behavior-x:contain}
+#detF canvas{display:block;width:100%;height:auto;cursor:zoom-in}
+#detF canvas+canvas{margin-top:12px}
+#detF.gr canvas{width:200%;cursor:zoom-out}
+#tS .icCar{width:24px;height:24px;margin:0}
+#tS:not(.mk) .icCar,#tS.mk .tLun{display:none} /* (25/12, Cesare) il tasto è Sonno oppure FerroMercato */
+.icCar{display:block;width:28px;height:28px;margin:auto;background:currentColor;-webkit-mask:var(--i-car) center/contain no-repeat;mask:var(--i-car) center/contain no-repeat}
+:root{--i-car:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5h3l2.6 11.5h10.6l2.3-8.5H5.8'/%3E%3Ccircle cx='9' cy='19.5' r='1.4'/%3E%3Ccircle cx='17' cy='19.5' r='1.4'/%3E%3C/svg%3E")}
+/* (25/12, Cesare) turno finito: due isole, Riapri a sinistra e Riepilogo a destra; del riquadro in alto restano solo gli avvisi */
+body:not(.finT) #bRia,body:not(.finT) #bRiep,.finT #dIn #fuori,.finT #dIn .isola,.finT #guida>:not(#gLim,#gMP){display:none}
+.finT #guida:not(:has(#gLim:not(:empty),#gMP:not(:empty))){display:none}
+.dock #bRia{flex:0 0 112px;min-height:72px;box-shadow:0 -4px 16px rgba(0,0,0,.6)}
+@media (orientation:landscape) and (max-height:600px){.dock #bRia{flex:none;width:100%;min-height:44px;box-shadow:none}}
+/* (25/12, Cesare) maschera del turno: attività passata, corrente e 2 successive */
+.seq.masch{overflow:hidden}
+.seq.masch>li[hidden]{display:none}
+.modbar.segue{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-top:4px} /* turno intero: i tasti restano in alto e l'attività passata sta subito sotto */
+/* (25/12, Cesare) giorno vuoto: in alto solo la data, in basso "Costruisci turno" al posto dell'isola, con la stessa forma */
+body:not(.vuotoG) #dockV,.assG :is(#dockV,#tip){display:none}
+.assN{margin:24px 0;text-align:center;font:700 28px var(--f-tit);color:var(--ink)}
+.vuotoG :is(#stripw,#lim,#guida,#mpMini,#seq,#addEnd,#hMod,#gGio,#save),.vuotoG #vT :is(.modbar,.btns){display:none}
+#dockV .dRow{padding-left:84px} /* solo il posto dell'isola: a sinistra resta libero quello di Fuori programma (76 + 8) */
+.dock button#bCos{display:flex;align-items:center;justify-content:center;gap:12px;min-height:74px}
+#bCos svg{width:40px;height:40px;flex:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+@media (orientation:landscape) and (max-height:600px){#dockV .dRow{padding-left:0}.dock button#bCos{flex-direction:column;gap:4px}}
+/* (25/12, Cesare) Modifica turno: da qui il turno non parte. Niente riquadro dell'attività (restano solo gli avvisi rossi) e niente isola: al suo posto Annulla e Salva */
+body:not(.inMod) #rMod,.inMod #dIn>.dRow:not(#rMod),.inMod #undo,.inMod #vT .modbar,.inMod #guida>:not(#gLim,#gMP){display:none}
+.inMod #guida:not(:has(#gLim>*,#gMP:not(:empty))){display:none}
+.inMod #dock{display:block!important} /* anche a turno vuoto e in cassaforte, dove l'isola è spenta */
+body.inMod{padding-bottom:calc(var(--navH) + 120px + env(safe-area-inset-bottom))}
+.dock #rMod button{flex:1;min-width:0;min-height:74px;font-size:20px;box-shadow:0 -4px 16px rgba(0,0,0,.6)}
+@media (orientation:landscape) and (max-height:600px){.dock #rMod button{flex:none;width:100%;min-height:64px;box-shadow:none}
+  body.inMod{padding-right:calc(148px + env(safe-area-inset-right));padding-bottom:calc(var(--navH) + 16px + env(safe-area-inset-bottom))}}
+/* (25/12, Cesare) scelta in Modifica turno: Senza orari = lista in ordine, Con gli orari = calendario */
+#orS{margin-top:12px}
+#orS button{flex:1}
+.seq.mod.senza time{display:none}
+[data-skin=banco] .seq.mod.senza .it{grid-template-columns:minmax(0,1fr) auto}

@@ -1,0 +1,155 @@
+/* ===== MAPPA FERROVIARIA (19/12, Cesare): rete stilizzata Italia + Svizzera, offline. Solo variabili del sistema grafico unico ===== */
+:root{--i-piu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");--i-meno:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");--i-gps:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23000'/%3E%3Cpath d='M12 2v4M12 18v4M2 12h4M18 12h4'/%3E%3C/svg%3E");--i-tutto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
+.fi.piu{--i:var(--i-piu)}
+.fi.meno{--i:var(--i-meno)}
+.fi.gps{--i:var(--i-gps)}
+.fi.tutto{--i:var(--i-tutto)}
+:root{--i-pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z'/%3E%3Cpath d='M12 7v6M9 10h6'/%3E%3C/svg%3E")}
+.fi.pin{--i:var(--i-pin)}
+.mpD{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.mpD[hidden]{display:none}
+.mpD span{font:600 16px var(--f-tit);letter-spacing:.03em;text-transform:uppercase;color:var(--ink);text-align:center;flex:1}
+.mpD button{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.mpW{position:relative;height:min(62vh,560px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--bg)}
+#mpCv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.mpSt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--mut);padding:16px;text-align:center}
+.mpSt[hidden]{display:none}
+.mpZ{position:absolute;right:8px;top:8px;display:grid;gap:8px}
+.mpZ button{width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+.mpZ button[hidden]{display:none}
+.mpZ button.on{color:var(--acc);border-color:var(--acc)}
+.mpQ{position:absolute;left:8px;top:8px;right:60px}
+.mpQ input{width:100%;min-height:44px}
+.mpQL{display:grid;gap:4px;margin-top:4px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:4px}
+.mpQL[hidden]{display:none}
+.mpQL button,#mpDL button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-transform:none;letter-spacing:0;font:600 16px var(--f-tit)}
+.mpQL button small,#mpDL button small{font:400 13px var(--f-txt);color:var(--mut)}
+.mpSel{margin-top:8px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;display:flex;flex-direction:column}
+.mpSel[hidden]{display:none}
+.mpSel b{font:600 20px/1.1 var(--f-tit);letter-spacing:.02em;color:var(--acc)}
+.mpSel small{font-size:13px;color:var(--mut)}
+.mpSel small.mpUltT{display:flex;align-items:center;gap:8px;margin-top:4px}
+.mpPos{position:absolute;left:8px;right:60px;bottom:40px;background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:var(--r-s);padding:4px 8px;font-size:13px;color:var(--ink)}
+.mpPos.poco{border-left-color:var(--warn)}
+.mpPos[hidden]{display:none}
+#vR .mpCtl{display:block;width:100%;margin-top:8px;text-align:left;text-transform:none;letter-spacing:0;font:600 14px var(--f-txt);color:var(--ink);background:rgba(240,144,30,.14);border:0;border-left:4px solid var(--warn);border-radius:var(--r-s);padding:8px 12px;min-height:44px}
+.mpCtl[hidden],.mpCtlL[hidden]{display:none}
+.mpCtlL{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:4px 12px;margin-top:4px}
+.mpCtlR{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.mpCtlR:first-child{border-top:0}
+.mpCtlR small{display:block;font-size:13px;color:var(--mut)}
+.mpR{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin-top:8px}
+.mpR i{align-self:stretch;border-radius:2px}
+.mpR i.tr{background:repeating-linear-gradient(180deg,var(--c-sp) 0 6px,transparent 6px 10px)!important}
+.mpR b{display:block;font:600 16px/1.2 var(--f-tit);letter-spacing:.03em;text-transform:uppercase}
+.mpR small{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.mpKm{font:600 16px var(--f-txt);white-space:nowrap}
+button.lk{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+button.lk.dub{color:var(--warn)}
+button.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mpK{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+.mpK div{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:12px 8px;text-align:center}
+.mpK b{display:block;font:600 20px var(--f-txt);white-space:nowrap}
+.mpK small{display:block;font:600 13px var(--f-tit);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+#mpMan{margin-top:8px}
+#mpMan[hidden]{display:none}
+#mpMan button.lk{color:var(--warn)}
+#dMp .iCorpo input{width:100%;min-height:44px;margin-bottom:8px}
+#mpDL{display:grid;gap:8px}
+.mpDz{all:unset;cursor:pointer;display:inline-block;margin-top:4px;font:600 14px var(--f-tit);letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+.mpDz:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mpDb{background:var(--s1);border:1px solid var(--acc);border-radius:var(--r);padding:12px;margin-bottom:8px}
+.mpDb[hidden]{display:none}
+.mpDb b{display:block;font:600 16px var(--f-tit);letter-spacing:.03em;text-transform:uppercase;color:var(--acc)}
+.mpDb small{display:block;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.mpDbB{display:flex;gap:8px;margin-top:8px}
+.mpDbB button{flex:1}
+.mpEdT,.mpEdS{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mpEdT button.on{color:var(--acc);border-color:var(--acc)}
+.mpEdS{align-items:center;font-size:14px;color:var(--mut)}
+.mpEdS label{display:inline-flex;align-items:center;gap:4px}
+.mpEdN{display:grid;gap:4px;margin-top:8px}
+.mpEdN[hidden]{display:none}
+.mpEdN label{font-size:14px;color:var(--mut)}
+.mpEsp{display:grid;gap:8px}
+.mpEspR{display:flex;align-items:center;gap:8px;font-size:16px;margin:0}
+.mpEspR.sub{padding-left:24px;font-size:14px}
+.mpEspR input,.mpEdS input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--acc)}
+.mpEspR{justify-content:flex-start;text-align:left;padding:4px 0}
+.mpEspD{display:flex;gap:12px;flex-wrap:wrap}
+.mpEspD label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.mpEspH{font-size:13px;color:var(--mut)}
+.mpEspT{font-size:14px;color:var(--ink);margin:12px 0}
+.mpAgT{font-size:14px;color:var(--mut);margin:4px 0}
+.mpKLoc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mpKLoc small{display:block;font-size:13px;color:var(--mut)}
+.mpKNm{flex:1;min-width:0}
+#fLocH[hidden]{display:none}
+/* (22/12, Cesare) proposte di Da e A, linee attraversate */
+.mpLu{max-height:272px;overflow:auto;overscroll-behavior:contain;margin-top:8px}
+.mpLu[hidden]{display:none}
+.mpLu button{min-height:44px;flex:none}
+.mpLuT{font-size:13px;color:var(--mut);padding:4px 8px}
+.mpLinD{margin-top:8px}
+.mpLinD summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--s2);font-size:14px;cursor:pointer;list-style:none}
+.mpLinD summary::-webkit-details-marker{display:none}
+.mpLinD summary::after{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--i-giu) center/contain no-repeat;mask:var(--i-giu) center/contain no-repeat}
+.mpLinD[open] summary::after{-webkit-mask-image:var(--i-su);mask-image:var(--i-su)}
+.mpLinD div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.mpLinD div small{grid-column:2/-1}
+.mpLinD div.mpLinS{cursor:pointer;min-height:44px}
+.mpLinD div.mpLinS:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.mpLinD div .fi{font-size:16px;color:var(--ink)}
+.mpLinD div .fi.bivio{font-size:20px;color:var(--acc)}
+.mpLinA{margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--warn);border-radius:var(--r-s);background:color-mix(in srgb,var(--warn) 12%,transparent);font-size:14px}
+.mpLinD .mpDot{border-radius:50%;align-self:center}
+html{overscroll-behavior-x:none}
+:root{--i-bivio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 21V3M7 19C7 13 17 14 17 6M13 9.5L17 5L21 9.5'/%3E%3C/svg%3E");--i-ora:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E");--i-chat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.4-4.2A8.2 8.2 0 1 1 8.6 19z'/%3E%3Cpath d='M8.5 10.5h7M8.5 13.5h4.5'/%3E%3C/svg%3E")}
+.fi.ora{--i:var(--i-ora)}
+.fi.bivio{--i:var(--i-bivio)}
+.fi.chat{--i:var(--i-chat)}
+/* (22/12, Cesare) messaggio WhatsApp per i treni */
+.gWa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px}
+.gWa[hidden]{display:none}
+button.gWa{min-height:44px}
+#dWa label{display:block;font-size:14px;color:var(--ink);margin:12px 0 4px}
+#dWa select{width:100%;min-height:44px}
+#dWa textarea{display:block;width:100%;min-height:152px;font:400 16px/1.4 var(--f-txt);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-s);padding:8px;resize:vertical}
+.waEv{display:flex;gap:8px}
+.waEv button{flex:1;min-height:44px}
+.waEv button.on{color:var(--acc);border-color:var(--acc)}
+.waC{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.waC input{min-height:44px;min-width:0;font-size:16px}
+.waC input[type=tel]{grid-column:1}
+.waC button{grid-column:2;grid-row:1;width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+/* (22/12, Cesare) segnalino della posizione: l'icona dell'attività in corso, che si muove solo quando ti muovi */
+.mpSgn{position:absolute;left:0;top:0;pointer-events:none;color:var(--ink)}
+.mpSgn[hidden]{display:none}
+.mpSgn .sgP{position:absolute;left:0;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;height:36px;min-width:36px;padding:0 6px;background:var(--bg);border:2px solid var(--acc);border-radius:999px}
+.mpSgn .sgP::after{content:"";position:absolute;left:50%;bottom:-6px;width:8px;height:8px;margin-left:-5px;background:var(--bg);border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mpSgn.giu .sgP{bottom:auto;top:12px}
+.mpSgn.giu .sgP::after{bottom:auto;top:-6px;transform:rotate(225deg)}
+.mpSgn.stima .sgP{border-style:dashed}
+.mpSgn svg{display:block;overflow:visible}
+.mpSgn.sx svg{transform:scaleX(-1)}
+.mpSgn .sgB{stroke-dasharray:3.2 1.8}
+.mpSgn .sgR{fill:none;stroke-dasharray:2.4 1.6;transform-box:fill-box;transform-origin:center}
+.mpSgn .sgG,.mpSgn .sgH{transform-origin:10.5px 13.5px}
+.mpSgn .sgK,.mpSgn .sgL{transform-origin:12px 8.5px}
+.mpSgn.mov .sgB{animation:sgB .5s linear infinite}
+.mpSgn.mov .sgR{animation:sgR .8s linear infinite}
+.mpSgn.mov .sgC{animation:sgC .5s ease-in-out infinite}
+.mpSgn.mov .sgM{animation:sgM 2.4s ease-in-out infinite}
+.mpSgn.mov .sgG{animation:sgG .9s ease-in-out infinite}
+.mpSgn.mov .sgH{animation:sgH .9s ease-in-out infinite}
+.mpSgn.mov .sgK{animation:sgH .9s ease-in-out infinite}
+.mpSgn.mov .sgL{animation:sgG .9s ease-in-out infinite}
+@keyframes sgB{to{stroke-dashoffset:5}}
+@keyframes sgR{to{transform:rotate(360deg)}}
+@keyframes sgC{50%{transform:translateY(-.5px)}}
+@keyframes sgM{25%{transform:translateX(1.8px)}75%{transform:translateX(-1.8px)}}
+@keyframes sgG{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-34deg)}}
+@keyframes sgH{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(34deg)}}
+@media (prefers-reduced-motion:reduce){
+  .mpSgn *{animation:none!important}
+}

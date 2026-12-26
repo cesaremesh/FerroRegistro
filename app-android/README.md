@@ -1,6 +1,6 @@
 # FerroRegistro per Android
 
-L'app è la stessa pagina della PWA (index.html nella radice del repo) impacchettata con Capacitor.
+L'app è la stessa pagina della PWA (index.html nella radice del repo, generata da sorgente/) impacchettata con Capacitor.
 La logica JS resta una sola: chi modifica la PWA aggiorna anche l'app. In più, solo nell'app, `nativo.js`:
 - avvisi con suono e vibrazione anche a schermo spento: fine servizio massima (30' prima e all'ora), deadline dei treni (15' prima e all'ora), 6 ore di lavoro continuativo (30' prima e all'ora). Li calcola la pagina stessa (`limiti()`, `deadline()`, `continuo()`);
 - copia di sicurezza giornaliera di tutto l'archivio in Documenti/FerroRegistro (si tiene 31 giorni, resta anche se si disinstalla l'app; si ripristina con Importa file);
