@@ -1,0 +1,196 @@
+<section id="vM" hidden>
+  <div class="mNav"><button type="button" class="sm" id="mPrev" aria-label="Mese precedente"><i class="fi sx" aria-hidden="true"></i></button><h2 id="mTit"></h2><button type="button" class="sm" id="mNext" aria-label="Mese successivo"><i class="fi dx" aria-hidden="true"></i></button></div>
+  <div class="mGr" id="mGr" role="grid"></div>
+  <div class="mChk" id="mChkL"><span>Riposi nella striscia</span><label><input type="checkbox" data-r="rs">RS</label><label><input type="checkbox" data-r="rg">RG</label><label><input type="checkbox" data-r="rfr">RFR</label></div>
+  <div class="mBand" id="mBand" hidden><span id="mBandT"></span><button type="button" class="sm" id="mBandX">Annulla</button></div>
+  <div class="mBand app" id="mApp" hidden><span id="mAppT"></span><button type="button" class="sm" id="mAppX">Svuota</button></div>
+  <div class="mBand es" id="mEs" hidden><span>Stai guardando un mese di esempio: i turni sono finti.</span><button type="button" class="sm" id="mEsX">Cancella esempio</button></div>
+  <div class="mBand ann" id="mAnn" hidden><span id="mAnnT"></span><button type="button" class="sm" id="mAnnB">Annulla</button></div>
+  <div id="mTrHold" aria-hidden="true"></div>
+  <p class="mSel" id="mSel" aria-live="polite"></p>
+  <div class="gMP mVio" id="mVio"></div>
+  <div class="avC" id="mAcc" hidden></div>
+  <div id="mOrari"><p class="mRiep" id="mRiep"></p><div class="btns"><button type="button" class="sm" id="bRep">Report normativa</button></div><details class="mLegD" id="mLegD"><summary>Legenda dei colori</summary><div class="mLeg" id="mLeg"></div></details></div>
+  <div class="ind" id="mInd" hidden>
+    <div class="iHd"><span class="iLb" id="iL2"></span><span class="iTot" id="iT2"></span></div>
+    <div class="iSub" id="iS2"></div>
+    <div class="bars" id="iB2"></div>
+    <div class="iTk" id="iK2"></div>
+    <div class="avC" id="iAc2" hidden></div>
+    <p class="iNo" id="iN2"></p>
+  </div>
+  <div class="btns"><button type="button" class="sm" id="mOggi">Questo mese</button></div>
+  <p class="hint" id="mHint"></p>
+</section>
+
+<section id="vW" hidden>
+  <div class="mNav"><button type="button" class="sm" id="wPrev" aria-label="Settimana precedente"><i class="fi sx" aria-hidden="true"></i></button><h2 id="wTit"></h2><button type="button" class="sm" id="wNext" aria-label="Settimana successiva"><i class="fi dx" aria-hidden="true"></i></button></div>
+  <div class="wGr" id="wGr"></div>
+  <p class="mSel" id="wSel" aria-live="polite"></p>
+  <p class="mRiep" id="wRiep"></p><div class="wTot" id="wTot"></div>
+  <div class="btns"><button type="button" class="sm" id="wOggi">Questa settimana</button></div>
+  <p class="hint" id="wHint"></p>
+</section>
+
+<section id="vY" hidden>
+  <div class="mNav"><button type="button" class="sm" id="yPrev" aria-label="Anno precedente"><i class="fi sx" aria-hidden="true"></i></button><h2 id="yTit"></h2><button type="button" class="sm" id="yNext" aria-label="Anno successivo"><i class="fi dx" aria-hidden="true"></i></button></div>
+  <div id="yOrari">
+    <div class="yGr" id="yGr"></div>
+    <p class="mRiep" id="yRiep"></p>
+    <h3 class="yH">Servizi notturni</h3><div class="graf" id="yNotti"></div>
+    <h3 class="yH">Riposi settimanali (RS)</h3><div class="yRs" id="yRsN"></div><div class="graf" id="yRs"></div>
+    <h3 class="yH">Ferie e permessi</h3><div class="yFP" id="yFP"></div><div class="btns"><button type="button" class="sm" id="bFer"></button></div>
+  </div>
+  <div class="ind" id="yInd" hidden>
+    <div class="iHd"><span class="iLb" id="iL3"></span><span class="iTot" id="iT3"></span></div>
+    <div class="iSub" id="iS3"></div>
+    <div class="yMI" id="yMI"></div>
+    <div class="iHd iM"><span class="iLb">Per voce</span></div>
+    <div class="bars" id="iB3"></div>
+    <div class="iTk" id="iK3"></div>
+    <p class="iNo">Somma delle indennità mensili dei turni svolti (giorni futuri esclusi). Tocca un mese per aprire le sue indennità.</p>
+  </div>
+  <div class="btns"><button type="button" class="sm" id="yOggi">Quest'anno</button></div>
+  <p class="hint" id="yHint"></p>
+</section>
+<section id="vN" hidden>
+  <div class="anPer" id="anPer" role="group" aria-label="Periodo"></div>
+  <div class="anDate"><label>Dal<input type="date" id="anDa"></label><label>Al<input type="date" id="anA"></label></div>
+  <div id="anC"></div>
+  <div class="btns"><button type="button" class="go" id="anCop" hidden>Copia</button></div>
+  <p class="hint">Solo i tuoi turni conclusi, su questo telefono. Il ritardo conta dove nasce, non dove te lo porti dietro. Programmato è il turno importato, prima delle tue modifiche. "Di solito" e "reali" sono il valore di mezzo dei casi. Copia prende solo le voci con almeno 5 casi (per ritardi e attese, 5 turni diversi).</p>
+</section>
+<section id="vT">
+  <p class="assN" id="assN" hidden></p>
+  <div class="mBand" id="caB" hidden><span id="caBT"></span><button type="button" class="sm" id="caBX">Torna alla cassaforte</button></div>
+  <div class="modbar"><button id="bTut" class="sm" hidden>Tutto il turno</button><button id="bMod" class="sm">Modifica turno</button><button type="button" id="bMkT" class="sm" hidden>Metti su FerroMercato</button></div>
+  <p class="hint" id="fmTN" hidden></p>
+  <div class="anPer" id="orS" role="group" aria-label="Orari" hidden><button type="button" class="sm" id="orNo">Senza orari</button><button type="button" class="sm" id="orSi">Con gli orari</button></div>
+  <p class="hint" id="bozza" hidden></p>
+  <details class="avR" id="avR" hidden><summary id="avRt"></summary><div id="avRb"></div></details>
+  <div class="gMP gGio" id="gGio" role="status"></div>
+  <div class="pvB" id="pvB" hidden><div role="status"><b id="pvT"></b><small id="pvN"></small></div><button type="button" class="sm" id="pvX"></button></div>
+  <ol class="seq" id="seq"></ol>
+  <div class="pvF" id="pvF" hidden></div>
+  <div class="card" id="addEnd" hidden><h2 id="addT">Aggiungi un'attività</h2><div class="add" style="border:0;padding:4px 0 0"><select id="aT" aria-label="Tipo di attività"></select><button class="go" id="bAdd">Aggiungi</button></div></div>
+  <div class="slitta" id="slitta" hidden></div>
+  <div class="cal" id="cal" hidden></div>
+  <p class="hint" id="calH" hidden>Calendario: trascina un'attività per spostarla nel tempo (scatti di 5', si aggancia alla vicina se ci arrivi a meno di 5'); trascina la riga in basso per cambiarne la durata. Se sposti un'attività in basso (o la allunghi), quelle attaccate sotto di lei scendono insieme e quelle che verrebbero coperte vengono spinte in basso. Tieni premuto uno spazio vuoto per inserire lì una nuova attività. Tocca un'attività per aprirla o eliminarla (tocca di nuovo nello stesso punto per eliminarla). Le attività fatte o in corso restano ferme. Per scorrere la pagina usa la colonna delle ore a sinistra.</p>
+  <p class="hint" id="hMod">Con "Modifica turno" compaiono i comandi per cambiare il turno: "+" sopra o sotto un'attività ne aggiunge una in quel punto, la croce la elimina. Con "Apri" l'attività si apre nella dashboard, dove la modifichi. Per spostarla trascina "Sposta", oppure tieni premuta l'attività e trascinala (da tastiera: Alt + frecce); quella in corso resta ferma. Il menu dei minuti cambia la durata. Il registro turni lo scrive registro-turni quando lo chiedi.</p>
+  <div class="btns"><button id="bOrig" hidden>Turno originale</button></div>
+</section>
+
+<section id="vA" hidden>
+  <div class="board" aria-live="polite">
+    <div class="kind" id="bK"></div>
+    <div class="what" id="bW"></div>
+    <div class="ends" id="bE"><span id="eA"></span><span id="eB"></span></div>
+    <div class="track" id="track"><div class="fill" id="fill"></div><span class="knob" id="knob" hidden></span></div>
+    <div class="nums">
+      <div class="num"><b id="nP">0%</b><span>avanzamento</span></div>
+      <div class="num"><b id="nR">--</b><span id="nRl">mancano</span></div>
+      <div class="num"><b id="nE">--:--</b><span>fine stimata</span></div>
+    </div>
+    <div class="st" id="st"></div>
+    <div class="st dlA" id="dlA" hidden></div>
+  </div>
+  <div class="nav"><button class="sm" id="bPrev"><i class="fi sx" aria-hidden="true"></i> Precedente</button><span class="hint" id="pos1"></span><button class="sm" id="bNext">Successiva <i class="fi dx" aria-hidden="true"></i></button></div>
+  <div class="btns"><button class="go" id="bGo">Inizia</button><button class="stop" id="bStop">Fermo</button><button class="end" id="bEnd">Termina</button><button class="zero" id="bZero" hidden>Azzera</button></div>
+  <button type="button" class="sm gWa" id="bWaA" hidden><i class="fi chat" aria-hidden="true"></i><span>Avvisa su WhatsApp</span></button>
+  <div class="card">
+    <h2>Dati dell'attività</h2>
+    <label for="fT">Attività</label><select id="fT"></select>
+    <div id="rPresa" hidden><label for="fPr">Presa in carico del treno (per la deadline)</label><select id="fPr"><option value="">Nessuna deadline</option><option value="arrivo">Treno in arrivo (cambio volante): deadline sull'arrivo</option><option value="origine">Treno con origine: deadline sulla partenza</option></select></div>
+    <div class="row" id="rTr"><div><label for="fN">Treno</label><input id="fN" inputmode="numeric"></div><div><label for="fL">Locomotiva</label><input id="fL" placeholder="474 016"></div></div>
+    <div class="row"><div><label for="fDa">Da</label><input id="fDa" autocomplete="off"></div><div><label for="fA">A</label><input id="fA" autocomplete="off"></div></div><div class="mpQL mpSg mpLu" id="fLuo" hidden></div>
+    <p class="hint" id="fLocH" hidden></p>
+    <div id="rIs" hidden><label for="fIs">Instradamento di manovra</label><select id="fIs"></select></div>
+    <div class="row"><div><label for="fPi" id="lPi">Inizio programmato</label><input id="fPi" type="time"></div><div id="wDur"><label for="fD">Durata prevista (min)</label><input id="fD" type="number" inputmode="numeric" min="0" max="900"></div><div id="wArr" hidden><label for="fAr">Arrivo programmato</label><input id="fAr" type="time"></div></div>
+    <div class="row"><div><label for="fI">Inizio effettivo</label><input id="fI" type="time"></div><div><label for="fF">Fine effettiva</label><input id="fF" type="time"></div></div>
+    <label for="fNo">Note</label><input id="fNo">
+    <div class="btns"><button id="bSave">Salva modifiche</button></div>
+  </div>
+</section>
+
+<section id="vI" hidden>
+  <div class="ind">
+    <div class="iHd"><span class="iLb" id="iL1">Questo turno</span><span class="iTot" id="iT1"></span></div>
+    <div class="iSub" id="iS1"></div>
+    <label class="iFs"><span>Trattamento fuori sede</span><select id="iFs"><option value="">Nessuno</option><option value="trasferta">Trasferta</option><option value="ar_senza">Assenza residenza senza RFR</option><option value="ar_con">Assenza residenza con RFR</option><option value="ar_notte">Accompagnamento notte</option></select></label>
+    <div class="bars" id="iB1"></div>
+    <div class="iTk" id="iK1"></div>
+    <div class="avC" id="iAc1" hidden></div>
+    <p class="iNo">Stima con gli importi e le soglie delle Impostazioni (ingranaggio, Retributiva), predefiniti dal CCNL. Scorri a destra o a sinistra per cambiare giorno. Indennità del mese e dell'anno: tieni premuto il tasto Mese o Anno. Il ticket non entra nel netto.</p>
+  </div>
+</section>
+<section id="vK" hidden>
+  <div class="gCo fmCo" id="fmIn" role="status"></div>
+  <div id="fmL"></div>
+  <h3 class="yH">Apri un link</h3>
+  <div class="fmLk"><input id="fmLk" type="text" placeholder="Incolla qui un link FerroMercato" aria-label="Link FerroMercato"><button type="button" class="sm" id="fmLkB">Apri</button></div>
+  <p class="hint">Se un link si apre nel browser invece che nell'app, copialo e incollalo qui.</p>
+  <h3 class="yH">Il tuo nome</h3>
+  <div class="fmLk"><input id="fmNome" type="text" maxlength="30" placeholder="Facoltativo" aria-label="Il tuo nome"></div>
+  <p class="hint">Se lo scrivi, va nei link che mandi, così i colleghi sanno chi offre o chiede. Nei link vanno solo i turni dei giorni dello scambio, nient'altro.</p>
+  <h3 class="yH">Come funziona</h3>
+  <p class="hint">1. Tieni premuto un giorno nel Mese (o apri il turno) e scegli Metti su FerroMercato: scegli la fascia da liberare e condividi nel gruppo. 2. I colleghi aprono il link: l'app dice se il loro turno lascia libera la fascia e se va bene col CCNL, e possono offrirlo. 3. Apri i link delle offerte: le confronti qui sotto la tua richiesta, con la differenza di indennità. 4. Scegli tu: il collega scelto riceve la conferma. 5. Dopo l'approvazione della Sala Operativa, tutti e due toccate Applica: il turno di prima resta conservato e si può rimettere.</p>
+</section>
+<section id="vC" hidden>
+  <div class="gCo" id="caIn" role="status"></div>
+  <p class="mRiep" id="caN"></p>
+  <div class="caMz" id="caL"></div>
+  <p class="mSel" id="caS" aria-live="polite"></p>
+  <div class="gMP mVio" id="caV"></div>
+  <div class="btns" id="caBt"></div>
+  <p class="hint">Come nel Mese: tocca una carta per sceglierla, due tocchi aprono il turno, tienila premuta per il menu. Tienila premuta e trascinala per portarla su un giorno del Mese. Per mettere qui un turno del Mese tienilo premuto e trascinalo: le carte compaiono in fondo. I turni in cassaforte non contano in ore, indennità, notti e riposi, ma hanno il report normativa, anche con i turni vicini del Mese.</p>
+</section>
+<section id="vS" hidden>
+  <div class="snR" id="snIns"></div>
+  <div id="snDati">
+  <div class="snR" id="snInd"></div>
+  <h3 class="yH">Ultimi 14 giorni</h3>
+  <div class="snR"><div id="snDeb"></div><div id="snL"></div></div>
+  <h3 class="yH">Impostazioni del sonno</h3>
+  <div class="snR" id="snImp"></div>
+  </div>
+  <h3 class="yH">Come si calcola</h3>
+  <div class="snR">
+    <p><b>Sonno abituale:</b> le notti che nessun turno tocca si compilano da sole con i tuoi orari di sempre. Sono un'ipotesi: nell'elenco hanno la barra a righe. Se hai dormito diversamente, tocca il giorno e correggi.</p>
+    <p><b>Spia:</b> guarda tre soglie all'inizio e alla fine del turno: almeno 5 ore di sonno nelle 24 prima, almeno 12 nelle 48 prima, e a fine turno non più ore da sveglio di quante ne hai dormite nelle 48. Tutte rispettate = verde, una superata = arancione, due o più = rossa. Le soglie sono di <a href="https://humanfactors101.com/wp-content/uploads/2015/05/managing-fatigue-its-about-sleep.pdf" target="_blank" rel="noopener">Dawson e McCulloch</a>, i colori sono una scelta dell'app.</p>
+    <p><b>Deficit:</b> bisogno meno ore dormite, sommate sui giorni compilati degli ultimi 14. Ogni giorno va dalle 18 alle 18. La media di 8 ore e un quarto circa viene da <a href="https://www.med.upenn.edu/uep/assets/user-content/documents/Van_Dongen_etal_SleepBiolRhy_1_2003.pdf" target="_blank" rel="noopener">Van Dongen e altri</a>.</p>
+    <p>È un'indicazione, non una diagnosi: la spia verde non garantisce che tu sia in condizione di guidare. I dati del sonno restano sul telefono.</p>
+  </div>
+  <div class="snAn" id="snAn" hidden role="status"><span id="snAnT"></span><button type="button" class="sm" id="snAnB">Annulla</button></div>
+</section>
+<section id="vZ" hidden></section>
+<section id="vR" hidden>
+  <div class="mpD" id="mpD" hidden><span id="mpGg"></span><button type="button" class="sm" id="mpTuX">Torna al turno</button></div>
+  <div class="mpDb" id="mpDb" hidden><div id="mpDbT" role="status"></div><div class="mpEdN" id="mpEdN" hidden></div><div class="mpEdT" id="mpEdT" role="toolbar" aria-label="Strumenti"></div><div class="mpEdS" id="mpEdS"></div><div class="mpDbB"><button type="button" class="sm" id="mpDbP" hidden>Segna il tratto</button><button type="button" class="sm" id="mpDbU">Annulla</button><button type="button" class="sm" id="mpDbR">Ripeti</button><button type="button" class="sm" id="mpDbX">Esci</button><button type="button" class="sm go" id="mpDbF">Fatto</button></div></div>
+  <div class="mpW" id="mpW">
+    <canvas id="mpCv" aria-label="Mappa ferroviaria di Italia e Svizzera"></canvas>
+    <div class="mpSgn" id="mpSgn" hidden aria-hidden="true"></div>
+    <div class="mpSt" id="mpSt" hidden></div>
+    <div class="mpQ"><input id="mpQ" type="search" placeholder="Cerca stazione, fermata o scalo" aria-label="Cerca stazione" autocomplete="off"><div class="mpQL" id="mpQL" hidden></div></div>
+    <div class="mpZ"><button type="button" id="mpPiu" aria-label="Avvicina"><i class="fi piu" aria-hidden="true"></i></button><button type="button" id="mpMeno" aria-label="Allontana"><i class="fi meno" aria-hidden="true"></i></button><button type="button" id="mpTut" aria-label="Tutto il percorso"><i class="fi tutto" aria-hidden="true"></i></button><button type="button" id="mpGps" aria-label="Posizione simulata" hidden><i class="fi gps" aria-hidden="true"></i></button></div>
+    <div class="mpPos" id="mpPos" role="status" hidden></div>
+  </div>
+  <div id="lvPan" hidden></div>
+  <div class="mpOpz" id="mpOpz" hidden>
+    <div class="mpOpzG" role="group" aria-labelledby="mpGrR"><h4 id="mpGrR">Rete</h4><label><input type="checkbox" id="mpBinC"> Binari</label><label><input type="checkbox" id="mpStzC"> Stazioni</label><label><input type="checkbox" id="mpPoiC"> Punti</label><label><input type="checkbox" id="mpIsoC"> Raggio d'azione</label><label><input type="checkbox" id="mpTisoC"> Raggio d'azione</label><p class="hint" id="mpTisoH" hidden></p><label class="lar" hidden><input type="checkbox" id="icC"> Isocrone (tempi di viaggio)</label><div class="icH" id="icH" aria-live="polite" hidden></div><label class="lar" hidden><input type="checkbox" id="itC"> Isocrone del turno</label><div class="icH" id="itH" hidden></div></div>
+    <div class="mpOpzG" role="group" aria-labelledby="mpGrT"><h4 id="mpGrT">Treni</h4><label><input type="checkbox" id="mpOraC"> Orari</label><label><input type="checkbox" id="mpPrsC"> Prestazioni</label></div>
+    <div class="mpOpzG" role="group" aria-labelledby="mpGrL"><h4 id="mpGrL">Linee</h4><label><input type="checkbox" id="mpLinC"> Linee preferite</label><label><input type="checkbox" id="mpConC"> Conoscenza linea</label><div class="mpConL" id="mpConL" hidden><span><i style="background:var(--ok)"></i>meno di 6 mesi</span><span><i style="background:var(--acc)"></i>6-9 mesi</span><span><i style="background:var(--err)"></i>9-12 mesi</span><span><i class="nero"></i>oltre un anno o mai</span></div><label><input type="checkbox" id="mpTemC"> Tempi medi</label><label><input type="checkbox" id="mpPasC"> Velocità media</label><label class="lar"><input type="checkbox" id="mpCopC"> Qualità copertura</label><div class="mpConL" id="pvLC" hidden><span><i class="pvC3"></i>da 20 viaggi</span><span><i class="pvC2"></i>da 5 a 19</span><span><i style="background:var(--warn)"></i>da 1 a 4</span><span><i class="pvCs"></i>simulato</span><span><i style="background:var(--mut)"></i>nessun dato</span></div><label class="lar"><input type="checkbox" id="mpSdbC"> Semplice o doppio binario</label><div class="mpConL" id="pvLS" hidden><span><i class="pv1"></i>semplice binario</span><span><i class="pv2"></i>doppio binario o più</span></div><div class="mpConL" id="pvLT" hidden><span><i style="background:var(--ok)"></i>da 5 viaggi</span><span><i style="background:var(--warn)"></i>da 1 a 4</span><span><i class="pvCs"></i>simulato</span><span><i style="background:var(--mut)"></i>nessun dato</span></div><div class="mpConL" id="pvLP" hidden><b class="pvG"></b><span class="pvE"><span>100 km/h o più</span><span>80</span><span>60</span><span>40 o meno</span></span><span><i class="pvCs"></i>simulato</span><span><i style="background:var(--mut)"></i>nessun dato</span></div><label class="lar"><input type="checkbox" id="mpLunC"> Località lungo le linee</label></div>
+    <div class="mpOpzG" role="group" aria-labelledby="mpGrD" hidden><h4 id="mpGrD">Dati linea</h4><label hidden><input type="checkbox" id="dlPenC"> Pendenze</label><label hidden><input type="checkbox" id="dlVelC"> Velocità massima</label><label hidden><input type="checkbox" id="dlAliC"> Alimentazione</label><label hidden><input type="checkbox" id="dlSegC"> Segnalamento</label><label hidden><input type="checkbox" id="dlGalC"> Gallerie</label><div class="mpConL" id="dlLeg" hidden></div></div>
+    <div class="mpOpzG" role="group" aria-labelledby="mpGrP"><h4 id="mpGrP">Percorsi</h4><label><input type="checkbox" id="mpCamC"> Camminamenti</label><label><input type="checkbox" id="mpSpoC"> Spostamenti</label><label class="lar"><input type="checkbox" id="mpManC"> Instradamenti di manovra</label></div>
+  </div>
+  <div class="mpSel" id="mpSel" hidden></div>
+  <button type="button" class="mpCtl" id="mpCtl" aria-expanded="false" hidden></button>
+  <div class="mpCtlL" id="mpCtlL" hidden></div>
+  <h3 class="yH" id="mpRiT">Km del giorno</h3>
+  <div class="mpK" id="mpMese"></div>
+  <div id="mpTopB" hidden><h3 class="yH">Tratte più frequenti</h3><div id="mpTop"></div></div>
+  <div id="mpTrB"><h3 class="yH">Tratte del giorno</h3><div id="mpTr"></div></div>
+  <p class="hint" id="mpFonte"></p>
+</section>
+<p class="hint" id="save">Salvataggio: in attesa.</p>
+<div class="btns" id="dati" hidden><button class="sm" id="bImp">Importa file</button><button class="sm" id="bEsp">Esporta</button><input type="file" id="fImp" hidden></div>
+</div>

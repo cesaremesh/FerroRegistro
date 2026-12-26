@@ -1,0 +1,34 @@
+<div class="head"><button type="button" class="torna" id="bTorna" hidden aria-label="Torna al turno"><i class="fi sx" aria-hidden="true"></i></button><h1 id="h1" class="etic">Turno</h1><div id="hIco" class="hico" aria-hidden="true"></div><button type="button" class="hMk" id="bMk" hidden aria-label="FerroMercato: scambio turni" title="FerroMercato"><i class="fi mk" aria-hidden="true"></i><span class="dot" id="bMkD" hidden></span></button><button type="button" class="hMk" id="bCa" hidden aria-label="Cassaforte turni" title="Cassaforte"><i class="fi cs" aria-hidden="true"></i></button><div id="hDd"><input id="dd" type="date" aria-label="Turno del"><div class="nTur" id="nTur" hidden><button type="button" class="sm" data-n="1">1° turno</button><button type="button" class="sm" data-n="2">2° turno</button></div></div></div>
+<canvas id="mpMini" hidden role="button" tabindex="0" aria-label="Apri la mappa turno"></canvas>
+<div class="stripw" id="stripw"><div class="strip" id="strip" aria-hidden="true"></div><span id="stripMk" class="mk" aria-hidden="true" hidden></span></div>
+<div class="lim" id="lim"></div>
+<div class="avC" id="avC" hidden></div>
+<p class="msg" id="msg"></p>
+<div class="guida" id="guida" hidden aria-live="polite">
+  <details class="fuori" id="fuori"><summary><span>Fuori<br>programma</span> <i class="fi su" aria-hidden="true"></i></summary>
+    <div class="fBox"><div class="fT">Inizia ora un'attività non prevista:</div><label class="fRip" id="fRipL" hidden><input type="checkbox" id="fRip"><span id="fRipT"></span></label><div class="qk" id="qk"></div>
+    <div class="qa"><select id="qT" aria-label="Altro tipo di attività"></select><button class="sm go" id="bQ">Inizia ora</button></div>
+    <button class="sm fX" type="button" id="bFx">Chiudi</button></div></details>
+  <div class="gInfo" id="gInfo"></div>
+  <div class="gDl" id="gDl"></div>
+  <div class="gCo" id="gCo"></div>
+  <div class="gCo poco" id="gRis"></div>
+  <div class="gMP" id="gLim"></div>
+  <div class="gMP" id="gMP"></div>
+  <div class="gBar" aria-hidden="true"><div id="gFill"></div></div>
+  <button type="button" class="gLato" id="bInd" hidden><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M11.5 2v16L1.5 10zM22.5 2v16L12.5 10z"/></svg></button>
+  <button type="button" class="gLato" id="bPa" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2h4.5v16H3zM12.5 2H17v16h-4.5z"/></svg></button>
+  <button class="go gAv" id="bAv"></button>
+  <button type="button" class="sm gWa" id="bWa" hidden><i class="fi chat" aria-hidden="true"></i><span></span></button>
+  <div class="avv1" id="avv1" hidden role="alert"></div>
+  <div class="undo" id="undo" hidden><span id="uT"></span><span class="uB"><button class="sm" data-d="-5">−5'</button><button class="sm" data-d="-1">−1'</button><button class="sm" data-d="1">+1'</button><button class="sm" id="bUn">Annulla</button></span></div>
+</div>
+
+<div id="caVas" hidden></div><div id="caHold" aria-hidden="true"></div>
+<div class="tip" id="tip" hidden role="note"><span id="tipT"></span><button type="button" class="sm" id="tipX">Ho capito</button></div>
+<div class="dock" id="dock" hidden><div class="dIn" id="dIn"></div></div>
+<div class="dock" id="dockV"><div class="dIn"><div class="dRow"><button type="button" class="go gAv" id="bCos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>Costruisci turno</button></div></div></div>
+<script>(function(){ const d = document.getElementById("dIn"), r = document.createElement("div"); r.className = "dRow"; // (12/12, Cesare) Fuori programma accanto ad Avanti
+  const is = document.createElement("div"); is.className = "isola"; is.append(...["bInd", "bPa", "bAv"].map(x=>document.getElementById(x))); const ri = document.createElement("div"); ri.id = "isRie"; ri.innerHTML = `<button type="button" class="sm" id="bDet">Dettagli</button>`; r.append(document.getElementById("fuori"), ri, is); r.insertAdjacentHTML("beforeend", `<button type="button" id="bRia">Riapri</button><button type="button" class="go gAv" id="bRiep">Riepilogo<small>PDF del turno</small></button>`); d.append(document.getElementById("avv1"), document.getElementById("undo"), r);
+  const m = document.createElement("div"); m.className = "dRow"; m.id = "rMod"; m.innerHTML = '<button id="bAnn" hidden>Annulla</button>'; d.append(m); })();</script>
+

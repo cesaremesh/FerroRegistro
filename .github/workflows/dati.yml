@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: index.html corrisponde alle parti in sorgente/
+        run: node sorgente/monta.mjs --controlla
       - run: npm install --no-save --no-package-lock playwright@1
       - run: npx playwright install --with-deps chromium
       - run: node test/dati/prova.mjs
