@@ -54,6 +54,13 @@ Solo aggiunte: lo schema resta 2. Codice: blocco "DATI PRONTI PER UN DATABASE" i
 - I codici di FerroMercato nuovi hanno 12 caratteri (prima 6); quelli vecchi restano validi.
 - **Che cosa esce dal telefono**: `turno.eliminati`, `turno.collegamenti`, `turno.luoghi`, `localita` e le date di contatti e turni solo con *Tutti i dati* e con la copia giornaliera. Nei file mappa escono `aggiornato` e i codici degli elementi, nei Dati base nemmeno la data. La posizione del telefono non si salva e non esce mai.
 
+## Dati delle linee (`mappa/linea.json`, 26/12)
+File fisso dell'app, uguale per tutti: non contiene dati dell'utente e non si esporta. Serve alle previsioni: la durata programmata si divide tra i tratti senza tempi registrati secondo velocità massima e pendenze (prima solo secondo i km), e un tempo più breve di quello alla velocità massima della linea non si registra. Se il file manca, si torna ai km.
+- `{v, q, fonte, data, voci[], nomi[], tratte[]}`. `q` = gradi per unità delle coordinate; `voci` e `nomi` = testi richiamati per numero.
+- Una tratta = `[nome a, nome b, lunghezza (10 m), velocità massima (km/h, 0 = manca), alimentazione, segnalamento, pendenza massima (‰), segni, tracciato, quote, gallerie]`. `segni`: 1 = pendenze dal registro (senza: stimate dal terreno), 2 = senza quote, 4 = Svizzera. `tracciato` e `quote` (10 m, 20 cm) a differenze; `gallerie` = inizio e lunghezza (10 m).
+- Fonti: registro europeo dell'infrastruttura RINF dell'Agenzia dell'Unione europea per le ferrovie (ERA), licenza EUPL 1.2 (testo in `mappa/LICENZA-EUPL-1.2.txt`), dati rielaborati: segni delle pendenze controllati col terreno, tratte agganciate alla rete; quote del terreno Copernicus DEM GLO-30 (prodotte usando Copernicus WorldDEM-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornite nell'ambito di COPERNICUS dall'Unione europea e dall'ESA; tutti i diritti riservati); tracciati e gallerie © OpenStreetMap contributors, ODbL. Il file derivato è distribuito con le stesse licenze.
+- Valori indicativi: non sostituiscono i documenti di linea.
+
 ## Mappa (`turno.mappa.imp`)
 - `base` nome della base operativa; `raggio` km di rete; `pref` nomi delle località preferite; `loco` tipi di locomotiva; `sigle` (nuovo) `{"<località>": "DO2"}`.
 - `poi` punti aggiunti a mano: `{id, nome, t, lat, lon, x, y, num?, loc?}`. `loc` = località a cui appartiene il punto (nome di una stazione o località; senza: la preferita entro 3 km, altrimenti la stazione più vicina). `id` fisso (`p…`), `lat`/`lon` in gradi (6 decimali), `x`/`y` Mercatore in metri (come la mappa). Tipi `t`: 5 fascio, 6 ufficio, 7 deposito locomotive, 8 località, 9 segnale basso (`num` = numero del segnale).
