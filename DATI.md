@@ -38,7 +38,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
 | `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, cop, sdb, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`) |
-| `turno.benv`, `turno.guida`, `turno.suggerimenti`, `turno.tortaU`, `turno.pdfVerso`, `turno.copiaDa`, `turno.ultimaCopia`, `turno.chiestoEsatto`, `turno.tastoSonno` (25/12: `mercato` = il tasto Sonno della barra è il carrello di FerroMercato) | stato dell'interfaccia (testo) |
+| `turno.benv`, `turno.guida`, `turno.suggerimenti`, `turno.tortaU`, `turno.pdfVerso`, `turno.lineeOrdine` (26/12: ordine delle linee preferite nelle Impostazioni, `mano`, `nome` o `naz`), `turno.copiaDa`, `turno.ultimaCopia`, `turno.chiestoEsatto`, `turno.tastoSonno` (25/12: `mercato` = il tasto Sonno della barra è il carrello di FerroMercato) | stato dell'interfaccia (testo) |
 | `turno.prima.*`, `turno.danneggiato.*` | copie di sicurezza (migrazioni, dati illeggibili) |
 
 ## Dati pronti per un database (25/12)
