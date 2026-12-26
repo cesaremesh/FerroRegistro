@@ -21,6 +21,8 @@ jobs:
       - run: node test/dati/prova.mjs
       - run: node test/dati/base.mjs
       - run: node test/dati/norme.mjs
+      - run: node test/dati/accordi.mjs
+      - run: node test/dati/curatore.mjs
       - run: node test/dati/linee.mjs
       - run: node test/dati/tasti.mjs
       - run: node test/dati/maschera.mjs

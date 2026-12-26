@@ -1,140 +1,21 @@
 (function(){
 "use strict";
 let A = null, ws = null, ORA = null, vista = "blocchi", carico = false, tSalva = null, ultimaReg = null, SIM = null, catSel = "", nuovo = "";
-const KEY = "turno.accordi", B = window.Blockly, H = 3600000;
-const num = v => String(Math.round(v*100)/100).replace(".", ",");
+const KEY = "turno.accordi", B = window.Blockly;
 const adesso = () => new Date().toISOString();
 const el = (t, cl, tx) => { const e = document.createElement(t); if (cl) e.className = cl; if (tx != null) e.textContent = tx; return e; };
 const bott = (t, fn, cl) => { const b = el("button", cl == null ? "sm" : cl, t); b.type = "button"; b.addEventListener("click", ()=>fn(b)); return b; };
 const euro = v => (v < 0 ? "-" : "") + Math.abs(v).toFixed(2).replace(".", ",") + " €", piu = v => (v > 0.004 ? "+" : "") + euro(v);
 
-const OP = [["più di", "piu"], ["almeno", "min"], ["esattamente", "ug"], ["al massimo", "max"], ["meno di", "meno"], ["tra", "tra"]];
-const cent = v => Math.round(v*100)/100;
-const cfr = (x, a) => { if (x == null || !isFinite(x)) return false; x = cent(x); const v = +a.v, w = +a.w; return a.op === "piu" ? x > v : a.op === "min" ? x >= v : a.op === "ug" ? x === v : a.op === "meno" ? x < v : a.op === "tra" ? x >= Math.min(v, w) && x <= Math.max(v, w) : x <= v; };
-const GIO = [["domenica", "0"], ["lunedì", "1"], ["martedì", "2"], ["mercoledì", "3"], ["giovedì", "4"], ["venerdì", "5"], ["sabato", "6"], ["dal lunedì al venerdì", "lv"], ["sabato o domenica", "we"], ["festivo", "fe"], ["domenica o festivo", "df"], ["prefestivo", "pf"], ["feriale", "la"]];
-const ORE = [["di lavoro", "lav"], ["di notte", "not"], ["di domenica", "dom"], ["di festivo", "fes"], ["di condotta", "con"]];
-const ORE2 = ORE.concat([["di deroga usata", "der"]]);
-const VO = [["il notturno", "notturno"], ["il domenicale", "domenicale"], ["il festivo", "festivo"], ["l'indennità di turno", "turno"], ["la trasferta", "trasferta"], ["l'assenza dalla residenza", "assenza"], ["la pernottazione", "pernott"], ["lo straordinario", "straord"], ["tutte le indennità", "tutte"]];
-const IMPO = [["il notturno (ogni ora)", "notturno"], ["il domenicale", "domenicale"], ["la Pasqua", "pasqua"], ["l'indennità di turno", "turno"], ["la trasferta", "trasferta"], ["il forfait di trasferta", "forfait"], ["l'assenza senza RFR (ogni ora)", "arSenza"], ["l'assenza con RFR (ogni ora)", "arCon"], ["la pernottazione", "pernott"]];
-const n = (base, min, max) => ({q:"num", base, min:min == null ? 0 : min, max:max == null ? 999 : max});
-const s = (voci, base) => ({q:"scelta", voci, base});
-const nn = (v, w, max, op) => ({op:s(OP, op || "min"), v:n(v, 0, max), w:n(w, 0, max)});
-const PER = [["della settimana", "sett"], ["del mese", "mese"], ["dell'anno", "anno"], ["dall'ultimo riposo settimanale", "rs"]];
-const SINO = [["è", "si"], ["non è", "no"]], TIPO = () => A.TIPI.map(t=>[t[0], t[0]]);
-const o = base => ({q:"ora", base}), g = base => ({q:"data", base}), x = (base, ph) => ({q:"testo", base, ph});
-
-const minuti = t => { const m = /^(\d\d):(\d\d)$/.exec(t); return m ? +m[1]*60 + +m[2] : 0; };
-const mmgg = t => { const m = /^(\d\d)\/(\d\d)$/.exec(t); return m ? +m[2]*100 + +m[1] : 0; };
-const oreDi = (c, q) => q === "lav" ? c.dur : q === "not" ? c.x ? c.x.notM : 0 : q === "dom" ? c.x ? c.x.domM : 0 : q === "fes" ? c.x ? c.x.fesM : 0 : q === "con" ? c.cond : 0;
-const piano = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-
-const eGiorno = (d, v) => { const g1 = d.getDay(), f = A.eFestivo(d); if (v === "pf") { const q = new Date(d); q.setDate(q.getDate() + 1); return A.eFestivo(q); }
-  return v === "we" ? g1 === 0 || g1 === 6 : v === "lv" ? g1 > 0 && g1 < 6 : v === "fe" ? f : v === "df" ? f || g1 === 0 : v === "la" ? !f && g1 !== 0 : g1 === +v; };
-const giorniT = (c, e) => { if (e === "f") return [new Date(c.b.fin - 1)]; if (e !== "t") return [c.g0]; const out = [], d = new Date(c.b.ini); d.setHours(0, 0, 0, 0); for (; d < c.b.fin; d.setDate(d.getDate() + 1)) out.push(new Date(d)); return out; };
-function minFascia(b, da, a){ const p = minuti(da), q = minuti(a), d = new Date(b.ini); let m = 0; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 1);
-  for (; d < b.fin; d.setDate(d.getDate() + 1)) { const i = new Date(d), f = new Date(d); i.setHours(0, p); f.setHours(0, q > p ? q : q + 1440); m += Math.max(0, Math.min(b.fin, f) - Math.max(b.ini, i)); } return m/A.M; }
-const minTipo = (c, k) => c.att.reduce((t, q)=>{ if (q.tipo !== k) return t; const i = A.D(q.inizio) || A.D(q.p_ini), f = A.D(q.fine) || A.D(q.p_fine); return t + (i && f && f > i ? (f - i)/A.M : +q.dur || 0); }, 0);
-const dentroOra = (m, v, w) => v <= w ? m >= v && m <= w : m >= v || m <= w;
-
-const COND = {
-  notte: {t:"il turno {v} la fascia 0-5", c:{v:s([["tocca", "si"], ["non tocca", "no"]])}, f:(c, a)=>c.notte === (a.v === "si")},
-  ora: {t:"il turno {e}|{op} {v}", c:{e:s([["inizia", "i"], ["finisce", "f"]]), op:s([["prima delle", "p"], ["dalle in poi, ore", "d"], ["tra le", "tra"]]), v:o("06:00"), w:o("08:00")}, f:(c, a)=>{ const d = a.e === "i" ? c.b.ini : c.b.fin, m = d.getHours()*60 + d.getMinutes(); return a.op === "p" ? m < minuti(a.v) : a.op === "tra" ? dentroOra(m, minuti(a.v), minuti(a.w)) : m >= minuti(a.v); }, d:a=>"il turno " + (a.e === "i" ? "inizia " : "finisce ") + (a.op === "p" ? "prima delle " + a.v : a.op === "tra" ? "tra le " + a.v + " e le " + a.w : "dalle " + a.v + " in poi")},
-  durata: {t:"il turno dura|{op} {v} ore", c:nn(8, 10, 24, "piu"), f:(c, a)=>cfr(c.dur/60, a)},
-  fascia: {t:"ci sono {op} {v} ore|tra le {da} e le {a}", c:{...nn(2, 4, 24), da:o("22:00"), a:o("06:00")}, f:(c, a)=>cfr(minFascia(c.b, a.da, a.a)/60, a)},
-  orefascia: {t:"ci sono {op} {v} ore|{q}", c:{...nn(3, 5, 24, "piu"), q:s(ORE)}, f:(c, a)=>cfr(oreDi(c, a.q)/60, a)},
-  giorno: {t:"il turno {e} di {v}", c:{e:s([["inizia", "i"], ["finisce", "f"], ["passa", "t"]]), v:s(GIO)}, f:(c, a)=>giorniT(c, a.e).some(d=>eGiorno(d, a.v))},
-  date: {t:"la data va dal {da} al {a}", c:{da:g("01/06"), a:g("30/09")}, f:(c, a)=>dentroOra((c.g0.getMonth() + 1)*100 + c.g0.getDate(), mmgg(a.da), mmgg(a.a))},
-  attivita: {t:"nel turno {n} {v}", c:{n:s([["c'è", "si"], ["non c'è", "no"]]), v:s(TIPO, "Scorta")}, f:(c, a)=>c.att.some(q=>q.tipo === a.v) === (a.n !== "no")},
-  oreatt: {t:"ci sono {op} {v} ore|di {k}", c:{...nn(1, 2, 24), k:s(TIPO, "Attesa")}, f:(c, a)=>cfr(minTipo(c, a.k)/60, a)},
-  quanteatt: {t:"ci sono {op} {v}|attività {k}", c:{...nn(2, 3, 50), k:s(TIPO, "Treno")}, f:(c, a)=>cfr(c.att.filter(q=>q.tipo === a.k).length, a)},
-  treno: {t:"c'è un treno|con numero che {k} {v}", c:{k:s([["inizia con", "i"], ["è", "u"], ["contiene", "c"]]), v:x("", "Numero")}, f:(c, a)=>{ const v = piano(a.v); return !!v && c.att.some(q=>{ const z = piano(q.treno); return !!z && (a.k === "u" ? z === v : a.k === "c" ? z.includes(v) : z.startsWith(v)); }); }},
-  luogo: {t:"il turno {k} {v}", c:{k:s([["passa da", "p"], ["inizia a", "i"], ["finisce a", "f"]]), v:x("", "Località")}, f:(c, a)=>{ const v = piano(a.v), si = z => piano(z).includes(v), L = c.att; return !!v && !!L.length && (a.k === "i" ? si(L[0].da) : a.k === "f" ? si(L[L.length - 1].a || L[L.length - 1].da) : L.some(q=>si(q.da) || si(q.a))); }},
-  modulo: {t:"il modulo {n} {v}", c:{n:s(SINO), v:s(()=>A.IMP().equipaggi.map(e=>[e.nome, e.nome]))}, f:(c, a)=>(c.mec === a.v) === (a.n !== "no")},
-  fuori: {t:"il trattamento fuori sede {n}|{v}", c:{n:s(SINO), v:s(()=>Object.entries(A.FS).map(([k, t])=>[t, k || "no"]), "trasferta")}, f:(c, a)=>((c.fs || "no") === a.v) === (a.n !== "no")},
-  riposo: {t:"il riposo {k} è|{op} {v} ore", c:{k:s([["prima", "p"], ["dopo", "d"]]), ...nn(16, 18, 200, "meno")}, f:(c, a)=>cfr(a.k === "d" ? c.gapD : c.gap, a)},
-  rs: {t:"il turno è {v}|un riposo settimanale", c:{v:s([["prima di", "p"], ["dopo", "d"]])}, f:(c, a)=>a.v === "p" ? c.rsP : c.rsD},
-  rfr: {t:"il turno è {v} un RFR", c:{v:s([["prima di", "p"], ["dopo", "d"]])}, f:(c, a)=>a.v === "p" ? c.rfrP : c.rfrD},
-  nottemese: {t:"è {op} la {v}ª notte|{p}", c:{...nn(5, 8, 366), p:s(PER, "mese")}, f:(c, a)=>c.notte && cfr(c.conta("notti", a.p || "mese"), Object.assign({}, a, {op:a.op || "min"}))},
-  nottifila: {t:"è {op} la {v}ª notte|di fila", c:nn(2, 3, 31), f:(c, a)=>c.notte && cfr(c.conta("fila"), a)},
-  turnon: {t:"è {op} il {v}° turno|{p}", c:{...nn(5, 6, 400), p:s(PER, "sett")}, f:(c, a)=>cfr(c.conta("turni", a.p), a)},
-  oretot: {t:"con questo turno|sono {op} {v} ore|{q} {p}", c:{...nn(38, 48, 3000, "piu"), q:s(ORE), p:s(PER, "sett")}, f:(c, a)=>cfr(c.conta(a.q, a.p)/60, a)},
-  tutte: {t:"valgono tutte queste", c:{}, m:"L", f:(c, a)=>(a.L || []).every(q=>vera(q, c)), d:a=>(a.L || []).length ? "(" + a.L.map(frase).join(" e ") + ")" : "(nessuna condizione)"},
-  unadi: {t:"vale almeno una di queste", c:{}, m:"L", f:(c, a)=>!(a.L || []).length || a.L.some(q=>vera(q, c)), d:a=>(a.L || []).length ? "(" + a.L.map(frase).join(" oppure ") + ")" : "(nessuna condizione)"},
-  nonvero: {t:"non è vero che", c:{}, m:"L", f:(c, a)=>!(a.L || []).length || !a.L.every(q=>vera(q, c)), d:a=>(a.L || []).length ? "non è vero che " + a.L.map(frase).join(" e ") : "(nessuna condizione)"}
-};
-const GRUPPI = [["Orario e durata", ["notte", "ora", "durata", "fascia", "orefascia"]], ["Calendario", ["giorno", "date"]], ["Attività e luoghi", ["attivita", "oreatt", "quanteatt", "treno", "luogo", "modulo", "fuori"]], ["Riposi", ["riposo", "rs", "rfr"]], ["Conteggi", ["nottemese", "nottifila", "turnon", "oretot"]], ["Unire", ["tutte", "unadi", "nonvero"]]];
-const G = k => ({leggi:I=>I.giorni ? I.giorni[k] : null, scrivi:(I, v)=>{ I.giorni[k] = v; }});
-const E = (k, u) => ({eq:k, u, leggi:(I, c)=>{ const e = A.equip(c && c.mec), w = e[c && c.notte ? "notturno" : "diurno"][k]; return w == null ? null : w/60; }, scrivi:(I, v)=>{ I.equipaggi.forEach(e=>["diurno", "notturno"].forEach(f=>{ if (e[f][k] != null) e[f][k] = Math.max(e[f][k], Math.round(v*60)); })); }});
-const LIM = {
-  rgD: {...G("rgD"), giu:true, h:true}, rgN: {...G("rgN"), giu:true, h:true},
-  rg2N: {giu:true, h:true, leggi:I=>I.giorni.rg2N || null, scrivi:(I, v)=>{ if (I.giorni.rg2N) I.giorni.rg2N = v; if (I.giorni.rg2NR) I.giorni.rg2NR = Math.min(I.giorni.rg2NR, v); }},
-  rfrMin: {...G("rfrMin"), giu:true, h:true}, assMax: {...G("assMax"), h:true}, rfrSomma: {...G("rfrSomma"), h:true},
-  nTraRS: G("nTraRS"), nMese: G("nMese"), rfrTraRS: G("rfrTraRS"), rfrMese: G("rfrMese"),
-  terzaC: {leggi:I=>I.sezione === "SM" ? 1 : null, scrivi:(I, v)=>{ I.terzaC = v > 1; }}, terzaM: {h:true, leggi:I=>I.sezione === "SM" ? 1 : null, scrivi:(I, v)=>{ I.terzaM = v; }},
-  rsOre: {giu:true, h:true, rs:true, leggi:I=>I.rsOre},
-  lavoro: {...E("lavoro"), h:true}, condotta: {...E("condotta"), h:true}, fine: {...E("fine"), h:true}
-};
-const NOMI = {terzaC:"3ª notte di fila", terzaM:"3ª notte nella fascia 0-5", rgD:"riposo dopo un turno diurno", rgN:"riposo dopo una notte", rg2N:"riposo tra due notti di fila", rfrMin:"RFR", assMax:"assenza dalla residenza", rfrSomma:"lavoro di andata e ritorno", nTraRS:"notti tra due riposi settimanali", nMese:"notti nel mese", rfrTraRS:"RFR tra due riposi settimanali", rfrMese:"RFR nel mese", rsOre:"riposo settimanale", lavoro:"lavoro giornaliero", condotta:"condotta effettiva", fine:"fine servizio"};
-const FLE = {
-  riposo: {t:"il riposo {k}|può scendere a {v} ore", c:{k:s([["dopo un turno diurno", "rgD"], ["dopo una notte", "rgN"], ["tra due notti di fila", "rg2N"]]), v:n(14, 1, 48)}, k:a=>a.k},
-  settim: {t:"il riposo settimanale|può scendere a {v} ore", c:{v:n(35, 12, 72)}, k:()=>"rsOre"},
-  lavoro: {t:"il lavoro può arrivare a {v} ore", c:{v:n(9, 1, 16)}, k:()=>"lavoro"},
-  condotta: {t:"la condotta può arrivare a {v} ore", c:{v:n(7, 1, 16)}, k:()=>"condotta"},
-  fine: {t:"il servizio può finire|entro {v} ore dall'inizio", c:{v:n(11, 1, 18)}, k:()=>"fine"},
-  notti: {t:"si possono fare {v} notti|{k}", c:{v:n(4, 1, 31), k:s([["tra due riposi settimanali", "nTraRS"], ["nel mese", "nMese"]])}, k:a=>a.k},
-  terza: {t:"la 3ª notte tra due riposi settimanali|può essere di fila", c:{}, k:()=>"terzaC", fisso:2},
-  terzaore: {t:"la 3ª notte tra due riposi settimanali|può toccare la fascia 0-5 per {v} ore", c:{v:n(5, 1, 5)}, k:()=>"terzaM"},
-  rfrn: {t:"si possono fare {v} RFR|{k}", c:{v:n(3, 1, 31), k:s([["tra due riposi settimanali", "rfrTraRS"], ["nel mese", "rfrMese"]])}, k:a=>a.k},
-  rfrmin: {t:"l'RFR può scendere a {v} ore", c:{v:n(6, 1, 24)}, k:()=>"rfrMin"},
-  assenza: {t:"con RFR si può stare fuori {v} ore", c:{v:n(26, 1, 72)}, k:()=>"assMax"},
-  somma: {t:"andata e ritorno con RFR:|fino a {v} ore di lavoro", c:{v:n(17, 1, 30)}, k:()=>"rfrSomma"},
-  volte: {t:"ma non più di {v} volte al mese", c:{v:n(3, 1, 31)}}
-};
-const COM = {
-  pturno: {t:"paga {v} € a turno", c:{v:n(30, 0, 9999)}},
-  pora: {t:"paga {v} €|per ogni ora {q}", c:{v:n(3, 0, 999), q:s(ORE2)}},
-  pperc: {t:"paga il {v} % della paga oraria|per ogni ora {q}", c:{v:n(20, 0, 500), q:s(ORE2)}},
-  pvoce: {t:"aumenta {k}|del {v} %", c:{k:s(VO), v:n(20, 0, 500)}},
-  pdive: {t:"porta {k}|a {v} €", c:{k:s(IMPO), v:n(3, 0, 999)}},
-  pmese: {t:"paga {v} € una volta al mese", c:{v:n(100, 0, 9999)}},
-  priposo: {t:"dà {v} ore di riposo in più", c:{v:n(2, 0, 99)}},
-  pmax: {t:"ma non più di {v} € al mese", c:{v:n(200, 0, 99999)}}
-};
-const TUTTI = {cond:COND, fless:FLE, comp:COM};
-const QUALE = t => { const i = t.indexOf("_"); return i < 0 ? null : (TUTTI[t.slice(0, i)] || {})[t.slice(i + 1)]; };
-const voci = c => typeof c.voci === "function" ? c.voci() : c.voci;
-const etich = (c, v) => { const q = voci(c).find(z=>z[1] === v); return q ? q[0] : String(v); };
-function frase(a){ const d = QUALE(a.t); if (!d) return a.t; if (d.d) return d.d(a);
-  return d.t.replace(/\|/g, " ").replace(/\{(\w+)\}/g, (_, k)=>{ const c = d.c[k], v = a[k] == null ? c.base || (c.q === "scelta" ? voci(c)[0][1] : "") : a[k]; return c.q === "scelta" ? etich(c, v) : c.q === "num" ? num(+v) + (k === "v" && a.op === "tra" ? " e " + num(+a.w) : "") : v || "…"; }); }
-const vera = (a, c) => { const d = QUALE(a.t); return !!d && !!d.f(c, a); };
-
-const maiuscola = t => t.charAt(0).toUpperCase() + t.slice(1);
-function inParole(r){ const Q = r.quando || [], F = (r.allora || []).filter(a=>a.t !== "fless_volte"), mx = (r.allora || []).filter(a=>a.t === "fless_volte"), C = r.compenso || [], T = r.tranne || [], out = [];
-  out.push(["Quando", Q.length ? Q.map(frase).join(" e ") : "sempre, per ogni turno"]);
-  out.push(["Allora", F.length ? F.map(frase).join("; ") + (mx.length ? ", " + mx.map(frase).join(", ") : "") : "nessun limite cambia" + (mx.length ? " (" + mx.map(frase).join(", ") + ")" : "")]);
-  out.push(["Compenso", C.length ? C.map(frase).join("; ") + (F.length ? r.paga === "vale" ? " (ogni volta che la regola vale)" : " (solo se la deroga serve davvero)" : "") : "nessuno"]);
-  if (T.length) out.push(["Tranne se", T.map(frase).join(" oppure ")]);
-  return out; }
-function avvisi(r){ const out = [], I = A.IMP(), F = r.allora || [];
-  F.forEach(a=>{ const d = QUALE(a.t); if (!d || !d.k) return; const k = d.k(a), L = LIM[k];
-    if (L.eq) { const e = I.equipaggi.flatMap(q=>["diurno", "notturno"].map(f=>q[f][L.eq])).filter(v=>v != null); if (!e.length) out.push("Con i moduli impostati non c'è un limite di " + NOMI[k] + "."); else if (+a.v*60 <= Math.min(...e)) out.push(maiuscola(frase(a)) + ": il limite di oggi è già pari o più largo (da " + num(Math.min(...e)/60) + " a " + num(Math.max(...e)/60) + " ore)."); return; }
-    const b = L.leggi(I); if (!b) { out.push("Oggi non c'è un limite per: " + NOMI[k] + "."); return; }
-    if (L.giu ? +a.v >= b : +a.v <= b) out.push(maiuscola(frase(a)) + ": non cambia niente, il limite di oggi è " + num(b) + (L.h ? " ore" : "") + "."); });
-  (r.compenso || []).forEach(a=>{ if (a.t === "comp_pperc" && !A.INDS().retribMensile) out.push("La paga oraria non è impostata: scrivi la retribuzione mensile in Impostazioni › Retributiva.");
-    if (a.q === "der" && !F.some(z=>{ const d = QUALE(z.t); return d && d.k && LIM[d.k(z)].h; })) out.push("Le ore di deroga ci sono solo se in Allora c'è un limite in ore."); });
-  if (!F.some(a=>a.t !== "fless_volte") && !(r.compenso || []).length) out.push("La regola è vuota: aggiungi un blocco in Allora o in Compenso.");
-  const guarda = a => { if (a.t === "cond_luogo" && !piano(a.v)) out.push("Scrivi la località nella condizione sul luogo."); if (a.t === "cond_treno" && !piano(a.v)) out.push("Scrivi il numero nella condizione sul treno."); (a.L || []).forEach(guarda); };
-  [...(r.quando || []), ...(r.tranne || [])].forEach(guarda);
-  return [...new Set(out)]; }
-
+let TUTTI, GRUPPI, QUALE, voci, frase, inParole, avvisi, maiuscola, num, calcola; // dalla pagina: gli stessi di chi calcola i turni
 function leggiTutto(){ const raw = localStorage.getItem(KEY); let v = null; try { v = JSON.parse(raw || "null"); } catch(e) {}
   if (v && Array.isArray(v.accordi)) return v; if (raw) A.metti(KEY, raw); return {versione:1, accordi:[]}; }
 let DB = null;
 const vivi = () => DB.accordi.filter(a=>!a.eliminato).sort((p, q)=>String(q.aggiornato).localeCompare(String(p.aggiornato)));
 function scrivi(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); return true; } catch(e) { return false; } }
 function salvaOra(){ clearTimeout(tSalva); tSalva = null; if (!ORA) return; if (ws && vista === "blocchi") daBlocchi(); }
-function segna(){ ORA.aggiornato = adesso(); if (!scrivi()) stato("Memoria piena: l'ultima modifica non è salvata."); else stato(""); }
-let elStato = null; const stato = t => { if (elStato) { elStato.textContent = t; elStato.hidden = !t; } };
+function segna(){ ORA.aggiornato = adesso(); clearTimeout(tVig); tVig = setTimeout(vigore, 0); if (!scrivi()) stato("Memoria piena: l'ultima modifica non è salvata."); else stato(""); }
+let elStato = null, elVig = null, tVig = null; const stato = t => { if (elStato) { elStato.textContent = t; elStato.hidden = !t; } };
 
 const REG = o => Object.assign({id:A.FD_id("g"), nome:"Regola", quando:[], allora:[], paga:"uso", compenso:[], tranne:[]}, o || {});
 const ESEMPI = [
@@ -237,67 +118,14 @@ function monta(box){
   neiBlocchi(); }
 function smonta(){ if (!ws) return; if (ORA) { if (tSalva) { clearTimeout(tSalva); tSalva = null; } daBlocchi(); } B.hideChaff && B.hideChaff(); ws.dispose(); ws = null; }
 
-const senzaCifre = t => t.replace(/[\d.,:'°ª()→]+/g, "").replace(/\bh\b/g, "").replace(/\s+/g, " ").trim();
-function prepara(mesi){
-  const primo = mesi[0] + "-01", [y, m] = mesi[mesi.length - 1].split("-").map(Number), ult = A.kDi(new Date(y, m, 0));
-  const BL = A.blocchiCtl(A.kPiu(primo, -21), A.kPiu(ult, 21)), T = BL.filter(b=>!b.ass), IV = A.intervalli(BL), I0 = A.IMP(), cTr = new Map(), cSo = new Map();
-  const dentro = b => mesi.includes(A.dataDi(b.k).slice(0, 7));
-  const modi = (mods, rsP) => { const I = A.clona(I0); if (!I.giorni) return I; for (const [k, v] of Object.entries(mods)) if (LIM[k].scrivi) LIM[k].scrivi(I, v); if (rsP && Object.keys(rsP).length) I.rsP = rsP; return I; };
-  const tra = (mods, rsP) => { const g1 = {}; for (const k of Object.keys(mods)) if (!LIM[k].eq) g1[k] = mods[k]; const c = JSON.stringify([g1, rsP]); let r = cTr.get(c);
-    if (!r) { r = new Map(); A.conImp(modi(g1, rsP), ()=>A.controlli(BL)).forEach(v=>{ (r.get(v.k) || r.set(v.k, []).get(v.k)).push(v); }); cTr.set(c, r); } return r; };
-  const solo = (k, mods) => { const g1 = {}; for (const q of Object.keys(mods)) if (LIM[q].eq) g1[q] = mods[q]; const c = k + JSON.stringify(g1); let r = cSo.get(c); if (!r) { r = A.conImp(modi(g1), ()=>A.irrTurno(k)).V; cSo.set(c, r); } return r; };
-  const irr = (k, mods, rsP) => solo(k, mods).concat(tra(mods, rsP).get(k) || []);
-  const inizio = [mesi[0].slice(0, 4) + "-01-01", A.kPiu(primo, -21)].sort()[0]; let U = null; const somme = {};
-  const lun = k => { const d = A.d0Di(k); return A.kPiu(A.dataDi(k), -((d.getDay() + 6)%7)); };
-  const tutti = () => { if (U) return U; const L = A.blocchiCtl(inizio, A.kPiu(ult, 21)), IU = new Map(A.intervalli(L).map(z=>[z.B.k + (z.rs ? "s" : z.rfr ? "f" : "g"), 1])); let giro = 0, pr = null, fila = 0, ass = false; U = [];
-    L.forEach(b=>{ if (b.ass) { ass = true; return; } const stacco = !pr || ass || b.ini - pr.b.fin > 168*H || IU.has(b.k + "s"), rfr = IU.has(b.k + "f"), notte = A.notturno(b); if (stacco) giro++; fila = notte ? !stacco && !rfr && pr.notte ? fila + 1 : 1 : 0;
-      const g1 = A.dataDi(b.k); pr = {k:b.k, b, notte, fila, per:{sett:lun(b.k), mese:g1.slice(0, 7), anno:g1.slice(0, 4), rs:String(giro)}}; U.push(pr); ass = false; }); return U; };
-  const conta = (k, che, p) => { const c1 = che + "|" + p; let w = somme[c1]; if (!w) { w = somme[c1] = new Map(); const q = {}; tutti().forEach(u=>{ if (che === "fila") { w.set(u.k, u.fila); return; } const z = u.per[p]; q[z] = (q[z] || 0) + (che === "turni" ? 1 : che === "notti" ? u.notte ? 1 : 0 : oreDi(leggero(u), che)); w.set(u.k, q[z]); }); } return w.get(k) || 0; };
-  const leggero = u => { if (!u.o) { const Tn = turnoDi(u.k); u.o = {dur:(u.b.fin - u.b.ini)/A.M, cond:A.condottaDi(u.k), x:Tn ? A.calcInd(Tn, false) : null}; } return u.o; };
-  const turnoDi = k => { const {s: sv, p} = A.giornoDati(k); if (sv && sv.seq && sv.seq.length) return sv; return p && p.attivita ? Object.assign({}, sv || A.vuoto(k), {data:k, seq:p.attivita.map(A.daProg)}) : null; };
-  const rsPrima = new Set(IV.filter(z=>z.rs).map(z=>z.B.k)), rsDopo = new Set(IV.filter(z=>z.rs).map(z=>z.A.k)), ore = (p, q) => { const z = p && q ? (q.ini - p.fin)/H : null; return z != null && z >= 0 && z <= 168 ? z : null; };
-  const ctx = T.map((b, i)=>{ const {s: sv, p} = A.giornoDati(b.k), Tn = turnoDi(b.k);
-    const notte = A.notturno(b), me = A.dataDi(b.k).slice(0, 7);
-    const l1 = A.rfrDi(b.k); return {k:b.k, b, me, T:Tn, dentro:dentro(b), notte, conta:(che, p1)=>conta(b.k, che, p1), rsD:rsPrima.has(b.k), rsP:rsDopo.has(b.k), g0:A.d0Di(b.k), dur:(b.fin - b.ini)/A.M, gap:ore(T[i-1], b), gapD:ore(b, T[i+1]), mec:A.equip((sv && sv.mec) || (p && p.mec)).nome, cond:A.condottaDi(b.k), att:Tn ? Tn.seq : [], fs:Tn ? A.fsDi(Tn) : "", rfrP:!!l1 && l1[0] === b.k, rfrD:!!l1 && l1[1] === b.k, x:Tn ? A.calcInd(Tn, false) : null}; });
-  return {mesi, ctx, IV, irr}; }
 function totMese(L){ const INDS = A.INDS(), v = Object.fromEntries(A.VOCI.map(([k])=>[k, 0])), ar = {}; let nm = 0;
   L.forEach(c=>{ if (!c.x) return; for (const k of Object.keys(v)) if (k !== "notturno" && k !== "assenza") v[k] += c.x.v[k]; nm += c.x.notM; if (c.x.arRate) ar[c.x.arRate] = (ar[c.x.arRate] || 0) + c.x.arM; });
   v.notturno = A.oreArr(nm)*INDS.notturno; v.assenza = Object.entries(ar).reduce((t, [q, w])=>t + A.oreArr(w)*q, 0); return Object.values(v).reduce((p, q)=>p + A.r2(q), 0); }
 function simula(acc, mesi){
-  const P = prepara(mesi), I0 = A.IMP(), P0 = A.INDS(), oraP = P0.divOra ? P0.retribMensile/P0.divOra : 0;
-  const R = (acc.regole || []).map(r=>{ const F = (r.allora || []).map(a=>{ const d = QUALE(a.t); return d && d.k ? {k:d.k(a), v:d.fisso || +a.v} : null; }).filter(Boolean), mx = (r.allora || []).filter(a=>a.t === "fless_volte").map(a=>+a.v), tetto = (r.compenso || []).filter(a=>a.t === "comp_pmax").map(a=>+a.v);
-    return {r, F, max:mx.length ? Math.min(...mx) : Infinity, tetto:tetto.length ? Math.min(...tetto) : Infinity, usi:{}, volte:0, euro:0, eM:{}, riposo:0, righe:[]}; });
-  const vale = (q, c) => (q.r.quando || []).every(a=>vera(a, c)) && !(q.r.tranne || []).some(a=>vera(a, c));
-  const libera = (q, c) => (q.usi[c.me] || 0) < q.max, rsP = {}, usoRs = new Map();
-  P.ctx.forEach(c=>{ const iv = P.IV.find(z=>z.B.k === c.k && !z.rs && !z.rfr); if (!iv) return;
-    const L = []; R.forEach(q=>q.F.forEach(f=>{ if (f.k === "rsOre" && f.v < I0.rsOre && iv.ore >= f.v - 1e-6 && vale(q, c)) L.push([q, f.v]); })); if (!L.length) return;
-    usoRs.set(c.k, {L, ore:iv.ore}); });
-  const righe = [];
-  P.ctx.forEach(c=>{ c.V0 = P.irr(c.k, {}, {});
-    const att = R.filter(q=>vale(q, c)), poss = att.filter(q=>libera(q, c)), mods = {}, chi = {};
-    poss.forEach(q=>q.F.forEach(f=>{ const L = LIM[f.k]; if (L.rs) return; const b = L.leggi(I0, c); if (!b || (L.giu ? f.v >= b : f.v <= b)) return; (chi[f.k] = chi[f.k] || []).push([q, f.v]); mods[f.k] = mods[f.k] == null ? f.v : L.giu ? Math.min(mods[f.k], f.v) : Math.max(mods[f.k], f.v); }));
-    const usati = new Map(), segn = (q, k, ore) => { const u = usati.get(q) || usati.set(q, {k:[], ore:0}).get(q); u.k.push(k); u.ore += ore; };
-    const rsQ = usoRs.get(c.k); if (rsQ) { const L = rsQ.L.filter(([q])=>libera(q, c)); if (L.length) { const v = Math.max(...L.map(z=>z[1])); rsP[c.k] = v; L.filter(z=>z[1] === v).forEach(([q])=>segn(q, "rsOre", I0.rsOre - rsQ.ore)); } }
-    const firma = V => V.map(v=>senzaCifre(v.t)).sort().join("|"), V1 = P.irr(c.k, mods, rsP), f1 = firma(V1);
-    for (const k of Object.keys(mods)) { const senza = Object.assign({}, mods); delete senza[k]; const Vs = P.irr(c.k, senza, rsP); if (firma(Vs) === f1 || Vs.length <= V1.length) continue;
-      const L = LIM[k], vv = [...new Set(chi[k].map(z=>z[1]))].sort((p, q)=>L.giu ? q - p : p - q), basta = v => firma(P.irr(c.k, Object.assign({}, mods, {[k]:v}), rsP)) === f1, v = vv.find(basta), b = L.leggi(I0, c); let ore = 0;
-      if (L.h) { let lo = 0, hi = Math.round(Math.abs(b - v)*60); while (lo < hi) { const me = Math.floor((lo + hi)/2); if (basta(L.giu ? b - me/60 : b + me/60)) hi = me; else lo = me + 1; } ore = lo/60; }
-      chi[k].filter(z=>z[1] === v).forEach(([q])=>segn(q, k, ore)); }
-    c.V1 = V1; if (!c.dentro) { usati.forEach((u, q)=>{ q.usi[c.me] = (q.usi[c.me] || 0) + 1; }); return; }
-    const riga = {c, note:[], euro:0, riposo:0};
-    att.forEach(q=>{ const u = usati.get(q), der = q.F.length > 0, sempre = q.r.paga === "vale" || !der; if (!u && !(sempre && libera(q, c))) return;
-      q.usi[c.me] = (q.usi[c.me] || 0) + 1; q.volte++; let e = 0;
-      (q.r.compenso || []).forEach(a=>{ const min = z => z === "der" ? (u ? u.ore*60 : 0) : oreDi(c, z); let p = 0;
-        if (a.t === "comp_pturno") p = +a.v; else if (a.t === "comp_pora") p = +a.v*min(a.q)/60; else if (a.t === "comp_pperc") p = oraP*(+a.v)/100*min(a.q)/60;
-        else if (a.t === "comp_pvoce") p = c.x ? (a.k === "tutte" ? c.x.tot : c.x.v[a.k] || 0)*(+a.v)/100 : 0;
-        else if (a.t === "comp_pdive") { if (c.x) { const n1 = Object.assign({}, P0, {[a.k]:+a.v}), z = A.conInds(n1, ()=>A.calcInd(c.T, false)); p = z ? z.tot - c.x.tot : 0; } }
-        else if (a.t === "comp_pmese") p = q.usi[c.me] === 1 ? +a.v : 0;
-        else if (a.t === "comp_priposo") { riga.riposo += +a.v; q.riposo += +a.v; }
-        e += p; });
-      e = A.r2(e); const gia = q.eM[c.me] || 0; if (gia + e > q.tetto) e = A.r2(Math.max(0, q.tetto - gia)); q.eM[c.me] = gia + e; q.euro += e; riga.euro += e;
-      riga.note.push(q.r.nome + (u ? ": " + [...new Set(u.k)].map(k=>NOMI[k]).join(", ") + (u.ore > .008 ? " (" + A.mins(u.ore*60) + ")" : "") : "")); });
-    if (riga.note.length) righe.push(riga); });
-  const D = P.ctx.filter(c=>c.dentro), mes = mesi.map(me=>{ const L = D.filter(c=>c.me === me), oggi = totMese(L), piu1 = R.reduce((t, q)=>t + (q.eM[me] || 0), 0); return {me, n:L.length, oggi, piu:piu1, irr0:L.filter(c=>c.V0.length).length, irr1:L.filter(c=>c.V1.length).length}; });
+  const [y, m] = mesi[mesi.length - 1].split("-").map(Number), BL = A.blocchiCtl(A.kPiu(mesi[0] + "-01", -21), A.kPiu(A.kDi(new Date(y, m, 0)), 21)), altri = A.righe().filter(r=>r.accordo !== acc.id), mio = {id:"", nome:acc.nome, regole:acc.regole || [], dal:"0000-01-01", al:null};
+  const P = calcola([...altri, mio], mesi, BL), P0 = altri.length ? calcola(altri, mesi, BL) : null, v0 = new Map(P0 ? P0.ctx.map(c=>[c.k, c]) : []), prima = c => P0 ? v0.get(c.k).V1 : c.V0, R = P.R.filter(q=>q.acc === mio), som = (Q, me) => Q ? Q.R.reduce((t, q)=>t + (q.eM[me] || 0), 0) : 0;
+  const righe = P.righe.map(r=>{ const n1 = r.note.filter(z=>z.q.acc === mio), C = r.c.com.filter(z=>z.q.acc === mio); return {c:r.c, note:n1.map(z=>z.t), euro:C.reduce((t, z)=>t + z.euro, 0), riposo:C.reduce((t, z)=>t + z.riposo, 0)}; }).filter(r=>r.note.length);
+  const D = P.ctx.filter(c=>c.dentro), mes = mesi.map(me=>{ const L = D.filter(c=>c.me === me), s0 = som(P0, me); return {me, n:L.length, oggi:totMese(L) + s0, piu:som(P, me) - s0, irr0:L.filter(c=>prima(c).length).length, irr1:L.filter(c=>c.V1.length).length}; });
   const so = k => mes.reduce((t, z)=>t + z[k], 0);
   return {mesi, mes, n:so("n"), oggi:so("oggi"), piu:so("piu"), irr0:so("irr0"), irr1:so("irr1"), R, righe, resta:D.filter(c=>c.V1.length)}; }
 
@@ -312,10 +140,10 @@ function testoSim(Q){ const pe = Q.mesi.length > 1 ? "da " + nomeMese(Q.mesi[0])
 
 function disElenco(V){
   V.textContent = ""; elStato = null; const L = vivi();
-  if (!L.length) V.append(el("p", "crV", "Nessun accordo. Creane uno: lo scrivi con i blocchi e vedi cosa cambia sui tuoi turni."));
-  L.forEach(a=>{ const c = el("div", "crC"), t = el("div", "crCT"), n1 = (a.regole || []).length; t.append(el("h2", "", a.nome), el("p", "", n1 + (n1 === 1 ? " regola" : " regole") + " · modificato il " + new Date(a.aggiornato).toLocaleDateString("it-IT")));
+  if (!L.length) V.append(el("p", "crV", "Nessun accordo. Creane uno con i blocchi, poi accendi In vigore o mandalo come proposta."));
+  L.forEach(a=>{ const c = el("div", "crC"), t = el("div", "crCT"), n1 = (a.regole || []).length; t.append(el("h2", "", a.nome), el("p", "", n1 + (n1 === 1 ? " regola" : " regole") + " · modificato il " + new Date(a.aggiornato).toLocaleDateString("it-IT"))); { const r = A.avAttivo(a.id); if (r) t.append(el("p", "crVg", (A.avStato(r) === "futuro" ? "Entra in vigore: " : "In vigore: ") + A.perTesto(r.dal, r.al).replace(/^D/, "d") + (A.avModificato(a.id) ? ". Modifiche in bozza" : ""))); }
     const b = el("div", "crB"); b.append(bott("Apri", ()=>apri(a)), bott("Copia", ()=>{ const q = A.clona(a); q.id = A.FD_id("a"); q.nome = (a.nome + " (copia)").slice(0, 60); q.creato = q.aggiornato = adesso(); (q.regole || []).forEach(r=>{ r.id = A.FD_id("g"); }); DB.accordi.push(q); scrivi(); disegna(true); }),
-      bott("Elimina", z=>{ if (!A.doppio(z, "Tocca ancora")) return; const i = DB.accordi.indexOf(a), t1 = adesso(); DB.accordi[i] = {id:a.id, eliminato:t1, aggiornato:t1}; scrivi(); disegna(true); }));
+      bott("Elimina", z=>{ if (A.curatore() && A.avAttivo(a.id)) { if (!c.querySelector(".crA")) c.append(el("p", "crA", "È in vigore: prima spegnilo, poi lo elimini.")); return; } if (!A.doppio(z, "Tocca ancora")) return; const i = DB.accordi.indexOf(a), t1 = adesso(); DB.accordi[i] = {id:a.id, eliminato:t1, aggiornato:t1}; scrivi(); disegna(true); }));
     c.append(t, b); V.append(c); });
   const n0 = bott("Nuovo accordo", ()=>scegliNuovo(V), "go crN"); V.append(n0); }
 function scegliNuovo(V){ const d = el("div", "espL crS"); const v = V.querySelector(".crS"); if (v) { v.remove(); return; }
@@ -324,18 +152,19 @@ function scegliNuovo(V){ const d = el("div", "espL crS"); const v = V.querySelec
 function apri(a){ ORA = a; vista = "blocchi"; SIM = null; ultimaReg = null; disegna(true); window.scrollTo(0, 0); }
 function chiudi(){ smonta(); ORA = null; disegna(true); }
 
-const SCH = [["blocchi", "Blocchi"], ["parole", "In parole"], ["prova", "Simulazione"]];
+const SCH = () => [["blocchi", "Blocchi"], ["parole", "In parole"], ...(A.crOk() ? [["prova", "Simulazione"]] : [])];
 function disEditor(V){
-  smonta(); V.textContent = "";
+  smonta(); V.textContent = ""; if (vista === "prova" && !A.crOk()) vista = "parole";
   const T = el("div", "crT"), bk = bott("", chiudi, "sm crBk"), nm = bott(ORA.nome, ()=>chiedi("Nome dell'accordo", "", ORA.nome, {q:"testo"}, v=>{ ORA.nome = v; segna(); nm.textContent = v; }), "crNome"); bk.setAttribute("aria-label", "Tutti gli accordi"); bk.append(A.icona("sx")); T.append(bk, nm);
-  const S = el("div", "crSch"); S.setAttribute("role", "tablist"); SCH.forEach(([k, t])=>{ const b = bott(t, ()=>{ if (vista === k) return; salvaOra(); smonta(); vista = k; disegna(true); }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", vista === k); if (vista === k) b.classList.add("on"); S.append(b); });
-  elStato = el("p", "crSt"); elStato.setAttribute("role", "status"); elStato.hidden = true; V.append(T, S, elStato);
+  const S = el("div", "crSch"); S.setAttribute("role", "tablist"); SCH().forEach(([k, t])=>{ const b = bott(t, ()=>{ if (vista === k) return; salvaOra(); smonta(); vista = k; disegna(true); }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", vista === k); if (vista === k) b.classList.add("on"); S.append(b); });
+  elStato = el("p", "crSt"); elStato.setAttribute("role", "status"); elStato.hidden = true; elVig = el("div", "crVi"); V.append(T, S, elVig, elStato); vigore();
   if (vista === "blocchi") { const W = el("div", "crW"), box = el("div", "crWs"), Z = el("div", "crZ"); W.append(box, Z);
     const ic = (n1, t, f) => { const b = bott("", f, ""); b.setAttribute("aria-label", t); b.title = t; if (n1.length > 6) b.innerHTML = n1; else b.append(A.icona(n1)); return b; };
     const FR = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
     T.append(ic(FR("M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"), "Annulla", ()=>ws.undo(false)), ic(FR("m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"), "Ripeti", ()=>ws.undo(true))); Z.append(ic("piu", "Ingrandisci", ()=>ws.zoomCenter(1)), ic("meno", "Riduci", ()=>ws.zoomCenter(-1)));
     V.append(W); misura(); monta(box); setTimeout(()=>{ if (ws) { misura(); B.svgResize(ws); ordina(); } }, 60); }
   else if (vista === "parole") disParole(V); else disProva(V); }
+function vigore(){ if (!elVig || !ORA) return; const h0 = elVig.offsetHeight; elVig.textContent = ""; { const d = el("div", "crMo crPe"); d.append(el("p", "", "Vale per: " + A.avCatTesto(ORA)), bott("Cambia", ()=>A.avCatApri(ORA.id))); elVig.append(d); } if (!A.curatore()) { const d = el("div", "crMo"); d.append(el("p", "", "È una bozza tua: non conta nei turni. La mandi a chi cura i dati."), bott("Vedi la proposta", ()=>{ salvaOra(); A.cuPropAccordo(ORA); })); elVig.append(d); if (h0 !== elVig.offsetHeight && ws && vista === "blocchi") { misura(); B.svgResize(ws); } return; } elVig.append(A.avInterruttore(ORA, "crea")); if (A.avModificato(ORA.id)) { const d = el("div", "crMo"); d.append(el("p", "", "Modifiche in bozza: conta ancora la versione confermata."), bott("Conferma le modifiche", ()=>A.avChiedi("attiva", ORA.id, "crea"))); elVig.append(d); } if (h0 !== elVig.offsetHeight && ws && vista === "blocchi") { misura(); B.svgResize(ws); } }
 function misura(){ const W = document.querySelector(".crW"); if (!W) return; const nav = document.querySelector("nav.tabs"), top = W.getBoundingClientRect().top + scrollY, h = innerHeight - (nav ? nav.offsetHeight : 62) - top - 8; W.style.height = Math.max(280, h) + "px"; }
 function disParole(V){ const R = ORA.regole || []; if (!R.length) V.append(el("p", "crV", "Nessuna regola: aggiungine una nei Blocchi."));
   R.forEach((r, i)=>{ const c = el("div", "crC"); c.append(el("h2", "", (i + 1) + ". " + r.nome)); const d = el("dl", "crP"); inParole(r).forEach(([k, t])=>{ d.append(el("dt", "", k), el("dd", "", maiuscola(t) + ".")); }); c.append(d); avvisi(r).forEach(t=>c.append(el("p", "crA", t))); V.append(c); });
@@ -350,20 +179,22 @@ function disProva(V){
   if (!(ORA.regole || []).length) { V.append(el("p", "crV", "Nessuna regola: aggiungine una nei Blocchi.")); return; }
   const mesi = M1.filter(m=>m >= per[0] && m <= per[1]); let Q; try { Q = simula(ORA, mesi); } catch(e) { console.error(e); V.append(el("p", "crA", "Calcolo non riuscito: controlla gli orari dei turni di questo periodo.")); return; }
   const c = el("div", "crC"), H1 = el("div", "crH"); const v = (t, x1, cl) => { const d = el("div", cl || ""); d.append(el("small", "", t), el("b", "", x1)); return d; };
-  H1.append(v("Indennità oggi", euro(Q.oggi)), v("Con l'accordo", euro(Q.oggi + Q.piu)), v("Differenza", piu(Q.piu), Q.piu > .004 ? "su" : ""), v("Turni fuori regola", Q.irr0 + " → " + Q.irr1)); c.append(H1, el("p", "crM", Q.n + (Q.n === 1 ? " turno" : " turni") + ": orari effettivi se il turno è concluso, altrimenti programmati.")); V.append(c);
+  H1.append(v(A.avAttivo(ORA.id) ? "Senza l'accordo" : "Indennità oggi", euro(Q.oggi)), v("Con l'accordo", euro(Q.oggi + Q.piu)), v("Differenza", piu(Q.piu), Q.piu > .004 ? "su" : ""), v("Turni fuori regola", Q.irr0 + " → " + Q.irr1)); c.append(H1, el("p", "crM", Q.n + (Q.n === 1 ? " turno" : " turni") + ": orari effettivi se il turno è concluso, altrimenti programmati.")); V.append(c);
   if (Q.mes.length > 1) { const t = el("table", "crTb"), r0 = el("tr"); ["Mese", "Oggi", "In più", "Fuori regola"].forEach(z=>r0.append(el("th", "", z))); t.append(r0); Q.mes.forEach(m=>{ const r = el("tr"); r.append(el("td", "", nomeMese(m.me)), el("td", "", euro(m.oggi)), el("td", "", piu(m.piu)), el("td", "", m.irr0 + " → " + m.irr1)); t.append(r); }); const w = el("div", "crC"); w.append(t); V.append(el("h3", "yH", "Mese per mese"), w); }
   V.append(el("h3", "yH", "Regole")); Q.R.forEach(q=>{ const w = el("div", "crC crR"); const d = el("div"); d.append(el("h2", "", q.r.nome), el("p", "", (q.volte ? "Applicata " + voltaTesto(q) : "Mai applicata in questo periodo") + (q.riposo ? " · " + num(q.riposo) + " ore di riposo in più" : ""))); w.append(d, el("b", "", piu(q.euro))); avvisi(q.r).forEach(t=>w.append(el("p", "crA", t))); V.append(w); });
   if (Q.righe.length) { V.append(el("h3", "yH", "Turni interessati")); const w = el("div", "crC crL"); Q.righe.forEach(r=>{ const d = el("div"), s1 = el("div"); s1.append(el("b", "", giorno(r.c.k) + ", " + A.hm(r.c.b.ini) + "-" + A.hm(r.c.b.fin)), ...r.note.map(t=>el("small", "", t))); d.append(s1, el("span", "", r.euro ? piu(r.euro) : r.riposo ? "+" + num(r.riposo) + " h" : euro(0))); w.append(d); }); V.append(w); }
   if (Q.resta.length) { V.append(el("h3", "yH", "Restano fuori regola")); const w = el("div", "crC crL"); Q.resta.forEach(z=>{ const d = el("div"), s1 = el("div"); s1.append(el("b", "", giorno(z.k)), ...z.V1.map(q=>el("small", "", q.t))); d.append(s1); w.append(d); }); V.append(w); }
   V.append(copia("Copia accordo e simulazione", ()=>testoAccordo() + testoSim(Q))); }
 
+function riprendi(r){ const t = adesso(), i = DB.accordi.findIndex(a=>a.id === r.accordo), a = {id:r.accordo, nome:r.nome, creato:i >= 0 && DB.accordi[i].creato || t, aggiornato:t, regole:A.clona(r.regole), sparsi:[]}; A.avCateg(a, r); if (i >= 0) DB.accordi[i] = a; else DB.accordi.push(a); if (ORA && ORA.id === a.id) { if (ws) { clearTimeout(tSalva); tSalva = null; ws.dispose(); ws = null; } ORA = a; firmaV = ""; } scrivi(); return a; }
+function categorie(id, c){ const a = DB.accordi.find(x=>x.id === id); if (!a || a.eliminato) return; A.avCateg(a, c); a.aggiornato = adesso(); scrivi(); }
 let firmaV = "";
-function disegna(forza){ const V = A.V, f = (ORA ? ORA.id : "") + "|" + vista; if (!forza && firmaV === f && V.childElementCount) { if (ws && V.dataset.via) { delete V.dataset.via; misura(); B.svgResize(ws); } return; }
+function disegna(forza){ const w = A.prendi(); if (w) { if (ORA && ORA.id !== w.id) smonta(); ORA = vivi().find(a=>a.id === w.id) || riprendi(w.riga); vista = "blocchi"; SIM = null; forza = true; } const V = A.V, f = (ORA ? ORA.id : "") + "|" + vista; if (!forza && firmaV === f && V.childElementCount) { if (ws && V.dataset.via) { delete V.dataset.via; misura(); B.svgResize(ws); } return; }
   firmaV = f; delete V.dataset.via; if (ORA) disEditor(V); else disElenco(V); }
-window.frCrea = {pronta:false, avvia(a){ A = a; DB = leggiTutto(); this.pronta = true;
+window.frCrea = {pronta:false, avvia(a){ A = a; ({TUTTI, GRUPPI, QUALE, voci, frase, inParole, avvisi, maiuscola, num, calcola} = a.avMot); DB = leggiTutto(); this.pronta = true;
     window.addEventListener("hashchange", ()=>{ if (location.hash !== "#crea") { salvaOra(); if (ws && B.hideChaff) B.hideChaff(); A.V.dataset.via = "1"; } });
     window.addEventListener("pagehide", salvaOra); document.addEventListener("visibilitychange", ()=>{ if (document.hidden) salvaOra(); });
     window.addEventListener("resize", ()=>{ if (ws && location.hash === "#crea") { misura(); B.svgResize(ws); } }); },
-  disegna, indietro(){ if (ORA) { chiudi(); return true; } location.replace(location.pathname + location.search + "#mese"); return true; },
+  disegna, riprendi, categorie, salva:salvaOra, indietro(){ if (ORA) { chiudi(); return true; } location.replace(location.pathname + location.search + "#mese"); return true; },
   prova(id){ const a = vivi().find(q=>q.id === id); if (!a) return disegna(); salvaOra(); smonta(); ORA = a; vista = "prova"; SIM = null; disegna(true); window.scrollTo(0, 0); }, _simula:(a, m)=>simula(a, m), _ws:()=>ws};
 })();
