@@ -36,6 +36,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.curatore` | (nuovo, 26/12) chi modifica i dati comuni, vedi sotto |
 | `turno.ferie` | (nuovo, 25/12) ferie personali, anno per anno, vedi sotto |
 | `turno.tempi` | (nuovo, 25/12) tempi medi dei tratti tra due stazioni, vedi sotto |
+| `turno.tempi.pesi` | (nuovo, 26/12) peso e velocità del treno con cui si calcolano i tempi di ogni linea, vedi *Tempi dei tratti* |
 | `turno.previsioni` | (nuovo, 25/12) `1` = previsioni col GPS attivate (testo; senza: spente) |
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
@@ -129,7 +130,11 @@ Fatto di tabelle, così un domani entra in un database senza conversioni: una ri
 - `viaggi` `{id, tratto, fascia, mese, minuti, minuti_soste, contato}`: `fascia` = `punta` (6-9 e 16:30-19:30 da lunedì a venerdì non festivi), `notte` (22-6) o `giorno`, all'ingresso nel tratto; `mese` `aaaa-mm`; `minuti` senza le soste oltre 2 minuti, `minuti_soste` con; `contato: false` = oltre il 25% dalla media, non entra nella media. Al massimo 20 contati e 5 esclusi per tratto e fascia. **Restano su questo telefono**: nei file e nelle copie diventano `medie`.
 - `revisioni` `{tratto, fascia, rev}`: quanti viaggi registrati finora; dice quale media è più recente.
 - `medie` `{fonte, tratto, fascia, minuti, minuti_lento, viaggi, mese, rev}`: medie dei colleghi, una riga per `fonte` + `tratto` + `fascia`. `minuti_lento` = tempo superato 1 volta su 10, soste comprese (`null` sotto i 5 viaggi). Un file ricevuto sostituisce una riga solo se `rev` è maggiore.
-- Apposta senza data e ora di modifica, e con `id` che non le contengono (non usare `fdId`): dai tempi non si deve poter risalire a quando un treno era dove. Mai aggiungere posizione, data, ora, numero del treno o nome.
+- `tolte` (facoltativa, 26/12) `{fonte, tratto, fascia, rev}`: medie di colleghi cancellate dall'utente con *Cancella i tempi*. La stessa riga rientra da un file solo con una `rev` maggiore.
+- `previsti` (facoltativa, 26/12) `{turno, attivita, partenza, arrivo, origine, aggiornato}`: arrivo previsto di un treno al momento della partenza. Chiave `turno` + `attivita` = giorno e `u` dell'attività; `partenza`, `arrivo`, `aggiornato` in UTC; `origine` = `reale`, `simulato` o `misto`. L'arrivo vero si legge nel turno. Calcolato dai tempi dei tratti, mai dalla posizione. È l'unica tabella con date e ore, le stesse già scritte nel turno: resta sul telefono, non esce con file, copie o Dati base. Al massimo 2000 righe.
+- **Tempi simulati** (26/12): dove un tratto non ha viaggi il tempo si calcola da velocità massima, pendenze e semplice binario. Non si salva mai e non entra in medie, copertura o file.
+- **`turno.tempi.pesi`** `{versione:1, pesi:[{linea, peso_t, vmax_kmh, azzerati?, aggiornato}]}`: `linea` = `id` della linea preferita; `peso_t` = tonnellate rimorchiate (`null` = la prestazione della linea), `vmax_kmh` = velocità massima del treno (`null` = 100); `azzerati` = quando sono stati cancellati i tempi: i treni finiti prima non contano più per la linea. Dato personale: esce solo con *Tutti i dati* e con la copia giornaliera.
+- `viaggi`, `medie`, `revisioni`, `tratti` e `stazioni`: apposta senza data e ora di modifica, e con `id` che non le contengono (non usare `fdId`): dai tempi non si deve poter risalire a quando un treno era dove. Mai aggiungere posizione, data, ora, numero del treno o nome.
 
 ## Cassaforte (`turno.cassaforte`, 23/12)
 `{versione:1, posti:[…]}`, al massimo 5 turni non eliminati. Non sono giorni: nessun conteggio (ore, indennità, notti, riposi) li legge.
