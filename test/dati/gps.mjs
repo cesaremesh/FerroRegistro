@@ -22,7 +22,9 @@ const con = await foto(); await e("localStorage.setItem('turno.previsioni','0');
 ok(con === senza, "segnalino sulla mappa, stima salvata e fine nei file: identici con GPS acceso e spento");
 const d = await e("(()=>{ const a = pdfTurno(); localStorage.setItem('turno.previsioni','0'); const b = pdfTurno(); localStorage.setItem('turno.previsioni','1'); return String(a) === String(b); })()"); ok(d, "PDF del turno identico con e senza GPS");
 // da fermo: l'arrivo si sposta avanti quanto la sosta
-const p0 = await passo(t); await e("(()=>{ const q = frSimPos(); window._f = {latitude:q.lat, longitude:q.lon, accuracy:12}; return 1; })()"); let r; for (let i = 1; i <= 24; i++) r = await e(`(()=>{ frSim.vai(${t} + ${i}*30000); pvFix(_f, Date.now()); return {eta:+stima(S.seq[2], new Date(), true).eta, f:pvFerma(Date.now())}; })()`);
+const p0 = await passo(t); await e("(()=>{ const q = frSimPos(); window._f = {latitude:q.lat, longitude:q.lon, accuracy:12}; return 1; })()");
+// tutti i passi in un colpo solo: tra un passo e l'altro il GPS finto della Simulazione (uno al secondo) darebbe un punto in movimento e azzererebbe la sosta
+const r = await e(`(()=>{ for (let i = 1; i <= 24; i++) { frSim.vai(${t} + i*30000); pvFix(_f, Date.now()); } return {eta:+stima(S.seq[2], new Date(), true).eta, f:pvFerma(Date.now())}; })()`);
 ok(Math.abs((r.eta - p0.eta)/6e4 - 12) <= 1.5 && r.f > 10, "fermo 12 minuti: l'arrivo slitta di circa 12", [Math.round((r.eta - p0.eta)/6e3)/10, r.f]);
 // registrazione: tratti, pesi, file
 const T = JSON.parse(await e("JSON.stringify(pvTempi())")), F = JSON.parse(await e("JSON.stringify(pvFile())")), nudo = o => JSON.stringify(o, (k, v)=>k === "stazioni" ? undefined : v), testo = nudo(F) + nudo(T);
