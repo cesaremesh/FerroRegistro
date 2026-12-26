@@ -40,7 +40,7 @@ Il codice che applica queste regole è il blocco "FORMATO DATI STABILE" in testa
 | `turno.previsioni` | (nuovo, 25/12) `1` = previsioni col GPS attivate (testo; senza: spente) |
 | `turno.mappa.imp` | impostazioni mappa, vedi sotto |
 | `turno.mappa.luoghi` | località scritte nei turni → stazione scelta a mano |
-| `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, cop, sdb, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`) |
+| `turno.mappa.vista` | caselle della Mappa (`lin, iso, con, cop, sdb, man, cam, spo, poi`; Mappa turno: `ora, pre, tiso`, `ora` mostra anche gli orari previsti) |
 | `turno.benv`, `turno.guida`, `turno.suggerimenti`, `turno.tortaU`, `turno.pdfVerso`, `turno.lineeOrdine` (26/12: ordine delle linee preferite nelle Impostazioni, `mano`, `nome` o `naz`), `turno.copiaDa`, `turno.ultimaCopia`, `turno.chiestoEsatto`, `turno.tastoSonno` (25/12: `mercato` = il tasto Sonno della barra è il carrello di FerroMercato) | stato dell'interfaccia (testo) |
 | `turno.prima.*`, `turno.danneggiato.*` | copie di sicurezza (migrazioni, dati illeggibili) |
 
